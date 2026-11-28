@@ -1,5 +1,7 @@
 ---
+import { Image } from "astro:assets";
 import { siClaude, siConvex, siGithub, siGmail, siInstagram, siNextdotjs, siVercel, siX, siYoutube } from "simple-icons";
+import lokaIcon from "../assets/loka.png";
 import IntroSequence from "../components/IntroSequence.astro";
 import ThemeToggle from "../components/ThemeToggle.astro";
 import { emailHref, site } from "../data/site";
@@ -83,6 +85,29 @@ const skills = ["/optimize", "/init-project", "critly"];
     </section>
 
     <div class="home-more">
+    <section class="home-links" aria-labelledby="cookup-title">
+      <div class="section-head">
+        <h2 id="cookup-title">cookup</h2>
+      </div>
+      <ul class="work-list" role="list">
+        <li class="cookup-row">
+          <Image class="work-row__logo" src={lokaIcon} alt="" width={80} height={80} format="webp" />
+          <div class="work-row__text">
+            <h3 class="work-row__name">Loka</h3>
+            <p class="work-row__line">
+              a browser built with GPUI that renders pages with Firefox's Gecko, Chrome's Blink, WebKit, or WebView2 on Windows
+            </p>
+          </div>
+        </li>
+        <li class="cookup-row">
+          <div class="work-row__text">
+            <h3 class="work-row__name">Promotin</h3>
+            <p class="work-row__line">a new way to edit</p>
+          </div>
+        </li>
+      </ul>
+    </section>
+
     <section class="home-links" aria-labelledby="build-title">
       <div class="section-head">
         <h2 id="build-title">how I build</h2>
