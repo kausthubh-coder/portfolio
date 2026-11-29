@@ -1,51 +1,155 @@
 ---
 import AsideCapture from "../components/AsideCapture.astro";
+import AsideSlider from "../components/AsideSlider.astro";
 import ThemeToggle from "../components/ThemeToggle.astro";
-import { asideBugs } from "../data/aside";
+import { asideBugs, asideContrast } from "../data/aside";
 import { emailHref, site } from "../data/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
 <BaseLayout
-  title={`Aside for Windows | ${site.name}`}
-  description="Six reproducible bugs, annotated screenshots, and ideas for making Aside’s Windows browser easier to use."
+  title={`Aside teardown | ${site.name}`}
+  description="Nine reproducible bugs in the Aside browser, and a redesign rebuilt from Aside’s own fonts, icons and colors, with the measurement behind each change."
 >
   <main class="page aside-page">
     <a class="back-link" href="/"><span aria-hidden="true">&larr;</span> back home</a>
 
     <header class="aside-intro">
-      <h1>aside for windows</h1>
-      <p class="aside-lead">I tested how Aside handles everyday browsing and AI drafts. The biggest bug brought back a page I’d removed from a draft. The biggest design change I’d try is letting chats and web pages live in the same tab list.</p>
-      <p class="aside-meta">Aside 1.0.1125.1 · Windows 11 25H2 · <time datetime="2026-11-28">november 28, 2026</time></p>
+      <h1>aside, tested and redesigned</h1>
+      <p class="aside-lead">I used the Aside browser on Windows and Mac, logged nine bugs, and redrew its window to fix what I found. Every claim on this page comes with a screenshot or a measurement.</p>
+      <dl class="aside-facts">
+        <div><dt>9</dt><dd>bugs, each with steps and screenshots</dd></div>
+        <div><dt>2</dt><dd>token changes that fix six contrast failures</dd></div>
+        <div><dt>96%</dt><dd>pixel match between my rebuild and the real app</dd></div>
+      </dl>
+      <p class="aside-meta">Aside 1.0.1125.1 · Windows 11 and macOS 26 · <time datetime="2026-11-29">november 2026</time></p>
       <nav class="aside-jumps" aria-label="On this page">
-        <a href="#bugs">6 bugs <span aria-hidden="true">↓</span></a>
-        <a href="#interface">interface <span aria-hidden="true">↓</span></a>
-        <a href="#references">dia and zen <span aria-hidden="true">↓</span></a>
+        <a href="#redesign">the redesign <span aria-hidden="true">↓</span></a>
+        <a href="#bugs">the bugs <span aria-hidden="true">↓</span></a>
+        <a href="#method">how i built it <span aria-hidden="true">↓</span></a>
       </nav>
     </header>
 
-    <div class="aside-captures" aria-label="Attachment removal before and after switching tabs">
-      <AsideCapture
-        file="attachment-removed"
-        alt="An unsent Ask Aside draft with no page attached"
-        caption="after removing the page"
-        eager
-      />
-      <AsideCapture
-        file="attachment-returns"
-        alt="The same draft with Example Domain attached again"
-        caption="after switching tabs and coming back"
-        pins={[{ number: 1, x: 89, y: 28, target: "removed-attachment-observed", label: "the restored Example Domain attachment" }]}
-        eager
-      />
-    </div>
+    <AsideSlider
+      wide
+      eager
+      before="rd-window-today"
+      after="rd-window-after"
+      label="Drag to compare Aside today with the redesign"
+      alt="Aside on Mac with a page open and the Ask Aside panel on the right"
+      caption="drag the handle, or focus it and use the arrow keys. both sides are html rebuilt from aside’s own fonts, icons and colors."
+      start={52}
+    />
+
+    <section class="aside-section" id="redesign" aria-labelledby="redesign-title">
+      <h2 id="redesign-title">the redesign</h2>
+      <p class="aside-section-intro">Five changes, biggest first. Each keeps how Aside already works and moves, merges or removes something.</p>
+
+      <article class="aside-change aside-change--side" id="one-list">
+        <h3><span class="aside-number" aria-hidden="true">1</span> put chats in the tab list</h3>
+        <div class="aside-change__body">
+          <div class="aside-change__text">
+            <p><b>Today.</b> Clicking New Chat under Chats opens a tab called “New Chat · Chats” under Tabs, with the same icon as an empty New Tab. The Chats section holds one button, and what it makes shows up somewhere else.</p>
+            <p><b>Change.</b> Drop the Chats section. New tab opens one field where you pick Search or Ask Aside. Chat tabs get a speech-bubble icon and a spinner while the agent works. They already move, close and go into folders like tabs, because they are tabs.</p>
+            <p><b>Why.</b> Things grouped together should belong together (the Gestalt rule of common region). Things that behave differently should look different.</p>
+            <ul class="aside-change__facts">
+              <li>The first tab moves up from 296 px to 190 px below the top of the window.</li>
+              <li>The empty 96 px bookmark box becomes a row of site icons once you save one.</li>
+              <li>Tradeoff: long chats could crowd out pages. Aside already has Archived chats, so old ones can archive the way old tabs do.</li>
+            </ul>
+          </div>
+          <AsideSlider before="rd-sidebar-today" after="rd-sidebar-after" label="Drag to compare the sidebar today with the redesign" alt="the Aside sidebar" caption="sidebar, mac" />
+        </div>
+      </article>
+
+      <article class="aside-change" id="controls">
+        <h3><span class="aside-number" aria-hidden="true">2</span> move the browser controls into the sidebar</h3>
+        <div class="aside-change__text">
+          <p><b>Today.</b> Back, Forward, Reload and the address sit in a row above the page. That row repeats the page title, which is already in the tab list.</p>
+          <p><b>Change.</b> Put them at the top of the sidebar, the way Zen does. Passwords and extensions move inside the address field.</p>
+          <p><b>Why.</b> Controls sit next to the tabs they act on (proximity), and the page loses a row of browser chrome.</p>
+        </div>
+        <AsideSlider before="rd-top-today" after="rd-top-after" label="Drag to compare the top of the window today with the redesign" alt="the top of the Aside window" caption="top of the window, mac" />
+        <ul class="aside-change__facts">
+          <li>The page gets 3.6% more area even with the inset cards: 640 × 847 px today, 644 × 872 px after.</li>
+          <li>The page title appears once instead of twice.</li>
+          <li>Tradeoff: the address gets about 150 px instead of 450, so long URLs cut off sooner, and people coming from Chrome expect it on top (Jakob’s law). With the sidebar hidden, the domain still has to be on screen so people can spot fake sites, so it shows on hover.</li>
+          <li>This only works together with change 1. In today’s sidebar the extra row would push the first tab down to 340 px.</li>
+        </ul>
+      </article>
+
+      <article class="aside-change" id="new-tab">
+        <h3><span class="aside-number" aria-hidden="true">3</span> one field and one profile on new tab</h3>
+        <div class="aside-change__text">
+          <p><b>Today.</b> A blank tab shows two fields with one job: “Ask Google or type a URL” in the toolbar and “Search or type a URL” in the center. “Ask” means Google in one and Aside in the other. The same profile picture sits in both top corners.</p>
+          <p><b>Change.</b> Hide the toolbar on New Tab, since Back, Forward and Reload are disabled there anyway. Keep one field, name its modes Search and Ask Aside, and say what Enter and Tab do. Keep one profile button, in the sidebar. Move the default-browser prompt into Settings.</p>
+          <p><b>Why.</b> One word should mean one thing (Nielsen’s consistency heuristic). Every extra control competes with the one you opened the tab for.</p>
+        </div>
+        <AsideSlider wide before="rd-newtab-today" after="rd-newtab-after" label="Drag to compare New Tab today with the redesign" alt="Aside’s New Tab page on Windows, signed in" caption="new tab, windows, signed in" />
+        <ul class="aside-change__facts">
+          <li>Two fields become one, and two profile buttons become one.</li>
+          <li>If the two profile buttons open different menus, one for the browser profile and one for the Aside account, the same picture means two things. I couldn’t check that signed out, so the redesign keeps one button with both inside.</li>
+          <li>The suggested tasks stay, with calmer art and descriptions at 6.3:1 instead of 4.4:1.</li>
+        </ul>
+      </article>
+
+      <article class="aside-change" id="contrast">
+        <h3><span class="aside-number" aria-hidden="true">4</span> fix contrast with two token changes</h3>
+        <div class="aside-change__text">
+          <p><b>Today.</b> Aside builds its greys from translucent white. In its stylesheet, placeholders are 25% white and the keyboard focus ring is 8%. I measured what that produces on screen with the WCAG contrast formula. The math matches the pixels: it predicts #5f5f5f for the placeholder, and the screenshot measures #5e5e5e.</p>
+          <p><b>Change.</b> Use Aside’s existing 55% grey for placeholders, labels and the page title, and raise the focus ring to 40% white. That fixes all six rows below.</p>
+        </div>
+        <div class="aside-contrast" role="table" aria-label="Measured contrast and proposed fixes">
+          <div class="aside-contrast__head" role="row">
+            <span role="columnheader">where</span>
+            <span role="columnheader">today</span>
+            <span role="columnheader">after</span>
+          </div>
+          {asideContrast.map((row) => (
+            <div class="aside-contrast__row" role="row">
+              <span role="cell" class="aside-contrast__where">{row.where}<small>needs {row.needs}:1 · {row.fix}</small></span>
+              <span role="cell" class="aside-contrast__swatch" style={`--swatch-fg: ${row.fg}; --swatch-bg: ${row.bg}`}>
+                <span class="aside-contrast__sample" data-ring={row.where.includes("ring") ? "" : undefined}>{row.sample}</span>
+                <b>{row.ratio.toFixed(2)}:1</b>
+              </span>
+              <span role="cell" class="aside-contrast__swatch" style={`--swatch-fg: ${row.fixFg}; --swatch-bg: ${row.bg}`}>
+                <span class="aside-contrast__sample" data-ring={row.where.includes("ring") ? "" : undefined}>{row.sample}</span>
+                <b>passes</b>
+              </span>
+            </div>
+          ))}
+        </div>
+      </article>
+
+      <article class="aside-change aside-change--side" id="surfaces">
+        <h3><span class="aside-number" aria-hidden="true">5</span> give the page and the ask panel their own surfaces</h3>
+        <div class="aside-change__body">
+          <div class="aside-change__text">
+            <p><b>Today.</b> The sidebar and the page are two greys 1.04:1 apart, with a hairline between them. Most text sits in one mid-grey band, with tab titles at 5.6 to 7.4:1, so the brightest things on screen are the suggested-task art and the default-browser banner, not your tabs.</p>
+            <p><b>Change.</b> A near-black frame like Dia’s, with the page and the Ask panel on their own cards, separated by a gap and an edge. Tab titles go to 13:1 and the selected one to 15.8:1. One accent color, used only for agent status.</p>
+            <p><b>In the Ask panel.</b> The title stays readable. The empty state says what Aside can do with this page. Sign-in comes before the composer instead of in a footer under it. The placeholder goes from 2.2:1 to 5.1:1, and “Skip confirmation” becomes a labeled “Ask first” choice.</p>
+            <p><b>Why.</b> What you’re working on should be the brightest thing on screen, and an edge should only appear where two things are different.</p>
+          </div>
+          <AsideSlider before="rd-panel-today" after="rd-panel-after" label="Drag to compare the Ask Aside panel today with the redesign" alt="the Ask Aside panel" caption="ask aside panel, mac" />
+        </div>
+      </article>
+    </section>
 
     <section class="aside-section" id="bugs" aria-labelledby="bugs-title">
-      <h2 id="bugs-title">bugs, ranked by impact</h2>
-      <p class="aside-section-intro">Open a finding for the steps, expected behavior, and screenshots.</p>
+      <h2 id="bugs-title">nine bugs, ranked</h2>
+      <p class="aside-section-intro">The worst one first: remove a page from an AI draft, switch tabs, come back, and the page is attached again. Open any finding for steps and screenshots. Six came from Windows and three from Mac.</p>
+      <div class="aside-captures" aria-label="Attachment removal before and after switching tabs">
+        <AsideCapture file="attachment-removed" alt="An unsent Ask Aside draft with no page attached" caption="after removing the page" />
+        <AsideCapture
+          file="attachment-returns"
+          alt="The same draft with Example Domain attached again"
+          caption="after switching tabs and coming back"
+          pins={[{ number: 1, x: 89, y: 28, target: "removed-attachment-observed", label: "the restored Example Domain attachment" }]}
+        />
+      </div>
       <div class="aside-issues">
         {asideBugs.map((bug) => (
-          <details id={bug.id} class="aside-issue" open={bug.severity === "high"}>
+          <details id={bug.id} class="aside-issue">
             <summary>
               <span class="aside-severity" data-severity={bug.severity}>{bug.severity}</span>
               <span class="aside-issue__title">{bug.title}<small>{bug.result}</small></span>
@@ -69,96 +173,40 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           </details>
         ))}
       </div>
-      <p class="aside-note">On the test laptop, Microsoft PC Manager intercepted <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>A</kbd> and opened its screenshot overlay. The sidebar Search button still worked.</p>
+      <p class="aside-note">On the Windows laptop, Microsoft PC Manager intercepted <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>A</kbd>. The sidebar Search button still opened Tab Search.</p>
     </section>
 
-    <section class="aside-section" id="interface" aria-labelledby="interface-title">
-      <h2 id="interface-title">what i’d change</h2>
-      <p class="aside-section-intro">Start with how a tab begins. Then make the controls easier to read and use.</p>
-      <AsideCapture
-        file="new-tab"
-        alt="Aside’s Windows New Tab page with separate Chats and Tabs, two profile icons, an address bar, and a center field with Search and Ask"
-        caption="aside on windows, with suggested tasks collapsed"
-        pins={[
-          { number: 1, x: 13, y: 37, target: "one-tab", label: "separate Chats and Tabs sections" },
-          { number: 2, x: 48, y: 7, target: "two-fields", label: "address field in the top toolbar" },
-          { number: 2, x: 77, y: 71, target: "two-fields", label: "Search and Ask in the center field" },
-          { number: 3, x: 94, y: 15, target: "one-profile", label: "the second profile icon" },
-        ]}
-      />
-
-      <div class="aside-findings">
-        <article id="one-tab">
-          <h3><span class="aside-number" aria-hidden="true">1</span> one way to open a tab</h3>
-          <p>Open a new tab, then choose web search or an AI thread from the same field. Let threads sit alongside pages and support the same reorder, close, and folder actions. Use a thread icon to tell them apart. An empty bookmark shelf and a separate New Chat row would no longer push active tabs down.</p>
-        </article>
-        <article id="two-fields">
-          <h3><span class="aside-number" aria-hidden="true">2</span> one input on new tab</h3>
-          <p>The top field says “Ask Google or type a URL,” while “Ask” in the center means Ask Aside. Hide the top address field on New Tab and label the center modes “Search the web” and “Ask Aside.” Keep the current site and address visible when a page loads. A keyboard command overlay could use the same two actions and surface existing tabs and threads.</p>
-        </article>
-        <article id="one-profile">
-          <h3><span class="aside-number" aria-hidden="true">3</span> one profile entry point</h3>
-          <p>New Tab shows a profile icon in the sidebar and another in the page. Give browser profiles and the Aside account one consistent entry point, with a clear label for each.</p>
-        </article>
-        <article id="panel-controls">
-          <h3>keep the open panel readable</h3>
-          <p>The closed button says “Ask Aside.” Once open, the header reads “Ne…” and the hide control becomes an icon, even at normal window width. Keep a readable title and a clear hide control. In the separate macOS Incognito check, “Skip confirmation” gave no examples of the actions it covers. Put that explanation beside the choice.</p>
-          <AsideCapture
-            file="open-panel"
-            alt="The open Ask Aside panel header with a truncated title and icon-only controls"
-            caption="ask aside open at normal window width"
-            pins={[{ number: 1, x: 39, y: 43, target: "panel-controls", label: "the truncated panel title" }]}
-          />
-        </article>
-        <article id="craft">
-          <h3>make the important controls easier to see</h3>
-          <p>On Windows, the bright suggested-task artwork pulls attention away from the muted input, and several tabs have the same title. Keep the task examples for discovery, keep their existing collapsed state, and show domains in Tab Search so similar pages are easier to tell apart.</p>
-          <p>In the macOS Critly pass, the Settings search placeholder measured 2.25:1 contrast and secondary headings measured 4.22:1. The default-browser banner drew more attention than the settings. Raise text and focus contrast and move that banner into a settings row.</p>
-          <p>The composer also animated its padding as attachments changed. Simplify the nested attachment borders and keep the composer steady when context changes.</p>
-          <AsideCapture
-            file="suggested-tasks"
-            alt="Three bright suggestion cards for memory, routines, and customizing Aside"
-            caption="the expanded suggested-task cards"
-          />
-        </article>
-        <article id="sidebar-controls">
-          <h3>an idea to try: controls beside the tabs</h3>
-          <p>Putting address and navigation controls beside the tabs could free a row above the page and keep browsing controls in one place. A narrow or hidden sidebar makes the address harder to scan. I’d try the layout with a visible current domain and a direct shortcut to edit the address.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="aside-section" id="references" aria-labelledby="references-title">
-      <h2 id="references-title">what i’d borrow from dia and zen</h2>
-      <p class="aside-section-intro">One clear input on a blank tab. One list for open work. A predictable place to look for the current site.</p>
-      <div class="aside-reference">
-        <div>
-          <h3>dia</h3>
-          <p>The New Tab capture gives the input most of the attention. The sidebar puts pages and conversations next to each other and uses different icons to tell them apart.</p>
-        </div>
-        <div class="aside-captures aside-reference__dia">
-          <AsideCapture file="dia-tabs" alt="Dia sidebar showing web pages and a conversation in one list" caption="pages and threads share a list" />
-          <AsideCapture file="dia-prompt" alt="Dia New Tab with one large centered prompt" caption="one input on new tab" />
-        </div>
-      </div>
-      <div class="aside-reference">
-        <div>
-          <h3>zen</h3>
-          <p>In this right-sidebar setup, the address sits just under the navigation controls. You can see where you are without a separate address row above the page.</p>
-        </div>
-        <AsideCapture file="zen-toolbar" alt="Zen’s right sidebar with navigation buttons above the address field" caption="navigation and the address share one sidebar" />
-      </div>
+    <section class="aside-section" id="smaller" aria-labelledby="smaller-title">
+      <h2 id="smaller-title">smaller things</h2>
+      <ul class="aside-list">
+        <li>“+ New tab” and “New Tab” sit in the same list, one capital letter apart. One is a button and the other is a tab.</li>
+        <li>Aside has two settings apps, its own dark one and Chromium’s light one. Links like Ads privacy jump from one to the other in a new tab.</li>
+        <li>Block ads and trackers shows as on while its row says “Please set up filters to start service” and “0 filters configured.”</li>
+        <li>Settings shows where you are three times: the tab, the toolbar and the page heading. Two sidebars side by side take 490 of 1,200 px.</li>
+        <li>Sidebar search is at the top on Windows and the bottom on Mac. So is the profile button.</li>
+        <li>On Windows the open Ask Aside panel shortens its title to “Ne…”.</li>
+      </ul>
     </section>
 
     <section class="aside-section" id="method" aria-labelledby="method-title">
-      <h2 id="method-title">how i tested</h2>
-      <p>I ran Aside in a separate dark-mode window on Windows 11 Home 25H2 (build 26200.9711). I repeated the keyboard and attachment checks on public example pages, compared Ask Aside open and closed, and inspected the Windows accessibility tree. I separately checked related behaviors on macOS. Screenshots are cropped to the relevant controls.</p>
-      <p>The Windows pass covered one laptop and build. Narrator speech, light mode, live permission prompts, dedicated page split, and signed-in agent execution remain untested.</p>
+      <h2 id="method-title">how i built it</h2>
+      <ol class="aside-steps">
+        <li><b>Pulled the design system out of the app.</b> Aside’s New Tab, side panel and Settings are web pages bundled inside the app. I read their stylesheets for colors, radii and type, and used the bundled Geist font, icons and card art.</li>
+        <li><b>Rebuilt the window in HTML and diffed it against the real screenshot.</b> 96% of the toolbar row and 94% of the whole window match, and most of the rest is example.com’s body text wrapping differently. Every redesign image renders from that same file, so before and after differ only where I changed something.</li>
+        <li><b>Measured instead of eyeballing.</b> Contrast comes from screenshot pixels and the WCAG formula, checked against the token math. Distances and sizes come from the rebuild.</li>
+        <li><b>Reproduced every bug with a control.</b> Each one ran at least twice, next to a run that should pass (panel closed, full width, page clicked), on a Windows laptop and a Mac mini.</li>
+      </ol>
+      <AsideCapture file="replica-proof" alt="The real Aside screenshot on the left and the HTML rebuild on the right, showing the same sidebar and toolbar" caption="the real window (left) and the rebuild (right)" />
+      <p>From Dia I took the near-black frame, bright tab titles and one calm input on a blank tab. From Zen I took the navigation buttons and address at the top of the sidebar. Narrator and VoiceOver speech, light mode, split tabs and signed-in agent runs remain untested.</p>
+      <div class="aside-captures aside-refs">
+        <AsideCapture file="dia-tabs" alt="Dia sidebar showing web pages and a conversation in one list" caption="dia: pages and chats in one list" />
+        <AsideCapture file="zen-toolbar" alt="Zen’s sidebar with navigation buttons above the address field" caption="zen: controls above the address" />
+      </div>
     </section>
 
     <footer class="site-foot aside-footer">
       <div>
-        <p>I’m Kausthubh. I’ve been building a browser prototype and <a class="link" href="https://critly.vercel.app">Critly</a>, a tool for checking UI details.</p>
+        <p>I’m Kausthubh. I design and build interfaces, and I’ve been building my own browser prototype and <a class="link" href="https://critly.vercel.app">Critly</a>, a tool for checking UI details. I’d like to help build this at Aside.</p>
         <p><a class="link" href={emailHref}>email me</a> · <a class="link" href="https://x.com/KausthubhOS">@KausthubhOS</a></p>
       </div>
       <ThemeToggle />

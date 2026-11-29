@@ -83,6 +83,54 @@ export const asideBugs: Bug[] = [
     ],
   },
   {
+    id: "new-tab-focus-trap",
+    severity: "medium",
+    title: "keyboard focus can't leave the new tab field",
+    result: "2 of 2 trials on macOS",
+    steps: [
+      "Open a new Incognito tab and type in the center field.",
+      "Press Tab twice so Ask is selected and its controls appear.",
+      "Press Shift+Tab, Escape, Tab and Shift+Tab, then type !.",
+    ],
+    expected: "Tab moves focus out of the field to the Ask controls, the way it does in any web form.",
+    observed: "Tab and Shift+Tab only flip between Search and Ask. Escape keeps focus in the field, the ! lands in the draft, and Sign in, Skip confirmation and the model picker never get focus. A keyboard-only user can't change the confirmation setting before sending.",
+    captures: [{
+      file: "mac-focus-trap",
+      alt: "New Tab in Ask mode with keyboard focus check! typed in the field and the Ask controls below it",
+      caption: "after shift+tab, escape and tab, typing still goes into the field",
+      pins: [
+        { number: 1, x: 32, y: 47, target: "new-tab-focus-trap-observed", label: "the ! typed after trying to leave the field" },
+        { number: 2, x: 24, y: 71, target: "new-tab-focus-trap-observed", label: "Ask controls the keyboard never reaches" },
+      ],
+    }],
+  },
+  {
+    id: "ads-privacy-link",
+    severity: "medium",
+    title: "ads privacy opens the wrong settings page",
+    result: "2 of 2 trials on macOS",
+    steps: [
+      "Open Settings, then Security & Privacy.",
+      "Click Ads privacy, described as “Manage ad topics, site-suggested ads, and ad measurement.”",
+    ],
+    expected: "A page with the ad topic, site-suggested ad and ad measurement controls.",
+    observed: "A new tab opens Chromium’s own settings at “You and Aside.” The link points to chrome://settings/adPrivacy, but the tab lands on chrome://settings/ and none of the ad controls are there. The page also switches from Aside’s dark settings to Chromium’s light ones.",
+    captures: [
+      {
+        file: "mac-ads-privacy-link",
+        alt: "Aside Security and Privacy settings with the Ads privacy row",
+        caption: "the ads privacy row in aside settings",
+        pins: [{ number: 1, x: 84, y: 75, target: "ads-privacy-link-observed", label: "the Ads privacy link" }],
+      },
+      {
+        file: "mac-ads-privacy-opens",
+        alt: "Chromium settings in a light theme showing You and Aside instead of ad controls",
+        caption: "where it lands",
+        pins: [{ number: 2, x: 32, y: 11, target: "ads-privacy-link-observed", label: "the You and Aside page instead of ad controls" }],
+      },
+    ],
+  },
+  {
     id: "tab-search-shortcut",
     severity: "low",
     title: "ctrl+w fails after closing tab search",
@@ -97,6 +145,28 @@ export const asideBugs: Bug[] = [
       { file: "tab-search-escape-ctrl-w-ignored", alt: "Four test tabs remain after Escape and Ctrl+W", caption: "after escape and ctrl+w" },
       { file: "tab-search-ctrl-w-page-focus-control", alt: "Three test tabs remain after clicking the page and pressing Ctrl+W", caption: "after clicking the page and pressing ctrl+w" },
     ],
+  },
+  {
+    id: "settings-search",
+    severity: "low",
+    title: "settings search can't find the split tab shortcuts",
+    result: "2 of 2 trials on macOS",
+    steps: [
+      "Open Settings, then Appearance, and scroll to Keyboard shortcuts.",
+      "Find “Split tabs (side by side)” and “Split tabs (stacked).”",
+      "Type Split tabs in the Settings search field.",
+    ],
+    expected: "Search lists both shortcuts, or a result that scrolls to them.",
+    observed: "The menu says “No settings found” while both rows are on screen. Searching “Keyboard shortcuts” does find the section.",
+    captures: [{
+      file: "mac-split-search-empty",
+      alt: "Settings search showing No settings found above a list that includes both split tab shortcuts",
+      caption: "no results, with the matches visible below",
+      pins: [
+        { number: 1, x: 12, y: 16, target: "settings-search-observed", label: "No settings found" },
+        { number: 2, x: 37, y: 85, target: "settings-search-observed", label: "the matching shortcut rows" },
+      ],
+    }],
   },
   {
     id: "narrow-window",
@@ -120,4 +190,17 @@ export const asideBugs: Bug[] = [
       { file: "wide-window-toolbar-control", alt: "Wide Aside toolbar where the panel close and Windows controls have distinct positions", caption: "full width, with separate control positions" },
     ],
   },
+];
+
+// Measured from the screenshots with the WCAG formula. "fix" is the smallest white
+// alpha over the same surface that passes, rounded to Aside's own tokens.
+export type ContrastRow = { where: string; sample: string; fg: string; bg: string; ratio: number; needs: number; fix: string; fixFg: string };
+
+export const asideContrast: ContrastRow[] = [
+  { where: "settings search placeholder (mac)", sample: "Search..", fg: "#545454", bg: "#1e1e1e", ratio: 2.2, needs: 4.5, fix: "55% white, the existing muted token", fixFg: "#949494" },
+  { where: "new tab and composer placeholder", sample: "Search or type a URL", fg: "#5e5e5e", bg: "#2b2b2b", ratio: 2.18, needs: 4.5, fix: "55% white instead of 25%", fixFg: "#9e9e9e" },
+  { where: "sidebar section labels (windows)", sample: "Bookmarks", fg: "#838383", bg: "#2d2d2d", ratio: 3.63, needs: 4.5, fix: "55% white, like the rows below them", fixFg: "#9e9e9e" },
+  { where: "page title in the toolbar (mac)", sample: "Example Domain", fg: "#787878", bg: "#222222", ratio: 3.6, needs: 4.5, fix: "55% white, matching the domain", fixFg: "#949494" },
+  { where: "suggested task descriptions (windows)", sample: "Ask Aside to learn from your context", fg: "#818181", bg: "#1b1b1b", ratio: 4.42, needs: 4.5, fix: "55% white", fixFg: "#909090" },
+  { where: "keyboard focus ring (the --ring token)", sample: "focus", fg: "#3c3c3c", bg: "#2b2b2b", ratio: 1.28, needs: 3, fix: "40% white", fixFg: "#7f7f7f" },
 ];

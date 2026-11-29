@@ -2300,49 +2300,324 @@ html[data-intro-state="done"] .home-more {
   font-size: var(--t-xs);
 }
 
-.aside-findings {
-  margin-top: var(--s-4);
+.aside-footer p {
+  max-width: var(--aside-copy);
+  margin: 0 0 var(--s-2);
+  color: var(--muted);
 }
 
-.aside-findings article,
-.aside-reference {
+/* Facts under the lead: three big numbers, each with one line of context. */
+.aside-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-4);
+  margin: var(--s-8) 0 0;
   padding: var(--s-4) 0;
+  border-block: 1px solid var(--line);
+}
+
+.aside-facts div {
+  min-width: 0;
+}
+
+.aside-facts dt {
+  font-size: var(--t-xl);
+  font-weight: var(--w-bold);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.aside-facts dd {
+  margin: var(--s-2) 0 0;
+  color: var(--muted);
+  font-size: var(--t-sm);
+  line-height: 1.4;
+}
+
+/* Figures that break out of the text column on wide screens. */
+.aside-wide {
+  width: min(1080px, calc(100vw - var(--s-12)));
+  margin-left: 50%;
+  translate: -50% 0;
+}
+
+/* Before/after slider: the redesign sits on top, clipped to the right of the handle. */
+.aside-slider {
+  min-width: 0;
+  margin-block: var(--s-6);
+}
+
+.aside-slider__frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line);
+  touch-action: pan-y;
+}
+
+.aside-slider img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.aside-slider__after {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 0 var(--pos));
+}
+
+.aside-slider__tag {
+  position: absolute;
+  top: var(--s-2);
+  padding: 2px var(--s-2);
+  border-radius: var(--r-sm);
+  color: oklch(0.95 0 0);
+  background: oklch(0 0 0 / 0.6);
+  font-size: var(--t-xs);
+  pointer-events: none;
+}
+
+.aside-slider__tag[data-side="before"] {
+  left: var(--s-2);
+}
+
+.aside-slider__tag[data-side="after"] {
+  right: var(--s-2);
+}
+
+.aside-slider__handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--pos);
+  width: 2px;
+  translate: -1px 0;
+  background: oklch(0.97 0 0);
+  box-shadow: 0 0 0 1px oklch(0 0 0 / 0.35);
+  pointer-events: none;
+}
+
+.aside-slider__handle span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--s-6);
+  height: var(--s-8);
+  translate: -50% -50%;
+  border-radius: var(--r-sm);
+  background: oklch(0.97 0 0);
+  box-shadow: 0 2px 8px oklch(0 0 0 / 0.4);
+}
+
+.aside-slider input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+}
+
+.aside-slider:has(input:focus-visible) .aside-slider__frame {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.aside-slider figcaption {
+  margin-top: var(--s-2);
+  color: var(--muted);
+  font-size: var(--t-xs);
+}
+
+/* One redesign change: heading, today / change / why, then the evidence. */
+.aside-change {
+  padding: var(--s-8) 0;
   border-top: 1px solid var(--line);
 }
 
-.aside-findings article:target h3 {
-  text-decoration: underline;
-  text-underline-offset: 0.22em;
-}
-
-.aside-findings h3 {
+.aside-change h3 {
   display: flex;
   align-items: center;
-  gap: var(--s-2);
+  gap: var(--s-3);
+  margin-bottom: var(--s-4);
+  font-size: var(--t-lg);
+  letter-spacing: -0.02em;
 }
 
-.aside-findings p:last-child {
-  margin-bottom: 0;
+.aside-change .aside-number {
+  width: var(--s-8);
+  height: var(--s-8);
+  font-size: var(--t-sm);
 }
 
-.aside-findings figure {
-  max-width: var(--measure);
+.aside-change__text p {
+  margin-bottom: var(--s-3);
 }
 
-.aside-reference {
+.aside-change__text b,
+.aside-steps b {
+  font-weight: var(--w-bold);
+}
+
+.aside-change--side .aside-change__body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 15rem);
   align-items: start;
-  gap: var(--s-6);
+  gap: var(--s-8);
 }
 
-.aside-reference__dia {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+.aside-change--side .aside-slider {
+  margin-block: 0;
 }
 
-.aside-footer p {
-  margin: 0 0 var(--s-2);
+.aside-change__facts,
+.aside-list,
+.aside-steps {
+  max-width: var(--aside-copy);
+  margin: var(--s-4) 0 0;
+  padding-inline-start: var(--s-6);
+}
+
+.aside-change__facts,
+.aside-list {
+  list-style: disc;
+}
+
+.aside-change__facts {
   color: var(--muted);
+  font-size: var(--t-sm);
+}
+
+.aside-change__facts li + li,
+.aside-list li + li,
+.aside-steps li + li {
+  margin-top: var(--s-2);
+}
+
+.aside-steps {
+  margin-bottom: var(--s-6);
+}
+
+.aside-section > .aside-captures {
+  margin: var(--s-4) 0 var(--s-6);
+}
+
+.aside-refs {
+  margin-top: var(--s-4);
+}
+
+@media (max-width: 48rem) {
+  .aside-change--side .aside-change__body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-4);
+  }
+
+  .aside-change--side .aside-slider {
+    max-width: 18rem;
+  }
+}
+
+@media (max-width: 36rem) {
+  .aside-facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-3);
+  }
+
+  .aside-facts div {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-3);
+  }
+
+  .aside-facts dd {
+    margin: 0;
+  }
+
+  .aside-wide {
+    width: 100%;
+    margin-left: 0;
+    translate: none;
+  }
+}
+
+/* Contrast rows draw Aside's measured colors, so these are the only raw greys here. */
+.aside-contrast {
+  display: grid;
+  margin: var(--s-3) 0 var(--s-4);
+  border-top: 1px solid var(--line);
+  font-size: var(--t-sm);
+}
+
+.aside-contrast__head,
+.aside-contrast__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.aside-contrast__head {
+  color: var(--muted);
+  font-size: var(--t-xs);
+}
+
+.aside-contrast__where small {
+  display: block;
+  margin-top: var(--s-1);
+  color: var(--muted);
+  font-size: var(--t-xs);
+}
+
+.aside-contrast__swatch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-width: 0;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-sm);
+  color: oklch(0.95 0 0);
+  background: var(--swatch-bg);
+}
+
+.aside-contrast__sample {
+  overflow: hidden;
+  color: var(--swatch-fg);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aside-contrast__sample[data-ring] {
+  padding: 0 var(--s-2);
+  border-radius: var(--r-sm);
+  color: oklch(0.8 0 0);
+  outline: 2px solid var(--swatch-fg);
+  outline-offset: 1px;
+}
+
+.aside-contrast__swatch b {
+  flex: none;
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+}
+
+@media (max-width: 36rem) {
+  .aside-contrast__head {
+    display: none;
+  }
+
+  .aside-contrast__row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .aside-contrast__where {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (max-width: 40rem) {
@@ -2389,12 +2664,7 @@ html[data-intro-state="done"] .home-more {
     padding-inline: 0;
   }
 
-  .aside-issue__body .aside-captures,
-  .aside-reference {
+  .aside-issue__body .aside-captures {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .aside-reference {
-    gap: var(--s-1);
   }
 }

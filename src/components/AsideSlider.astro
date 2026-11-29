@@ -1,0 +1,53 @@
+---
+import type { ImageMetadata } from "astro";
+
+// Drag (or arrow-key) comparison of two same-size images. Left of the handle is
+// "today", right of it is the redesign. Without JavaScript it rests at 50%.
+interface Props {
+  before: string;
+  after: string;
+  alt: string;
+  caption: string;
+  label: string;
+  wide?: boolean;
+  eager?: boolean;
+  start?: number;
+}
+
+const { before, after, alt, caption, label, wide = false, eager = false, start = 50 } = Astro.props;
+const images = import.meta.glob<ImageMetadata>("../assets/aside/*.webp", { eager: true, import: "default" });
+const pick = (file: string) => {
+  const image = images[`../assets/aside/${file}.webp`];
+  if (!image) throw new Error(`Missing Aside image: ${file}`);
+  return image;
+};
+const a = pick(before);
+const b = pick(after);
+---
+
+<figure class:list={["aside-slider", { "aside-wide": wide }]} data-aside-slider style={`--pos: ${start}%`}>
+  <div class="aside-slider__frame">
+    <img src={a.src} width={a.width} height={a.height} alt={`Today: ${alt}`} loading={eager ? "eager" : "lazy"} decoding="async" />
+    <div class="aside-slider__after">
+      <img src={b.src} width={b.width} height={b.height} alt={`Redesign: ${alt}`} loading={eager ? "eager" : "lazy"} decoding="async" />
+    </div>
+    <span class="aside-slider__tag" data-side="before" aria-hidden="true">today</span>
+    <span class="aside-slider__tag" data-side="after" aria-hidden="true">redesign</span>
+    <span class="aside-slider__handle" aria-hidden="true"><span></span></span>
+    <input type="range" min="0" max="100" step="1" value={start} aria-label={label} aria-valuetext={`${start}% today`} />
+  </div>
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<script>
+  for (const figure of document.querySelectorAll<HTMLElement>("[data-aside-slider]")) {
+    const input = figure.querySelector("input");
+    if (!input) continue;
+    const update = () => {
+      figure.style.setProperty("--pos", `${input.value}%`);
+      input.setAttribute("aria-valuetext", `${input.value}% today, ${100 - Number(input.value)}% redesign`);
+    };
+    input.addEventListener("input", update);
+    update();
+  }
+</script>
