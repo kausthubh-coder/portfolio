@@ -1,0 +1,167 @@
+---
+import AsideCapture from "../components/AsideCapture.astro";
+import ThemeToggle from "../components/ThemeToggle.astro";
+import { asideBugs } from "../data/aside";
+import { emailHref, site } from "../data/site";
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title={`Aside for Windows | ${site.name}`}
+  description="Six reproducible bugs, annotated screenshots, and ideas for making Aside’s Windows browser easier to use."
+>
+  <main class="page aside-page">
+    <a class="back-link" href="/"><span aria-hidden="true">&larr;</span> back home</a>
+
+    <header class="aside-intro">
+      <h1>aside for windows</h1>
+      <p class="aside-lead">I tested how Aside handles everyday browsing and AI drafts. The biggest bug brought back a page I’d removed from a draft. The biggest design change I’d try is letting chats and web pages live in the same tab list.</p>
+      <p class="aside-meta">Aside 1.0.1125.1 · Windows 11 25H2 · <time datetime="2026-11-28">november 28, 2026</time></p>
+      <nav class="aside-jumps" aria-label="On this page">
+        <a href="#bugs">6 bugs <span aria-hidden="true">↓</span></a>
+        <a href="#interface">interface <span aria-hidden="true">↓</span></a>
+        <a href="#references">dia and zen <span aria-hidden="true">↓</span></a>
+      </nav>
+    </header>
+
+    <div class="aside-captures" aria-label="Attachment removal before and after switching tabs">
+      <AsideCapture
+        file="attachment-removed"
+        alt="An unsent Ask Aside draft with no page attached"
+        caption="after removing the page"
+        eager
+      />
+      <AsideCapture
+        file="attachment-returns"
+        alt="The same draft with Example Domain attached again"
+        caption="after switching tabs and coming back"
+        pins={[{ number: 1, x: 89, y: 28, target: "removed-attachment-observed", label: "the restored Example Domain attachment" }]}
+        eager
+      />
+    </div>
+
+    <section class="aside-section" id="bugs" aria-labelledby="bugs-title">
+      <h2 id="bugs-title">bugs, ranked by impact</h2>
+      <p class="aside-section-intro">Open a finding for the steps, expected behavior, and screenshots.</p>
+      <div class="aside-issues">
+        {asideBugs.map((bug) => (
+          <details id={bug.id} class="aside-issue" open={bug.severity === "high"}>
+            <summary>
+              <span class="aside-severity" data-severity={bug.severity}>{bug.severity}</span>
+              <span class="aside-issue__title">{bug.title}<small>{bug.result}</small></span>
+              <span class="aside-issue__toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="aside-issue__body">
+              {bug.captures && (
+                <div class:list={["aside-captures", { "aside-captures--single": bug.captures.length === 1 }]}>
+                  {bug.captures.map((capture) => <AsideCapture {...capture} />)}
+                </div>
+              )}
+              <h3>how to reproduce</h3>
+              <ol>{bug.steps.map((step) => <li>{step}</li>)}</ol>
+              <dl>
+                <dt>expected</dt>
+                <dd>{bug.expected}</dd>
+                <dt>observed</dt>
+                <dd id={`${bug.id}-observed`}>{bug.observed}</dd>
+              </dl>
+            </div>
+          </details>
+        ))}
+      </div>
+      <p class="aside-note">On the test laptop, Microsoft PC Manager intercepted <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>A</kbd> and opened its screenshot overlay. The sidebar Search button still worked.</p>
+    </section>
+
+    <section class="aside-section" id="interface" aria-labelledby="interface-title">
+      <h2 id="interface-title">what i’d change</h2>
+      <p class="aside-section-intro">Start with how a tab begins. Then make the controls easier to read and use.</p>
+      <AsideCapture
+        file="new-tab"
+        alt="Aside’s Windows New Tab page with separate Chats and Tabs, two profile icons, an address bar, and a center field with Search and Ask"
+        caption="aside on windows, with suggested tasks collapsed"
+        pins={[
+          { number: 1, x: 13, y: 37, target: "one-tab", label: "separate Chats and Tabs sections" },
+          { number: 2, x: 48, y: 7, target: "two-fields", label: "address field in the top toolbar" },
+          { number: 2, x: 79, y: 64, target: "two-fields", label: "Search and Ask in the center field" },
+          { number: 3, x: 94, y: 15, target: "one-profile", label: "the second profile icon" },
+        ]}
+      />
+
+      <div class="aside-findings">
+        <article id="one-tab">
+          <h3><span class="aside-number" aria-hidden="true">1</span> one way to open a tab</h3>
+          <p>Open a new tab, then choose web search or an AI thread from the same field. Let threads sit alongside pages and support the same reorder, close, and folder actions. Use a thread icon to tell them apart. An empty bookmark shelf and a separate New Chat row would no longer push active tabs down.</p>
+        </article>
+        <article id="two-fields">
+          <h3><span class="aside-number" aria-hidden="true">2</span> one input on new tab</h3>
+          <p>The top field says “Ask Google or type a URL,” while “Ask” in the center means Ask Aside. Hide the top address field on New Tab and label the center modes “Search the web” and “Ask Aside.” Keep the current site and address visible when a page loads. A keyboard command overlay could use the same two actions and surface existing tabs and threads.</p>
+        </article>
+        <article id="one-profile">
+          <h3><span class="aside-number" aria-hidden="true">3</span> one profile entry point</h3>
+          <p>New Tab shows a profile icon in the sidebar and another in the page. Give browser profiles and the Aside account one consistent entry point, with a clear label for each.</p>
+        </article>
+        <article id="panel-controls">
+          <h3>keep the open panel readable</h3>
+          <p>The closed button says “Ask Aside.” Once open, the header reads “Ne…” and the hide control becomes an icon, even at normal window width. Keep a readable title and a clear hide control. In the separate macOS Incognito check, “Skip confirmation” gave no examples of the actions it covers. Put that explanation beside the choice.</p>
+          <AsideCapture
+            file="open-panel"
+            alt="The open Ask Aside panel header with a truncated title and icon-only controls"
+            caption="ask aside open at normal window width"
+            pins={[{ number: 1, x: 39, y: 43, target: "panel-controls", label: "the truncated panel title" }]}
+          />
+        </article>
+        <article id="craft">
+          <h3>make the important controls easier to see</h3>
+          <p>On Windows, the bright suggested-task artwork pulls attention away from the muted input, and several tabs have the same title. Keep the task examples for discovery, keep their existing collapsed state, and show domains in Tab Search so similar pages are easier to tell apart.</p>
+          <p>In the macOS Critly pass, the Settings search placeholder measured 2.25:1 contrast and secondary headings measured 4.22:1. The default-browser banner drew more attention than the settings. Raise text and focus contrast and move that banner into a settings row.</p>
+          <p>The composer also animated its padding as attachments changed. Simplify the nested attachment borders and keep the composer steady when context changes.</p>
+          <AsideCapture
+            file="suggested-tasks"
+            alt="Three bright suggestion cards for memory, routines, and customizing Aside"
+            caption="the expanded suggested-task cards"
+          />
+        </article>
+        <article id="sidebar-controls">
+          <h3>an idea to try: controls beside the tabs</h3>
+          <p>Putting address and navigation controls beside the tabs could free a row above the page and keep browsing controls in one place. A narrow or hidden sidebar makes the address harder to scan. I’d try the layout with a visible current domain and a direct shortcut to edit the address.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="aside-section" id="references" aria-labelledby="references-title">
+      <h2 id="references-title">what i’d borrow from dia and zen</h2>
+      <p class="aside-section-intro">One clear input on a blank tab. One list for open work. A predictable place to look for the current site.</p>
+      <div class="aside-reference">
+        <div>
+          <h3>dia</h3>
+          <p>The New Tab capture gives the input most of the attention. The sidebar puts pages and conversations next to each other and uses different icons to tell them apart.</p>
+        </div>
+        <div class="aside-captures aside-reference__dia">
+          <AsideCapture file="dia-tabs" alt="Dia sidebar showing web pages and a conversation in one list" caption="pages and threads share a list" />
+          <AsideCapture file="dia-prompt" alt="Dia New Tab with one large centered prompt" caption="one input on new tab" />
+        </div>
+      </div>
+      <div class="aside-reference">
+        <div>
+          <h3>zen</h3>
+          <p>In this right-sidebar setup, the address sits just under the navigation controls. You can see where you are without a separate address row above the page.</p>
+        </div>
+        <AsideCapture file="zen-toolbar" alt="Zen’s right sidebar with navigation buttons above the address field" caption="navigation and the address share one sidebar" />
+      </div>
+    </section>
+
+    <section class="aside-section" id="method" aria-labelledby="method-title">
+      <h2 id="method-title">how i tested</h2>
+      <p>I ran Aside in a separate dark-mode window on Windows 11 Home 25H2 (build 26200.9711). I repeated the keyboard and attachment checks on public example pages, compared Ask Aside open and closed, and inspected the Windows accessibility tree. I separately checked related behaviors on macOS. Screenshots are cropped to the relevant controls.</p>
+      <p>The Windows pass covered one laptop and build. Narrator speech, light mode, live permission prompts, dedicated page split, and signed-in agent execution remain untested.</p>
+    </section>
+
+    <footer class="site-foot aside-footer">
+      <div>
+        <p>I’m Kausthubh. I’ve been building a browser prototype and <a class="link" href="/projects/critly/">Critly</a>, a tool for checking UI details.</p>
+        <p><a class="link" href={emailHref}>email me</a> · <a class="link" href="https://x.com/KausthubhOS">@KausthubhOS</a></p>
+      </div>
+      <ThemeToggle />
+    </footer>
+  </main>
+</BaseLayout>

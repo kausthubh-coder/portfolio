@@ -1,0 +1,46 @@
+---
+import type { ImageMetadata } from "astro";
+
+interface Props {
+  file: string;
+  alt: string;
+  caption: string;
+  eager?: boolean;
+  pins?: { number: number; x: number; y: number; target: string; label: string }[];
+}
+
+const { file, alt, caption, eager = false, pins = [] } = Astro.props;
+const captures = import.meta.glob<ImageMetadata>("../assets/aside/*.webp", {
+  eager: true,
+  import: "default",
+});
+const capture = captures[`../assets/aside/${file}.webp`];
+if (!capture) throw new Error(`Missing Aside capture: ${file}`);
+---
+
+<figure class="aside-capture">
+  <div class="aside-capture__frame">
+    <img
+      src={capture.src}
+      width={capture.width}
+      height={capture.height}
+      alt={alt}
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+    />
+    {pins.map(({ number, x, y, target, label }) => (
+      <a
+        class="aside-pin"
+        href={`#${target}`}
+        style={`--pin-x: ${x}%; --pin-y: ${y}%`}
+        aria-label={`Annotation ${number}: ${label}`}
+      ><span>{number}</span></a>
+    ))}
+  </div>
+  <figcaption>
+    <a href={capture.src} target="_blank" rel="noopener" aria-label={`Open image: ${caption} (new tab)`}>
+      <span>{caption}</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+  </figcaption>
+</figure>
