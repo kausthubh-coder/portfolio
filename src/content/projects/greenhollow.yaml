@@ -1,0 +1,94 @@
+name: Greenhollow
+order: 7
+year: 2026
+status: beta
+logo: ./greenhollow/logo.png
+angle: -6
+description: an open-world farming rpg that runs in the browser
+platforms: web, on desktop and phone
+summary: >-
+  greenhollow is a 2.5D open-world rpg you play in a browser tab. the valley is painted 3D, the people are pixel
+  art, and you get a plot of land to dig, fence, water and farm. the beta is the first half of act 1, the mark,
+  up to the lamp gallery. it plays with a keyboard or on a phone, and the save stays in your browser unless you
+  sign in.
+links:
+  - label: play the beta
+    href: https://game-base.kausthubh2007.workers.dev/
+  - label: how it was built
+    href: https://game-base.kausthubh2007.workers.dev/built/
+numbers:
+  - value: "30"
+    label: days from the first thread to the beta
+  - value: "38"
+    label: threads I started
+  - value: "487"
+    label: helper agents they sent off
+previews:
+  - src: ./greenhollow/01-title.webp
+    alt: Greenhollow title screen for act 1, the mark, with a begin button beside a vine-covered shop door by a harbour
+    title: the start
+    caption: the beta is act 1 up to the lamp gallery. the later chapters aren't done yet.
+  - src: ./greenhollow/02-town.webp
+    alt: The hero on a cobbled path by the river at sunset, with townsfolk, lamp posts and timber houses behind
+    title: the town
+    caption: pixel-art people in a painted 3D town.
+  - src: ./greenhollow/03-farm.webp
+    alt: Gus in a straw hat standing in a tilled field with hay bales, timber houses behind him
+    title: the fields
+    caption: dig a ditch from the pond and the water runs along it to your field.
+  - src: ./greenhollow/04-night.webp
+    alt: The town square at night with lanterns lit and townsfolk around the hero
+    title: night
+    caption: the day runs on a clock, and the lanterns come on after dark.
+  - src: ./greenhollow/05-map.webp
+    alt: Paper map of Greenhollow with your plot, the camp, the grant stone and the paths between them
+    title: the map
+    caption: a paper map of the valley you can zoom and drop waypoints on.
+  - src: ./greenhollow/06-built.webp
+    alt: The built page, titled built thread by thread, with 525 threads, 14.9B tokens and 7,029 dollars at API prices
+    title: how it was built
+    caption: every thread that made the game is public, with which model did what.
+features:
+  - title: a painted world with pixel people
+    body: the land, houses and trees are 3D models with their shading painted in. the people are 2D pixel art. play from the tilted 2.5D camera, a free camera or first person.
+  - title: a farm that works like one
+    body: dig, fence and plant your own plot. water only reaches a dry field if you dig it a ditch from the pond.
+  - title: a story to follow
+    body: act 1 starts on grant day, when the town gives you your plot. the first half goes through the shut door, the mark and the custodian, up to the lamp gallery.
+  - title: plays anywhere
+    body: keyboard and mouse, or touch on a phone. as a guest the save stays in that browser. sign in and it follows you to any device.
+story:
+  - agents built most of it. I started 38 threads, they sent off 487 helpers to design, draw, test and check, and the built page puts all of it on a timeline.
+  - it's aimed at a cheap chromebook, not my mac. models are baked before they ship, and there are four graphics levels, each with a budget for draw calls and triangles.
+  - classmates play a separate playtest copy, so new story code can't break the main game. next is the rest of act 1, the seed vault, the rootworks and the stag.
+stack:
+  - name: Three.js
+    icon: siThreedotjs
+    why: draws the painted world in WebGL.
+  - name: TypeScript
+    icon: siTypescript
+    why: the game's rules are plain TypeScript with no Three.js in them, so tests can play them without a page.
+  - name: Vite
+    icon: siVite
+    why: builds the game, plus a small demo of each feature on its own.
+  - name: Cloudflare Workers
+    icon: siCloudflareworkers
+    why: one Worker serves the built game and its asset packs. there's no game server.
+  - name: Convex
+    icon: siConvex
+    why: keeps a copy of a signed-in player's save, so it follows them to another device.
+  - name: Clerk
+    icon: siClerk
+    why: sign-in, loaded after the first frame so it never slows the start.
+  - name: ElevenLabs
+    icon: siElevenlabs
+    why: the voices for the spoken lines.
+architecture:
+  - title: rules apart from drawing
+    body: every rule lives in a .sim.ts file that never touches Three.js or the page. the same seed plays the same game, so a test can step it without drawing anything.
+  - title: a door for agents
+    body: window.__game reads the game's state as plain data, and can teleport, press keys, skip to a quest and set the time. agents use it to play, find a bug and prove the fix. the shots on this page were taken through it.
+  - title: baked before it ships
+    body: models start as code. a bake step cleans them, paints shade into their colours and packs each region into one download, so a slow laptop does none of that work.
+  - title: two games in one deploy
+    body: / is main and /playtest/ is the story branch. each is its own build and they share no script, so a broken playtest can't reach the main game.
