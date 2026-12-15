@@ -732,6 +732,19 @@ html[data-intro-state="done"] .home-more {
   white-space: normal;
 }
 
+.cookup-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-4);
+  margin-top: var(--s-2);
+  font-size: var(--t-sm);
+}
+
+.cookup-row:is(:hover, :focus-within) .work-row__logo {
+  filter: none;
+  opacity: 1;
+}
+
 .work-row__logo {
   width: 40px;
   height: 40px;
@@ -1680,7 +1693,7 @@ html[data-intro-state="done"] .home-more {
   transform: scale(0.97);
 }
 
-/* Full-size screenshot viewer. */
+/* Full-size media viewer. */
 .lightbox {
   max-width: min(96vw, 1400px);
   max-height: 92svh;
@@ -1739,6 +1752,31 @@ html[data-intro-state="done"] .home-more {
   height: auto;
   max-height: 92svh;
   cursor: zoom-out;
+}
+
+.cookup-video {
+  width: calc((92svh - var(--s-12)) * 16 / 9);
+  color: var(--ink);
+}
+
+.cookup-video form {
+  display: flex;
+  justify-content: end;
+}
+
+.cookup-video button {
+  padding: var(--s-3) var(--s-4);
+  border: 0;
+  background: none;
+  font-size: var(--t-sm);
+  cursor: pointer;
+  outline-offset: calc(-1 * var(--s-1));
+}
+
+.cookup-video video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
 }
 
 /* ---- tools page --------------------------------------------------------- */

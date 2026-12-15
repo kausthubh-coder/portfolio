@@ -1,7 +1,6 @@
 ---
-import { Image } from "astro:assets";
 import { siClaude, siConvex, siGithub, siGmail, siInstagram, siNextdotjs, siVercel, siX, siYoutube } from "simple-icons";
-import lokaIcon from "../assets/loka.png";
+import jaalIcon from "../assets/jaal.svg?url";
 import IntroSequence from "../components/IntroSequence.astro";
 import ThemeToggle from "../components/ThemeToggle.astro";
 import { emailHref, site } from "../data/site";
@@ -91,12 +90,15 @@ const skills = ["/optimize", "/init-project", "critly"];
       </div>
       <ul class="work-list" role="list">
         <li class="cookup-row">
-          <Image class="work-row__logo" src={lokaIcon} alt="" width={80} height={80} format="webp" />
+          <img class="work-row__logo" src={jaalIcon} alt="" width="40" height="40" />
           <div class="work-row__text">
-            <h3 class="work-row__name">Loka</h3>
-            <p class="work-row__line">
-              a smooth, efficient cross-platform browser built with GPUI. it supports Gecko, Blink, WebKit, and WebView2.
-            </p>
+            <h3 class="work-row__name">Jaal</h3>
+            <p class="work-row__line">a browser for mac and windows with an agent built in.</p>
+            <div class="cookup-links">
+              <a class="link" href="https://jaal-site.vercel.app/" target="_blank" rel="noreferrer">website ↗</a>
+              <a class="link" href="https://github.com/jaal-browser/jaal" target="_blank" rel="noreferrer">github ↗</a>
+              <a class="link" href="/videos/jaal.mp4" data-jaal-video aria-haspopup="dialog">watch video</a>
+            </div>
           </div>
         </li>
         <li class="cookup-row">
@@ -193,9 +195,33 @@ const skills = ["/optimize", "/init-project", "critly"];
   </div>
 
   <IntroSequence />
+
+  <dialog class="lightbox cookup-video" aria-label="Jaal demo">
+    <form method="dialog">
+      <button type="submit">close</button>
+    </form>
+    <video controls playsinline preload="none" aria-label="Jaal finds a cat-friendly hotel in Kyoto and recovers a closed train ticket tab"></video>
+  </dialog>
 </BaseLayout>
 
 <script is:inline>
+  (() => {
+    const link = document.querySelector("[data-jaal-video]");
+    const dialog = document.querySelector(".cookup-video");
+    const video = dialog.querySelector("video");
+    link.addEventListener("click", (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !dialog.showModal) return;
+      event.preventDefault();
+      dialog.showModal();
+      if (!video.src) video.src = link.href;
+      video.play().catch(() => {});
+    });
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener("close", () => video.pause());
+  })();
+
   (() => {
     const list = document.querySelector("[data-work-list]");
     if (!list) return;
