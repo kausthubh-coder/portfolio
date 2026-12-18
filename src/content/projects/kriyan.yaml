@@ -4,86 +4,90 @@ year: 2026
 status: live
 logo: ./kriyan/logo.png
 angle: 5
-description: open-source planner that lets the AI you already use plan with you
-platforms: web, android, CLI and MCP
+description: A time-boxing planner your AI assistant can plan with
+platforms: Web, Android, CLI and MCP
 license: MIT
 summary: >-
-  kriyan is a calm planner for time boxing. everything you have to do goes in one place, you give it a time on your
-  day, and the plan stays quiet enough to follow. the AI you already use, Claude, ChatGPT or Cursor, can plan with you
-  through its MCP server, and nothing it suggests lands until you accept it. it's free and open source.
+  Kriyan helps you get the most out of your day by giving every task a time. Everything you have to do goes in one
+  list, and you drag it onto your day. Connect Claude, ChatGPT or Cursor through its MCP server, and your AI can plan
+  the week with you. Its blocks show up outlined until you accept them. It's free and open source.
 links:
-  - label: open the app
+  - label: Open the app
     href: https://app.kriyan.app/
-  - label: android apk
+  - label: Android APK
     href: https://github.com/kausthubh-coder/kriyan/releases/latest/download/kriyan.apk
-  - label: docs
+  - label: Docs
     href: https://kriyan.app/docs
-  - label: github
+  - label: GitHub
     href: https://github.com/kausthubh-coder/kriyan
-numbers:
-  - value: "4"
-    label: ways in. web, android, CLI and MCP
-  - value: "1"
-    label: parser behind all of them
 previews:
+  - src: ./kriyan/07-phone-today.webp
+    alt: Kriyan on a phone, Thursday with a to fit in list, the morning routine marked now with two parts ticked, and the day's blocks below
+    title: Today on your phone
+    caption: What still needs a time sits up top, then the day as blocks.
+    mobile: true
+  - src: ./kriyan/08-phone-add.webp
+    alt: Kriyan add sheet on a phone with physics essay due fri 5pm remind 1h before school physics typed, and chips for the reminder, due date and space
+    title: Add it like you'd say it
+    caption: The words you type turn into chips as you go.
+    mobile: true
+  - src: ./kriyan/09-phone-plan.webp
+    alt: Kriyan day on a phone with three dashed blocks marked suggested by Claude between the user's own tasks
+    title: Your AI's plan
+    caption: Claude's blocks stay dashed until you accept them.
+    mobile: true
   - src: ./kriyan/01-today.webp
     alt: Kriyan today view with the next task, habits and anytime tasks on the left and the day's schedule on the right
-    title: today
-    caption: what's next, what's left, and the day beside it.
+    title: Today on a laptop
+    caption: What's next, what's left, and the day beside it.
   - src: ./kriyan/02-repeat.webp
     alt: Kriyan repeat editor set to every Tuesday and Thursday, with presets, weekday toggles and the next five dates
-    title: repeats
-    caption: type the repeat or click it, and check the next five dates before you save.
+    title: Repeats
+    caption: Type the repeat or click it, and check the next five dates before you save.
   - src: ./kriyan/03-week.webp
     alt: Kriyan upcoming week with Thursday marked 9.3 hours, 2.3 hours over
-    title: the week
-    caption: the week tells you thursday doesn't fit before thursday does.
+    title: The week
+    caption: The week tells you Thursday doesn't fit before Thursday does.
   - src: ./kriyan/04-progress.webp
     alt: Kriyan progress with hours by space, a year-long heatmap and goals with pace markers
-    title: progress
-    caption: goals show where a steady pace would put you today, not just a percent.
+    title: Progress
+    caption: Goals show where a steady pace would put you today, not just a percent.
   - src: ./kriyan/05-proposal.webp
     alt: Kriyan week with three outlined blocks proposed by Claude and an accept all banner
-    title: your AI's plan
-    caption: Claude proposed three blocks. they wait outlined until you accept or discard them.
-  - src: ./kriyan/06-phone.webp
-    alt: Kriyan today view at phone size with the next task and a bottom tab bar
-    title: on your phone
-    caption: the same app at phone size. android gets reminders too.
-    mobile: true
+    title: A proposal for the week
+    caption: Claude proposed three blocks. They wait, outlined, until you accept or discard them.
 features:
-  - title: your day on one timeline
-    body: today shows what's next, your habits, anytime tasks and the free time left. drag tasks onto the timeline, and the week flags a day that has more work than hours.
-  - title: type it like you'd say it
-    body: 'quick-add turns "calculus lecture every tue and thu 9am for 1h30 #school/calculus" into a time, a length, a repeat and a space.'
-  - title: repeats and reminders
-    body: chosen weekdays, the 2nd tuesday of the month, yearly, or 3 days after it's done, until a date or a number of times. reminders reach your phone even if your AI added the task.
-  - title: plan with the AI you already use
-    body: add kriyan.app/mcp as a connector in Claude or ChatGPT and it can do anything the app can. it proposes a plan, the blocks show up outlined, and you accept or discard them.
+  - title: Your day on one timeline
+    body: Today shows what's next, your habits, anytime tasks and the free time left. Drag tasks onto the timeline, and the week flags any day that has more work than hours.
+  - title: Type it like you'd say it
+    body: 'Quick-add turns "calculus lecture every tue and thu 9am for 1h30 #school/calculus" into a time, a length, a repeat and a space.'
+  - title: Repeats and reminders
+    body: Repeat on chosen weekdays, the 2nd Tuesday of the month, yearly, or 3 days after it's done, until a date or for a set number of times. Reminders reach your phone even if your AI added the task.
+  - title: Plan with the AI you already use
+    body: Add kriyan.app/mcp as a connector in Claude or ChatGPT, and it can do anything the app can. It proposes a plan, the blocks show up outlined, and you accept or discard them.
 story:
   - I wanted a planner that's mostly a timeline, where length is optional, and where the AI I already talk to can plan with me instead of being one more app to open.
-  - the first version worked but got busy. so I rebuilt it in october to be calmer, with one Expo app for android and the web, spaces inside spaces, and plans from your AI that wait for a yes.
-  - it's one backend with four ways in, and it's open source, so your data stays yours.
+  - The first version worked but got busy. So I rebuilt it in October with one Expo app for Android and the web, spaces inside spaces, and plans from your AI that wait for a yes.
 stack:
   - name: Expo
     icon: siExpo
-    why: one app for android and the web, so they never drift apart.
+    why: One app for Android and the web, so they never drift apart.
   - name: Convex
     icon: siConvex
-    why: one live backend shared by every surface.
+    why: One live backend behind the app, the CLI and the MCP server.
   - name: Next.js
     icon: siNextdotjs
-    why: the site, the docs and the MCP server at /mcp.
+    why: The site, the docs and the MCP server at /mcp.
   - name: Clerk
     icon: siClerk
-    why: one sign-in across the app, the CLI and your AI's connector.
+    why: One sign-in across the app, the CLI and your AI's connector.
   - name: MCP
     icon: siModelcontextprotocol
-    why: how your AI gets to your tasks, with OAuth for Claude and ChatGPT.
+    why: How your AI gets to your tasks, with OAuth for Claude and ChatGPT.
 architecture:
-  - title: one parser everywhere
-    body: a shared core package holds the quick-add parser, dates, repeats and reminders with no React, so every surface reads "tue 9am for 1h" or "every weekday" the same way.
-  - title: one backend, four ways in
-    body: the app, the CLI and the MCP server all call the same Convex functions, so a task Claude adds shows up on your phone right away.
-  - title: plans wait for a yes
-    body: propose_plan saves your AI's blocks as a proposal. they show up outlined on the week, and nothing becomes a real task until you accept, unless you tell kriyan to let agents edit directly.
+  - title: One parser everywhere
+    body: A shared core package holds the quick-add parser, dates, repeats and reminders with no React, so the app, the CLI and the MCP server all read "tue 9am for 1h" or "every weekday" the same way.
+  - title: One backend, every way in
+    body: The app, the CLI and the MCP server all call the same Convex functions, so a task Claude adds shows up on your phone right away.
+  - title: Plans wait for a yes
+    body: The propose_plan tool saves your AI's blocks as a proposal. They show up outlined on the week, and nothing becomes a real task until you accept, unless you tell Kriyan to let agents edit directly.

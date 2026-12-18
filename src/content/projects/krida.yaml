@@ -4,74 +4,89 @@ year: 2026
 status: building
 logo: ./krida/logo.png
 angle: 6
-description: watch movies, shows and anime with friends, in sync
-platforms: web, on desktop and phone
+description: A private app for watching movies and shows with friends, in sync
+platforms: Web, Android, Windows, Mac and Samsung TV
 summary: >-
-  krida is a private streaming app for me and a friend, built around watching together. a party keeps everyone's
-  play, pause and seek in sync, waits for whoever is buffering, and has a shared queue and chat. it runs in the
-  browser, on a laptop or a phone.
+  Krida is a streaming app I made for me and a few friends. A watch party keeps everyone's play, pause and seek in
+  sync and waits for whoever is buffering. The whole app moves around one floating glass dock, drawn by Bubli, a
+  bubble UI kit I wrote for it.
 links:
-  - label: open krida
+  - label: Open Krida
     href: https://krida-tv.vercel.app/
 previews:
+  - src: ./krida/07-home-dock.webp
+    alt: Krida home on a laptop with a show's banner, continue watching, and a glass dock with a separate round search bubble centered at the bottom
+    title: One dock everywhere
+    caption: The nav is one glass bubble at the bottom of every page, with search as its own bubble beside it.
+  - src: ./krida/09-phone-search.webp
+    alt: Krida search on a phone, stretched open from its bubble into a field, with browse and three recent searches above it
+    title: Search
+    caption: Tap the bubble and it stretches into the search field.
+    mobile: true
+  - src: ./krida/08-phone-home.webp
+    alt: Krida home on a phone with a continue watching banner, a resume button, and the glass tab bar with a round search bubble at the bottom
+    title: On your phone
+    caption: The same dock, within reach of your thumb.
+    mobile: true
+  - src: ./krida/11-title-dock.webp
+    alt: Krida title page for Sintel with scores, play, trailer, plan to watch and rate, and the dock centered at the bottom
+    title: A title
+    caption: Watch together sits right next to Play.
+  - src: ./krida/06-player-sideways.webp
+    alt: Krida player on a phone held sideways, Sintel paused on the dragon, a finger on the timeline showing a preview picture at 0:30
+    title: The player, sideways
+    caption: Hold the timeline, and a picture from that moment shows above your finger.
+  - src: ./krida/10-phone-party.webp
+    alt: Krida party panel on a phone with Sintel paused, How to Train Your Dragon up next, and a short chat between two friends
+    title: The party
+    caption: Who's watching, what's up next, and the chat.
+    mobile: true
   - src: ./krida/01-watch-party.webp
     alt: Krida player showing a dragon from Sintel, with the party panel open beside it, an up next title and a short chat
-    title: watch party
-    caption: the party sits beside the player. see who's watching, what's up next, and the chat.
-  - src: ./krida/02-home.webp
-    alt: Krida home with a featured show's title art, ratings and synopsis, and a continue watching row
-    title: home
-    caption: picks come from what you watch and rate, with what you're halfway through right under them.
-  - src: ./krida/03-title.webp
-    alt: Krida title page for Interstellar with play, trailer, plan to watch, rate and watch together
-    title: a title
-    caption: watch together sits right next to play.
+    title: Watch party on a laptop
+    caption: The party sits beside the player, with who's watching, what's up next and the chat.
   - src: ./krida/04-wrapped.webp
     alt: Krida wrapped reading 27 hours in other worlds over a wall of posters
-    title: wrapped
-    caption: a wrapped of everything you watched, whenever you want it.
-  - src: ./krida/05-search.webp
-    alt: Krida search for christopher nolan with his films in a row, one marked watched
-    title: search
-    caption: movies, shows and people in one place.
+    title: Wrapped
+    caption: A Wrapped of everything you've watched, whenever you want it.
 features:
-  - title: watch parties that stay in sync
-    body: play, pause and seek land for everyone. the party waits for whoever is buffering, with a shared queue, chat and meme sound reactions. a friend without a profile can join from a one-use link.
-  - title: picks from your taste
-    body: recommendations come from what you watch, save and rate, plus your Simkl history if you connect it. every title shows IMDb, Rotten Tomatoes, Metacritic and Letterboxd scores.
-  - title: a player that gets out of the way
-    body: point at the timeline and see a picture from that moment. skip the recap and intro in one go, jump past the credits to what's up next, and switch episodes without leaving the player.
-  - title: a library that's yours
-    body: plan to watch, watching, watched and to rate, with stats and a wrapped. it syncs both ways with Simkl, and private mode keeps what you watch off your friend's home.
+  - title: Watch parties that stay in sync
+    body: Play, pause and seek land for everyone. The party waits for whoever is buffering, with a shared queue, chat and meme sound reactions. A friend without a profile can join from a one-use link.
+  - title: A dock made of bubbles
+    body: The nav is one floating glass bubble on every screen size, with search as its own round bubble beside it. Press search and it stretches into the field. The glass comes from Bubli, my UI kit with its own physics.
+  - title: Picks from your taste
+    body: Recommendations come from what you watch, save and rate, plus your Simkl history if you connect it. Every title shows IMDb, Rotten Tomatoes, Metacritic and Letterboxd scores.
+  - title: A player that gets out of the way
+    body: Point at the timeline to see a picture from that moment. Skip the recap and intro in one go, jump past the credits to what's up next, and switch episodes without leaving the player.
 story:
-  - I wanted one place for a friend and me to pick something and actually watch it together, without counting down "3, 2, 1, play" over a call.
-  - Convex ended up reading about three times what its free plan allows, mostly copies of the same public data. so I moved everything that's the same for everyone onto Vercel and kept each profile's data in the browser.
-  - most of the time goes to the player, so most of the effort did too. next is the bigger version, with party sync built in, apps on every platform, and plugins.
+  - I wanted one place where a friend and I could pick something and actually watch it together, without counting down "3, 2, 1, play" over a call.
+  - Convex ended up reading about three times what its free plan allows, mostly copies of the same public data. So I moved everything that's the same for everyone onto Vercel and kept each profile's data in the browser.
+  - You spend most of your time in the player, so that's where most of the work went. Next is the bigger version, with party sync built in, apps on every platform, and plugins.
 stack:
   - name: React
     icon: siReact
-    why: React 19 with Vite keeps it quick to load and quick to work on.
+    why: React 19 with Vite, for fast loads and fast rebuilds.
   - name: Convex
     icon: siConvex
-    why: profiles, parties, chat and each profile's own data sync live without a server of my own.
+    why: Profiles, parties, chat and each profile's own data sync live without a server of my own.
   - name: Vercel
     icon: siVercel
-    why: search, ratings, home rows and picks run as functions behind its cache, so public data never touches the database.
+    why: Search, ratings, home rows and picks run as functions behind its cache, so public data never touches the database.
   - name: Cloudflare Workers
     icon: siCloudflareworkers
-    why: the timeline pictures, one every 10 seconds, pulled from the film's own file.
+    why: Makes the timeline pictures, one every 10 seconds, from the film's own file.
   - name: hls.js
-    why: adaptive streaming in the browser, with the player under my control.
+    why: Adaptive streaming in the browser, with the player under my control.
   - name: Tailwind CSS
     icon: siTailwindcss
-    why: fast to style, with the tokens in one place.
+    why: Fast to style, with the tokens in one place.
   - name: TMDB
     icon: siThemoviedatabase
-    why: search, art, trending and similar titles, with ratings from MDBList on top.
+    why: Search, art, trending and similar titles, with ratings from MDBList on top.
 architecture:
-  - title: one clock for the room
-    body: the party keeps a single playback state on the server. each player follows it, and nobody resumes until everyone has buffered.
-  - title: one title, one id
-    body: an anime has an IMDb id and a Kitsu id. krida treats them as one title, so a save, a rating or a status lands once and nothing shows up twice.
-  - title: only what changed
-    body: each profile's library, ratings and progress live in a copy in the browser. Convex sends only the rows that changed, and picks are worked out from that copy, then scored on Vercel.
+  - title: One clock for the room
+    body: The party keeps a single playback state on the server. Each player follows it, and nobody resumes until everyone has buffered.
+  - title: One title, one ID
+    body: An anime has an IMDb ID and a Kitsu ID. Krida treats them as one title, so a save, a rating or a status lands once and nothing shows up twice.
+  - title: Only what changed
+    body: Each profile's library, ratings and progress live in a copy in the browser. Convex sends only the rows that changed, and picks are worked out from that copy, then scored on Vercel.

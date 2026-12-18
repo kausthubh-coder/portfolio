@@ -16,42 +16,42 @@ type Tool = {
 const dailyTools: Tool[] = [
   {
     name: "Claude Code",
-    use: "my coding agent now; I moved over from Codex and I'm getting a lot more done",
+    use: "My coding agent. I switched from Codex and get more done with it.",
     icon: "siClaude",
     href: "https://claude.com/claude-code",
     accent: "#d97757",
   },
   {
-    name: "cmux",
-    use: "my preferred terminal",
-    image: "/tools/cmux.png",
-    href: "https://cmux.com/",
-    accent: "#3989f7",
+    name: "T3 Code",
+    use: "Where I run my agents. Every thread on my Mac mini and my laptop sits in one window.",
+    image: "/tools/t3code.png",
+    href: "https://t3.codes/",
+    accent: "#6c6c6c",
   },
   {
     name: "Zen Browser",
-    use: "my preferred browser: open source, with a great UI, sidebar tabs, spaces, and more",
+    use: "My browser. It's open source, with sidebar tabs and spaces.",
     icon: "siZenbrowser",
     href: "https://zen-browser.app/",
     accent: "#f76f53",
   },
   {
     name: "Kriyan",
-    use: "my planner; my AI plans my day with me through its MCP server",
+    use: "My planner. My AI plans the day with me through its MCP server.",
     image: "/logos/kriyan-icon.svg",
     href: "https://kriyan.app/",
     accent: "#6c6c6c",
   },
   {
     name: "Critly",
-    use: "my design skills, so my agents build UI that looks and feels right",
+    use: "My design skills, so agents build UI that looks and feels right.",
     image: "/tools/critly.png",
     href: "https://critly.vercel.app/",
     accent: "#e5533d",
   },
   {
-    name: "my skills",
-    use: "my agent skill library, linked into every agent I run",
+    name: "My skills",
+    use: "My agent skill library, linked into every agent I run.",
     icon: "siGithub",
     href: "https://github.com/kausthubh-coder/skills",
     accent: "#6c6c6c",
@@ -61,49 +61,49 @@ const dailyTools: Tool[] = [
 const appTools: Tool[] = [
   {
     name: "Convex",
-    use: "the best backend-as-a-service I have used",
+    use: "The backend for most of my apps, and the best one I've used.",
     icon: "siConvex",
     href: "https://www.convex.dev/",
     accent: "#ee342f",
   },
   {
     name: "PostHog",
-    use: "my analytics choice; it is easy to set up and has a generous free tier",
+    use: "Analytics. It's quick to set up, with a generous free tier.",
     icon: "siPosthog",
     href: "https://posthog.com/",
     accent: "#f7a501",
   },
   {
     name: "Next.js",
-    use: "my framework for web development",
+    use: "My web framework.",
     icon: "siNextdotjs",
     href: "https://nextjs.org/",
     accent: "#111111",
   },
   {
-    name: "Tauri",
-    use: "my preferred choice for native desktop apps",
-    icon: "siTauri",
-    href: "https://tauri.app/",
-    accent: "#24c8d8",
+    name: "GPUI",
+    use: "My pick for native desktop apps. It's the Rust UI framework Zed is built on.",
+    icon: "siZedindustries",
+    href: "https://www.gpui.rs/",
+    accent: "#084ccf",
   },
   {
     name: "Vercel",
-    use: "the best way to deploy web apps",
+    use: "Where I deploy web apps, this site included.",
     icon: "siVercel",
     href: "https://vercel.com/",
     accent: "#111111",
   },
   {
     name: "Clerk",
-    use: "easy, solid authentication with a good new free tier and great Convex integration",
+    use: "Sign-in that's quick to add, with a good free tier and a clean Convex integration.",
     icon: "siClerk",
     href: "https://clerk.com/",
     accent: "#6c47ff",
   },
   {
     name: "Autumn",
-    use: "the easiest billing service I have tried",
+    use: "Billing. It's the easiest I've tried.",
     image: "/tools/autumn.svg",
     href: "https://www.useautumn.com/",
     accent: "#8838ff",
@@ -111,8 +111,8 @@ const appTools: Tool[] = [
 ];
 
 const sections = [
-  { id: "daily", title: "what I use every day", tools: dailyTools },
-  { id: "apps", title: "what I build products with", tools: appTools },
+  { id: "daily", title: "What I use every day", tools: dailyTools },
+  { id: "apps", title: "What I build products with", tools: appTools },
 ];
 
 const updated = new Date(`${site.workflowUpdated}T12:00:00Z`);
@@ -121,18 +121,17 @@ const updatedLabel = updated.toLocaleDateString("en-US", { month: "long", day: "
 
 <BaseLayout
   title={`Stack + AI workflow | ${site.name}`}
-  description="The tools, services, and AI workflow Kausthubh uses to think, build, and ship products."
+  description="The tools Kausthubh N uses every day and builds products with."
 >
   <main class="page">
-    <a class="back-link" href="/"><span aria-hidden="true">&larr;</span> back home</a>
+    <a class="back-link" href="/"><span aria-hidden="true">&larr;</span> Back home</a>
 
     <header class="tools-intro">
-      <h1>tools</h1>
+      <h1>Tools</h1>
       <p>
-        The software, services, and systems I keep reaching for. This is the short version for now; I will add the
-        deeper why behind each choice as the stack changes.
+        The tools I use every day and the services I build products on, with a line on why each one stays.
       </p>
-      <p class="tools-updated">last updated <time datetime={site.workflowUpdated}>{updatedLabel}</time></p>
+      <p class="tools-updated">Last updated <time datetime={site.workflowUpdated}>{updatedLabel}</time></p>
     </header>
 
     {
@@ -172,7 +171,7 @@ const updatedLabel = updated.toLocaleDateString("en-US", { month: "long", day: "
     }
 
     <footer class="site-foot">
-      <span>still changing, still shipping. <a class="link" href={emailHref}>tell me what I'm missing</a></span>
+      <span>This list changes as the stack does. <a class="link" href={emailHref}>Tell me what I'm missing.</a></span>
       <ThemeToggle />
     </footer>
   </main>

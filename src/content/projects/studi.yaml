@@ -4,70 +4,70 @@ year: 2026
 status: beta
 logo: ./studi/logo.png
 angle: -6
-description: does your homework on your school's site while you watch
-platforms: windows and mac
+description: Works through your assignments on your school's site while you watch
+platforms: Windows and Mac
 summary: >-
-  studi is a desktop app with a little agent in it called inky. you sign into your school portal in a browser inside
-  the app, and inky finds what's due, reads the instructions and rubrics, and works on the actual assignment page in
-  front of you. you can take over whenever you want, and by default it stops before submit, so you're the one who
-  hands it in.
+  Studi is a desktop app with a little agent in it called Inky. You sign into your school portal in a browser inside
+  the app, and Inky finds what's due, reads the instructions and rubrics, and works on the actual assignment page in
+  front of you. You can take over whenever you want, and by default it stops before submitting, so you're the one
+  who hands it in.
 links:
-  - label: join the waitlist
+  - label: Join the waitlist
     href: https://getstudi.com/
-  - label: changelog
+  - label: Changelog
     href: https://getstudi.com/changelog
-  - label: github
+  - label: GitHub
     href: https://github.com/kausthubh-coder/inky
 numbers:
   - value: "11"
-    label: beta releases in september
+    label: Beta releases in September
 previews:
   - src: ./studi/01-week.webp
     alt: Studi week view with this week's assignments laid out by day and Inky at the top
-    title: your week
-    caption: inky checks your classes and lays out everything due this week.
+    title: Your week
+    caption: Inky checks your classes and lays out everything due this week.
   - src: ./studi/02-assignment.webp
     alt: An assignment open in Studi, with the school page on the left and Inky's notes on the right
-    title: an assignment
-    caption: the school page on the left, inky's work and a chat on the right. drafts get saved, not submitted.
+    title: An assignment
+    caption: The school page is on the left, with Inky's work and a chat on the right. Drafts get saved, not submitted.
   - src: ./studi/03-school-check.webp
     alt: Studi school check saying you're all caught up
-    title: school check
-    caption: a scan of every class, so nothing new slips past you.
+    title: School check
+    caption: A scan of every class, so nothing new slips past you.
 features:
-  - title: finds what's due
-    body: it checks your classes through your own signed-in school browser, downloads and reads PDF instructions and rubrics, and lays out your week with exact deadlines. work that's already submitted or locked gets left alone.
-  - title: works where you can see it
-    body: the homework happens on the school page in front of you. take over whenever you want. it stops before submit unless you set a rule that lets it.
-  - title: a tutor, coming next
-    body: short lessons from your syllabus or a topic you pick, with marked answers, for when you'd rather learn the thing.
+  - title: Finds what's due
+    body: It checks your classes through your own signed-in school browser, downloads and reads PDF instructions and rubrics, and lays out your week with exact deadlines. Work that's already submitted or locked gets left alone.
+  - title: Works where you can see it
+    body: The homework happens on the school page in front of you, and you can take over whenever you want. It stops before submitting unless you set a rule that lets it.
+  - title: A tutor, coming next
+    body: Short lessons from your syllabus or a topic you pick, with marked answers, for when you'd rather learn the thing.
 story:
   - AI homework tools usually make you paste your schoolwork into a box and hope. I wanted the page to stay in front of you, so you see what the agent sees and watch what it writes.
-  - your classes, drafts and memory live on your computer, not in someone's cloud. and unless you say otherwise, you're still the one who submits.
+  - Your classes, drafts and memory live on your computer, not in someone's cloud. And unless you say otherwise, you're still the one who submits.
 stack:
   - name: Electron
     icon: siElectron
-    why: a real school browser inside the app, so your password never leaves your machine.
+    why: A real school browser inside the app, so your password never leaves your machine.
   - name: React
     icon: siReact
-    why: the app UI, built with Vite.
+    why: The app UI, built with Vite.
   - name: SQLite
     icon: siSqlite
-    why: tasks, drafts and memory stay local.
+    why: Tasks, drafts and memory stay local.
   - name: Convex
     icon: siConvex
-    why: accounts, beta access, usage and the waitlist.
+    why: Accounts, beta access, usage and the waitlist.
   - name: Clerk
     icon: siClerk
-    why: sign-in on the site and in the desktop app.
+    why: Sign-in on the site and in the desktop app.
   - name: Pi
-    why: the agent runtime. inky runs on your own ChatGPT account, connected with a device code.
+    why: The agent runtime. Inky runs on your own ChatGPT account, connected with a device code.
   - name: Composio
-    why: optional connected apps like Gmail, Google Drive and Notion.
+    why: Optional connected apps like Gmail, Google Drive and Notion.
 architecture:
-  - title: your browser, not ours
-    body: the school page runs in a browser view inside the app, signed in as you. the agent drives that page with browser tools, and you can take it back mid-step.
-  - title: local first
-    body: tasks, drafts and the agent's memory are SQLite and markdown on your disk, and each assignment gets its own folder inside one you pick. the server only knows who you are, whether you're in the beta, your usage and which apps you've connected.
-  - title: a build on every tag
-    body: GitHub Actions runs the tests on windows and mac, then Electron Forge ships a windows installer and a universal mac app. windows updates itself, and mac downloads the new one.
+  - title: Your browser, not ours
+    body: The school page runs in a browser view inside the app, signed in as you. The agent drives that page with browser tools, and you can take it back mid-step.
+  - title: Local first
+    body: Tasks, drafts and the agent's memory are SQLite and Markdown on your disk, and each assignment gets its own folder inside one you pick. The server only knows who you are, whether you're in the beta, your usage and which apps you've connected.
+  - title: A build on every tag
+    body: GitHub Actions runs the tests on Windows and Mac, then Electron Forge ships a Windows installer and a universal Mac app. The Windows app updates itself, and the Mac app downloads the new version.

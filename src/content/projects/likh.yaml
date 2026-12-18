@@ -4,82 +4,81 @@ year: 2026
 status: live
 logo: ./likh/logo.png
 angle: -4
-description: native dictation for windows that idles at 11 MB
-platforms: windows, mac in alpha
+description: Native dictation for Windows that idles at 11 MB
+platforms: Windows, with Mac in alpha
 license: MIT
 summary: >-
-  likh is a dictation app. hold ctrl + space, talk, let go, and the words paste wherever you're typing. it
-  transcribes with the ChatGPT plan you already have through the Codex sign-in, so there's no API key and nothing
-  extra to pay, or with a free Groq key if you'd rather. it's fully native and lives in the tray, with voice commands,
-  history, hands-free mode and updates from GitHub releases.
+  Likh is a dictation app for Windows. Hold Ctrl + Space, talk and let go, and the words paste wherever you're
+  typing. It transcribes on the ChatGPT plan you already pay for, through the Codex sign-in, or on a free Groq key,
+  so there's no new subscription.
 links:
-  - label: download likh
+  - label: Download Likh
     href: https://getlikh.vercel.app/
-  - label: github
+  - label: GitHub
     href: https://github.com/kausthubh-coder/likh
 numbers:
   - value: 11 MB
-    label: memory while it waits
+    label: Memory while it waits
   - value: 0%
     label: CPU while it waits
   - value: 4.9 MB
-    label: the whole download
+    label: The whole download
 previews:
   - src: ./likh/01-dictation.webp
     alt: Likh dictation settings with the Ctrl plus Space shortcut lit on a small keyboard, a mouse button option, hold or tap mode and stop after quiet
-    title: dictation
-    caption: pick the shortcut on the keyboard or use a mouse button, then how it starts and when it stops.
+    title: Dictation
+    caption: Pick the shortcut on the keyboard or use a mouse button, then choose how it starts and when it stops.
   - src: ./likh/02-welcome.webp
     alt: Likh welcome screen reading Talk. It types.
-    title: first run
-    caption: a short setup and you're dictating.
+    title: First run
+    caption: A short setup, and you're dictating.
     mobile: true
   - src: ./likh/03-transcription.webp
     alt: Likh transcription settings with ChatGPT through Codex connected, a Groq key option and the language set to auto-detect
-    title: transcription
-    caption: your ChatGPT plan through Codex, or a free Groq key.
+    title: Transcription
+    caption: Your ChatGPT plan through Codex, or a free Groq key.
   - src: ./likh/04-commands.webp
     alt: Likh commands settings with spoken commands for lines and lists, pressing a key and taking it back
-    title: commands
-    caption: say "new bullet" or "press enter", or "scratch that" to take it back.
+    title: Commands
+    caption: Say "new bullet" or "press enter", or say "scratch that" to take it back.
   - src: ./likh/05-history.webp
     alt: Likh history with a paste last dictation shortcut and four recent dictations
-    title: history
-    caption: everything you said stays on your machine, so you can grab it again later.
+    title: History
+    caption: Everything you said stays on your machine, so you can grab it again later.
   - src: ./likh/06-dictionary.webp
     alt: Likh dictionary settings with names like Critly, Kriyan and Studi, and fix misheard names turned on
-    title: dictionary
-    caption: in the next release. add the names it gets wrong and it spells them your way.
+    title: Dictionary
+    caption: Coming in the next release. Add the names it gets wrong, and it spells them your way.
 features:
-  - title: hold, talk, let go
-    body: a system-wide shortcut or a mouse button records you, transcribes it, and pastes at your cursor in any app.
-  - title: tap for hands-free
-    body: tap once and keep talking. it stops by itself after a few seconds of quiet, and the pill counts it down.
-  - title: voice commands
-    body: say "new line", "new bullet", "press enter" or "scratch that" while you dictate.
-  - title: built to sit there all day
-    body: it draws on the CPU with no browser engine inside, so leaving it running costs you nothing.
+  - title: Hold, talk, let go
+    body: A system-wide shortcut or a mouse button records you, transcribes what you said, and pastes it at your cursor in any app.
+  - title: Tap for hands-free
+    body: Tap once and keep talking. It stops by itself after a few seconds of quiet, and the pill counts it down.
+  - title: Voice commands
+    body: Say "new line", "new bullet", "press enter" or "scratch that" while you dictate.
+  - title: Built to sit there all day
+    body: It draws its own UI on the CPU with no browser engine inside, so it sits at 11 MB and 0% CPU until you use it.
 story:
-  - I wanted dictation that's instant, reliable, and free to leave running. the ones I tried sat at hundreds of MB doing nothing.
-  - likh reuses the ChatGPT plan I already pay for, so there's no key to paste. early tests had the GPU renderer idling at over 200 MB, so the GPU went, and so did the fancy glass.
-  - the next release adds a dictionary for the names it mishears, alt + shift + z to paste the last one again, a mic picker with a test, a language you can pin, and "no voice heard" instead of sending silence.
+  - I looked at Wispr Flow and didn't want another subscription. The open-source ones run local models, so they're big and slow, and they sat at hundreds of MB doing nothing.
+  - So Likh is native Rust with no browser engine inside, and it reuses the ChatGPT plan I already pay for. Early tests had the GPU renderer idling at over 200 MB, so the GPU went, and so did the fancy glass.
+  - Next up are a dictionary for names it mishears, a key to paste the last dictation again, a mic picker, and a "no voice heard" message instead of sending silence.
 stack:
   - name: Rust
     icon: siRust
-    why: small, fast, and no runtime to carry around.
+    why: A small, fast binary with no runtime to ship.
   - name: iced
     icon: siIced
-    why: native UI drawn in software, so idle memory stays tiny.
+    why: Native UI drawn in software, so idle memory stays tiny.
   - name: Win32
-    why: its own global hotkey and the little pill on screen while you talk.
+    why: Its own global hotkey, and the little pill on screen while you talk.
   - name: OpenAI
-    why: transcription through the Codex sign-in, on the plan you already have.
+    why: Transcription through the Codex sign-in, on the plan you already have.
   - name: Groq
-    why: the free option. Whisper with your own key, kept in the OS credential store.
+    why: "The free option: Whisper with your own key, kept in the OS credential store."
 architecture:
-  - title: the pill is its own window
-    body: iced's software renderer can't make a transparent window that never takes focus, so the pill is a layered Win32 window drawn with tiny-skia.
-  - title: a shortcut that can't die
-    body: windows quietly drops low-level keyboard hooks that answer slowly, so the shortcut is a system hotkey, and letting go is only checked while it's held.
-  - title: signed updates, never on a timer
-    body: it checks GitHub releases at launch and after a dictation, once a day, and keeps a downloaded installer only if its Ed25519 signature matches the key built into likh.
+  - title: The pill is its own window
+    body: The iced software renderer can't make a transparent window that never takes focus, so the pill is a layered Win32 window drawn with tiny-skia.
+  - title: A shortcut that can't die
+    body: Windows quietly drops low-level keyboard hooks that answer slowly, so the shortcut is a system hotkey, and letting go is only checked while it's held.
+  - title: Signed updates, never on a timer
+    body: It checks GitHub releases at launch and after a dictation, once a day, and keeps a downloaded installer only if its Ed25519 signature matches the key built into Likh.

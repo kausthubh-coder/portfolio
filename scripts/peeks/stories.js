@@ -58,194 +58,135 @@
          
           kfs: [{ t: 0, o: 0, y: 150 }, { t: 5300 }, { t: 5700, o: 1, y: 110, e: "out" }, { t: 7100 }, { t: 7500, o: 0 }],
         });
-        P.caption("inky checks your classes", 200, 2300);
-        P.caption("then does the work on the real school page", 2600, 5300);
-        P.caption("and tells you when you're caught up", 5700, 7400);
+        P.caption("Inky checks your classes", 200, 2300);
+        P.caption("Then does the work on the real school page", 2600, 5300);
+        P.caption("And tells you when you're caught up", 5700, 7400);
       },
     },
 
     kriyan: {
-      size: [1120, 700],
-      bg: "#121110",
-      duration: 9400,
+      size: [540, 960],
+      scale: 4 / 3,
+      bg: "#000000",
+      duration: 9900,
       build(P) {
-        // Positions are in the 2880-wide capture's pixels.
-        const f = 1120 / 2880;
-        const at = (n) => n * f;
-        const cam = (W, cx, cy) => frame(f, W, cx, cy);
-
-        // Quick-add, typed the way you'd say it, and the block lands at 17:00.
-        const g1 = P.group([
-          { t: 0, o: 1, ...cam(1900, 1250, 560) },
-          { t: 2200, ...cam(1800, 1250, 540), e: "soft" },
-          { t: 3000, ...cam(1700, 2050, 720) },
-          { t: 3700, ...cam(1640, 2080, 730), e: "soft" },
-          { t: 4050, o: 0, ...cam(1560, 2100, 740) },
-          { t: 8800, o: 0, ...cam(2000, 1250, 580) },
-          { t: 9400, o: 1, ...cam(1900, 1250, 560), e: "out" },
+        // The phone app. Captures are 1170 wide (390 pt at 3x); the screen is drawn
+        // the stage's full height, so `at` turns capture pixels into stage pixels.
+        const w = 444;
+        const at = (n) => (n * w) / 1170;
+        const g = P.group([
+          { t: 0, x: (540 - w) / 2, y: 0, s: 1 },
+          { t: 9900, x: (540 - w) / 2, y: 0, s: 1 },
         ]);
-        const qa = (n) => shot("kriyan", `quickadd-0${n}.webp`);
+        const add = (n) => shot("kriyan", `phone-add-0${n}.webp`);
+        const plan = (n) => shot("kriyan", `phone-plan-0${n}.webp`);
         P.states(
           [
-            { src: qa(1), t: 0 },
-            { src: qa(2), t: 700 },
-            { src: qa(3), t: 1250 },
-            { src: qa(4), t: 1800 },
-            { src: qa(5), t: 2650 },
-            { src: qa(6), t: 3500 },
-            { src: qa(1), t: 8200 },
+            // Type a task the way you'd say it, and it lands in the free hour.
+            { src: add(1), t: 0 },
+            { src: add(2), t: 700 },
+            { src: add(3), t: 1250 },
+            { src: add(4), t: 1750 },
+            { src: add(5), t: 2250 },
+            { src: add(6), t: 2750 },
+            { src: add(7), t: 3550 },
+            // Claude suggests three blocks, and you accept them.
+            { src: plan(1), t: 4400 },
+            { src: plan(2), t: 5000 },
+            { src: plan(3), t: 6250 },
+            { src: plan(4), t: 6950 },
+            { src: plan(5), t: 7700 },
+            { src: add(1), t: 9300 },
           ],
-          { w: 1120, parent: g1, fade: 140 },
+          { w, parent: g, fade: 180 },
         );
+        P.tap(at(585), at(2342), 500, { parent: g, size: 84 });
+        P.tap(at(585), at(2376), 3350, { parent: g, size: 84 });
+        P.tap(at(336), at(2293), 6750, { parent: g, size: 84 });
 
-        // Open a task and give it a repeat: Wednesday, then Friday too.
-        const g2 = P.group([
-          { t: 0, o: 0, ...cam(2050, 2150, 820) },
-          { t: 3850 },
-          { t: 4250, o: 1, ...cam(1900, 2150, 850), e: "out" },
-          { t: 5400 },
-          { t: 5750, ...cam(1900, 2150, 1090) },
-          { t: 6300, ...cam(1860, 2150, 1100), e: "soft" },
-          { t: 6650, o: 0, ...cam(1800, 2150, 1110) },
-        ]);
-        const rp = (n) => shot("kriyan", `repeat-0${n}.webp`);
-        P.states(
-          [
-            { src: rp(1), t: 0 },
-            { src: rp(2), t: 4750 },
-            { src: rp(3), t: 5350 },
-            { src: rp(4), t: 5950 },
-          ],
-          { w: 1120, parent: g2, fade: 140 },
-        );
-        P.cursor(
-          [
-            { t: 0, x: at(2700), y: at(1300), o: 0 },
-            { t: 4200, o: 0 },
-            { t: 4350, o: 1 },
-            { t: 4650, x: at(2420), y: at(412) },
-            { t: 5250, x: at(1983), y: at(864) },
-            { t: 5850, x: at(2140), y: at(1431) },
-            { t: 6150 },
-            { t: 6350, o: 0 },
-          ],
-          [4700, 5300, 5900],
-          { parent: g2, size: 0.75 },
-        );
-
-        // Your AI proposes a plan; nothing lands until you accept it.
-        const g3 = P.group([
-          { t: 0, o: 0, ...cam(2000, 1950, 1300) },
-          { t: 6450 },
-          { t: 6900, o: 1, ...cam(1850, 1950, 1340), e: "out" },
-          { t: 8700, ...cam(1720, 1980, 1385), e: "soft" },
-          { t: 9100, o: 0, ...cam(1660, 1990, 1400) },
-        ]);
-        P.states(
-          [
-            { src: shot("kriyan", "03-week.webp"), t: 0 },
-            { src: shot("kriyan", "05-proposal.webp"), t: 7500 },
-          ],
-          { w: 1120, parent: g3, fade: 420 },
-        );
-
-        P.caption("type it the way you'd say it", 300, 3800);
-        P.caption("repeats you can click or type", 4200, 6450);
-        P.caption("your AI proposes a plan, you accept it", 6900, 9100);
+        const top = "top:20px;bottom:auto;font-size:28px";
+        P.caption("Type it the way you'd say it", 200, 3350, top);
+        P.caption("And it lands in a free hour", 3500, 4350, top);
+        P.caption("Your AI suggests a plan", 4900, 6300, top);
+        P.caption("You accept what fits", 6450, 9100, top);
       },
     },
 
     critly: {
       size: [1120, 700],
-      bg: "#ffffff",
-      duration: 9400,
+      bg: "#e7e7e3",
+      duration: 13000,
       build(P) {
-        const f = 1120 / 2048;
-        const at = (n) => n * f;
+        // A landing page an agent built on its own, then fixed one Critly concept at a
+        // time. The states come from scripts/peeks/critly-fix/ (page.html, captured by
+        // capture.mjs), and the counts are what `critly check` reported on each one
+        // with that folder's policy.json.
+        const w = 940;
+        const x = (1120 - w) / 2;
+        const page = P.group([{ t: 0, x, y: 68 }]);
+        const fix = (n) => shot("critly", `fix-0${n}.webp`);
+        const steps = [
+          { t: 0, n: 36 },
+          { t: 1900, n: 31, text: "One accent colour, no gradients" },
+          { t: 3400, n: 12, text: "One typeface, five sizes" },
+          { t: 4900, n: 12, text: "One icon set, no emoji" },
+          { t: 6400, n: 11, text: "One radius, no cards in cards" },
+          { t: 7900, n: 2, text: "Spacing on a scale" },
+          { t: 9400, n: 0, text: "One main button, plain words" },
+        ];
+        const wipe = 520;
+        const shade = "box-shadow:0 0 0 1px rgba(0,0,0,.08),0 30px 60px -20px rgba(0,0,0,.35);border-radius:12px";
+        const nodes = steps.map((_, i) => {
+          const node = P.el("img", { parent: page, style: `width:${w}px;${shade}` });
+          node.src = fix(i);
+          return node;
+        });
+        // The way back to the start, so the loop is seamless.
+        const back = P.el("img", { parent: page, style: `width:${w}px;${shade}` });
+        back.src = fix(0);
+        // A bright edge sweeps across as each fix lands.
+        const scan = P.el("div", {
+          parent: page,
+          style: `width:3px;height:${(w * 700) / 1120}px;background:#fff;box-shadow:0 0 18px 4px rgba(255,255,255,.8),0 0 2px #1f6f5c`,
+        });
+        P.fn((t) => {
+          let edge = null;
+          nodes.forEach((node, i) => {
+            if (i === 0) return;
+            const p = P.ease.inOut(P.clamp((t - steps[i].t) / wipe));
+            node.style.clipPath = `inset(0 ${(1 - p) * 100}% 0 0 round 12px)`;
+            node.style.opacity = t < steps[i].t ? "0" : "1";
+            if (p > 0 && p < 1) edge = p;
+          });
+          scan.style.opacity = edge === null ? "0" : "1";
+          scan.style.transform = `translateX(${(edge ?? 0) * w - 1.5}px)`;
+          back.style.opacity = String(P.ease.soft(P.clamp((t - 12350) / 600)));
+        });
 
-        // One brief, four directions: click through them on the real demo.
-        const one = (W, cx, cy) => frame(f, W, cx, cy);
-        const g1 = P.group([
-          { t: 0, o: 1, ...one(1360, 1010, 445) },
-          { t: 3300, ...one(1300, 1000, 450), e: "soft" },
-          { t: 3750, o: 0, ...one(1180, 980, 450) },
-          { t: 8800, o: 0, ...one(1440, 1010, 440) },
-          { t: 9400, o: 1, ...one(1360, 1010, 445), e: "out" },
-        ]);
-        const dir = (n) => shot("critly", `direction-0${n}.webp`);
-        P.states(
-          [
-            { src: dir(1), t: 0 },
-            { src: dir(2), t: 1100 },
-            { src: dir(3), t: 1850 },
-            { src: dir(4), t: 2600 },
-            { src: dir(1), t: 8000 },
-          ],
-          { w: 1120, parent: g1, fade: 160 },
-        );
-        P.cursor(
-          [
-            { t: 0, x: at(1500), y: at(900), o: 0 },
-            { t: 350, o: 1 },
-            { t: 1000, x: at(795), y: at(86) },
-            { t: 1700, x: at(932), y: at(86) },
-            { t: 2450, x: at(1099), y: at(86) },
-            { t: 2900 },
-            { t: 3200, o: 0 },
-          ],
-          [1050, 1800, 2550],
-          { parent: g1, size: 1 / 1.5 },
-        );
+        // The check's count, ticking down after each fix.
+        const pill = P.el("div", {
+          style:
+            "left:50%;top:16px;display:flex;align-items:center;gap:12px;padding:8px 18px 8px 14px;border-radius:999px;background:#161616;color:#fafafa;font-size:22px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;box-shadow:0 12px 30px -10px rgba(0,0,0,.5)",
+          html: `<span style="color:#9a9a96;font-weight:500">critly check</span><b data-n style="font-variant-numeric:tabular-nums"></b>`,
+        });
+        const count = pill.querySelector("[data-n]");
+        P.fn((t) => {
+          const shown = steps.filter((s) => t >= s.t + wipe * 0.6).pop() ?? steps[0];
+          const n = shown.n;
+          count.textContent = n === 0 ? "0 problems ✓" : `${n} problems`;
+          count.style.color = n === 0 ? "#7fd1b0" : n > 20 ? "#ff8a80" : "#ffd27a";
+          const inP = P.ease.out(P.clamp((t - 700) / 420));
+          const outP = P.ease.in(P.clamp((t - 12300) / 300));
+          // A small bump each time the number changes.
+          const since = Math.min(...steps.filter((s) => t >= s.t + wipe * 0.6).map((s) => t - (s.t + wipe * 0.6)));
+          const bump = since < 220 ? Math.sin((since / 220) * Math.PI) * 0.06 : 0;
+          pill.style.opacity = String(inP * (1 - outP));
+          pill.style.transform = `translateX(-50%) translateY(${(1 - inP) * -10}px) scale(${1 + bump})`;
+        });
 
-        // A weak first screen, then the strong one, for two made-up products.
-        const two = (W, cx, cy) => frame(f, W, cx, cy);
-        const g2 = P.group([
-          { t: 0, o: 0, ...two(1760, 1024, 700) },
-          { t: 3350 },
-          { t: 3800, o: 1, ...two(1600, 1024, 705), e: "out" },
-          { t: 6500, ...two(1560, 1024, 705), e: "soft" },
-          { t: 6900, o: 0, ...two(1440, 1024, 705) },
-        ]);
-        const fs = (n) => shot("critly", `first-screen-0${n}.webp`);
-        P.states(
-          [
-            { src: fs(1), t: 0 },
-            { src: fs(2), t: 4500 },
-            { src: fs(3), t: 5250 },
-            { src: fs(4), t: 6000 },
-          ],
-          { w: 1120, parent: g2, fade: 200 },
-        );
-        P.cursor(
-          [
-            { t: 0, x: at(1400), y: at(1150), o: 0 },
-            { t: 3800, o: 0 },
-            { t: 4050, o: 1 },
-            { t: 4400, x: at(966), y: at(984) },
-            { t: 5000 },
-            { t: 5300, x: at(820), y: at(984) },
-            { t: 5900, x: at(966), y: at(984) },
-            { t: 6300 },
-            { t: 6550, o: 0 },
-          ],
-          [4450, 5950],
-          { parent: g2, size: 1 / 1.3 },
-        );
-
-        // And the check: a slow push into its findings.
-        const three = (W, cx, cy) => frame(f, W, cx, cy);
-        const g3 = P.group([
-          { t: 0, o: 0, ...three(1340, 1024, 800) },
-          { t: 6600 },
-          { t: 7050, o: 1, ...three(1240, 1000, 810), e: "out" },
-          { t: 8700, ...three(1100, 960, 850), e: "soft" },
-          { t: 9300, o: 0, ...three(1020, 940, 860) },
-        ]);
-        P.image(img("critly", "04-check.webp"), { w: 1120, parent: g3 });
-
-        P.caption("one brief, four directions", 300, 3300);
-        P.caption("a weak first screen, then a strong one", 3700, 6600);
-        P.caption("and a check your agent can't skip", 7000, 9100);
+        P.caption("A page an agent built on its own", 250, 1850);
+        steps.slice(1).forEach((s) => P.caption(s.text, s.t + 80, s.t + 1460));
+        P.caption("Critly's lint passes", 10950, 12300);
       },
     },
 
@@ -359,110 +300,95 @@
           { parent: g, size: 0.7 },
         );
 
-        P.caption("hold ctrl + space, talk, let go", 300, 3500);
-        P.caption("or tap once, and it stops when you go quiet", 3700, 6300);
-        P.caption("pick any shortcut you like", 6800, 9000);
+        P.caption("Hold Ctrl + Space, talk, let go", 300, 3500);
+        P.caption("Or tap once, and it stops when you go quiet", 3700, 6300);
+        P.caption("Pick any shortcut you like", 6800, 9000);
       },
     },
 
     krida: {
       size: [1120, 700],
       bg: "#000000",
-      duration: 9400,
+      duration: 13400,
       build(P) {
-        // Positions are in the 2880-wide capture's pixels.
-        const f = 1120 / 2880;
-        const at = (n) => n * f;
+        // 1. The dock on a laptop (captures 1440 wide, CSS pixels): hover along the bubbles,
+        // then press search and it stretches out of its bubble while the panel grows above it.
+        const f = 1120 / 1440;
         const cam = (W, cx, cy) => frame(f, W, cx, cy);
-
-        // Start a party from a title, and a friend joins.
-        const g1 = P.group([
-          { t: 0, o: 1, ...cam(2880, 1440, 900) },
-          { t: 1650 },
-          { t: 2350, ...cam(1700, 2030, 560) },
-          { t: 4000, ...cam(1640, 2040, 560), e: "soft" },
-          { t: 4350, o: 0, ...cam(1560, 2050, 560) },
-          { t: 8800, o: 0, ...cam(3000, 1440, 900) },
-          { t: 9400, o: 1, ...cam(2880, 1440, 900), e: "out" },
+        const desk = (n) => shot("krida", `desk-${String(n).padStart(2, "0")}.webp`);
+        const close = cam(700, 720, 750);
+        const wide = cam(1080, 720, 553);
+        const g0 = P.group([
+          { t: 0, o: 1, ...close },
+          { t: 2150, ...close },
+          { t: 3500, ...wide, e: "inOut" },
+          { t: 5900, ...cam(1060, 720, 553), o: 1 },
+          { t: 6300, o: 0 },
+          { t: 12600, o: 0, ...close },
+          { t: 13400, o: 1, e: "out" },
         ]);
-        const party = (n) => shot("krida", `party-0${n}.webp`);
+        const open = [];
+        for (let n = 5; n <= 27; n++) open.push({ src: desk(n), t: 2150 + (n - 5) * 52 });
         P.states(
           [
-            { src: party(1), t: 0 },
-            { src: party(2), t: 800 },
-            { src: party(3), t: 1650 },
-            { src: party(4), t: 2550 },
-            { src: party(5), t: 3100 },
-            { src: party(6), t: 3600 },
-            { src: party(1), t: 8200 },
+            { src: desk(1), t: 0 },
+            { src: desk(2), t: 620 },
+            { src: desk(3), t: 1180 },
+            { src: desk(4), t: 1720 },
+            ...open,
+            { src: desk(28), t: 3500 },
+            { src: desk(29), t: 4300 },
+            { src: desk(1), t: 12000 },
           ],
-          { w: 1120, parent: g1, fade: 180 },
+          { w: 1120, parent: g0, fade: 90 },
         );
+        // The pointer rides the camera, so it's drawn half size to look normal at 2x.
+        const pt = (x, y) => ({ x: x * f, y: y * f });
         P.cursor(
           [
-            { t: 0, x: at(1700), y: at(1500), o: 0 },
+            { t: 0, ...pt(980, 620), o: 0 },
             { t: 200, o: 1 },
-            { t: 680, x: at(1104), y: at(1156) },
-            { t: 1400, x: at(1440), y: at(1215) },
-            { t: 1600 },
-            { t: 1750, o: 0 },
+            { t: 560, ...pt(656, 852) },
+            { t: 1120, ...pt(768, 852) },
+            { t: 1660, ...pt(844, 852) },
+            { t: 2300 },
+            { t: 2700, ...pt(900, 760), o: 0 },
           ],
-          [720, 1450],
-          { parent: g1 },
+          [2100],
+          { parent: g0, size: 0.5 },
         );
 
-        // Point along the timeline and see that moment.
-        const g2 = P.group([
-          { t: 0, o: 0, ...cam(2500, 1250, 1200) },
-          { t: 4150 },
-          { t: 4550, o: 1, ...cam(2300, 1180, 1258), e: "out" },
-          { t: 5600 },
-          { t: 6700, ...cam(2260, 1430, 1265), e: "soft" },
-          { t: 6900, ...cam(2240, 1440, 1270), e: "soft" },
-          { t: 7250, o: 0 },
+        // 2. The player on a phone held sideways (captures 2532 wide): scrub, then the party.
+        const O = 6600;
+        const land = (n) => shot("krida", `land-0${n}.webp`);
+        const lw = 1120;
+        const ly = (700 - (lw * 1170) / 2532) / 2;
+        const la = (n) => (n * lw) / 2532;
+        const g1 = P.group([
+          { t: 0, o: 0, x: 0, y: ly, s: 1 },
+          { t: O - 300 },
+          { t: O + 100, o: 1, e: "out" },
+          { t: O + 5800 },
+          { t: O + 6200, o: 0 },
         ]);
-        const line = (n) => shot("krida", `timeline-0${n}.webp`);
         P.states(
           [
-            { src: line(1), t: 0 },
-            { src: line(2), t: 4950 },
-            { src: line(3), t: 5350 },
-            { src: line(4), t: 5850 },
-            { src: line(5), t: 6250 },
-            { src: line(6), t: 6700 },
+            { src: land(1), t: 0 },
+            { src: land(2), t: O + 1100 },
+            { src: land(1), t: O + 2900 },
+            { src: land(3), t: O + 3700 },
           ],
-          { w: 1120, parent: g2, fade: 90 },
+          { w: lw, parent: g1, fade: 200 },
         );
-        P.cursor(
-          [
-            { t: 0, x: at(600), y: at(1400), o: 0 },
-            { t: 4550, o: 0 },
-            { t: 4700, o: 1 },
-            { t: 4950, x: at(479), y: at(1608) },
-            { t: 5350, x: at(703), y: at(1608), e: "soft" },
-            { t: 5850, x: at(1233), y: at(1608), e: "soft" },
-            { t: 6250, x: at(1652), y: at(1608), e: "soft" },
-            { t: 6700, x: at(2225), y: at(1608), e: "soft" },
-            { t: 6950 },
-            { t: 7150, o: 0 },
-          ],
-          [],
-          { parent: g2, size: 0.85 },
-        );
+        P.tap(la(1380), la(849), O + 900, { parent: g1, size: 72 });
+        P.tap(la(4950 / 2), la(103), O + 3500, { parent: g1, size: 72 });
 
-        // And it plays for everyone at once.
-        const g3 = P.group([
-          { t: 0, o: 0, ...cam(2880, 1440, 900) },
-          { t: 7050 },
-          { t: 7500, o: 1, ...cam(2700, 1300, 880), e: "out" },
-          { t: 9000, ...cam(2450, 1150, 860), e: "soft" },
-          { t: 9300, o: 0 },
-        ]);
-        P.image(shot("krida", "watch-party.webp"), { w: 1120, parent: g3 });
-
-        P.caption("start a party, and a friend joins", 300, 4200);
-        P.caption("point at the timeline to see that moment", 4550, 7100);
-        P.caption("and it plays for everyone at once", 7500, 9200);
+        const top = "top:24px;bottom:auto";
+        const low = "bottom:14px";
+        P.caption("The nav is one glass bubble", 250, 2000, top);
+        P.caption("Search stretches out of it", 2300, 5800, top);
+        P.caption("Hold the timeline to see that moment", O + 200, O + 2950, low);
+        P.caption("Watch together, with a queue and chat", O + 3700, O + 5700, low);
       },
     },
 
@@ -524,9 +450,9 @@
         P.image(shot("amy", "04-streaks.webp"), { w: 540, parent: g3 });
 
         const low = "bottom:56px;font-size:32px";
-        P.caption("type what you ate", 250, 3200, low);
-        P.caption("every number stays editable", 3700, 6100, low);
-        P.caption("and keep the streak going", 6600, 8700, low);
+        P.caption("Type what you ate", 250, 3200, low);
+        P.caption("Every number stays editable", 3700, 6100, low);
+        P.caption("And keep the streak going", 6600, 8700, low);
       },
     },
   };

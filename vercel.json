@@ -51,5 +51,17 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/aside",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/aside/",
+      "destination": "/",
+      "permanent": false
+    }
   ]
 }

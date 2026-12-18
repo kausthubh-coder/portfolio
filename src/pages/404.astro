@@ -17,14 +17,14 @@ const projects = await getProjects();
         <span class="lost__digit lost__digit--last">4</span>
       </p>
 
-      <h1 id="lost-title">just tryna find that page, and couldn't.</h1>
+      <h1 id="lost-title">Can't find that page.</h1>
       <p class="lost__copy">
-        it moved, it never existed, or somebody fat-fingered the link. the logo up there came loose looking for it.
+        It moved, it never existed, or the link has a typo. The logo up there came loose looking for it.
       </p>
 
       <div class="lost__rows">
         <div class="lost__row">
-          <p>things that do exist:</p>
+          <p>Try one of these:</p>
           <span class="lost__projects">
             {
               projects.map((project) => (
@@ -36,8 +36,8 @@ const projects = await getProjects();
           </span>
         </div>
         <div class="lost__row">
-          <p>or bail:</p>
-          <a class="lost__home link" href="/">take me home</a>
+          <p>Or start over:</p>
+          <a class="lost__home link" href="/">Back home</a>
         </div>
       </div>
     </section>

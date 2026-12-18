@@ -56,6 +56,9 @@ for (const slug of slugs.length ? slugs : all) {
     const { data } = await cdp.send("Page.captureScreenshot", {
       format: "png",
       clip: { x: 0, y: 0, width: size[0], height: size[1], scale },
+      // Chrome on macOS cuts a scaled clip at the viewport's height without this,
+      // leaving the bottom eighth of every frame black.
+      captureBeyondViewport: true,
     });
     writeFileSync(join(frames, `f-${String(i).padStart(4, "0")}.png`), Buffer.from(data, "base64"));
   }

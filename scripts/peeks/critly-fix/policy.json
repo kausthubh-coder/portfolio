@@ -1,0 +1,9 @@
+{
+  "fonts": ["Sora"],
+  "typeScale": [12, 14, 16, 20, 48],
+  "spacing": [0, 2, 4, 8, 12, 16, 20, 24, 32, 48],
+  "viewports": [{ "width": 1440, "height": 900 }],
+  "schemes": { "light": {} },
+  "rules": { "spacing-scale": "error", "nested-radius": "error" },
+  "note": "A made-up landing page for the Critly peek clip; page.html, desktop only."
+}

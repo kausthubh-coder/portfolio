@@ -26,6 +26,8 @@ const projects = defineCollection({
       summary: z.string(),
       /** The first link is the main action and renders as a button, so name the action: "try the demo". */
       links: z.array(z.object({ label: z.string(), href: z.url() })).min(1),
+      /** The line under the clip on the project page, when "A quick look, made from real screens." isn't true. */
+      clipCaption: z.string().optional(),
       /** Up to three real, checkable numbers. Leave it out rather than invent one. */
       numbers: z.array(z.object({ value: z.string(), label: z.string() })).max(3).default([]),
       previews: z

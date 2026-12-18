@@ -21,7 +21,7 @@ There is no contact page and no phone number. Email and the social links are the
 
 ## Personality
 
-Precise, kinetic, human. Confident and spare, lowercase and a little unserious, with motion doing some of the talking. It should never read like a generic AI portfolio template.
+Precise, kinetic, human. Confident and spare, a little unserious, with motion doing some of the talking. It should never read like a generic AI portfolio template.
 
 ## Anti-references
 

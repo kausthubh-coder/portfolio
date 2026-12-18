@@ -57,7 +57,7 @@ public/peeks/<slug>.mp4          the clip that plays in the home peek and leads 
 
 ## Common edits
 
-- **Add a project:** add `src/content/projects/<slug>.yaml` and a `<slug>/` folder with `logo.png` and screenshots. Copy an existing file for the shape. The home row, its page, the next/previous links, the 404 and the sitemap all pick it up. For a clip, capture a few real states of one interaction at the same size into `scripts/peeks/shots/<slug>/`, add a storyboard to `scripts/peeks/stories.js` and run `bun run peeks -- <slug>`; without one the page falls back to the first screenshot.
+- **Add a project:** add `src/content/projects/<slug>.yaml` and a `<slug>/` folder with `logo.png` and screenshots. Copy an existing file for the shape. The home row, its page, the next/previous links, the 404 and the sitemap all pick it up. For a clip, capture a few real states of one interaction at the same size into `scripts/peeks/shots/<slug>/`, add a storyboard to `scripts/peeks/stories.js` and run `bun run peeks -- <slug>`; without one the page falls back to the first screenshot. If the clip isn't made from the product's real screens (Critly's is a made-up page it fixes), set `clipCaption` in the yaml to say so. Critly's clip states come from `scripts/peeks/critly-fix/`: edit `page.html`, run `node scripts/peeks/critly-fix/capture.mjs`, then `bun run peeks -- critly`.
 - **Update the workflow page:** edit the tool lists in `src/pages/workflow.astro`, then bump `workflowUpdated` in `src/data/site.ts`.
 - **Change the domain, description or email:** `src/data/site.ts`.
 

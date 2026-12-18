@@ -3,7 +3,7 @@ import { Image } from "astro:assets";
 import ThemeToggle from "../../components/ThemeToggle.astro";
 import { site } from "../../data/site";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { getProjects, iconFor, morphName, type Project } from "../../lib/projects";
+import { getProjects, iconFor, morphName, statusLabel, type Project } from "../../lib/projects";
 
 export async function getStaticPaths() {
   const projects = await getProjects();
@@ -32,7 +32,7 @@ const [primary, ...secondary] = project.links;
 
 <BaseLayout title={pageTitle} description={project.summary}>
   <main class="project-page">
-    <a class="back-link" href="/" data-astro-prefetch="hover"><span aria-hidden="true">&larr;</span> back home</a>
+    <a class="back-link" href="/" data-astro-prefetch="hover"><span aria-hidden="true">&larr;</span> Back home</a>
 
     <header class="pd-hero">
       <div class="pd-hero__row">
@@ -49,9 +49,9 @@ const [primary, ...secondary] = project.links;
         <div>
           <h1>{project.name}</h1>
           <p class="pd-meta">
-            <span class="status" data-status={project.status}>{project.status}</span>
+            <span class="status" data-status={project.status}>{statusLabel(project.status)}</span>
             <span>{project.platforms}</span>
-            <span>since {project.year}</span>
+            <span>Since {project.year}</span>
             {project.license && <span>{project.license}</span>}
           </p>
         </div>
@@ -90,7 +90,7 @@ const [primary, ...secondary] = project.links;
               data-clip
             />
           </div>
-          <figcaption>a quick look, made from real screens</figcaption>
+          <figcaption>{project.clipCaption ?? "A quick look, made from real screens."}</figcaption>
         </figure>
       )
     }
@@ -127,7 +127,7 @@ const [primary, ...secondary] = project.links;
     }
 
     <section class="pd-section" aria-labelledby="features-title">
-      <h2 id="features-title">what it does</h2>
+      <h2 id="features-title">What it does</h2>
       <ol class="pd-features">
         {
           project.features.map((feature) => (
@@ -143,7 +143,7 @@ const [primary, ...secondary] = project.links;
     {
       strip.length > 0 && (
         <section class="pd-section" aria-labelledby="shots-title">
-          <h2 id="shots-title">{lead ? "more screens" : "inside the app"}</h2>
+          <h2 id="shots-title">{lead ? "More screens" : "Inside the app"}</h2>
           <div class="pd-shots" data-shots tabindex="0" aria-label={`${project.name} screenshots, scrolls sideways`}>
             {strip.map((preview) => (
               <figure class="pd-shot">
@@ -168,14 +168,14 @@ const [primary, ...secondary] = project.links;
     }
 
     <section class="pd-section" aria-labelledby="story-title">
-      <h2 id="story-title">why I built it</h2>
+      <h2 id="story-title">Why I built it</h2>
       <div class="pd-story">
         {project.story.map((paragraph) => <p>{paragraph}</p>)}
       </div>
     </section>
 
     <section class="pd-section" aria-labelledby="stack-title">
-      <h2 id="stack-title">built with</h2>
+      <h2 id="stack-title">Built with</h2>
       <ul class="pd-stack">
         {
           project.stack.map((item) => {
@@ -203,7 +203,7 @@ const [primary, ...secondary] = project.links;
     {
       project.architecture.length > 0 && (
         <details class="pd-section pd-how">
-          <summary>how it works</summary>
+          <summary>How it works</summary>
           <div class="pd-how__body">
             {project.architecture.map((item) => (
               <div>
@@ -217,7 +217,7 @@ const [primary, ...secondary] = project.links;
     }
 
     <nav class="pd-section pd-more" aria-labelledby="more-title">
-      <h2 id="more-title">more things I've built</h2>
+      <h2 id="more-title">More things I've built</h2>
       <ul>
         {
           moreProjects.map((other) => (
@@ -233,7 +233,7 @@ const [primary, ...secondary] = project.links;
     </nav>
 
     <footer class="site-foot">
-      <a class="back-link" href="/"><span aria-hidden="true">&larr;</span> back home</a>
+      <a class="back-link" href="/"><span aria-hidden="true">&larr;</span> Back home</a>
       <ThemeToggle />
     </footer>
   </main>

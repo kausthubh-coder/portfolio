@@ -43,3 +43,6 @@ export const iconFor = (key?: string): { path: string } | null => {
   const icon = (simpleIcons as unknown as Record<string, { path: string } | undefined>)[key];
   return icon ?? null;
 };
+
+/** The status pill's text: "live" reads as "Live". The lowercase value stays the data key. */
+export const statusLabel = (status: string) => status.charAt(0).toUpperCase() + status.slice(1);

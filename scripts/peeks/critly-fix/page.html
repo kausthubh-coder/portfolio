@@ -1,0 +1,144 @@
+<!doctype html>
+<!-- A made-up landing page, drawn the way an agent left alone tends to build one, then fixed
+     one Critly concept at a time. capture.mjs adds the classes cumulatively:
+     c colour, t type, i icons, r radius and edges, s spacing and alignment, h hierarchy. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:Sora;font-weight:300 800;src:url("../../../public/fonts/sora-latin-variable.woff2") format("woff2")}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1120px;height:700px;overflow:hidden}
+body{font-family:Arial,sans-serif;background:#0b0b1e;color:#e6e6f0;position:relative}
+.glow{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;pointer-events:none}
+.glow.a{width:420px;height:420px;background:#8b5cf6;left:-80px;top:-120px}
+.glow.b{width:380px;height:380px;background:#ec4899;right:-60px;top:160px}
+.wrap{position:relative;padding:22px 46px}
+nav{display:flex;align-items:center;justify-content:space-between;font-family:"Trebuchet MS",sans-serif;font-size:15px}
+.brand{display:flex;align-items:center;gap:9px;font-size:21px;font-weight:700}
+.mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#8b5cf6,#ec4899);box-shadow:0 0 18px #8b5cf6}
+.links{display:flex;gap:27px;color:#9ca0b8}
+.navbtns{display:flex;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:4px;font-weight:700;font-size:14px;color:#fff;background:linear-gradient(90deg,#8b5cf6,#ec4899);box-shadow:0 0 24px rgba(168,85,247,.7)}
+.btn.alt{background:linear-gradient(90deg,#06b6d4,#3b82f6);box-shadow:0 0 24px rgba(59,130,246,.7);border-radius:999px}
+.hero{display:grid;grid-template-columns:1fr;justify-items:center;text-align:center;margin-top:37px}
+.badge{display:inline-block;padding:5px 13px;border-radius:999px;font-size:12px;background:rgba(139,92,246,.25);border:1px solid #a78bfa;color:#d8b4fe;margin-bottom:13px}
+h1{font-family:Georgia,serif;font-size:52px;line-height:1.08;letter-spacing:.01em;background:linear-gradient(90deg,#c084fc,#f472b6,#fb923c);-webkit-background-clip:text;color:transparent;max-width:900px}
+h1 em{font-family:"Courier New",monospace;font-style:normal}
+.sub{font-size:17px;color:#7d8199;margin:19px auto 0;max-width:620px;line-height:1.6}
+.ctas{display:flex;gap:14px;justify-content:center;margin-top:26px}
+.ctas .btn{font-size:16px;padding:14px 26px}
+.mock{display:none}
+.w1{display:none}
+.h .w0{display:none}
+.h .w1{display:inline}
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:41px}
+.card{position:relative;padding:22px 20px;border-radius:28px;background:rgba(255,255,255,.06);border:1px solid rgba(167,139,250,.5);box-shadow:0 0 34px rgba(139,92,246,.35);text-align:left;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(#22d3ee,#a855f7,#f43f5e)}
+.inner{padding:12px;border-radius:24px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15)}
+.ico{display:grid;place-items:center;width:44px;height:44px;border-radius:20px;background:linear-gradient(135deg,#f59e0b,#ef4444);font-size:23px;margin-bottom:10px}
+.ico svg{display:none}
+.card h3{font-size:19px;font-family:"Trebuchet MS",sans-serif;margin-bottom:6px}
+.card p{font-size:13px;color:#8a8ea6;line-height:1.5}
+
+/* c: one accent, no gradients or glow, real contrast */
+.c,.c body{background:#f7f7f5;color:#1c1c1a}
+.c .glow{display:none}
+.c .mark{background:#1f6f5c;box-shadow:none}
+.c .links{color:#5f5f5a}
+.c .btn{background:#1f6f5c;box-shadow:none}
+.c .btn.alt{background:#1f6f5c}
+.c .badge{background:#e3efe9;border-color:#e3efe9;color:#1f6f5c}
+.c h1{background:none;color:#1c1c1a}
+.c .sub{color:#5f5f5a}
+.c .card{background:#fff;border-color:#e6e6e1;box-shadow:none}
+.c .card::before{content:none;display:none}
+.c .inner{background:#f7f7f5;border-color:#ecece7}
+.c .ico{background:#e3efe9;color:#1f6f5c}
+.c .card p{color:#5f5f5a}
+
+/* t: one typeface, four sizes (14, 16, 20, 48), tight big text */
+.t body,.t nav,.t h1,.t h1 em,.t .card h3{font-family:Sora,sans-serif}
+.t nav,.t .links,.t .btn,.t .ctas .btn{font-size:14px}
+.t .brand{font-size:16px}
+.t .badge{font-size:14px}
+.t h1{font-size:48px;font-weight:650;letter-spacing:-.035em;line-height:1.05}
+.t .sub{font-size:16px}
+.t .card h3{font-size:16px;font-weight:600}
+.t .card p{font-size:14px}
+
+/* i: one icon set, drawn at one stroke, instead of emoji */
+.i .ico{font-size:0}
+.i .ico svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.i .badge span{display:none}
+.i .em-r{display:none}
+
+/* r: one radius scale (12 outside, 8 inside), one edge, no cards in cards */
+.r .btn,.r .btn.alt{border-radius:10px}
+.r .mark{border-radius:8px}
+.r .badge{border-radius:8px}
+.r .card{border-radius:12px;padding:20px}
+.r .inner{padding:0;border:0;background:none;border-radius:0}
+.r .ico{border-radius:8px;width:36px;height:36px}
+
+/* s: spacing on a scale of 8, text left aligned, the product beside the pitch */
+.s .wrap{padding:24px 48px}
+.s .links{gap:32px}
+.s .hero{grid-template-columns:1fr 400px;justify-items:start;text-align:left;gap:48px;margin-top:48px;align-items:center}
+.s .badge{margin-bottom:16px}
+.s h1{max-width:none}
+.s .sub{margin:16px 0 0;max-width:460px}
+.s .ctas{justify-content:flex-start;margin-top:24px}
+.s .mock{display:block;width:100%}
+.s .feats{gap:16px;margin-top:48px}
+.s .ico{margin-bottom:16px}
+.s .card h3{margin-bottom:4px}
+.s .brand,.s .navbtns{gap:8px}
+.s .navbtns .btn{padding:8px 16px}
+.s .badge{padding:4px 12px}
+.s .ctas{gap:12px}
+
+/* h: one primary action, the rest quiet, and words that say what it does */
+.h .navbtns .btn:first-child{background:none;color:#1c1c1a;padding-left:8px;padding-right:8px}
+.h .ctas .btn.alt{background:none;color:#1c1c1a;box-shadow:inset 0 0 0 1px #d6d6d0}
+.h .ctas .btn{padding:12px 20px}
+
+.mock{background:#fff;border:1px solid #e6e6e1;border-radius:12px;padding:20px;font-size:14px;color:#1c1c1a}
+.mock .row{display:flex;gap:16px;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0f0eb;color:#5f5f5a}
+.mock .row b{color:#1c1c1a;font-weight:600;font-variant-numeric:tabular-nums}
+.mock .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.mock .paid{background:#e3efe9;color:#1f6f5c;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:600}
+.mock .tot{display:flex;justify-content:space-between;margin-top:16px;font-size:20px;font-weight:650;letter-spacing:-.02em}
+</style>
+</head>
+<body><script>const f=new URLSearchParams(location.search).get("fix");if(f!==null)document.documentElement.className=f;</script>
+<div class="glow a"></div><div class="glow b"></div>
+<div class="wrap">
+  <nav>
+    <div class="brand"><div class="mark"></div>Paperbird</div>
+    <div class="links"><span>Features</span><span>Pricing</span><span>Customers</span><span>Docs</span></div>
+    <div class="navbtns"><span class="btn alt"><span class="w0">Log In</span><span class="w1">Log in</span></span><span class="btn"><span class="w0">Get Started</span><span class="w1">Get started</span><span class="em-r"> 🚀</span></span></div>
+  </nav>
+  <div class="hero">
+    <div>
+      <div class="badge"><span>✨ </span>New: invoices that chase themselves</div>
+      <h1><span class="w0">Supercharge Your <em>Invoicing</em> Workflow<span class="em-r"> ⚡</span></span><span class="w1">Get paid without chasing a single client</span></h1>
+      <p class="sub">Paperbird sends the invoice, reminds the client and records the payment, so you get paid without writing a single follow-up.</p>
+      <div class="ctas"><span class="btn"><span class="w0">Start Free Trial</span><span class="w1">Send your first invoice</span></span><span class="btn alt"><span class="w0">Book a Demo</span><span class="w1">See pricing</span></span></div>
+    </div>
+    <div class="mock">
+      <div class="top"><b>Invoice #1042</b><span class="paid">paid</span></div>
+      <div class="row"><span>Brand refresh, 12 h</span><b>$1,440.00</b></div>
+      <div class="row"><span>Logo files</span><b>$320.00</b></div>
+      <div class="row"><span>Reminder sent</span><b>Mar 4</b></div>
+      <div class="tot"><span>Total</span><span>$1,760.00</span></div>
+    </div>
+  </div>
+  <div class="feats">
+    <div class="card"><div class="inner"><div class="ico">⚡<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div><h3><span class="w0">Lightning Fast Invoices</span><span class="w1">Invoices from past ones</span></h3><p>Draft an invoice from a past one in two clicks.</p></div></div>
+    <div class="card"><div class="inner"><div class="ico">🔔<svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg></div><h3><span class="w0">Smart Reminders</span><span class="w1">Reminders that send themselves</span></h3><p>Polite follow-ups go out on day 3, 7 and 14.</p></div></div>
+    <div class="card"><div class="inner"><div class="ico">🔒<svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3><span class="w0">Bank-Grade Security</span><span class="w1">Card payments, built in</span></h3><p>Card details never touch our servers.</p></div></div>
+  </div>
+</div>
+</body>
+</html>
