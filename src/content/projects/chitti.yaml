@@ -1,0 +1,88 @@
+name: Chitti
+order: 3
+year: 2026
+status: live
+logo: ./chitti/logo.png
+angle: 6
+description: A team of AI bots that lives on my Mac mini and works for me
+platforms: Web and Android, self-hosted on a Mac
+summary: >-
+  Chitti is my own version of Grok Bot. It's a team of bots that run on my Mac mini and do real work for me, like
+  school, email and my servers. Each bot has its own chat, memory and Chrome, and it asks me before it pays or submits
+  anything. I use it from the web app on my laptop and from my Android phone, where it's my default assistant.
+links:
+  - label: Run your own
+    href: https://github.com/kausthubh-coder/chitti
+clipCaption: Made for a post on X, from the Android assistant's real design and a made-up course.
+clipShape: square
+numbers:
+  - value: "44"
+    label: Releases since October 24
+previews:
+  - src: ./chitti/01-today.webp
+    alt: Chitti's Today page with a Duo check from the school bot, an approval to pay $12.20, two bots working and five routines coming up
+    title: Today
+    caption: What's waiting on me, what's running and what's coming up, on one page.
+  - src: ./chitti/02-live-browser.webp
+    alt: The research bot's Chrome streamed live inside Chitti, open on a Wikipedia page, with a Take over button below
+    title: Live browser
+    caption: Every bot has its own Chrome on the Mac. I can watch it live from any device and take over.
+  - src: ./chitti/06-phone-assistant.webp
+    alt: Chitti as the Android assistant over the home screen, with a wheel of bots named inbox, infra, errands, school, cto and research, with errands picked
+    title: The phone's assistant
+    caption: Call it up from any app and pick which bot to talk to.
+    mobile: true
+  - src: ./chitti/03-take-over.webp
+    alt: The school bot's chat, where Moodle wants a Duo check and the card offers Take over or I approved it
+    title: Stuck on a sign-in
+    caption: When a site wants a Duo check, the bot stops and asks. I approve it on my phone or take over the screen.
+  - src: ./chitti/04-approve.webp
+    alt: An approval card from the infra bot asking to pay $12.20 to renew kausthubh.dev with a Visa ending 4242
+    title: Approvals
+    caption: Paying, sending and submitting always wait for my tap. On Android it also wants my fingerprint.
+  - src: ./chitti/05-phone-inbox.webp
+    alt: The inbox bot on a phone asking which of three newsletters to unsubscribe from, with answers A to E
+    title: Questions
+    caption: Bots ask with answers I can tap, so replying takes a second.
+    mobile: true
+features:
+  - title: A team instead of one chat
+    body: Each bot has one job, like school, inbox or infra, with its own chat, memory, accounts and rules. A manager model plans the work and hands parts of it to workers that run at the same time.
+  - title: Its own browser, streamed live
+    body: Bots drive their own signed-in Chrome on the Mac. The screen streams to the web app and the phone, and one tap hands me the mouse and keyboard.
+  - title: The assistant on my phone
+    body: Chitti replaces the default Android assistant. I call it up from any app, talk to a bot, and it can read the screen, add a deadline to my calendar, set an alarm or send a text.
+  - title: Asks before it acts
+    body: Payments, emails and submissions show up as cards in the chat and as phone notifications. Nothing goes out until I approve that exact request.
+story:
+  - I wanted Grok Bot, but on my own machine, on the Claude and ChatGPT plans I already pay for, with my logins kept at home. So Chitti runs on the Mac mini, and the laptop and phone are just windows into it.
+  - It's named after the robot in Enthiran. The bot I lean on most is cto, which holds my hosting, DNS and analytics accounts. My coding agents ask it for those things instead of asking me.
+  - Next up is running the bots as their own macOS user, so a bot can't touch Chitti's own data.
+stack:
+  - name: Bun
+    icon: siBun
+    why: The server, the build and the tests, in one TypeScript workspace.
+  - name: SQLite
+    icon: siSqlite
+    why: An event log. Every change is an event, and each app rebuilds its state by replaying them.
+  - name: React
+    icon: siReact
+    why: The web app, built with Vite and Tailwind and installable as a PWA.
+  - name: Expo
+    icon: siExpo
+    why: The Android app, with Kotlin modules for notifications, the assistant and voice.
+  - name: Claude Agent SDK
+    icon: siClaude
+    why: Runs bots on my Claude subscription.
+  - name: Codex
+    why: Runs bots on my ChatGPT plan, and gives them browser use and realtime voice.
+  - name: Tailscale
+    icon: siTailscale
+    why: The login on my own devices, and how the phone reaches the Mac from anywhere.
+architecture:
+  - title: One event log, every device
+    body: The server follows T3 Code's design. Commands append events to SQLite, and every client replays and subscribes, so the laptop and the phone always show the same state.
+  - title: Leases on the screen
+    body: A bot holds a lease on its Chrome or a Mac app while it works. Taking over pauses only that bot, and when I give it back, the bot hears what I changed.
+  - title: Approvals check what they approved
+    body: An approval stores a digest of the exact request. Before the final click, Chrome checks the tab, the form values and the button again, and any change needs a fresh approval.

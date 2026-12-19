@@ -74,13 +74,13 @@ const [primary, ...secondary] = project.links;
 
     {
       project.clip && (
-        <figure class:list={["pd-lead", "pd-clip", { "pd-clip--tall": project.clip.shape === "tall" }]}>
+        <figure class:list={["pd-lead", "pd-clip", `pd-clip--${project.clip.shape}`]}>
           <div class="shot">
             <video
               src={project.clip.src}
               poster={project.clip.poster}
-              width={project.clip.shape === "tall" ? 540 : 1120}
-              height={project.clip.shape === "tall" ? 960 : 700}
+              width={{ tall: 540, square: 720, wide: 1120 }[project.clip.shape]}
+              height={{ tall: 960, square: 720, wide: 700 }[project.clip.shape]}
               autoplay
               muted
               loop

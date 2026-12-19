@@ -28,6 +28,8 @@ const projects = defineCollection({
       links: z.array(z.object({ label: z.string(), href: z.url() })).min(1),
       /** The line under the clip on the project page, when "A quick look, made from real screens." isn't true. */
       clipCaption: z.string().optional(),
+      /** The clip's shape. Leave it out: it follows the first preview (tall for a phone shot, else wide). */
+      clipShape: z.enum(["wide", "tall", "square"]).optional(),
       /** Up to three real, checkable numbers. Leave it out rather than invent one. */
       numbers: z.array(z.object({ value: z.string(), label: z.string() })).max(3).default([]),
       previews: z

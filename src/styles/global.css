@@ -857,6 +857,12 @@ html[data-intro-state="done"] .home-more {
   border-radius: 22px;
 }
 
+/* A square clip (made for a social post) keeps its shape. */
+.peek.is-square {
+  width: 280px;
+  aspect-ratio: 1;
+}
+
 .peek.is-on {
   opacity: 1;
   scale: 1;
@@ -1398,7 +1404,14 @@ html[data-intro-state="done"] .home-more {
   border-radius: 28px;
 }
 
-.pd-clip--tall figcaption {
+.pd-clip--square .shot {
+  width: min(560px, 100%);
+  aspect-ratio: 1;
+  margin-inline: auto;
+}
+
+.pd-clip--tall figcaption,
+.pd-clip--square figcaption {
   text-align: center;
 }
 

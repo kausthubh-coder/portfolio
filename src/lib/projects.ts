@@ -26,7 +26,7 @@ export async function getProjects() {
         ? {
             src: `/peeks/${entry.id}.mp4`,
             poster: `/peeks/${entry.id}.webp`,
-            shape: entry.data.previews[0].mobile ? ("tall" as const) : ("wide" as const),
+            shape: entry.data.clipShape ?? (entry.data.previews[0].mobile ? "tall" : "wide"),
           }
         : null;
       return { slug: entry.id, ...entry.data, previews, clip, logoSrc: logo.src, peekSrc: peek.src };

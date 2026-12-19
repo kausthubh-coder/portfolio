@@ -306,6 +306,7 @@ const skills = ["/optimize", "/init-project", "critly"];
     // rest delay to buffer before the card opens. Each row starts its clip over.
     const load = (row) => {
       peek.classList.toggle("is-tall", row.dataset.shape === "tall");
+      peek.classList.toggle("is-square", row.dataset.shape === "square");
       const clip = row.dataset.clip;
       video.hidden = !clip;
       image.hidden = Boolean(clip);
