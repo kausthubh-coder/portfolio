@@ -124,7 +124,7 @@ const lines = [
     position: absolute;
     bottom: 0;
     left: 50%;
-    width: calc(130px * var(--zoom));
+    width: calc(168px * var(--zoom));
     height: calc(76px * var(--zoom));
     transform: translateX(-50%);
     pointer-events: none;
@@ -139,7 +139,7 @@ const lines = [
   /* Over the drawn stop button: 24px, inset 6, in a 100px pill. */
   .stop {
     position: absolute;
-    right: calc(21px * var(--zoom));
+    right: calc(40px * var(--zoom));
     bottom: calc(30px * var(--zoom));
     width: calc(24px * var(--zoom));
     height: calc(24px * var(--zoom));
@@ -348,7 +348,7 @@ const lines = [
     const now = () => performance.now();
     const spoken = () => (now() - startedAt) / 1000;
     const pill = likh.pill(find("pill"), {
-      crop: [130, 76],
+      crop: [168, 76],
       voice: () => voice.loudness(spoken()),
     });
     const later = (ms, run) => timers.push(setTimeout(run, ms));
