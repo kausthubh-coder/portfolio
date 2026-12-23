@@ -165,7 +165,7 @@ const front = await both("front");
       layers.forEach(({ img }, i) => (img.style.opacity = i === base ? "1" : i === at ? mix.toFixed(3) : "0"));
       const minutes = Math.round((time % 1) * 24 * 60);
       clock.textContent = `${String(Math.floor(minutes / 60) % 24).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
-      day.toggleAttribute("data-night", time > 0.755 && time < 1.13);
+      day.toggleAttribute("data-night", time > 0.755 && time < 1.18);
     }
   }
   const ask = () => (frame ||= requestAnimationFrame(update));
