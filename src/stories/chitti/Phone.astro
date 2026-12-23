@@ -1,0 +1,559 @@
+---
+// Chitti as the phone's assistant, over whatever app was open. Slide the wheel to
+// pick a bot. Sizes and motion are the Android app's (AssistantSheet.tsx, wheel.ts).
+import { BLOBS } from "./faces";
+import { cradlePath, wheelSlot } from "./wheel";
+
+const bots = [
+  { id: "inbox", color: "orange", you: "What did the landlord write?", bot: "The plumber comes Tuesday, between 9 and 11." },
+  { id: "infra", color: "teal", you: "Is my site up?", bot: "It's up, and so is the server." },
+  { id: "errands", color: "green", you: "Wake me at 7 tomorrow.", bot: "Your alarm is set for 7:00 AM." },
+  { id: "school", color: "blue", you: "When is this due?", bot: "Friday at 11:59 PM.", chip: "Add the deadline" },
+  { id: "cto", color: "pink", you: "Did the dark mode fix land?", bot: "Yes. The checks passed and it's merged." },
+  { id: "research", color: "purple", you: "Find me a better source for this.", bot: "On it. I'll text you when I have three." },
+];
+const start = 3;
+const WIDTH = 344;
+const HEIGHT = 216;
+const slots = bots.map((_, i) => wheelSlot(i, start, bots.length, 1, start, WIDTH, HEIGHT, false));
+---
+
+<div class="phone cx" data-phone data-play>
+  <div class="page" aria-hidden="true">
+    <p class="page__time">2:09</p>
+    <p class="page__crumb">Assignments</p>
+    <p class="page__title">Lab report 3</p>
+    <dl>
+      <div><dt>Due</dt><dd>Friday, 11:59 PM</dd></div>
+      <div><dt>Points</dt><dd>20</dd></div>
+      <div><dt>Turn in</dt><dd>One PDF</dd></div>
+    </dl>
+    <p class="page__text">Write up the pendulum experiment. Include your table, one graph with error bars and a short answer to each question.</p>
+  </div>
+
+  <div class="sheet" data-sheet data-open>
+    <svg class="sheet__shape" aria-hidden="true"><path d={cradlePath(WIDTH, HEIGHT)}></path></svg>
+    <span class="sheet__handle"></span>
+
+    <div class="talk" aria-live="polite" data-talk>
+      <p class="talk__pill" data-pill></p>
+      <p class="talk__you" data-you></p>
+      <p class="talk__bot" data-bot></p>
+      <button class="talk__chip" type="button" data-chip>Add the deadline</button>
+    </div>
+
+    <div class="wheel" data-wheel>
+      {
+        bots.map((bot, i) => (
+          <div
+            class="slot"
+            data-slot={i}
+            data-id={bot.id}
+            data-you={bot.you}
+            data-bot={bot.bot}
+            data-chip={bot.chip}
+            style={`--c: var(--c-${bot.color}); opacity: ${slots[i]!.opacity}; transform: translate(${slots[i]!.x}px, ${slots[i]!.y}px)`}
+          >
+            <svg viewBox="0 0 24 24" style={`transform: scale(${slots[i]!.size / 64})`}>
+              <path d={BLOBS[0]} fill="var(--c)" />
+              <g fill="#fff">
+                <ellipse cx="8.8" cy="11" rx="2.2" ry="2.7" />
+                <ellipse cx="15.2" cy="11" rx="2.2" ry="2.7" />
+              </g>
+              <circle cx="9.8" cy="11.4" r="1.15" />
+              <circle cx="16.2" cy="11.4" r="1.15" />
+            </svg>
+            <span style={`transform: translate(-50%, ${slots[i]!.size / 2 + 4}px)`}>{bot.id}</span>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="bar">
+      <span data-bar>Slide to pick a bot</span>
+      <span class="wave" data-voice="idle" aria-hidden="true">{[0, 1, 2, 3, 4, 5, 6].map((i) => <i style={`--i: ${i}`} />)}</span>
+    </div>
+
+    <div
+      class="knob"
+      data-knob
+      role="slider"
+      tabindex="0"
+      aria-label="Pick a bot"
+      aria-valuemin="1"
+      aria-valuemax={bots.length}
+      aria-valuenow={start + 1}
+      aria-valuetext={bots[start]!.id}
+    ></div>
+  </div>
+</div>
+
+<style>
+  .phone {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(376px, 100%);
+    height: 640px;
+    margin-inline: auto;
+    overflow: hidden;
+    border-radius: 44px;
+    background: var(--c-bg);
+    box-shadow:
+      0 0 0 1px var(--c-line2),
+      0 0 0 8px var(--surface-2),
+      0 0 0 9px var(--c-line2);
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .page {
+    padding: 18px 26px;
+  }
+
+  .page__time {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .page__crumb {
+    margin-top: 34px;
+    color: var(--c-ink3);
+  }
+
+  .page__title {
+    margin-top: 2px;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 34px;
+  }
+
+  .page dl {
+    margin: 22px 0 0;
+    border-top: 1px solid var(--c-line);
+  }
+
+  .page dl div {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .page dt {
+    color: var(--c-ink3);
+  }
+
+  .page dd {
+    margin: 0;
+  }
+
+  .page__text {
+    margin-top: 20px;
+    color: var(--c-ink2);
+  }
+
+  /* The app dims what's behind it, a little more while the wheel is open. */
+  .phone::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgb(24 22 20);
+    opacity: 0.14;
+    transition: opacity 260ms;
+    pointer-events: none;
+  }
+
+  .phone:has([data-open])::before {
+    opacity: 0.24;
+  }
+
+  .sheet {
+    position: absolute;
+    right: 8px;
+    bottom: 12px;
+    left: 8px;
+    height: 216px;
+  }
+
+  .sheet__shape {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: var(--c-card);
+    filter: drop-shadow(0 6px 18px rgb(0 0 0 / 0.16));
+  }
+
+  .sheet__handle {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    margin-left: -18px;
+    border-radius: 2px;
+    background: var(--c-line2);
+  }
+
+  .talk {
+    position: absolute;
+    inset: 24px 16px 70px;
+    display: grid;
+    align-content: end;
+    justify-items: start;
+    gap: 5px;
+    transition: opacity 200ms 80ms;
+  }
+
+  .sheet[data-open] .talk {
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 90ms, visibility 0s 90ms;
+  }
+
+  .talk p,
+  .talk .talk__chip {
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity 260ms var(--c-out),
+      transform 360ms var(--c-out);
+  }
+
+  .talk .on {
+    opacity: 1;
+    transform: none;
+  }
+
+  .talk__pill {
+    margin-bottom: auto;
+    padding: 5px 12px;
+    border-radius: 15px;
+    background: var(--c-bubble);
+    color: var(--c-ink2);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 18px;
+  }
+
+  .talk__you {
+    color: var(--c-ink3);
+  }
+
+  .talk__bot {
+    font-size: 19px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 25px;
+    text-wrap: balance;
+  }
+
+  .talk .talk__chip {
+    position: absolute;
+    top: -3px;
+    right: -4px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 18px;
+    background: var(--c-me);
+    color: var(--c-on-me);
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    pointer-events: none;
+  }
+
+  .talk .talk__chip.on {
+    pointer-events: auto;
+  }
+
+  .talk .talk__chip:not(.on) {
+    visibility: hidden;
+  }
+
+  .talk .talk__chip::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
+
+  .wheel {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    clip-path: inset(-20px 0 -20px 0 round 32px);
+  }
+
+  .sheet[data-open] .wheel {
+    cursor: grab;
+    pointer-events: auto;
+  }
+
+  .slot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    will-change: transform;
+  }
+
+  .slot svg {
+    position: absolute;
+    top: -32px;
+    left: -32px;
+    width: 64px;
+    height: 64px;
+    fill: #17140f;
+  }
+
+  .slot span {
+    position: absolute;
+    color: var(--c-ink2);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 16px;
+    transition: opacity 120ms;
+  }
+
+  .slot.is-middle span {
+    color: var(--c-ink);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 20px;
+  }
+
+  .sheet:not([data-open]) .slot span {
+    opacity: 0;
+  }
+
+  .bar {
+    position: absolute;
+    right: 12px;
+    bottom: 6px;
+    left: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 52px;
+    padding: 0 18px;
+    border-radius: 26px;
+    background: var(--c-bubble);
+    color: var(--c-ink2);
+    font-size: 16px;
+    pointer-events: none;
+  }
+
+  .wave {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    height: 32px;
+  }
+
+  .wave i {
+    width: 4px;
+    height: 32px;
+    border-radius: 4px;
+    background: currentColor;
+    transform: scaleY(0.16);
+    transition: transform 200ms;
+  }
+
+  .wave[data-voice="you"] {
+    color: var(--c-ok);
+  }
+
+  .is-playing .wave:is([data-voice="you"], [data-voice="bot"]) i {
+    animation: talk 620ms ease-in-out infinite alternate;
+    animation-delay: calc(var(--i) * -170ms);
+  }
+
+  @keyframes talk {
+    50% {
+      transform: scaleY(0.35);
+    }
+    to {
+      transform: scaleY(0.85);
+    }
+  }
+
+  .knob {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    cursor: grab;
+  }
+
+  /* While the wheel is out, the seat stays marked with a ring. */
+  .sheet[data-open] .knob {
+    box-shadow: inset 0 0 0 2px var(--c-card);
+    background: color-mix(in oklch, var(--c-card) 40%, transparent);
+  }
+
+  .knob:focus-visible {
+    outline: 3px solid var(--c-ink);
+    outline-offset: -1px;
+  }
+
+  @media (max-width: 899px) {
+    .phone {
+      height: 560px;
+    }
+  }
+</style>
+
+<script>
+  import { cradlePath, createWheel, wheelSlot } from "./wheel";
+
+  const phone = document.querySelector<HTMLElement>("[data-phone]")!;
+  const one = <T extends Element = HTMLElement>(selector: string) => phone.querySelector<T>(selector)!;
+  const sheet = one("[data-sheet]");
+  const shape = one<SVGPathElement>(".sheet__shape path");
+  const wheelBox = one("[data-wheel]");
+  const knob = one("[data-knob]");
+  const bar = one("[data-bar]");
+  const wave = one(".wave");
+  const talk = { pill: one("[data-pill]"), you: one("[data-talk] [data-you]"), bot: one("[data-talk] [data-bot]"), chip: one("[data-talk] [data-chip]") };
+  const slots = [...phone.querySelectorAll<HTMLElement>("[data-slot]")];
+  const faces = slots.map((slot) => ({ svg: slot.querySelector("svg")!, label: slot.querySelector("span")! }));
+  const count = slots.length;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+
+  let width = 0;
+  let height = 0;
+  let chosen = Number(knob.getAttribute("aria-valuenow")) - 1;
+  let timers: number[] = [];
+  let touched = false;
+
+  const say = (index: number) => {
+    timers.forEach(clearTimeout);
+    timers = [];
+    const { id, you, bot, chip } = slots[index]!.dataset;
+    const lines = Object.values(talk);
+    lines.forEach((line) => line.classList.remove("on"));
+    talk.pill.textContent = `Sharing this page with ${id}`;
+    talk.you.textContent = you!;
+    talk.bot.textContent = bot!;
+    talk.chip.textContent = chip ?? "";
+    bar.textContent = "Listening";
+    wave.dataset.voice = "idle";
+    const later = (ms: number, run: () => void) => timers.push(window.setTimeout(run, calm.matches ? 0 : ms));
+    later(200, () => talk.pill.classList.add("on"));
+    later(500, () => {
+      talk.you.classList.add("on");
+      bar.textContent = "You";
+      wave.dataset.voice = "you";
+    });
+    later(1900, () => {
+      talk.bot.classList.add("on");
+      bar.textContent = id!;
+      wave.dataset.voice = "bot";
+    });
+    later(3900, () => {
+      wave.dataset.voice = "idle";
+      bar.textContent = "Listening";
+      if (chip) {
+        // The offer takes the pill's place.
+        talk.chip.classList.add("on");
+      }
+    });
+  };
+
+  const wheel = createWheel({
+    count,
+    chosen,
+    still: () => calm.matches,
+    tick: () => touched && navigator.vibrate?.(4),
+    pick: (index) => {
+      chosen = index;
+      say(index);
+    },
+    draw: ({ open, position, bloom, home, middle }) => {
+      if (!width) return;
+      sheet.toggleAttribute("data-open", open);
+      slots.forEach((slot, i) => {
+        const { x, y, size, opacity, steps } = wheelSlot(i, position, count, bloom, home, width, height, calm.matches);
+        slot.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`;
+        slot.style.opacity = opacity.toFixed(3);
+        slot.style.zIndex = String(10 - Math.round(steps));
+        slot.classList.toggle("is-middle", i === middle);
+        faces[i]!.svg.style.transform = `scale(${(size / 64).toFixed(4)})`;
+        faces[i]!.label.style.transform = `translate(-50%, ${(size / 2 + 4).toFixed(1)}px)`;
+      });
+      const id = slots[middle]!.dataset.id!;
+      if (open) bar.textContent = touched ? `Let go for ${id}` : "Slide to pick a bot";
+      knob.setAttribute("aria-valuenow", String(middle + 1));
+      knob.setAttribute("aria-valuetext", id);
+    },
+  });
+
+  new ResizeObserver(() => {
+    width = sheet.clientWidth;
+    height = sheet.clientHeight;
+    shape.setAttribute("d", cradlePath(width, height));
+    wheel.paint();
+  }).observe(sheet);
+
+  const slotAt = (event: PointerEvent) => {
+    const box = sheet.getBoundingClientRect();
+    const [x, y] = [event.clientX - box.left, event.clientY - box.top];
+    return slots.findIndex((slot) => {
+      if (Number(slot.style.opacity) < 0.3) return false;
+      const at = slot.style.transform.match(/-?[\d.]+/g)!.map(Number);
+      return Math.abs(x - at[0]!) < 32 && y > at[1]! - 34 && y < at[1]! + 50;
+    });
+  };
+  const hold = (element: HTMLElement, fromFace: boolean) => {
+    element.addEventListener("pointerdown", (event) => {
+      if (event.button) return;
+      touched = true;
+      timers.forEach(clearTimeout);
+      element.setPointerCapture(event.pointerId);
+      wheel.start(event.clientX, fromFace);
+    });
+    element.addEventListener("pointermove", (event) => wheel.move(event.clientX));
+    element.addEventListener("pointerup", (event) => wheel.release(slotAt(event)));
+    element.addEventListener("pointercancel", () => wheel.cancel());
+  };
+  hold(wheelBox, false);
+  hold(knob, true);
+
+  knob.addEventListener("keydown", (event) => {
+    const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key];
+    if (!by && !["Enter", " ", "Escape"].includes(event.key)) return;
+    event.preventDefault();
+    touched = true;
+    timers.forEach(clearTimeout);
+    if (by) wheel.step(by);
+    else if (event.key === "Escape") wheel.isOpen() && wheel.close();
+    else if (wheel.isOpen()) wheel.step(0);
+    else wheel.open();
+  });
+
+  talk.chip.addEventListener("click", () => {
+    const added = talk.chip.textContent === "Undo";
+    talk.bot.textContent = added ? "Friday at 11:59 PM." : "It's in your calendar.";
+    talk.chip.textContent = added ? "Add the deadline" : "Undo";
+  });
+
+  // It turns by itself once, so it's clear that it turns.
+  if (!calm.matches) {
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry!.isIntersecting) return;
+        seen.disconnect();
+        timers.push(window.setTimeout(() => touched || wheel.nudge(2), 500), window.setTimeout(() => touched || wheel.nudge(-2), 1500));
+      },
+      { threshold: 0.6 },
+    );
+    seen.observe(phone);
+  }
+</script>

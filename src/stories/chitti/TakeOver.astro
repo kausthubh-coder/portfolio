@@ -1,0 +1,206 @@
+---
+// A bot's own Chrome, live in the chat. It stops at a box only a person should
+// tick, I take the mouse, and it looks at the page again when I give it back.
+import Face from "./Face.astro";
+---
+
+<div class="over cx" data-over data-state="stuck">
+  <div class="over__win">
+    <div class="over__bar" aria-hidden="true"><i></i><i></i><i></i><span>book.example.com</span></div>
+    <div class="over__page">
+      <p class="over__h">Reserve a table</p>
+      <div class="over__form" aria-hidden="true">
+        <span>4 people</span><span>Friday</span><span data-late>7:30 PM</span>
+      </div>
+      <button class="over__box" type="button" role="checkbox" aria-checked="false" disabled data-box>
+        <span class="over__tick"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+        I'm not a robot
+      </button>
+      <span class="over__reserve" aria-hidden="true">Reserve</span>
+    </div>
+  </div>
+  <div class="over__foot">
+    <Face color="green" face="need" size={48} />
+    <p role="status" data-says>This box is for a person. Can you tick it?</p>
+    <button class="cx-btn cx-btn--yes" type="button" data-go>Take over</button>
+  </div>
+</div>
+
+<style>
+  .over {
+    max-width: 640px;
+    margin-inline: auto;
+  }
+
+  .over__win {
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--c-card);
+    box-shadow: var(--c-float);
+    transition: box-shadow 260ms var(--c-out);
+  }
+
+  .over[data-state="mine"] .over__win {
+    box-shadow:
+      0 0 0 3px var(--c-green),
+      0 6px 20px rgb(0 0 0 / 0.08);
+  }
+
+  .over__bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 40px;
+    padding: 0 14px;
+    background: var(--c-bubble);
+    color: var(--c-ink3);
+    font-size: 13px;
+  }
+
+  .over__bar i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--c-line2);
+  }
+
+  .over__bar span {
+    margin-left: 12px;
+  }
+
+  .over__page {
+    display: grid;
+    justify-items: start;
+    gap: 18px;
+    padding: 28px;
+  }
+
+  .over__h {
+    font-size: 22px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 28px;
+  }
+
+  .over__form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .over__form span {
+    padding: 9px 14px;
+    border-radius: 9px;
+    box-shadow: inset 0 0 0 1px var(--c-line2);
+  }
+
+  .over .over__box {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: min(290px, 100%);
+    min-height: 64px;
+    padding: 0 18px;
+    border-radius: 6px;
+    background: var(--c-bg);
+    box-shadow: inset 0 0 0 1px var(--c-line2);
+    text-align: left;
+  }
+
+  .over__box:not(:disabled) {
+    cursor: pointer;
+  }
+
+  .over__tick {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    background: var(--c-card);
+    box-shadow: inset 0 0 0 2px var(--c-ink3);
+    color: transparent;
+  }
+
+  .over__box[aria-checked="true"] .over__tick {
+    box-shadow: none;
+    color: var(--c-good);
+  }
+
+  .over__reserve {
+    padding: 10px 20px;
+    border-radius: 9px;
+    background: var(--c-ink);
+    color: var(--c-bg);
+    font-weight: 600;
+    opacity: 0.3;
+    transition: opacity 260ms;
+  }
+
+  .over[data-state="back"] .over__reserve {
+    opacity: 1;
+  }
+
+  .over__foot {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 18px;
+  }
+
+  .over__foot p {
+    flex: 1;
+  }
+
+  .over__foot .cx-btn {
+    flex: none;
+    cursor: pointer;
+  }
+
+  .over button:focus-visible {
+    outline: 2px solid var(--c-ink);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 620px) {
+    .over__page {
+      padding: 22px 18px;
+    }
+  }
+</style>
+
+<script>
+  import { faceOf } from "./faces";
+
+  const root = document.querySelector<HTMLElement>("[data-over]")!;
+  const go = root.querySelector<HTMLButtonElement>("[data-go]")!;
+  const box = root.querySelector<HTMLButtonElement>("[data-box]")!;
+  const says = root.querySelector<HTMLElement>("[data-says]")!;
+  const face = faceOf(root.querySelector<HTMLElement>(".face")!);
+  const ticked = () => box.getAttribute("aria-checked") === "true";
+
+  const set = (state: string, text: string, button: string) => {
+    root.dataset.state = state;
+    box.disabled = state !== "mine";
+    says.textContent = text;
+    go.textContent = button;
+  };
+  go.addEventListener("click", () => {
+    const { state } = root.dataset;
+    if (state === "stuck") {
+      set("mine", "The mouse is yours. I'll wait. The other bots keep working.", "Hand back");
+      face.show("listening");
+    } else if (state === "mine" && ticked()) {
+      set("back", "I looked again. The box is ticked, so I'll ask you about the booking next.", "Start over");
+      face.show("finished");
+    } else if (state === "mine") {
+      set("stuck", "I looked again and the box is still empty. Can you tick it?", "Take over");
+      face.show("need");
+    } else {
+      box.setAttribute("aria-checked", "false");
+      set("stuck", "This box is for a person. Can you tick it?", "Take over");
+      face.show("need");
+    }
+  });
+  box.addEventListener("click", () => box.setAttribute("aria-checked", String(!ticked())));
+</script>

@@ -1,0 +1,195 @@
+---
+// Approve an email, change a letter, try to send it. The digest is the real one
+// (cards/execution.ts, actionDigest): SHA-256 of the request in a fixed order.
+import Face from "./Face.astro";
+---
+
+<div class="dig" data-digest data-state="asking">
+  <div class="dig__card cx cx-card">
+    <div class="dig__top">
+      <Face color="orange" blob={2} face="need" size={44} />
+      <p><span class="cx-title" data-title>Send this email?</span><span class="cx-who">inbox, to sam@example.com</span></p>
+    </div>
+    <label class="dig__label" for="dig-text">The email</label>
+    <textarea id="dig-text" rows="4" spellcheck="false">Hi Sam, Tuesday at 10 works for the plumber. I'll be home. Please ask them to bring a new tap.</textarea>
+    <div class="cx-acts">
+      <button class="cx-btn cx-btn--yes" type="button" data-go>Send</button>
+    </div>
+  </div>
+  <div class="dig__prints">
+    <p>I approved</p>
+    <code data-yes>Nothing yet</code>
+    <p>About to go out</p>
+    <code data-now></code>
+    <p class="dig__verdict" data-verdict role="status">Press Send to approve it.</p>
+  </div>
+</div>
+
+<style>
+  .dig {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: var(--s-8) var(--s-16);
+    align-items: center;
+  }
+
+  .dig__card {
+    padding: 20px;
+    border-radius: 22px;
+    box-shadow: var(--c-float);
+  }
+
+  .dig__top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .dig__top span {
+    display: block;
+  }
+
+  .dig__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .dig textarea {
+    display: block;
+    width: 100%;
+    margin-top: 16px;
+    padding: 14px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--c-bubble);
+    color: var(--c-ink);
+    font: inherit;
+    font-size: 16px;
+    letter-spacing: inherit;
+    line-height: 24px;
+    resize: none;
+  }
+
+  .dig :is(textarea, button):focus-visible {
+    outline: 2px solid var(--c-ink);
+    outline-offset: 2px;
+  }
+
+  .dig .cx-btn {
+    cursor: pointer;
+  }
+
+  .dig__prints p {
+    color: var(--muted);
+  }
+
+  .dig__prints code {
+    display: block;
+    margin: var(--s-1) 0 var(--s-6);
+    color: var(--ink);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: var(--t-md);
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+
+  .dig__prints code :global(i) {
+    background: var(--ink);
+    color: var(--bg);
+    font-style: normal;
+  }
+
+  .dig__prints .dig__verdict {
+    min-height: 3em;
+    color: var(--ink);
+    font-size: var(--t-lg);
+    font-weight: var(--w-medium);
+    line-height: 1.4;
+  }
+
+  @media (max-width: 800px) {
+    .dig {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dig__prints code {
+      margin-bottom: var(--s-4);
+      font-size: var(--t-sm);
+    }
+  }
+</style>
+
+<script>
+  import { faceOf } from "./faces";
+
+  const root = document.querySelector<HTMLElement>("[data-digest]")!;
+  const one = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+  const text = one<HTMLTextAreaElement>("textarea");
+  const go = one<HTMLButtonElement>("[data-go]");
+  const face = faceOf(one(".face"));
+  const first = text.value;
+
+  const sha256 = async (value: string) => {
+    const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+    return [...new Uint8Array(bytes)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  };
+  const canonical = async (input: unknown): Promise<unknown> => {
+    if (typeof input === "string") return ["string", await sha256(input)];
+    const pairs = await Promise.all(Object.entries(input as object).map(async ([key, value]) => [await sha256(key), await canonical(value)] as const));
+    return ["object", pairs.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))];
+  };
+  const digestOf = async () => sha256(JSON.stringify(await canonical({ to: "sam@example.com", subject: "The plumber", body: text.value })));
+
+  let approved = "";
+  let state = "asking";
+  const show = (into: HTMLElement, digest: string, against = "") => {
+    into.replaceChildren(
+      ...digest.match(/.{8}/g)!.flatMap((group, i) => {
+        const same = !against || against.slice(i * 8, i * 8 + 8) === group;
+        const part = document.createElement(same ? "span" : "i");
+        part.textContent = group;
+        return [part, " "];
+      }),
+    );
+  };
+  const set = (next: string, title: string, button: string, verdict: string, mood: "need" | "finished" | "thinking") => {
+    state = next;
+    one("[data-title]").textContent = title;
+    go.textContent = button;
+    one("[data-verdict]").textContent = verdict;
+    face.show(mood);
+  };
+  const update = async () => {
+    const digest = await digestOf();
+    show(one("[data-now]"), digest, approved);
+    return digest;
+  };
+
+  go.addEventListener("click", async () => {
+    const digest = await digestOf();
+    if (state === "asking") {
+      approved = digest;
+      show(one("[data-yes]"), digest);
+      await update();
+      set("approved", "Approved", "Run it", "Now change one letter of the email, then run it.", "thinking");
+    } else if (state === "approved" && digest === approved) {
+      set("sent", "Sent", "Start over", "They match, so it goes out once.", "finished");
+      text.readOnly = true;
+    } else if (state === "approved") {
+      set("stopped", "Not sent", "Start over", "The details changed after approval. Nothing was sent.", "need");
+      text.readOnly = true;
+    } else {
+      approved = "";
+      text.value = first;
+      text.readOnly = false;
+      one("[data-yes]").textContent = "Nothing yet";
+      await update();
+      set("asking", "Send this email?", "Send", "Press Send to approve it.", "need");
+    }
+  });
+  text.addEventListener("input", update);
+  update();
+</script>
