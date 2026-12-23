@@ -26,139 +26,79 @@ const friday = total(DAYS[4].blocks);
 if (thursday - mover[2] !== USUAL) throw new Error("Week: the lab report should be the whole overflow");
 ---
 
-<div class="week" data-scrub="pin" data-week data-beat="0" style="--len: 340svh">
-  <div class="week__stage">
-    <div class="week__text">
-      <h2>Thursday looks fine until you add it up</h2>
-      <div class="week__beats">
-        <p>As a calendar, every day of this made-up week has white space in it.</p>
-        <p>
-          Stacked up, Thursday is {span(thursday)}. The line is your usual, {USUAL} hours unless you change it, and Kriyan
-          says you're {span(thursday - USUAL)} past it.
-        </p>
-        <p>Move the lab report to Friday and both days fit.</p>
-      </div>
-    </div>
-    <div class="kr kr-frame week__frame" role="img" aria-label={`A week in Kriyan. Thursday holds ${span(thursday)}, ${span(thursday - USUAL)} past a usual day of ${USUAL} hours, until the lab report moves to Friday.`}>
-      <div class="week__heads">
-        {
-          DAYS.map(({ name, blocks }, i) => (
-            <div class:list={["week__head", i === 3 && "is-thu", i === 4 && "is-fri"]} style={`--full: ${Math.min(1, total(blocks) / USUAL)}`}>
-              <b>{name}</b>
-              <span>
-                <i>{span(total(blocks))}</i>
-                {i === 3 && <i class="after">{span(USUAL)}</i>}
-                {i === 4 && <i class="after">{span(friday + mover[2])}</i>}
-              </span>
-            </div>
-          ))
-        }
-      </div>
-      <div class="week__grid" style={`--hours: ${HOURS}`}>
-        <div class="week__hours">
-          {Array.from({ length: HOURS / 2 }, (_, i) => <span style={`--at: ${i * 2}`}>{String(FROM + i * 2).padStart(2, "0")}:00</span>)}
+<div class="kriyan-week" role="img" aria-label={`A week in Kriyan. Thursday holds ${span(thursday)}, ${span(thursday - USUAL)} past a usual day of ${USUAL} hours, until the lab report moves to Friday.`}>
+  <div class="kriyan-week__heads">
+    {
+      DAYS.map(({ name, blocks }, i) => (
+        <div class:list={["kriyan-week__head", i === 3 && "is-thu", i === 4 && "is-fri"]} style={`--full: ${Math.min(1, total(blocks) / USUAL)}`}>
+          <b>{name}</b>
+          <span>
+            <i>{span(total(blocks))}</i>
+            {i === 3 && <i class="after">{span(USUAL)}</i>}
+            {i === 4 && <i class="after">{span(friday + mover[2])}</i>}
+          </span>
         </div>
-        <div class="week__line" style={`--at: ${HOURS - USUAL}`}><span>your usual</span></div>
-        {
-          DAYS.map(({ blocks }, d) => {
-            let base = 0;
-            return (
-              <div class="week__day">
-                {blocks.map(([title, start, hours, color], i) => {
-                  const under = base;
-                  base += hours;
-                  const moves = d === 3 && i === blocks.length - 1;
-                  return (
-                    <div
-                      class:list={["week__block", moves && "is-mover"]}
-                      data-color={color}
-                      style={`--cal: ${start - FROM}; --base: ${under}; --long: ${hours}; --d: ${d}; ${moves ? `--land: ${friday}` : ""}`}
-                    >
-                      <span>{title}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            );
-          })
-        }
-      </div>
+      ))
+    }
+  </div>
+  <div class="kriyan-week__grid" style={`--hours: ${HOURS}`}>
+    <div class="kriyan-week__hours">
+      {Array.from({ length: HOURS / 2 }, (_, i) => <span style={`--at: ${i * 2}`}>{String(FROM + i * 2).padStart(2, "0")}:00</span>)}
     </div>
+    <div class="kriyan-week__line" style={`--at: ${HOURS - USUAL}`}><span>your usual</span></div>
+    {
+      DAYS.map(({ blocks }, d) => {
+        let base = 0;
+        return (
+          <div class="kriyan-week__day">
+            {blocks.map(([title, start, hours, color], i) => {
+              const under = base;
+              base += hours;
+              const moves = d === 3 && i === blocks.length - 1;
+              return (
+                <div
+                  class:list={["kriyan-week__block", moves && "is-mover", hours < 1 && "is-short"]}
+                  data-color={color}
+                  style={`--cal: ${start - FROM}; --base: ${under}; --long: ${hours}; --d: ${d}; ${moves ? `--land: ${friday}` : ""}`}
+                >
+                  <span>{title}</span>
+                </div>
+              );
+            })}
+          </div>
+        );
+      })
+    }
   </div>
 </div>
 
-<script>
-  for (const week of document.querySelectorAll<HTMLElement>("[data-week]"))
-    week.addEventListener("story:progress", (event) => {
-      const { p } = (event as CustomEvent<{ p: number }>).detail;
-      const beat = p < 0.28 ? "0" : p < 0.7 ? "1" : "2";
-      if (week.dataset.beat !== beat) week.dataset.beat = beat;
-    });
-</script>
-
 <style>
-  .week {
+  .kriyan-week {
     /* 0 to 1 while the blocks fall into stacks, then again while one of them moves. */
     --stack: clamp(0, (var(--p) - 0.24) / 0.26, 1);
     --hop: clamp(0, (var(--p) - 0.68) / 0.2, 1);
-  }
-
-  .week__stage {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
-    gap: var(--s-6);
-    padding-block: var(--s-12) var(--s-8);
+    height: 100%;
+    padding: 24px 24px 24px 16px;
   }
 
-  .week__text {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    gap: var(--s-8);
-    align-items: start;
-  }
-
-  .week__beats {
-    display: grid;
-    gap: var(--s-3);
-    color: var(--muted);
-    line-height: 1.7;
-  }
-
-  :global(html[data-motion]) .week__beats p {
-    grid-area: 1 / 1;
-    opacity: 0;
-    transition: opacity 260ms var(--ease-out);
-  }
-
-  :global(html[data-motion] [data-beat="0"]) .week__beats p:nth-child(1),
-  :global(html[data-motion] [data-beat="1"]) .week__beats p:nth-child(2),
-  :global(html[data-motion] [data-beat="2"]) .week__beats p:nth-child(3) {
-    opacity: 1;
-  }
-
-  .week__frame {
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
-    min-height: 420px;
-    padding: 20px 20px 20px 12px;
-  }
-
-  .week__heads,
-  .week__grid {
+  .kriyan-week__heads,
+  .kriyan-week__grid {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
     column-gap: 8px;
     padding-left: 52px;
   }
 
-  .week__head {
+  .kriyan-week__head {
     position: relative;
     padding: 0 0 10px 2px;
     border-bottom: 1px solid var(--kr-line);
   }
 
   /* The load under the day's name: a full line is a usual day. */
-  .week__head::after {
+  .kriyan-week__head::after {
     position: absolute;
     bottom: -1px;
     left: 0;
@@ -170,17 +110,17 @@ if (thursday - mover[2] !== USUAL) throw new Error("Week: the lab report should 
     transform-origin: 0 50%;
   }
 
-  .week__head.is-fri::after {
+  .kriyan-week__head.is-fri::after {
     transform: scaleX(calc(var(--full) + var(--hop) * 0.32));
   }
 
-  .week__head b {
+  .kriyan-week__head b {
     display: block;
     font-size: 16px;
     font-weight: 600;
   }
 
-  .week__head span {
+  .kriyan-week__head span {
     display: grid;
     color: var(--kr-ink3);
     font-size: 12px;
@@ -189,36 +129,36 @@ if (thursday - mover[2] !== USUAL) throw new Error("Week: the lab report should 
     opacity: var(--stack);
   }
 
-  .week__head i {
+  .kriyan-week__head i {
     grid-area: 1 / 1;
     font-style: normal;
   }
 
-  .week__head.is-thu i,
-  .week__head .after {
+  .kriyan-week__head.is-thu i,
+  .kriyan-week__head .after {
     color: var(--kr-ink);
     font-weight: 600;
   }
 
-  .week__head .after {
+  .kriyan-week__head .after {
     opacity: clamp(0, var(--hop) * 5 - 2.4, 1);
   }
 
-  .week__head i:has(+ .after) {
+  .kriyan-week__head i:has(+ .after) {
     opacity: clamp(0, 2.4 - var(--hop) * 5, 1);
   }
 
-  .week__grid {
+  .kriyan-week__grid {
     position: relative;
     container-type: size;
   }
 
-  .week__hours {
+  .kriyan-week__hours {
     display: contents;
   }
 
-  .week__hours span,
-  .week__line {
+  .kriyan-week__hours span,
+  .kriyan-week__line {
     position: absolute;
     top: 0;
     right: 0;
@@ -226,7 +166,7 @@ if (thursday - mover[2] !== USUAL) throw new Error("Week: the lab report should 
     transform: translateY(calc(var(--at) / var(--hours) * 100cqh));
   }
 
-  .week__hours span {
+  .kriyan-week__hours span {
     border-top: 1px solid var(--kr-line);
     margin-left: 52px;
     color: var(--kr-ink3);
@@ -237,18 +177,18 @@ if (thursday - mover[2] !== USUAL) throw new Error("Week: the lab report should 
     opacity: calc(1 - var(--stack));
   }
 
-  .week__hours span:first-child {
+  .kriyan-week__hours span:first-child {
     border-color: transparent;
   }
 
-  .week__line {
+  .kriyan-week__line {
     z-index: 2;
     margin-left: 52px;
     border-top: 1.5px dashed var(--kr-ink);
     opacity: var(--stack);
   }
 
-  .week__line span {
+  .kriyan-week__line span {
     position: absolute;
     top: -9px;
     left: -52px;
@@ -259,11 +199,11 @@ if (thursday - mover[2] !== USUAL) throw new Error("Week: the lab report should 
     line-height: 14px;
   }
 
-  .week__day {
+  .kriyan-week__day {
     position: relative;
   }
 
-  .week__block {
+  .kriyan-week__block {
     --y0: calc(var(--cal) / var(--hours) * 100cqh);
     --y1: calc((var(--hours) - var(--base) - var(--long)) / var(--hours) * 100cqh);
     /* Each day settles a little after the one before it. */
@@ -279,7 +219,7 @@ if (thursday - mover[2] !== USUAL) throw new Error("Week: the lab report should 
     transform: translateY(calc(var(--y0) + (var(--y1) - var(--y0)) * var(--t)));
   }
 
-  .week__block.is-mover {
+  .kriyan-week__block.is-mover {
     --y2: calc((var(--hours) - var(--land) - var(--long)) / var(--hours) * 100cqh);
     z-index: 3;
     transform: translate(
@@ -288,7 +228,7 @@ if (thursday - mover[2] !== USUAL) throw new Error("Week: the lab report should 
     );
   }
 
-  .week__block span {
+  .kriyan-week__block span {
     display: block;
     overflow: hidden;
     padding: 6px 8px 0 12px;
@@ -299,8 +239,14 @@ if (thursday - mover[2] !== USUAL) throw new Error("Week: the lab report should 
     white-space: nowrap;
   }
 
+  .kriyan-week__block.is-short span {
+    padding-top: 0;
+    font-size: 11px;
+    line-height: 14px;
+  }
+
   /* What's over the line, until it moves. */
-  .week__block.is-mover::after {
+  .kriyan-week__block.is-mover::after {
     position: absolute;
     inset: 0;
     border: 2px solid var(--kr-ink);
@@ -309,82 +255,61 @@ if (thursday - mover[2] !== USUAL) throw new Error("Week: the lab report should 
     opacity: var(--stack);
   }
 
-  :global(html:not([data-motion])) .week__frame {
-    height: 560px;
-  }
-
   @media (max-width: 899px) {
-    .week__stage {
-      gap: var(--s-4);
-      padding-block: var(--s-8) var(--s-4);
-    }
-
-    .week__text {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--s-3);
-    }
-
-    .week__beats {
-      font-size: var(--t-sm);
-      line-height: 1.6;
-    }
-
-    .week__frame {
-      min-height: 0;
-      margin-inline: calc(var(--s-3) * -1);
+    .kriyan-week {
       padding: 16px 10px 14px 6px;
     }
 
-    .week__heads,
-    .week__grid {
+    .kriyan-week__heads,
+    .kriyan-week__grid {
       column-gap: 4px;
       padding-left: 34px;
     }
 
-    .week__head b {
+    .kriyan-week__head b {
       font-size: 13px;
     }
 
-    .week__head span {
+    .kriyan-week__head span {
       font-size: 10px;
       letter-spacing: -0.2px;
       white-space: nowrap;
     }
 
-    .week__hours span,
-    .week__line {
+    .kriyan-week__hours span,
+    .kriyan-week__line {
       margin-left: 34px;
     }
 
-    .week__hours span {
+    .kriyan-week__hours span {
       font-size: 10px;
       text-indent: -30px;
     }
 
-    .week__line span {
+    .kriyan-week__line span {
       left: -34px;
       width: 32px;
       font-size: 10px;
       line-height: 11px;
     }
 
-    .week__block {
+    .kriyan-week__block {
       border-radius: 5px;
     }
 
     /* Forty pixels can't hold a title, so only the one that moves keeps its name. */
-    .week__block span {
+    .kriyan-week__block span {
       padding: 5px 2px 0 6px;
       font-size: 10px;
       line-height: 12px;
       white-space: normal;
     }
 
-    .week__block:not(.is-mover) span {
+    .kriyan-week__block:not(.is-mover) span {
       display: none;
     }
 
-    .week__block.is-mover {
+    .kriyan-week__block.is-mover {
       transform: translate(
         calc((100% + 4px) * var(--hop)),
         calc(var(--y0) + (var(--y1) - var(--y0)) * var(--t) + (var(--y2) - var(--y1)) * var(--hop) * var(--hop) - 9cqh * var(--hop) * (1 - var(--hop)) * 4)

@@ -1,0 +1,90 @@
+---
+// The sentence in the sheet, as the command line and an agent have it. quick.ts keeps it in step.
+import { EXAMPLES, still } from "./quick.ts";
+
+const first = still();
+const names = ["", "a class", "rent", "a deadline", "a habit"];
+---
+
+<p class="kriyan-qa__try">
+  <span>Or try</span>
+  {EXAMPLES.slice(1).map((_, i) => <button type="button" class="link" data-example={i + 1}>{names[i + 1]}</button>)}
+</p>
+<div class="kriyan-qa__also">
+  <pre class="kriyan-qa__term"><code data-cli><b>$</b> kriyan add "{first.text}"</code>
+<code data-out>{first.out}</code></pre>
+  <pre class="kriyan-qa__call"><code><b>add_task</b> <span data-mcp>{`{ "text": "${first.text}" }`}</span></code></pre>
+</div>
+
+<style is:global>
+  .kriyan-qa__also {
+    display: grid;
+    gap: var(--s-2);
+    min-width: 0;
+  }
+
+  /* A terminal is dark in both themes. */
+  .kriyan-qa__also pre {
+    margin: 0;
+    padding: 16px 20px;
+    border-radius: 18px;
+    background: light-dark(oklch(0.2 0 0), oklch(0.13 0 0));
+    color: oklch(0.9 0 0);
+    font: 13px/22px ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+
+  .story .kriyan-qa__also code {
+    padding: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+  }
+
+  .kriyan-qa__also b {
+    color: oklch(0.68 0 0);
+    font-weight: 400;
+  }
+
+  .kriyan-qa__also .kriyan-qa__call b {
+    color: oklch(1 0 0);
+    font-weight: 600;
+  }
+
+  .kriyan-qa__call {
+    min-height: 76px;
+  }
+
+  .kriyan-qa__try {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-4);
+    align-items: baseline;
+    font-size: var(--t-sm);
+  }
+
+  .story .kriyan-qa__try {
+    font-size: var(--t-sm);
+  }
+
+  .kriyan-qa__try button {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  /* Held at its tallest, so what's under it stays put while the sentence types itself. */
+  .kriyan-qa__term {
+    min-height: 208px;
+  }
+
+  @media (max-width: 899px) {
+    .kriyan-qa__also {
+      display: none;
+    }
+  }
+</style>

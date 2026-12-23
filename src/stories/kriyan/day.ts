@@ -4,7 +4,6 @@
 import { formatClock } from "./core/dates.ts";
 import { MONTH_LONG } from "./core/format.ts";
 import {
-  daySentence,
   fillLengths,
   formatSpan,
   landingText,
@@ -18,7 +17,6 @@ import { icon } from "./icons.ts";
 import { anchor, block, box, esc, gapLabel, row } from "./render.ts";
 
 const NOW = 12 * 60;
-const REVIEW = 21 * 60;
 const DAY_END = 22 * 60;
 /** The least Fill offers, so a task with no length never lands where nothing fits. */
 const SHORTEST = 30;
@@ -63,7 +61,7 @@ export const start = (): State => ({
 });
 
 const waiting = (s: State) => s.items.filter((i) => i.time === null && !i.done);
-const day = (s: State) => timeline(s.items.filter((i) => i.time !== null), DAY_END, REVIEW, NOW);
+const day = (s: State) => timeline(s.items.filter((i) => i.time !== null), DAY_END, NOW);
 const gaps = (s: State) => day(s).filter((e): e is Gap => e.kind === "gap");
 const byId = (s: State, id: string | null) => s.items.find((i) => i.id === id) ?? null;
 
@@ -91,26 +89,14 @@ export function verdict(s: State): string {
   return need ? `${formatSpan(free)} free, ${formatSpan(need)} still to fit in. ${nothing}`.trim() : `${formatSpan(free)} free. ${nothing}`;
 }
 
-export function sentence(s: State): string {
-  const next = s.items.filter((i) => (i.time ?? 0) > NOW && !i.done).sort((a, b) => a.time! - b.time!)[0];
-  const busyNow = s.items.some((i) => i.time !== null && i.time <= NOW && i.time + (i.length ?? 0) > NOW);
-  const said = daySentence(
-    s.items.filter((i) => i.kind === "event").length,
-    waiting(s).filter((i) => i.note.startsWith("due")).length,
-    waiting(s).filter((i) => i.note === "yesterday").length,
-    busyNow ? undefined : next ? next.time : null,
-  );
-  return said.map(([text, strong]) => (strong ? `<b>${esc(text)}</b>` : esc(text))).join("");
-}
-
 export function fitHtml(s: State): string {
   const list = waiting(s);
-  if (!list.length) return '<li class="fit__none">Everything has a time.</li>';
+  if (!list.length) return '<li class="kriyan-fit__none">Everything has a time.</li>';
   return list
     .map(
-      (i) => `<li class="fit__row${s.picked === i.id ? " is-picked" : ""}" data-key="t:${i.id}" data-drag="${i.id}" data-color="${i.color}">
-        ${box(i)}<button class="fit__title" type="button" data-task="${i.id}" aria-pressed="${s.picked === i.id}">${esc(i.title)}</button>
-        <span class="fit__note">${i.length ? `${formatSpan(i.length)}, ` : ""}${i.note}</span></li>`,
+      (i) => `<li class="kriyan-fit__row${s.picked === i.id ? " is-picked" : ""}" data-key="t:${i.id}" data-drag="${i.id}" data-color="${i.color}">
+        ${box(i)}<button class="kriyan-fit__title" type="button" data-task="${i.id}" aria-pressed="${s.picked === i.id}">${esc(i.title)}</button>
+        <span class="kriyan-fit__note">${i.length ? `${formatSpan(i.length)}, ` : ""}${i.note}</span></li>`,
     )
     .join("");
 }
@@ -150,30 +136,40 @@ export function fillHtml(s: State): string {
   const list = waiting(s);
   const chosen = byId(s, f.id);
   const lengths = fillLengths(f.to - f.from);
-  return `<p class="fill__kicker">${formatSpan(f.to - f.from)} free</p>
-    <h3 class="fill__head">Fill ${landingText(f.from, f.to - f.from)}</h3>
+  return `<p class="kriyan-fill__kicker">${formatSpan(f.to - f.from)} free</p>
+    <h3 class="kriyan-fill__head">Fill ${landingText(f.from, f.to - f.from)}</h3>
     <div role="radiogroup" aria-label="Tasks to fit in">${list
       .map(
         (i) =>
-          `<button class="fill__task" type="button" role="radio" aria-checked="${i.id === f.id}" data-choose="${i.id}"><i></i><span>${esc(i.title)}</span><small>${i.note}</small></button>`,
+          `<button class="kriyan-fill__task" type="button" role="radio" aria-checked="${i.id === f.id}" data-choose="${i.id}"><i></i><span>${esc(i.title)}</span><small>${i.note}</small></button>`,
       )
       .join("")}</div>
     ${
       chosen && !lengths.length
-        ? `<p class="fill__ask">Nothing Fill offers is that short. Try a longer stretch.</p>`
+        ? `<p class="kriyan-fill__ask">Nothing Fill offers is that short. Try a longer stretch.</p>`
         : chosen
-        ? `<p class="fill__ask">How long?</p>
-      <div class="fill__chips" role="radiogroup" aria-label="How long">${lengths
+        ? `<p class="kriyan-fill__ask">How long?</p>
+      <div class="kriyan-fill__chips" role="radiogroup" aria-label="How long">${lengths
         .map((x) => `<button type="button" role="radio" aria-checked="${x === f.length}" data-length="${x}">${formatSpan(x)}</button>`)
         .join("")}</div>
-      <button class="fill__go" type="button" data-go ${f.length ? "" : "disabled"}>${f.length ? `Put it at ${landingText(f.from, f.length)}` : "Pick how long"}</button>`
-        : `<p class="fill__ask">${list.length ? "Pick something, then say how long. Kriyan never guesses a length." : "Nothing waiting. Enjoy the time."}</p>`
+      <button class="kriyan-fill__go" type="button" data-go ${f.length ? "" : "disabled"}>${f.length ? `Put it at ${landingText(f.from, f.length)}` : "Pick how long"}</button>`
+        : `<p class="kriyan-fill__ask">${list.length ? "Pick something, then say how long. Kriyan never guesses a length." : "Nothing waiting. Enjoy the time."}</p>`
     }`;
 }
 
+/**
+ * `figure` holds two things: the list, lying on the page, and the window with the day in it.
+ * A task is dragged out of the one and into the other.
+ */
 export function mountDay(figure: HTMLElement) {
-  const $ = <T extends HTMLElement = HTMLElement>(sel: string) => figure.querySelector<T>(sel)!;
-  const frame = $("[data-frame]");
+  const list = figure.querySelector<HTMLElement>("[data-fitcard]")!;
+  const frame = figure.querySelector<HTMLElement>("[data-day-window]")!;
+  const parts = [list, frame];
+  const all = (sel: string) => parts.flatMap((part) => [...part.querySelectorAll<HTMLElement>(sel)]);
+  const find = (sel: string) => all(sel)[0] ?? null;
+  const $ = (sel: string) => find(sel)!;
+  const on = <K extends keyof HTMLElementEventMap>(type: K, run: (event: HTMLElementEventMap[K]) => void, options?: AddEventListenerOptions) =>
+    parts.forEach((part) => part.addEventListener(type, run, options));
   const fit = $("[data-fit]");
   const blocks = $("[data-blocks]");
   const card = $("[data-fill]");
@@ -200,20 +196,21 @@ export function mountDay(figure: HTMLElement) {
 
   function draw(from?: { key: string; rect: DOMRect }) {
     const focus = document.activeElement?.closest<HTMLElement>("[data-task],[data-from],[data-done]");
-    const focused = focus && figure.contains(focus) ? { ...focus.dataset } : null;
+    const focused = focus && parts.some((part) => part.contains(focus)) ? { ...focus.dataset } : null;
     const before = new Map<string, DOMRect>();
-    if (!calm) for (const el of figure.querySelectorAll<HTMLElement>("[data-key]")) before.set(el.dataset.key!, el.getBoundingClientRect());
+    if (!calm) for (const el of all("[data-key]")) before.set(el.dataset.key!, el.getBoundingClientRect());
     if (from) before.set(from.key, from.rect);
 
     fit.innerHTML = fitHtml(s);
     blocks.innerHTML = dayHtml(s);
     $("[data-count]").textContent = String(waiting(s).length);
-    $("[data-sum]").innerHTML = sentence(s);
     $("[data-verdict]").textContent = verdict(s);
     $("[data-reset]").hidden = s.items.every((i) => !i.mine || (i.time === null && !i.done));
     toast.hidden = !s.toast;
     if (s.toast) toast.firstElementChild!.textContent = s.toast;
     figure.classList.toggle("has-picked", Boolean(s.picked));
+
+    squeeze();
 
     if (focused) {
       const again = focused.task
@@ -221,16 +218,27 @@ export function mountDay(figure: HTMLElement) {
         : focused.done
           ? "[data-fit] [data-done]"
           : `[data-from="${focused.from}"]`;
-      (figure.querySelector<HTMLElement>(again) ?? figure.querySelector<HTMLElement>("[data-task]"))?.focus({ preventScroll: true });
+      (find(again) ?? find("[data-task]"))?.focus({ preventScroll: true });
     }
     if (calm) return;
     const ease = { duration: 280, easing: "cubic-bezier(0.23, 1, 0.32, 1)" };
-    const moves = [...figure.querySelectorAll<HTMLElement>("[data-key]")].map((el) => ({ el, was: before.get(el.dataset.key!), is: el.getBoundingClientRect() }));
+    const moves = all("[data-key]").map((el) => ({ el, was: before.get(el.dataset.key!), is: el.getBoundingClientRect() }));
     for (const { el, was, is } of moves) {
       if (!was) el.animate([{ opacity: 0 }, { opacity: 1 }], ease);
       else if (was.left !== is.left || was.top !== is.top)
         el.animate([{ transform: `translate(${was.left - is.left}px, ${was.top - is.top}px)` }, { transform: "none" }], ease);
     }
+  }
+
+  /** Beside the list the window has a set height, so a fuller day gets shorter blocks. On a phone it's as tall as its day. */
+  function squeeze() {
+    frame.style.removeProperty("--ppm");
+    frame.classList.remove("is-snug", "is-tight");
+    const room = parseFloat(getComputedStyle(frame).getPropertyValue("--room"));
+    const over = () => room > 0 && frame.offsetHeight > innerHeight - room;
+    for (let ppm = 0.9; over() && ppm > 0.3; ppm -= 0.15) frame.style.setProperty("--ppm", ppm.toFixed(2));
+    if (over()) frame.classList.add("is-snug");
+    if (over()) frame.classList.add("is-tight");
   }
 
   function openFill(from: number, to: number, id: string | null) {
@@ -245,7 +253,7 @@ export function mountDay(figure: HTMLElement) {
     card.style.top = `${Math.max(16, Math.min(top, box.height - card.offsetHeight - 16))}px`;
     if (!calm) card.animate([{ opacity: 0, transform: "scale(0.97)" }, { opacity: 1, transform: "none" }], { duration: 200, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
     card.querySelector<HTMLElement>('[aria-checked="true"], button')?.focus({ preventScroll: true });
-    card.scrollIntoView({ block: "nearest", behavior: calm ? "instant" : "smooth" });
+    if (card.getBoundingClientRect().bottom > innerHeight) window.scrollBy({ top: card.getBoundingClientRect().bottom - innerHeight + 16, behavior: calm ? "instant" : "smooth" });
     frame.classList.add("is-filling");
   }
 
@@ -317,11 +325,10 @@ export function mountDay(figure: HTMLElement) {
     }
     const item = byId(s, id)!;
     const ghost = document.createElement("div");
-    ghost.className = "day__ghost";
-    ghost.dataset.color = item.color;
-    ghost.innerHTML = `<i></i><span>${esc(item.title)}</span><b></b>`;
-    frame.append(ghost);
-    const from = figure.querySelector<HTMLElement>(`[data-key="t:${id}"]`)!;
+    ghost.className = "kr kriyan-day__ghost";
+    ghost.innerHTML = `<i data-color="${item.color}"></i><span>${esc(item.title)}</span><b></b>`;
+    figure.append(ghost);
+    const from = $(`[data-key="t:${id}"]`);
     from.classList.add("is-lifted");
     figure.classList.add("is-dragging");
     for (const g of blocks.querySelectorAll(".kr-gap")) g.classList.add("is-open");
@@ -333,10 +340,9 @@ export function mountDay(figure: HTMLElement) {
     if (!drag) return;
     drag.x = x;
     drag.y = y;
-    const box = frame.getBoundingClientRect();
     const width = drag.ghost.offsetWidth;
-    const left = Math.min(box.width - width - 8, Math.max(8, x - box.left + (drag.lift < 0 ? -width / 2 : 12)));
-    drag.ghost.style.transform = `translate(${left}px, ${y - box.top + drag.lift}px)`;
+    const left = Math.min(document.documentElement.clientWidth - width - 8, Math.max(8, x + (drag.lift < 0 ? -width / 2 : 12)));
+    drag.ghost.style.transform = `translate(${left}px, ${y + drag.lift}px)`;
     const item = byId(s, drag.id)!;
     let at: number | null = null;
     for (const g of blocks.querySelectorAll<HTMLElement>(".kr-gap")) {
@@ -352,9 +358,9 @@ export function mountDay(figure: HTMLElement) {
           : gapLabel({ from, to, now: g.dataset.now === "true" });
       }
     }
-    const home = $("[data-fitcard]").getBoundingClientRect();
+    const home = list.getBoundingClientRect();
     drag.back = at === null && item.time !== null && x >= home.left && x <= home.right && y >= home.top && y <= home.bottom;
-    $("[data-fitcard]").classList.toggle("is-over", drag.back);
+    list.classList.toggle("is-over", drag.back);
     drag.at = at;
     drag.ghost.lastElementChild!.textContent = at === null ? "" : landingText(at, item.length);
   }
@@ -368,7 +374,7 @@ export function mountDay(figure: HTMLElement) {
     ghost.remove();
     row.classList.remove("is-lifted");
     figure.classList.remove("is-dragging");
-    $("[data-fitcard]").classList.remove("is-over");
+    list.classList.remove("is-over");
     if (drop && at !== null) place(id, at, rect);
     else if (drop && back) change(id, { time: null }, `${byId(s, id)!.title}, back in To fit in`, rect);
     else draw({ key: `t:${id}`, rect });
@@ -380,7 +386,7 @@ export function mountDay(figure: HTMLElement) {
     if (!drag) return;
     const edge = drag.lift < 0 ? 96 : 48;
     const box = frame.getBoundingClientRect();
-    const up = box.top < 0 ? Math.min(0, drag.y - edge) : 0;
+    const up = list.getBoundingClientRect().top < 0 ? Math.min(0, drag.y - edge) : 0;
     const down = box.bottom > innerHeight ? Math.max(0, drag.y - innerHeight + edge) : 0;
     const pull = up + down;
     if (pull) {
@@ -396,7 +402,7 @@ export function mountDay(figure: HTMLElement) {
   };
 
   let quietClick = false;
-  frame.addEventListener("pointerdown", (event) => {
+  on("pointerdown", (event) => {
     takeOver();
     quietClick = false;
     const from = event.pointerType !== "touch" && event.button === 0 ? grab(event) : null;
@@ -427,7 +433,7 @@ export function mountDay(figure: HTMLElement) {
   // Touch: a hold lifts. Until then the finger belongs to the page, so scrolling is never caught.
   let hold = 0;
   let origin = { x: 0, y: 0 };
-  frame.addEventListener(
+  on(
     "touchstart",
     (event) => {
       takeOver();
@@ -444,7 +450,7 @@ export function mountDay(figure: HTMLElement) {
     },
     { passive: true },
   );
-  frame.addEventListener(
+  on(
     "touchmove",
     (event) => {
       const t = event.touches[0]!;
@@ -457,25 +463,25 @@ export function mountDay(figure: HTMLElement) {
   );
   const release = () => {
     clearTimeout(hold);
-    figure.querySelector(".is-held")?.classList.remove("is-held");
+    find(".is-held")?.classList.remove("is-held");
   };
-  frame.addEventListener("touchend", (event) => {
+  on("touchend", (event) => {
     release();
     if (!drag) return;
     event.preventDefault();
     letGo(true);
   });
-  frame.addEventListener("touchcancel", () => {
+  on("touchcancel", () => {
     release();
     letGo(false);
   });
-  frame.addEventListener("contextmenu", (event) => {
-    if (drag || (event as PointerEvent).pointerType === "touch") event.preventDefault();
+  on("contextmenu", (event) => {
+    if (drag || ((event as PointerEvent).pointerType === "touch" && grab(event))) event.preventDefault();
   });
 
   /* ---- taps and keys ------------------------------------------------------ */
 
-  figure.addEventListener("click", (event) => {
+  on("click", (event) => {
     if (quietClick) {
       quietClick = false;
       return;
@@ -524,7 +530,7 @@ export function mountDay(figure: HTMLElement) {
     if (from) pick(from.dataset.drag!, keyboard);
   });
 
-  figure.addEventListener("keydown", (event) => {
+  on("keydown", (event) => {
     takeOver();
     if (event.key === "Escape") {
       if (drag) letGo(false);
@@ -553,6 +559,14 @@ export function mountDay(figure: HTMLElement) {
 
   /* ---- shown once, until someone takes over ------------------------------- */
 
+  figure.addEventListener("kriyan:at", (event) => {
+    if ((event as CustomEvent<number>).detail > 0) takeOver();
+  });
+  addEventListener("resize", squeeze);
+  // On a phone the window is as tall as the day in it.
+  new ResizeObserver(() => figure.style.setProperty("--day-h", `${frame.offsetHeight}px`)).observe(frame);
+  document.fonts.ready.then(squeeze);
+  squeeze();
   if (calm) return;
   const show = new IntersectionObserver(
     ([entry]) => {

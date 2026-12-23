@@ -7,19 +7,22 @@ import svg from "./desk.svg?raw";
 type Props = { caption: string };
 ---
 
-<div class="desk" data-desk>
+<div class="kriyan-desk" data-desk>
+  <div class="kriyan-desk__text">
+    <slot />
+    <div class="kriyan-desk__say" role="group" aria-label="The lever">
+      <button type="button" data-lever="-1" aria-pressed="false">Not now</button>
+      <button type="button" data-lever="0" aria-pressed="true">Waiting</button>
+      <button type="button" data-lever="1" aria-pressed="false">Accept</button>
+    </div>
+    <p class="kriyan-desk__note">{Astro.props.caption}</p>
+  </div>
   <Machine
     svg={svg}
     label="A planner made of wooden blocks, with a lever and a bell"
     hint="Pull the lever, or roll the cart along the hours."
     readout="3 waiting, 2 on the plan"
   />
-  <div class="desk__say" role="group" aria-label="The lever">
-    <button type="button" data-lever="-1" aria-pressed="false">Not now</button>
-    <button type="button" data-lever="0" aria-pressed="true">Waiting</button>
-    <button type="button" data-lever="1" aria-pressed="false">Accept</button>
-  </div>
-  <p class="desk__note">{Astro.props.caption}</p>
 </div>
 
 <script>
@@ -28,101 +31,115 @@ type Props = { caption: string };
 </script>
 
 <style is:global>
-  .desk {
+  .kriyan-desk {
     /* Kriyan's blue, the one colour in the drawing: a block that's still only a suggestion. */
     --wait: light-dark(oklch(53% 0.18 255), oklch(72% 0.14 250));
-    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+    gap: var(--s-12);
+    align-items: center;
   }
 
-  .desk .iso-svg {
+  /* The drawing gets the whole width, with what it says under it. */
+  .kriyan-desk .machine {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kriyan-desk .machine__side {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    padding: var(--s-4) 0 0 var(--s-12);
+  }
+
+  .kriyan-desk .iso-svg {
     -webkit-user-select: none;
     user-select: none;
   }
 
-  .desk .b[data-in] {
+  .kriyan-desk .b[data-in] {
     visibility: hidden;
   }
 
-  .desk .b[data-in].is-here {
+  .kriyan-desk .b[data-in].is-here {
     visibility: visible;
   }
 
-  .desk .b[data-in="shelf"]:first-of-type,
-  .desk:not(.is-live) .b[data-in="shelf"] {
+  .kriyan-desk .b[data-in="shelf"]:first-of-type,
+  .kriyan-desk:not(.is-live) .b[data-in="shelf"] {
     visibility: visible;
   }
 
-  .desk .b.is-waiting .iso-edge {
+  .kriyan-desk .b.is-waiting .iso-edge {
     stroke: var(--wait);
     stroke-width: 1.4px;
   }
 
-  .desk:not(.is-live) .b[data-in="shelf"] .iso-edge {
+  .kriyan-desk:not(.is-live) .b[data-in="shelf"] .iso-edge {
     stroke: var(--wait);
     stroke-width: 1.4px;
   }
 
-  .desk .b[data-in="tray"] {
+  .kriyan-desk .b[data-in="tray"] {
     opacity: 0.55;
   }
 
-  .desk .lever path {
+  .kriyan-desk .lever path {
     fill: none;
     stroke-linecap: round;
   }
 
-  .desk .lever .lever-hit {
+  .kriyan-desk .lever .lever-hit {
     stroke: transparent;
     stroke-width: 44px;
   }
 
-  .desk .lever .arm-edge {
+  .kriyan-desk .lever .arm-edge {
     stroke: var(--anatomy-hi);
     stroke-width: 7px;
   }
 
-  .desk .lever .arm {
+  .kriyan-desk .lever .arm {
     stroke: var(--anatomy-top);
     stroke-width: 5.4px;
   }
 
-  .desk .lever .knob-at path {
+  .kriyan-desk .lever .knob-at path {
     stroke-linecap: butt;
   }
 
-  .desk .lever .knob-at .iso-fill {
+  .kriyan-desk .lever .knob-at .iso-fill {
     fill: var(--anatomy-paper);
   }
 
-  .desk .lever .knob-at .iso-shade[data-shade="0"] {
+  .kriyan-desk .lever .knob-at .iso-shade[data-shade="0"] {
     fill: var(--anatomy-shade-0);
   }
-  .desk .lever .knob-at .iso-shade[data-shade="1"] {
+  .kriyan-desk .lever .knob-at .iso-shade[data-shade="1"] {
     fill: var(--anatomy-shade-1);
   }
-  .desk .lever .knob-at .iso-shade[data-shade="2"] {
+  .kriyan-desk .lever .knob-at .iso-shade[data-shade="2"] {
     fill: var(--anatomy-shade-2);
   }
-  .desk .lever .knob-at .iso-shade[data-shade="3"] {
+  .kriyan-desk .lever .knob-at .iso-shade[data-shade="3"] {
     fill: var(--anatomy-shade-3);
   }
 
-  .desk .lever,
-  .desk .cart {
+  .kriyan-desk .lever,
+  .kriyan-desk .cart {
     cursor: grab;
     touch-action: none;
   }
 
-  .desk.is-pulling,
-  .desk.is-pulling * {
+  .kriyan-desk.is-pulling,
+  .kriyan-desk.is-pulling * {
     cursor: grabbing;
   }
 
-  .desk .waves {
+  .kriyan-desk .waves {
     opacity: 0;
   }
 
-  .desk .bell {
+  .kriyan-desk .bell {
     transform-box: fill-box;
     transform-origin: 50% 100%;
   }
@@ -139,20 +156,20 @@ type Props = { caption: string };
     100% { opacity: 0; }
   }
 
-  html[data-motion] .desk .is-ringing .bell {
+  html[data-motion] .kriyan-desk .is-ringing .bell {
     animation: desk-ring 420ms ease-out;
   }
 
-  .desk .is-ringing .waves {
+  .kriyan-desk .is-ringing .waves {
     animation: desk-waves 700ms ease-out;
   }
 
-  .desk .machine__readout {
+  .kriyan-desk .machine__readout {
     min-height: 4.5em;
     white-space: pre-line;
   }
 
-  .desk__say {
+  .kriyan-desk__say {
     display: inline-flex;
     gap: 2px;
     margin-top: var(--s-6);
@@ -161,7 +178,7 @@ type Props = { caption: string };
     background: var(--surface-2);
   }
 
-  .desk__note {
+  .kriyan-desk__note {
     max-width: 70ch;
     margin-top: var(--s-4);
     color: var(--muted);
@@ -170,7 +187,7 @@ type Props = { caption: string };
     text-wrap: pretty;
   }
 
-  .desk__say button {
+  .kriyan-desk__say button {
     min-height: 44px;
     padding: 0 var(--s-4);
     border: 0;
@@ -183,26 +200,32 @@ type Props = { caption: string };
     transition: background-color 160ms, color 160ms;
   }
 
-  .desk__say button[aria-pressed="true"] {
+  .kriyan-desk__say button[aria-pressed="true"] {
     background: var(--ink);
     color: var(--bg);
   }
 
   @media (max-width: 899px) {
+    .kriyan-desk {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-8);
+    }
+
     /* The object fills the phone's width; the empty paper around it goes. */
-    .desk .machine__art {
+    .kriyan-desk .machine__art {
       margin-inline: calc(var(--s-4) * -1);
     }
 
-    .desk .machine__side {
-      display: grid;
+    .kriyan-desk .machine__side {
+      grid-template-columns: minmax(0, 1fr);
+      padding-left: 0;
     }
 
-    .desk__say {
+    .kriyan-desk__say {
       display: flex;
     }
 
-    .desk__say button {
+    .kriyan-desk__say button {
       flex: 1;
       padding: 0;
     }

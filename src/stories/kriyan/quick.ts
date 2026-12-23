@@ -27,7 +27,7 @@ const SPACES: Record<string, { path: string; color: SpaceColor }> = {
 };
 
 const chip = (kind: SpanKind, label: string, lead: string, color?: SpaceColor) =>
-  `<button type="button" class="qa__chip" data-kind="${kind}" ${color ? `data-color="${color}"` : ""} aria-label="Remove ${esc(label)}">${lead}${esc(label)}</button>`;
+  `<button type="button" class="kriyan-qa__chip" data-kind="${kind}" ${color ? `data-color="${color}"` : ""} aria-label="Remove ${esc(label)}">${lead}${esc(label)}</button>`;
 
 export function chips(p: ParsedTask, today: string): string {
   const small = (name: IconName) => icon(name, 16, 2);
@@ -90,6 +90,7 @@ export function mountQuick(root: HTMLElement) {
   const today = localToday();
   let typing = 0;
   let mine = false;
+  let typed = false;
 
   const draw = () => {
     const text = field.value;
@@ -169,15 +170,11 @@ export function mountQuick(root: HTMLElement) {
 
   draw();
   if (calm) return;
-  const seen = new IntersectionObserver(
-    ([entry]) => {
-      if (!entry!.isIntersecting) return;
-      seen.disconnect();
-      if (!mine && document.activeElement !== field) type(EXAMPLES[0]!);
-    },
-    { threshold: 0.6 },
-  );
-  seen.observe($(".qa__sheet"));
+  root.addEventListener("kriyan:at", (event) => {
+    if ((event as CustomEvent<number>).detail !== 1 || typed) return;
+    typed = true;
+    if (!mine && document.activeElement !== field) window.setTimeout(() => !mine && type(EXAMPLES[0]!), 500);
+  });
 }
 
 /** What the page is built with, so the picture is whole before any script runs. */

@@ -39,11 +39,11 @@ export function planHtml(items: DayItem[]): string {
 
 export const bannerHtml = (n: number) =>
   n
-    ? `<span class="plan__say">${icon("sparkles", 18)}Claude proposed ${n} ${n === 1 ? "block" : "blocks"}</span><span class="plan__do"><button type="button" data-all="no">Discard</button><button type="button" data-all="yes" class="is-yes">Accept all</button></span>`
-    : `<span class="plan__say" data-over></span><span class="plan__do"><button type="button" data-again>Ask again</button></span>`;
+    ? `<span class="kriyan-plan__say">${icon("sparkles", 18)}Claude proposed ${n} ${n === 1 ? "block" : "blocks"}</span><span class="kriyan-plan__do"><button type="button" data-all="no">Discard</button><button type="button" data-all="yes" class="is-yes">Accept all</button></span>`
+    : `<span class="kriyan-plan__say" data-over></span><span class="kriyan-plan__do"><button type="button" data-again>Ask again</button></span>`;
 
-const cardHtml = (i: DayItem) => `<p class="plan__by">Suggested by Claude</p><h3>${esc(i.title)}</h3><p class="plan__when">Sat, ${landingText(i.time!, i.length)}</p>
-  <div class="plan__tiles"><button type="button" class="is-yes" data-one="yes">${icon("square-check", 22)}Accept</button><button type="button" data-one="no">${icon("arrow-right", 22)}Not now</button></div>`;
+const cardHtml = (i: DayItem) => `<p class="kriyan-plan__by">Suggested by Claude</p><h3>${esc(i.title)}</h3><p class="kriyan-plan__when">Sat, ${landingText(i.time!, i.length)}</p>
+  <div class="kriyan-plan__tiles"><button type="button" class="is-yes" data-one="yes">${icon("square-check", 22)}Accept</button><button type="button" data-one="no">${icon("arrow-right", 22)}Not now</button></div>`;
 
 export function mountPlan(root: HTMLElement) {
   const $ = (sel: string) => root.querySelector<HTMLElement>(sel)!;
@@ -115,6 +115,12 @@ export function mountPlan(root: HTMLElement) {
       items = startPlan();
       added = 0;
       return draw();
+    }
+    const done = hit("[data-done]")?.dataset.done;
+    if (done) {
+      items = items.map((i) => (i.id === done ? { ...i, done: !i.done } : i));
+      draw();
+      return root.querySelector<HTMLElement>(`[data-done="${done}"]`)?.focus({ preventScroll: true });
     }
     const id = hit(".is-proposed")?.closest<HTMLElement>("[data-key]")?.dataset.key;
     if (id) show(id);

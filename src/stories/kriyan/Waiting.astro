@@ -1,0 +1,152 @@
+---
+// What still needs a time. It lies on the page, and its tasks are dragged into the window.
+import { fitHtml, start, verdict } from "./day.ts";
+import "./kriyan.css";
+
+const state = start();
+---
+
+<div class="kr kriyan-fit" data-fitcard>
+  <p class="kriyan-fit__head">
+    <span>To fit in <b data-count>5</b></span>
+    <span class="kriyan-fit__hint"><span class="for-mouse">Drag one onto a free time</span><span class="for-touch">Hold one, then drag it down</span></span>
+  </p>
+  <ul data-fit set:html={fitHtml(state)} />
+  <div class="kriyan-fit__under">
+    <p data-verdict>{verdict(state)}</p>
+    <button type="button" class="link" data-reset hidden>Start over</button>
+  </div>
+  <p class="kriyan-sr" aria-live="polite" data-live></p>
+</div>
+
+<style is:global>
+  /* It's the app's list, but it's lying on the page, so it's set in the page's type. */
+  .kr.kriyan-fit {
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .kriyan-fit__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding-bottom: var(--s-2);
+    border-bottom: 1px solid var(--ink);
+    font-size: var(--t-sm);
+    font-weight: var(--w-medium);
+  }
+
+  .kriyan-fit__head b {
+    margin-left: 2px;
+    color: var(--muted);
+    font-weight: inherit;
+  }
+
+  .kriyan-fit__hint {
+    color: var(--muted);
+    font-weight: var(--w-regular);
+  }
+
+  .kriyan-fit__hint .for-touch {
+    display: none;
+  }
+
+  @media (pointer: coarse) {
+    .kriyan-fit__hint .for-mouse {
+      display: none;
+    }
+
+    .kriyan-fit__hint .for-touch {
+      display: inline;
+    }
+  }
+
+  .kriyan-fit__row {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    min-height: 52px;
+    border-bottom: 1px solid var(--line);
+    cursor: grab;
+  }
+
+  .kr .kriyan-fit__title {
+    flex: 1;
+    align-self: stretch;
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--t-lg);
+    font-weight: var(--w-medium);
+    letter-spacing: -0.01em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: inherit;
+  }
+
+  .kr .kriyan-fit__title:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .kriyan-fit__note {
+    flex: none;
+    color: var(--muted);
+    font-size: var(--t-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kriyan-fit__none {
+    padding-block: var(--s-6);
+    color: var(--muted);
+    font-size: var(--t-lg);
+  }
+
+  .kriyan-fit__row.is-picked .kriyan-fit__title,
+  .kriyan-fit__row.is-picked .kriyan-fit__note {
+    color: var(--kr-parse);
+  }
+
+  /* A task carried back here can be let go of. */
+  .kriyan-fit.is-over .kriyan-fit__head {
+    border-color: var(--kr-parse);
+    color: var(--kr-parse);
+  }
+
+  .kriyan-fit__under {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-4);
+    min-height: 3em;
+    margin-top: var(--s-4);
+    color: var(--muted);
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kr .kriyan-fit__under button {
+    flex: none;
+    align-self: start;
+    min-height: 44px;
+    margin-block: -10px;
+    color: var(--ink);
+  }
+
+  @media (max-width: 899px) {
+    .kriyan-fit__row {
+      min-height: 46px;
+    }
+
+    .kr .kriyan-fit__title {
+      font-size: var(--t-md);
+    }
+
+    .kriyan-fit__under {
+      margin-top: var(--s-3);
+      font-size: var(--t-sm);
+    }
+  }
+</style>

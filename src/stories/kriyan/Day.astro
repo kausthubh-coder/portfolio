@@ -1,71 +1,63 @@
 ---
-// The lead: a piece of Kriyan's Today you can plan. Drawn once here for the first paint,
-// then by day.ts from the same functions.
+// The window's first screen: a day in Kriyan's Today that you can plan. Drawn once here for the
+// first paint, then by day.ts from the same functions. The list it's filled from is Waiting.astro.
 import { MONTH_LONG } from "./core/format.ts";
-import { dayHtml, fitHtml, sentence, start, verdict } from "./day.ts";
+import { dayHtml, start } from "./day.ts";
 import "./kriyan.css";
 
-const state = start();
 const now = new Date();
 ---
 
-<figure class="day" data-day data-reveal>
-  <div class="kr kr-frame day__frame" data-frame>
-    <div class="day__side">
-      <div class="day__top">
-        <p class="day__name"><span data-dow>{now.toLocaleDateString("en", { weekday: "short" })}</span><i></i></p>
-        <p class="day__date" data-date>{now.getDate()} {MONTH_LONG[now.getMonth()]}<br />{now.getFullYear()}</p>
-      </div>
-      <p class="day__sum" data-sum set:html={sentence(state)} />
-      <div class="fit" data-fitcard>
-        <div class="fit__head">
-          <p>To fit in <span data-count>5</span></p>
-          <p class="fit__hint"><span class="for-mouse">Drag one onto a free time</span><span class="for-touch">Hold one, drag it onto a free time</span></p>
-        </div>
-        <ul data-fit set:html={fitHtml(state)} />
-      </div>
-    </div>
-    <ol class="day__blocks" aria-label="Schedule" data-blocks set:html={dayHtml(state)} />
-    <div class="fill" role="dialog" aria-label="Fill a free stretch" data-fill hidden></div>
-    <div class="day__toast" data-toast hidden><span></span><button type="button" data-undo>Undo</button></div>
+<div class="kriyan-day" data-day-window>
+  <div class="kriyan-day__top">
+    <p class="kriyan-day__name"><span data-dow>{now.toLocaleDateString("en", { weekday: "short" })}</span><i></i></p>
+    <p class="kriyan-day__date" data-date>{now.getDate()} {MONTH_LONG[now.getMonth()]}<br />{now.getFullYear()}</p>
   </div>
-  <figcaption class="day__under">
-    <p data-verdict>{verdict(state)}</p>
-    <button type="button" class="link" data-reset hidden>Start over</button>
-  </figcaption>
-  <p class="sr" aria-live="polite" data-live></p>
-</figure>
-
-<script>
-  import { mountDay } from "./day.ts";
-  document.querySelectorAll<HTMLElement>("[data-day]").forEach(mountDay);
-</script>
+  <ol class="kriyan-day__blocks" aria-label="Schedule" data-blocks set:html={dayHtml(start())} />
+  <div class="kriyan-fill" role="dialog" aria-label="Fill a free stretch" data-fill hidden></div>
+  <div class="kriyan-day__toast" data-toast hidden><span></span><button type="button" data-undo>Undo</button></div>
+</div>
 
 <style is:global>
-  .day__frame {
-    display: grid;
-    grid-template-columns: minmax(0, 25rem) minmax(0, 1fr);
-    gap: 40px;
-    align-items: start;
-    padding: 32px 32px 32px 40px;
+  .kriyan-day {
+    --room: 216px;
+    position: relative;
+    padding: 24px 24px 24px 12px;
     -webkit-user-select: none;
     user-select: none;
     -webkit-touch-callout: none;
   }
 
-  /* As the day fills and grows, what's left to fit in stays beside it. */
-  .day__side {
-    position: sticky;
-    top: 32px;
+  .kriyan-day.is-snug {
+    --least: 48px;
+    --pad: 5px;
+    padding-block: 16px;
   }
 
-  .day__top {
+  .kriyan-day.is-snug .kr-gap {
+    min-height: 36px;
+  }
+
+  /* Still too tall: only the titles stay. */
+  .kriyan-day.is-tight {
+    --least: 40px;
+    --pad: 8px;
+    padding-block: 12px;
+  }
+
+  .kriyan-day.is-tight .kr-meta {
+    display: none;
+  }
+
+  .kriyan-day__top {
+    margin-bottom: 12px;
+    padding-left: 12px;
     display: flex;
     align-items: center;
     justify-content: space-between;
   }
 
-  .day__name {
+  .kriyan-day__name {
     display: flex;
     align-items: center;
     gap: 9px;
@@ -75,7 +67,7 @@ const now = new Date();
     letter-spacing: -1.6px;
   }
 
-  .day__name i {
+  .kriyan-day__name i {
     width: 12px;
     height: 12px;
     margin-top: 8px;
@@ -83,110 +75,13 @@ const now = new Date();
     background: var(--kr-now);
   }
 
-  .day__date {
+  .kriyan-day__date {
     color: var(--kr-ink3);
     font-size: 20px;
     font-weight: 500;
     line-height: 24px;
     letter-spacing: -0.2px;
     text-align: right;
-  }
-
-  .day__sum {
-    margin: 24px 0 16px;
-    padding: 24px;
-    border-radius: 18px;
-    background: var(--kr-head);
-    color: oklch(66% 0.008 286);
-    font-size: 20px;
-    font-weight: 500;
-    line-height: 28px;
-    letter-spacing: -0.3px;
-  }
-
-  .day__sum b {
-    color: #fff;
-    font-weight: 600;
-  }
-
-  .fit {
-    padding: 12px 16px 4px;
-    border-radius: 18px;
-    background: var(--kr-sunken);
-    transition: box-shadow 160ms;
-  }
-
-  .fit.is-over {
-    box-shadow: inset 0 0 0 2px var(--kr-parse);
-  }
-
-  .fit__head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-    font-weight: 600;
-  }
-
-  .fit__hint {
-    color: var(--kr-ink3);
-    font-size: 12px;
-    font-weight: 400;
-  }
-
-  .fit__hint .for-touch {
-    display: none;
-  }
-
-  @media (pointer: coarse) {
-    .fit__hint .for-mouse {
-      display: none;
-    }
-    .fit__hint .for-touch {
-      display: inline;
-    }
-  }
-
-  .fit__row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-height: 45px;
-    cursor: grab;
-  }
-
-  .fit__row + .fit__row {
-    box-shadow: inset 0 1px var(--kr-line);
-  }
-
-  .kr .fit__title {
-    flex: 1;
-    min-width: 0;
-    align-self: stretch;
-    overflow: hidden;
-    cursor: inherit;
-    font-size: 16px;
-    font-weight: 500;
-    letter-spacing: -0.16px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .fit__note {
-    flex: none;
-    color: var(--kr-ink3);
-    font-size: 12px;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .fit__none {
-    padding: 12px 0 16px;
-    color: var(--kr-ink3);
-  }
-
-  .fit__row.is-picked .fit__title,
-  .fit__row.is-picked .fit__note {
-    color: var(--kr-parse);
   }
 
   .is-lifted {
@@ -215,12 +110,12 @@ const now = new Date();
     cursor: grabbing !important;
   }
 
-  .day__blocks {
+  .kriyan-day__blocks {
     min-width: 0;
   }
 
-  .day__ghost {
-    position: absolute;
+  .kr.kriyan-day__ghost {
+    position: fixed;
     top: 0;
     left: 0;
     z-index: 5;
@@ -237,25 +132,25 @@ const now = new Date();
     pointer-events: none;
   }
 
-  .day__ghost i {
+  .kriyan-day__ghost i {
     width: 8px;
     height: 8px;
     border-radius: 4px;
     background: var(--dot);
   }
 
-  .day__ghost b {
+  .kriyan-day__ghost b {
     color: var(--kr-parse);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
 
-  .day__ghost b:empty {
+  .kriyan-day__ghost b:empty {
     display: none;
   }
 
   /* The Fill card: features/today/Cards.tsx. */
-  .fill {
+  .kriyan-fill {
     position: absolute;
     right: 32px;
     z-index: 4;
@@ -267,22 +162,22 @@ const now = new Date();
     box-shadow: 0 0 0 1px var(--kr-line), 0 24px 64px oklch(0% 0 0 / 0.28), 0 0 0 100vmax oklch(0% 0 0 / 0);
   }
 
-  .fill[hidden],
-  .day__toast[hidden] {
+  .kriyan-fill[hidden],
+  .kriyan-day__toast[hidden] {
     display: none;
   }
 
-  .is-filling > :not(.fill) {
+  .is-filling > :not(.kriyan-fill) {
     opacity: 0.35;
     transition: opacity 160ms;
   }
 
-  .fill__kicker,
-  .fill__ask {
+  .kriyan-fill__kicker,
+  .kriyan-fill__ask {
     color: var(--kr-ink2);
   }
 
-  .kr .fill__head {
+  .kr .kriyan-fill__head {
     margin: 4px 0 8px;
     font-size: 28px;
     font-weight: 600;
@@ -290,7 +185,7 @@ const now = new Date();
     letter-spacing: -0.7px;
   }
 
-  .kr .fill__task {
+  .kr .kriyan-fill__task {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -300,42 +195,42 @@ const now = new Date();
     font-weight: 500;
   }
 
-  .fill__task i {
+  .kriyan-fill__task i {
     width: 22px;
     height: 22px;
     border: 2px solid var(--kr-line-strong);
     border-radius: 11px;
   }
 
-  .fill__task span {
+  .kriyan-fill__task span {
     flex: 1;
   }
 
-  .fill__task small {
+  .kriyan-fill__task small {
     color: var(--kr-ink2);
     font-size: 12px;
   }
 
-  .fill__task[aria-checked="true"] {
+  .kriyan-fill__task[aria-checked="true"] {
     color: var(--kr-parse);
   }
 
-  .fill__task[aria-checked="true"] i {
+  .kriyan-fill__task[aria-checked="true"] i {
     border: 7px solid var(--kr-parse);
   }
 
-  .fill__ask {
+  .kriyan-fill__ask {
     margin-top: 12px;
   }
 
-  .fill__chips {
+  .kriyan-fill__chips {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
     margin-top: 12px;
   }
 
-  .kr .fill__chips button {
+  .kr .kriyan-fill__chips button {
     min-height: 40px;
     padding: 0 14px;
     border-radius: 20px;
@@ -343,12 +238,12 @@ const now = new Date();
     font-weight: 500;
   }
 
-  .kr .fill__chips button[aria-checked="true"] {
+  .kr .kriyan-fill__chips button[aria-checked="true"] {
     background: var(--kr-parse-fill);
     color: var(--kr-parse);
   }
 
-  .kr .fill__go {
+  .kr .kriyan-fill__go {
     width: 100%;
     min-height: 52px;
     margin-top: 16px;
@@ -360,13 +255,13 @@ const now = new Date();
     text-align: center;
   }
 
-  .kr .fill__go:disabled {
+  .kr .kriyan-fill__go:disabled {
     background: var(--kr-sunken);
     color: var(--kr-ink3);
     cursor: default;
   }
 
-  .day__toast {
+  .kriyan-day__toast {
     position: absolute;
     bottom: 16px;
     left: 50%;
@@ -384,41 +279,18 @@ const now = new Date();
     transform: translateX(-50%);
   }
 
-  .kr .day__toast button {
+  .kr .kriyan-day__toast button {
     min-height: 44px;
     padding: 0 12px;
     font-weight: 600;
   }
 
-  .day__toast :focus-visible {
+  .kriyan-day__toast :focus-visible {
     outline-color: var(--kr-on-ink);
     outline-offset: -4px;
   }
 
-  .day .day__under {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--s-4);
-    min-height: 3em;
-    margin-top: var(--s-4);
-    color: var(--ink);
-    font-size: var(--t-md);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .day__under button {
-    flex: none;
-    align-self: start;
-    min-height: 44px;
-    margin: -10px 0;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--muted);
-    cursor: pointer;
-  }
-
-  .sr {
+  .kriyan-sr {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -427,41 +299,13 @@ const now = new Date();
   }
 
   @media (max-width: 899px) {
-    .day__frame {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 12px;
-      max-width: 430px;
-      margin: 0 auto;
-      padding: 24px 12px 72px;
+    .kriyan-day {
+      --room: 0px;
+      padding: 20px 14px 72px 0;
     }
 
-    .day__side {
-      position: static;
-    }
-
-    .day__top {
-      padding: 0 8px;
-    }
-
-    .day__sum {
-      display: none;
-    }
-
-    .fit {
-      margin: 20px 4px 0;
-    }
-
-    .day__blocks {
-      margin: 0 4px 0 -12px;
-    }
-
-    .fill {
+    .kriyan-fill {
       right: 16px;
-    }
-
-    .day__under {
-      max-width: 430px;
-      margin-inline: auto;
     }
   }
 </style>
