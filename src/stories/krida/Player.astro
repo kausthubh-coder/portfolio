@@ -1,0 +1,815 @@
+---
+// The phone player: a real clip under Krida's own controls. Scrolling lays the
+// phone down and plays each gesture, and the same gestures work under your finger.
+import { getImage } from "astro:assets";
+import Icon from "./Icon.astro";
+import strip from "./img/strip.jpg";
+import poster from "./img/sintel.jpg";
+import clip from "./sintel.mp4?url";
+
+const sheet = (await getImage({ src: strip, format: "webp", quality: 70 })).src;
+const still = (await getImage({ src: poster, width: 960, format: "webp" })).src;
+---
+
+<section class="kr-lie" id="player" data-scrub="pin" data-lie data-at="3" aria-label="The player on a phone">
+  <div class="kr-lie__hold">
+  <div class="stage">
+    <div class="turn" data-turn>
+      <div class="phone kr" data-player tabindex="0" role="group" aria-label="Krida's player. Space plays and pauses, the arrow keys move ten seconds.">
+        <video data-src={clip} muted loop playsinline preload="none" poster={still} width="864" height="368" aria-label="A scene from Sintel: a girl on a rooftop at sunset waves to a small flying dragon."></video>
+        <div class="dim" data-dim></div>
+        <div class="shade"></div>
+        <div class="touch" data-touch><i></i><i></i></div>
+        <div class="ripple" data-ripple aria-hidden="true"><Icon name="forward" /><span>10 seconds</span></div>
+        <div class="pill" data-pill aria-hidden="true"><Icon name="sun" class="is-sun" /><Icon name="volume" class="is-volume" /><Icon name="auto" class="is-fast" /><span data-pill-text>2× speed</span><i><b data-level></b></i></div>
+        <div class="ui">
+          <p class="film">Sintel</p>
+          <div class="mid">
+            <button type="button" class="round" data-bubble="clear" data-skip="-10" aria-label="Back ten seconds"><Icon name="recent" /></button>
+            <button type="button" class="round round--big" data-bubble="clear" data-toggle aria-label="Play or pause"><Icon name="pause" class="is-pause" /><Icon name="play" class="is-play" /></button>
+            <button type="button" class="round" data-bubble="clear" data-skip="10" aria-label="Forward ten seconds"><Icon name="forward" /></button>
+          </div>
+          <div class="time">
+            <span data-now>0:00</span>
+            <div class="track" data-track>
+              <div class="rail"><b data-played></b></div>
+              <span class="thumb" data-bubble="clear" data-thumb></span>
+              <div class="glimpse" data-peek aria-hidden="true"><div style={`background-image: url(${sheet})`} data-frame></div><span data-peek-time>0:00</span></div>
+            </div>
+            <span data-left>-1:00</span>
+          </div>
+        </div>
+        <span class="finger" data-finger aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+  <div class="kr-lie__says">
+    <div data-tell>
+      <h2>The player lies down by itself</h2>
+      <p>Hold your phone upright with rotation locked and Krida turns the film for you.</p>
+    </div>
+    <div data-tell>
+      <h2>Double tap to jump</h2>
+      <p>Ten seconds a side. Every extra tap adds ten more.</p>
+    </div>
+    <div data-tell>
+      <h2>Hold the timeline to look ahead</h2>
+      <p>The nearest picture shows right away, then the exact frame.</p>
+    </div>
+    <div data-tell>
+      <h2>The rest of the glass works too</h2>
+      <p>Hold for 2× speed. Drag the left side for brightness, the right for volume.</p>
+    </div>
+  </div>
+  </div>
+</section>
+
+<style>
+  .kr-lie {
+    --len: 460svh;
+    /* As wide as the screen, or as tall as the words below leave room for. */
+    --w: min(100vw - var(--gutter) * 2, (100svh - 300px) * 2.164, 1240px);
+  }
+
+  .kr-lie__hold {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: var(--s-8);
+    padding: var(--s-12) var(--gutter);
+    overflow: clip;
+  }
+
+  .stage {
+    display: grid;
+    place-items: center;
+    container-type: size;
+  }
+
+  :global(html:not([data-motion])) .stage {
+    height: calc(var(--w) / 2.164 + 48px);
+  }
+
+  .kr-lie__says {
+    display: grid;
+    gap: var(--s-8);
+  }
+
+  .kr-lie__says > div {
+    display: grid;
+    gap: var(--s-3);
+    justify-items: center;
+    text-align: center;
+  }
+
+  .kr-lie__says h2 {
+    font-size: var(--t-hero);
+    letter-spacing: -0.04em;
+    line-height: 1.02;
+  }
+
+  .kr-lie__says p {
+    max-width: 46ch;
+    color: var(--muted);
+    font-size: var(--t-md);
+    line-height: 1.5;
+    text-wrap: balance;
+  }
+
+  :global(html[data-motion]) .kr-lie__says > div {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transition: opacity 260ms var(--ease-out);
+  }
+
+  :global(html[data-motion]) .kr-lie__says > :global(div.is-on) {
+    opacity: 1;
+  }
+
+  .turn {
+    width: var(--w);
+    transition: transform 900ms cubic-bezier(0.5, 0, 0.1, 1);
+  }
+
+  :global(html[data-motion]) .kr-lie[data-at="0"] .turn {
+    transform: rotate(90deg) scale(calc(tan(atan2(100cqh, var(--w)))));
+  }
+
+  .phone {
+    --u: calc(var(--w) / 844);
+    position: relative;
+    overflow: clip;
+    aspect-ratio: 844 / 390;
+    border-radius: calc(var(--u) * 48);
+    background: black;
+    box-shadow:
+      0 0 0 1px oklch(1 0 0 / 0.12),
+      0 0 0 calc(var(--u) * 9) oklch(0.2 0.003 60),
+      0 0 0 calc(var(--u) * 9 + 1px) oklch(1 0 0 / 0.16),
+      var(--shadow);
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: object-fit 200ms;
+  }
+
+  .dim,
+  .shade,
+  .touch,
+  .ui {
+    position: absolute;
+    inset: 0;
+  }
+
+  .dim {
+    background: black;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .touch {
+    touch-action: pan-y;
+    cursor: pointer;
+  }
+
+  /* The sides take an up and down drag, so the page doesn't scroll from there. */
+  .touch i {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 33.4%;
+    touch-action: none;
+  }
+
+  .touch i + i {
+    inset: 0 0 0 auto;
+  }
+
+  .shade {
+    background:
+      linear-gradient(to top, oklch(0 0 0 / 0.7), transparent 45%),
+      linear-gradient(to bottom, oklch(0 0 0 / 0.5), transparent 30%);
+    pointer-events: none;
+  }
+
+  .shade,
+  .ui {
+    transition: opacity 200ms;
+  }
+
+  .phone:global(.is-bare) :is(.shade, .ui) {
+    opacity: 0;
+  }
+
+  .ui {
+    pointer-events: none;
+  }
+
+  .phone:global(:not(.is-bare)) .ui :is(button, .track) {
+    pointer-events: auto;
+  }
+
+  .film {
+    position: absolute;
+    top: calc(var(--u) * 26);
+    left: calc(var(--u) * 48);
+    font-size: max(12px, var(--u) * 20);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+  .mid {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--u) * 56);
+    pointer-events: none;
+  }
+
+  .round {
+    display: grid;
+    place-items: center;
+    width: calc(var(--u) * 64);
+    height: calc(var(--u) * 64);
+    padding: 0;
+    font-size: calc(var(--u) * 30);
+    touch-action: manipulation;
+  }
+
+  .round--big {
+    width: calc(var(--u) * 88);
+    height: calc(var(--u) * 88);
+    font-size: calc(var(--u) * 40);
+  }
+
+  .round > :global(svg) {
+    grid-area: 1 / 1;
+  }
+
+  .phone:global(.is-paused) :global(.is-pause),
+  .phone:global(:not(.is-paused)) :global(.is-play) {
+    opacity: 0;
+  }
+
+  .time {
+    position: absolute;
+    left: calc(var(--u) * 48);
+    right: calc(var(--u) * 48);
+    bottom: calc(var(--u) * 24);
+    display: flex;
+    align-items: center;
+    gap: calc(var(--u) * 16);
+    font-size: max(11px, var(--u) * 15);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .track {
+    position: relative;
+    flex: 1;
+    height: max(40px, var(--u) * 44);
+    cursor: pointer;
+    touch-action: none;
+  }
+
+  .rail {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: calc(var(--u) * 7);
+    margin-top: calc(var(--u) * -3.5);
+    overflow: hidden;
+    border-radius: 99px;
+    background: oklch(1 0 0 / 0.28);
+  }
+
+  .rail b {
+    display: block;
+    height: 100%;
+    background: white;
+    transform: scaleX(var(--at, 0.3));
+    transform-origin: left;
+  }
+
+  .thumb {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--at, 0.3) * 100%);
+    width: calc(var(--u) * 40);
+    height: calc(var(--u) * 26);
+    margin: calc(var(--u) * -13) 0 0 calc(var(--u) * -20);
+    transition: scale 260ms var(--kr-spring);
+  }
+
+  .phone:global(.is-peeking) .thumb {
+    scale: 1.45;
+  }
+
+  .glimpse {
+    position: absolute;
+    bottom: calc(100% + var(--u) * 4);
+    left: clamp(calc(var(--u) * 92), calc(var(--at, 0.3) * 100%), calc(100% - var(--u) * 92));
+    width: calc(var(--u) * 216);
+    margin-left: calc(var(--u) * -108);
+    text-align: center;
+    opacity: 0;
+    transform: translateY(calc(var(--u) * 14)) scale(0.86);
+    transform-origin: 50% 100%;
+    transition:
+      transform 160ms var(--ease-out),
+      opacity 120ms;
+    pointer-events: none;
+  }
+
+  .phone:global(.is-peeking) .glimpse {
+    opacity: 1;
+    transform: none;
+    transition:
+      transform 360ms var(--kr-spring),
+      opacity 100ms;
+  }
+
+  .glimpse div {
+    aspect-ratio: 176 / 75;
+    border-radius: calc(var(--u) * 16);
+    background-size: 1000% 600%;
+    box-shadow:
+      0 0 0 1.5px oklch(1 0 0 / 0.75),
+      0 10px 30px oklch(0 0 0 / 0.6);
+  }
+
+  .glimpse span {
+    display: inline-block;
+    margin-top: calc(var(--u) * 8);
+    padding: calc(var(--u) * 3) calc(var(--u) * 12);
+    border-radius: 99px;
+    background: oklch(0.145 0.006 60 / 0.8);
+  }
+
+  .ripple {
+    position: absolute;
+    inset: 0 0 0 auto;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: calc(var(--u) * 8);
+    width: 38%;
+    border-radius: 100% 0 0 100% / 50% 0 0 50%;
+    background: oklch(1 0 0 / 0.16);
+    font-size: max(11px, var(--u) * 16);
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .ripple :global(svg) {
+    font-size: calc(var(--u) * 40);
+  }
+
+  .ripple:global(.is-back) {
+    inset: 0 auto 0 0;
+    border-radius: 0 100% 100% 0 / 0 50% 50% 0;
+  }
+
+  .ripple:global(.is-back) :global(svg) {
+    transform: scaleX(-1);
+  }
+
+  .pill {
+    position: absolute;
+    top: calc(var(--u) * 22);
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: calc(var(--u) * 10);
+    height: calc(var(--u) * 46);
+    padding: 0 calc(var(--u) * 20);
+    border-radius: 99px;
+    background: oklch(0.145 0.006 60 / 0.78);
+    font-size: max(11px, var(--u) * 16);
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate(-50%, -30%);
+    transition:
+      opacity 140ms,
+      transform 260ms var(--kr-spring);
+    pointer-events: none;
+  }
+
+  .phone:global([data-doing]) .pill {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  .pill > :global(svg) {
+    display: none;
+    font-size: calc(var(--u) * 22);
+  }
+
+  .pill i {
+    display: none;
+    width: calc(var(--u) * 128);
+    height: calc(var(--u) * 6);
+    overflow: hidden;
+    border-radius: 9px;
+    background: oklch(1 0 0 / 0.25);
+  }
+
+  .pill i b {
+    display: block;
+    height: 100%;
+    background: white;
+    transform: scaleX(var(--level, 0.7));
+    transform-origin: left;
+  }
+
+  .phone:global([data-doing="fast"]) :global(.is-fast),
+  .phone:global([data-doing="sun"]) :global(.is-sun),
+  .phone:global([data-doing="volume"]) :global(.is-volume),
+  .phone:global([data-doing="sun"]) .pill i,
+  .phone:global([data-doing="volume"]) .pill i {
+    display: block;
+  }
+
+  .phone:global(:not([data-doing="fast"])) .pill span {
+    display: none;
+  }
+
+  .finger {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(var(--u) * 58);
+    height: calc(var(--u) * 58);
+    margin: calc(var(--u) * -29) 0 0 calc(var(--u) * -29);
+    border-radius: 50%;
+    background: oklch(1 0 0 / 0.42);
+    box-shadow: 0 0 0 1.5px oklch(1 0 0 / 0.8);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @media (max-width: 760px) {
+    .kr-lie {
+      --w: calc(100vw - 20px);
+    }
+
+    .kr-lie__hold {
+      padding: var(--s-8) 10px var(--s-12);
+    }
+
+    .kr-lie__says h2 {
+      font-size: clamp(1.75rem, 8vw, 2.25rem);
+    }
+
+    .kr-lie__says {
+      min-height: 150px;
+    }
+
+    .kr-lie__says {
+      transition: transform 900ms cubic-bezier(0.5, 0, 0.1, 1);
+    }
+
+    /* Flat, it's a third as tall, so its words come up to it. */
+    :global(html[data-motion]) .kr-lie:not([data-at="0"]) .kr-lie__says {
+      transform: translateY(min(0px, 255px - 50svh));
+    }
+  }
+
+  @media (max-width: 620px) {
+    /* The same controls, a little bigger, so a thumb can hit them. */
+    .mid {
+      gap: 34px;
+    }
+
+    .round {
+      width: 40px;
+      height: 40px;
+      font-size: 20px;
+    }
+
+    .round--big {
+      width: 54px;
+      height: 54px;
+      font-size: 26px;
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const phone = document.querySelector("[data-player]");
+    const scene = phone.closest("[data-lie]");
+    const tells = [...scene.querySelectorAll("[data-tell]")];
+    const video = phone.querySelector("video");
+    const $ = (name) => phone.querySelector(`[data-${name}]`);
+    const [touch, track, finger] = [$("touch"), $("track"), $("finger")];
+    const LONG = 60;
+    let run = 0; // the demo's ticket: a new one cancels the old
+    let busy = false; // someone's using it by hand
+    let seeking = null;
+    let hide = 0;
+
+    const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+    const wrap = (t) => ((t % LONG) + LONG) % LONG;
+    const show = (t) => {
+      phone.style.setProperty("--at", t / LONG);
+      $("now").textContent = clock(t);
+      $("left").textContent = `-${clock(LONG - t)}`;
+    };
+    const time = () => (video.readyState ? video.currentTime : 18);
+    const seek = (t) => {
+      if (video.readyState) video.currentTime = Math.min(LONG - 0.1, Math.max(0, t));
+      show(Math.min(LONG, Math.max(0, t)));
+    };
+    const bare = (on) => phone.classList.toggle("is-bare", on);
+    const wakeUi = () => {
+      bare(false);
+      clearTimeout(hide);
+    };
+    const paused = () => phone.classList.toggle("is-paused", video.paused);
+    for (const type of ["play", "pause", "loadedmetadata"]) video.addEventListener(type, paused);
+    video.addEventListener("loadedmetadata", () => (video.currentTime = 18), { once: true });
+    video.addEventListener("timeupdate", () => seeking === null && show(video.currentTime));
+    if (kr.still) {
+      // The page adds the browser's own controls to a still video. This one has its own.
+      new MutationObserver(() => video.controls && (video.controls = false)).observe(video, { attributes: true, attributeFilter: ["controls"] });
+      video.controls = false;
+      paused();
+    }
+    const toggle = () => (video.paused ? video.play().catch(() => {}) : video.pause());
+
+    let hops = 0;
+    let hopTimer = 0;
+    const hop = (by) => {
+      hops = Math.sign(hops) === Math.sign(by) ? hops + by : by;
+      clearTimeout(hopTimer);
+      hopTimer = setTimeout(() => (hops = 0), 700);
+      seek(wrap(time() + by));
+      const ripple = $("ripple");
+      ripple.classList.toggle("is-back", by < 0);
+      ripple.querySelector("span").textContent = `${Math.abs(hops)} seconds`;
+      ripple.animate([{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }], { duration: 700 });
+    };
+    const doing = (what) => (what ? (phone.dataset.doing = what) : delete phone.dataset.doing);
+    const levels = { sun: 1, volume: 0.6 };
+    const level = (what, value) => {
+      levels[what] = Math.min(1, Math.max(0, value));
+      phone.style.setProperty("--level", levels[what]);
+      if (what === "sun") $("dim").style.opacity = (1 - levels.sun) * 0.65;
+    };
+    const peek = (t) => {
+      seeking = t;
+      phone.classList.toggle("is-peeking", t !== null);
+      if (t === null) return;
+      show(t);
+      const i = Math.min(59, Math.floor(t));
+      $("frame").style.backgroundPosition = `${((i % 10) / 9) * 100}% ${(Math.floor(i / 10) / 5) * 100}%`;
+      $("peek-time").textContent = clock(t);
+    };
+
+    /* ---- your hands ---- */
+    const mine = () => {
+      busy = true;
+      run++;
+      finger.getAnimations().forEach((a) => a.cancel());
+      if (phone.classList.contains("is-peeking")) peek(null);
+      video.playbackRate = 1;
+      doing(null);
+    };
+    /* Where a finger is on the phone, 0 to 1, whichever way the phone is lying. */
+    const local = (event) => {
+      const box = phone.getBoundingClientRect();
+      if (box.height > box.width) return [(event.clientY - box.top) / box.height, (box.right - event.clientX) / box.width];
+      return [(event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height];
+    };
+    let down = null;
+    let lastTap = 0;
+    let tapTimer = 0;
+    touch.addEventListener("pointerdown", (event) => {
+      mine();
+      touch.setPointerCapture(event.pointerId);
+      const [x, y] = local(event);
+      down = { x, y, side: x < 1 / 3 ? -1 : x > 2 / 3 ? 1 : 0, kind: null, from: 0 };
+      down.timer = setTimeout(() => {
+        down.kind = "fast";
+        video.playbackRate = 2;
+        doing("fast");
+      }, 500);
+    });
+    touch.addEventListener("pointermove", (event) => {
+      if (!down || down.kind === "fast") return;
+      const [x, y] = local(event);
+      const [dx, dy] = [x - down.x, down.y - y];
+      if (!down.kind) {
+        if (Math.hypot(dx * 2, dy) < 0.05) return;
+        clearTimeout(down.timer);
+        if (Math.abs(dx * 2) > Math.abs(dy)) {
+          down.kind = "slide";
+          down.from = time();
+          wakeUi();
+        } else if (down.side) {
+          down.kind = down.side < 0 ? "sun" : "volume";
+          down.from = levels[down.kind];
+          doing(down.kind);
+        } else return (down = null);
+      }
+      if (down.kind === "slide") peek(Math.min(LONG, Math.max(0, down.from + dx * LONG * 0.8)));
+      else level(down.kind, down.from + dy * 1.2);
+    });
+    const up = (event) => {
+      if (!down) return;
+      clearTimeout(down.timer);
+      const { kind, side } = down;
+      down = null;
+      doing(null);
+      video.playbackRate = 1;
+      if (kind === "slide") {
+        const t = seeking;
+        peek(null);
+        return seek(t);
+      }
+      if (kind || event.type === "pointercancel") return;
+      const now = performance.now();
+      if (side && now - lastTap < 300) {
+        clearTimeout(tapTimer);
+        lastTap = now;
+        return hop(side * 10);
+      }
+      lastTap = now;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => bare(!phone.classList.contains("is-bare")), side ? 300 : 0);
+    };
+    touch.addEventListener("pointerup", up);
+    touch.addEventListener("pointercancel", up);
+
+    let dragging = false;
+    const where = (event) => {
+      const x = local(event)[0] * phone.offsetWidth - track.parentElement.offsetLeft - track.offsetLeft;
+      return Math.min(LONG, Math.max(0, (x / track.offsetWidth) * LONG));
+    };
+    track.addEventListener("pointerdown", (event) => {
+      mine();
+      dragging = true;
+      track.setPointerCapture(event.pointerId);
+      peek(where(event));
+    });
+    track.addEventListener("pointermove", (event) => {
+      if (dragging || (event.pointerType === "mouse" && !down)) {
+        if (!dragging) mine();
+        peek(where(event));
+      }
+    });
+    const drop = (event) => {
+      const t = seeking;
+      if (dragging && event.type === "pointerup") {
+        peek(null);
+        seek(t);
+      } else {
+        peek(null);
+        show(time());
+      }
+      dragging = false;
+    };
+    for (const type of ["pointerup", "pointercancel"]) track.addEventListener(type, drop);
+    track.addEventListener("pointerleave", (event) => !dragging && drop(event));
+
+    phone.addEventListener("click", (event) => {
+      const skip = event.target.closest("[data-skip]");
+      if (skip) hop(Number(skip.dataset.skip));
+      if (event.target.closest("[data-toggle]")) toggle();
+      if (skip || event.target.closest("[data-toggle]")) mine();
+    });
+    phone.addEventListener("keydown", (event) => {
+      const by = { ArrowLeft: -10, ArrowRight: 10 }[event.key];
+      if (by) hop(by);
+      else if (event.key === " " && event.target === phone) toggle();
+      else return;
+      mine();
+      event.preventDefault();
+    });
+
+    /* ---- the steps play each gesture ---- */
+    const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+    const tap = (x, y, ms = 260) =>
+      finger.animate(
+        [
+          { transform: `translate(${x}px, ${y}px) scale(1.5)`, opacity: 0 },
+          { transform: `translate(${x}px, ${y}px) scale(1)`, opacity: 1, offset: 0.4 },
+          { transform: `translate(${x}px, ${y}px) scale(1.3)`, opacity: 0 },
+        ],
+        { duration: ms, easing: "ease-out" },
+      ).finished.catch(() => {});
+    const hold = (from, to, ms, onMove) => {
+      const ticket = run;
+      finger.animate(
+        [
+          { transform: `translate(${from[0]}px, ${from[1]}px) scale(1.4)`, opacity: 0 },
+          { transform: `translate(${from[0]}px, ${from[1]}px) scale(1)`, opacity: 1, offset: 0.12 },
+          { transform: `translate(${to[0]}px, ${to[1]}px) scale(1)`, opacity: 1, offset: 0.9 },
+          { transform: `translate(${to[0]}px, ${to[1]}px) scale(1.3)`, opacity: 0 },
+        ],
+        { duration: ms, easing: "linear" },
+      );
+      return new Promise((done) => {
+        const start = performance.now();
+        const tick = () => {
+          if (ticket !== run) return done();
+          const p = Math.min(1, (performance.now() - start) / ms);
+          const f = Math.min(1, Math.max(0, (p - 0.12) / 0.78));
+          if (p >= 0.12) onMove(f);
+          if (p < 1) requestAnimationFrame(tick);
+          else done();
+        };
+        tick();
+      });
+    };
+    const smooth = (f) => f * f * (3 - 2 * f);
+    const demos = [
+      async () => bare(false),
+      async (ok) => {
+        bare(true);
+        await pause(700);
+        for (const side of [0.84, 0.16]) {
+          for (const n of [0, 1, 2]) {
+            if (!ok()) return;
+            tap(phone.offsetWidth * side, phone.offsetHeight * 0.52);
+            await pause(170);
+            if (n && ok()) hop(side > 0.5 ? 10 : -10);
+          }
+          await pause(1300);
+        }
+      },
+      async (ok) => {
+        wakeUi();
+        await pause(500);
+        if (!ok()) return;
+        const [x, w, y] = [track.offsetLeft + track.parentElement.offsetLeft, track.offsetWidth, phone.offsetHeight * 0.88];
+        const [a, b] = [0.3, 0.86];
+        await hold([x + a * w, y], [x + b * w, y], 3600, (f) => {
+          const g = f < 0.6 ? smooth(f / 0.6) : 1;
+          peek((a + (b - a) * f) * LONG);
+          return g;
+        });
+        if (!ok()) return;
+        const t = seeking;
+        peek(null);
+        seek(t);
+      },
+      async (ok) => {
+        bare(true);
+        await pause(600);
+        if (!ok()) return;
+        const [w, h] = [phone.offsetWidth, phone.offsetHeight];
+        doing("fast");
+        video.playbackRate = 2;
+        await hold([w * 0.62, h * 0.5], [w * 0.62, h * 0.5], 1900, () => {});
+        if (!ok()) return;
+        video.playbackRate = 1;
+        doing(null);
+        await pause(500);
+        if (!ok()) return;
+        doing("sun");
+        level("sun", 1);
+        await hold([w * 0.14, h * 0.3], [w * 0.14, h * 0.75], 1500, (f) => level("sun", 1 - 0.7 * f));
+        await hold([w * 0.14, h * 0.75], [w * 0.14, h * 0.3], 1500, (f) => level("sun", 0.3 + 0.7 * f));
+        if (ok()) doing(null);
+      },
+    ];
+    const start = async (index) => {
+      const ticket = ++run;
+      busy = false;
+      doing(null);
+      peek(null);
+      level("sun", 1);
+      video.playbackRate = 1;
+      if (kr.still) return;
+      const ok = () => ticket === run && !busy;
+      await demos[index]?.(ok);
+      if (ok() && index) {
+        await pause(2600);
+        if (ok() && Number(scene.dataset.at) === index) start(index);
+      }
+    };
+    // Upright, then flat, then one stretch of scrolling for each gesture.
+    const reach = (p) => (p < 0.14 ? 0 : p < 0.42 ? 1 : p < 0.7 ? 2 : 3);
+    const go = (index) => {
+      if (Number(scene.dataset.at) === index) return;
+      scene.dataset.at = index;
+      tells.forEach((tell, i) => tell.classList.toggle("is-on", i === index));
+      start(index);
+    };
+    if (!kr.still) go(0);
+    scene.addEventListener("story:progress", (event) => go(reach(event.detail.p)));
+    show(18);
+  })();
+</script>

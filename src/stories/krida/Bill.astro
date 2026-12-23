@@ -1,0 +1,178 @@
+---
+// What one rating used to read, dot by dot. Each dot is a title in the history.
+---
+
+<figure class="bill" data-bill>
+  <canvas data-dots role="img" aria-label="924 dots, one for each title in a watch history. Rating one film used to read all of them three times. Now it reads one."></canvas>
+  <div class="side">
+    <div class="switch" role="group" aria-label="Before or after the fix">
+      <button type="button" class="kr-key" data-mode="before" aria-pressed="true">Before</button>
+      <button type="button" class="kr-key" data-mode="after" aria-pressed="false">After</button>
+    </div>
+    <p class="big"><b data-read>2.5 MB</b><span data-what>read to save one rating</span></p>
+    <button type="button" class="kr-key rate" data-rate>Rate a film</button>
+    <p class="sum" data-sum>&nbsp;</p>
+  </div>
+</figure>
+
+<style>
+  .bill {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 200px;
+    align-items: end;
+    gap: var(--s-8);
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    aspect-ratio: 42 / 22;
+  }
+
+  .side {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-4);
+  }
+
+  .switch {
+    display: flex;
+    gap: var(--s-2);
+  }
+
+  .big b {
+    display: block;
+    font-size: var(--t-display);
+    font-weight: var(--w-bold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+  }
+
+  .big span,
+  .sum {
+    color: var(--muted);
+    font-size: var(--t-sm);
+    line-height: 1.5;
+  }
+
+  .sum {
+    min-height: 4.5em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 760px) {
+    .bill {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-6);
+    }
+
+    canvas {
+      aspect-ratio: 28 / 33;
+    }
+
+    .side {
+      gap: var(--s-4);
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector("[data-bill]");
+    const $ = (name) => root.querySelector(`[data-${name}]`);
+    const canvas = $("dots");
+    const ink = canvas.getContext("2d");
+    const ONE = 803 + 825 + 825; // KB, the three queries a rating re-ran
+    const COUNT = 924;
+    const PICK = 388;
+    let mode = "before";
+    let presses = 0;
+    let clock = 9;
+    let columns = 42;
+
+    const paint = () => {
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      const [w, h] = [canvas.clientWidth, canvas.clientHeight];
+      if (!w) return;
+      columns = w / h > 1.4 ? 42 : 28;
+      const rows = COUNT / columns;
+      if (canvas.width !== Math.round(w * dpr)) [canvas.width, canvas.height] = [Math.round(w * dpr), Math.round(h * dpr)];
+      ink.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ink.clearRect(0, 0, w, h);
+      const style = getComputedStyle(root);
+      const [on, off] = [style.getPropertyValue("--ink"), style.getPropertyValue("--line-strong")];
+      const [cw, ch] = [w / columns, h / rows];
+      const size = Math.min(cw, ch) * 0.56;
+      for (let i = 0; i < COUNT; i++) {
+        const [c, r] = [i % columns, Math.floor(i / columns)];
+        let heat = 0;
+        if (mode === "before") {
+          // Three sweeps, one for each query, each over every title.
+          for (const pass of [0, 1, 2]) {
+            const at = clock - pass * 0.42 - (i / COUNT) * 0.7;
+            if (at > 0) heat = Math.max(heat, Math.exp(-at * 3.4));
+          }
+        } else if (i === PICK) heat = 1;
+        const grow = size * (1 + heat * 0.5);
+        const [x, y] = [cw * (c + 0.5) - grow / 2, ch * (r + 0.5) - grow / 2];
+        ink.globalAlpha = 1;
+        ink.fillStyle = off;
+        ink.beginPath();
+        ink.roundRect(x, y, grow, grow, grow * 0.3);
+        ink.fill();
+        if (heat > 0.02) {
+          ink.globalAlpha = heat;
+          ink.fillStyle = on;
+          ink.fill();
+        }
+      }
+      ink.globalAlpha = 1;
+    };
+
+    const text = () => {
+      const before = mode === "before";
+      $("read").textContent = before ? "2.5 MB" : "1 row";
+      $("what").textContent = before ? "read to save one rating" : "or two, read to save one rating";
+      const total = (ONE * presses) / 1000;
+      const unit = total >= 1000 ? `${(total / 1000).toFixed(2)} GB` : `${total.toFixed(1)} MB`;
+      $("sum").textContent = before ? (presses ? `${presses} ${presses === 1 ? "rating" : "ratings"}, ${unit} read. About 400 would use up the free plan's month.` : "Every dot is a title in one person's history.") : "The other 923 titles stay where they are.";
+    };
+    const loop = {
+      frame(dt) {
+        clock += dt;
+        paint();
+        return clock < 3.4;
+      },
+    };
+    const rate = () => {
+      if (mode === "before") presses++;
+      text();
+      clock = kr.still ? 0.9 : 0;
+      if (kr.still) paint();
+      else kr.wake(loop);
+    };
+    $("rate").addEventListener("click", rate);
+    root.querySelectorAll("[data-mode]").forEach((button) =>
+      button.addEventListener("click", () => {
+        mode = button.dataset.mode;
+        root.querySelectorAll("[data-mode]").forEach((other) => other.setAttribute("aria-pressed", other === button));
+        clock = 9;
+        text();
+        paint();
+        if (!kr.still && mode === "before") rate();
+      }),
+    );
+    let shown = false;
+    kr.seen(root, (on) => {
+      if (!on || shown || kr.still) return;
+      shown = true;
+      setTimeout(rate, 500);
+    });
+    new ResizeObserver(paint).observe(canvas);
+    new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", paint);
+    text();
+    paint();
+  })();
+</script>

@@ -1,0 +1,77 @@
+---
+// Krida as a landing page: the app fills the first screen, then one full scene
+// for each thing it does, and the engineering in small print at the end.
+import Links from "../../components/story/Links.astro";
+import StoryLayout from "../../layouts/StoryLayout.astro";
+import Devices from "../../stories/krida/Devices.astro";
+import Discover from "../../stories/krida/Discover.astro";
+import Engine from "../../stories/krida/Engine.astro";
+import Notes from "../../stories/krida/Notes.astro";
+import Opening from "../../stories/krida/Opening.astro";
+import Party from "../../stories/krida/Party.astro";
+import Player from "../../stories/krida/Player.astro";
+---
+
+<StoryLayout slug="krida">
+  <Engine />
+  <Opening />
+  <Devices />
+  <Discover />
+  <Player />
+  <Party />
+  <Notes />
+  <section class="kr-end">
+    <p class="kr-end__big">I built Krida so my friends and I could stop counting down "3, 2, 1, play" over a call.</p>
+    <div class="kr-end__side">
+      <p>It's private, for me and a few friends, and I'm still building it. It runs on the web, Android, Windows, Mac and Samsung TV. The bubbles come from Bubli, a UI kit I wrote for it.</p>
+      <Links slug="krida" />
+      <p class="kr-end__credit">
+        The films are <a class="link" href="https://studio.blender.org/films/" target="_blank" rel="noreferrer">Blender Studio's open films</a>, shared under CC BY.
+      </p>
+    </div>
+  </section>
+</StoryLayout>
+
+<style is:global>
+  .story[data-story="krida"] {
+    --back-ink: oklch(0.95 0.005 60 / 0.85);
+    --t-hero: clamp(2.25rem, 5.2vw, 4.75rem);
+  }
+</style>
+
+<style>
+  .kr-end {
+    display: grid;
+    gap: var(--s-12);
+    padding: clamp(96px, 20svh, 200px) var(--gutter) 0;
+  }
+
+  .kr-end__big {
+    max-width: 17ch;
+    font-size: var(--t-hero);
+    font-weight: var(--w-bold);
+    letter-spacing: -0.04em;
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+
+  .kr-end__side {
+    display: grid;
+    gap: var(--s-6);
+    max-width: 42ch;
+    color: var(--muted);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .kr-end__credit {
+    font-size: var(--t-xs);
+  }
+
+  @media (min-width: 900px) {
+    .kr-end {
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+      align-items: end;
+    }
+  }
+</style>

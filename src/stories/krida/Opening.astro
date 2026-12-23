@@ -1,0 +1,483 @@
+---
+// The first screen is Krida's player, full size and playing. The three bubbles
+// bend the film behind them the way Bubli's glass does, so a poke shows.
+import { getImage } from "astro:assets";
+import Links from "../../components/story/Links.astro";
+import Mark from "../../components/story/Mark.astro";
+import Icon from "./Icon.astro";
+import poster from "./img/opening.jpg";
+import clip from "./spring.mp4?url";
+
+const still = (await getImage({ src: poster, width: 1600, format: "webp", quality: 80 })).src;
+---
+
+<header class="kr-open kr" data-open-scene>
+  <video src={clip} poster={still} muted loop playsinline preload="auto" width="1600" height="670" aria-label="A scene from Spring: a girl's staff catches blue breath and turns to fire."></video>
+  <div class="kr-open__shade" aria-hidden="true"></div>
+
+  <div class="kr-open__mid">
+    <button type="button" class="kr-open__side" data-bubble="clear" data-hop="-3" aria-label="Back three seconds"><Icon name="recent" /></button>
+    <button type="button" class="kr-open__play" data-bubble="clear" data-play-toggle aria-label="Play or pause"><Icon name="pause" class="is-pause" /><Icon name="play" class="is-play" /></button>
+    <button type="button" class="kr-open__side" data-bubble="clear" data-hop="3" aria-label="Forward three seconds"><Icon name="forward" /></button>
+  </div>
+
+  <div class="kr-open__foot">
+    <div class="kr-open__name">
+      <Mark slug="krida" size={96} />
+      <h1>Krida</h1>
+    </div>
+    <div class="kr-open__say">
+      <p>A movie app made of glass bubbles. Go on, poke one.</p>
+      <Links slug="krida" />
+    </div>
+    <div class="kr-open__time">
+      <span data-now>0:00</span>
+      <div class="kr-open__track">
+        <div class="kr-open__rail"><b></b></div>
+        <span class="kr-open__thumb" data-bubble="clear" data-thumb></span>
+        <input type="range" min="0" max="1000" value="600" aria-label="Where the film is" data-range />
+      </div>
+      <span data-left>-0:12</span>
+    </div>
+  </div>
+</header>
+
+<style>
+  .kr-open {
+    --fx: 0.42;
+    --play: clamp(120px, min(24svh, 17vw), 230px);
+    position: relative;
+    height: 100svh;
+    min-height: 560px;
+    overflow: clip;
+    background: var(--kr-page);
+  }
+
+  .kr-open video,
+  .kr-open__shade {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .kr-open video {
+    object-fit: cover;
+    object-position: calc(var(--fx) * 100%) 50%;
+  }
+
+  .kr-open__shade {
+    background:
+      linear-gradient(to top, oklch(0.13 0.006 60 / 0.94), oklch(0.13 0.006 60 / 0.6) 24%, transparent 52%),
+      linear-gradient(to bottom, oklch(0.13 0.006 60 / 0.5), transparent 18%);
+  }
+
+  .kr-open__mid {
+    position: absolute;
+    inset: 0 0 24% 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--play) * 0.34);
+  }
+
+  .kr-open__side,
+  .kr-open__play {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: calc(var(--play) * 0.46);
+    aspect-ratio: 1;
+    padding: 0;
+    font-size: calc(var(--play) * 0.2);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .kr-open__play {
+    width: var(--play);
+    font-size: calc(var(--play) * 0.34);
+  }
+
+  .kr-open__mid :global(svg) {
+    grid-area: 1 / 1;
+    filter: drop-shadow(0 1px 8px oklch(0 0 0 / 0.55));
+  }
+
+  .kr-open:global(.is-paused) :global(.is-pause),
+  .kr-open:global(:not(.is-paused)) :global(.is-play) {
+    opacity: 0;
+  }
+
+  .kr-open :global(.kr-lens) {
+    position: absolute;
+    z-index: -2;
+    pointer-events: none;
+  }
+
+  .kr-open__foot {
+    position: absolute;
+    inset: auto var(--gutter) max(var(--s-6), env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--s-4) var(--s-8);
+  }
+
+  .kr-open__name {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 1.6vw, 24px);
+  }
+
+  .kr-open__name :global(.st-mark) {
+    width: clamp(48px, 6.6vw, 96px);
+    height: clamp(48px, 6.6vw, 96px);
+  }
+
+  .kr-open h1 {
+    color: var(--kr-fg);
+    font-family: "Sora", sans-serif;
+    font-size: clamp(4rem, 11.5vw, 11rem);
+    font-weight: var(--w-bold);
+    letter-spacing: -0.055em;
+    line-height: 0.86;
+  }
+
+  .kr-open__say {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-4);
+    max-width: 24ch;
+    font-family: "Sora", sans-serif;
+    padding-bottom: 0.4rem;
+    font-size: var(--t-lg);
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+
+  .kr-open__say :global(.button) {
+    border-color: transparent;
+    background: var(--kr-fg);
+    color: oklch(0.17 0.006 60);
+  }
+
+  .kr-open__time {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+    font-size: var(--t-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kr-open__track {
+    position: relative;
+    flex: 1;
+    height: 44px;
+  }
+
+  .kr-open__rail {
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 6px;
+    margin-top: -3px;
+    overflow: hidden;
+    border-radius: 99px;
+    background: oklch(1 0 0 / 0.28);
+  }
+
+  .kr-open__rail b {
+    display: block;
+    height: 100%;
+    background: white;
+    transform: scaleX(var(--at, 0.6));
+    transform-origin: left;
+  }
+
+  .kr-open__thumb {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--at, 0.6) * (100% - 44px));
+    width: 44px;
+    height: 28px;
+    margin-top: -14px;
+  }
+
+  .kr-open input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    touch-action: none;
+  }
+
+  .kr-open__track:has(input:focus-visible) .kr-open__thumb {
+    outline: 2px solid var(--kr-fg);
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 760px) {
+    .kr-open {
+      --fx: 0.56;
+      --play: clamp(120px, 21svh, 172px);
+    }
+
+    .kr-open__mid {
+      inset: 0 0 34%;
+      gap: 26px;
+    }
+
+    .kr-open__side {
+      width: 64px;
+      font-size: 27px;
+    }
+
+    .kr-open__foot {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .kr-open__name :global(.st-mark) {
+      width: 60px;
+      height: 60px;
+    }
+
+    .kr-open h1 {
+      font-size: 5.5rem;
+    }
+
+    .kr-open__say {
+      max-width: 30ch;
+    }
+  }
+</style>
+
+<script is:inline define:vars={{ still }}>
+  (() => {
+    const root = document.querySelector("[data-open-scene]");
+    const video = root.querySelector("video");
+    const $ = (name) => root.querySelector(`[data-${name}]`);
+    const range = $("range");
+    const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+    const START = 7.45; // the moment in the poster
+    let long = 12.33;
+    let onscreen = true;
+    let mine = kr.still; // paused by hand, so it stays paused
+    let held = false;
+
+    /* ---- what the glass shows: the film behind it, bent at the rim ---- */
+    const FRAGMENT = `
+      precision highp float;
+      uniform vec2 uSize, uHalf, uCentre, uStage, uFilm, uShift;
+      uniform vec4 uMode;
+      uniform float uRadius, uDpr;
+      uniform sampler2D uPicture;
+      float edge(vec2 p) {
+        float t = atan(p.y, p.x);
+        p /= 1. + uMode.x * cos(2. * t) + uMode.y * sin(2. * t) + uMode.z * cos(3. * t) + uMode.w * sin(3. * t);
+        vec2 q = abs(p) - uHalf + uRadius;
+        return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - uRadius;
+      }
+      vec3 look(vec2 p) {
+        vec2 at = uCentre + vec2(p.x, -p.y);
+        return texture2D(uPicture, clamp((at - uShift) / uFilm, .002, .998)).rgb;
+      }
+      void main() {
+        vec2 p = gl_FragCoord.xy / uDpr - uSize * .5;
+        float d = edge(p);
+        float cover = clamp(.5 - d * uDpr, 0., 1.);
+        if (cover <= 0.) { gl_FragColor = vec4(0.); return; }
+        vec2 e = vec2(.6, 0.);
+        vec2 n = normalize(vec2(edge(p + e.xy) - edge(p - e.xy), edge(p + e.yx) - edge(p - e.yx)) + 1e-5);
+        float r = min(uHalf.x, uHalf.y);
+        float k = clamp(1. + d / r, 0., 1.);
+        // Closer in the middle, and folded back on itself at the rim.
+        float bend = pow(k, 4.5) * r * 1.15;
+        vec2 q = p * .78;
+        vec3 c = vec3(look(q - n * bend * .95).r, look(q - n * bend).g, look(q - n * bend * 1.05).b);
+        c *= 1.08 - .3 * pow(k, 9.);
+        gl_FragColor = vec4(c, 1.) * cover;
+      }`;
+    const sheet = document.createElement("canvas");
+    sheet.width = sheet.height = 1;
+    const gl = sheet.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false });
+    const at = {};
+    if (gl) {
+      const program = gl.createProgram();
+      for (const [type, source] of [
+        [gl.VERTEX_SHADER, "attribute vec2 a; void main() { gl_Position = vec4(a, 0., 1.); }"],
+        [gl.FRAGMENT_SHADER, FRAGMENT],
+      ]) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        gl.attachShader(program, shader);
+      }
+      gl.linkProgram(program);
+      gl.useProgram(program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const a = gl.getAttribLocation(program, "a");
+      gl.enableVertexAttribArray(a);
+      gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+      for (const name of ["uSize", "uHalf", "uCentre", "uStage", "uFilm", "uShift", "uMode", "uRadius", "uDpr"]) at[name] = gl.getUniformLocation(program, name);
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      for (const [key, value] of [
+        [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+        [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+        [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+        [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+      ])
+        gl.texParameteri(gl.TEXTURE_2D, key, value);
+    }
+
+    const BLEED = 40;
+    const lenses = [...root.querySelectorAll("button[data-bubble]")].map((host) => {
+      const big = host.hasAttribute("data-play-toggle");
+      const film = kr.bubble(host, { bleed: BLEED, bevel: big ? 22 : 13, enter: 0.5, leave: 0.35, release: big ? 0.8 : 0.5, swell: 0.2, onframe: () => look() });
+      const canvas = document.createElement("canvas");
+      canvas.className = "kr-lens";
+      host.append(canvas);
+      return { host, film, canvas, ink: canvas.getContext("2d") };
+    });
+    let picture = new Image();
+    let ready = false;
+    let seen = -1;
+    picture.onload = () => {
+      ready = true;
+      look();
+    };
+    picture.src = still;
+
+    let stage = [1, 1];
+    const measure = () => {
+      const box = root.getBoundingClientRect();
+      stage = [box.width, box.height];
+      for (const lens of lenses) {
+        const b = lens.host.getBoundingClientRect();
+        lens.size = lens.host.offsetWidth;
+        lens.centre = [b.left - box.left + b.width / 2, b.top - box.top + b.height / 2];
+      }
+      seen = -1;
+      look();
+    };
+    const paint = () => {
+      if (!gl || gl.isContextLost()) return;
+      const live = video.readyState >= 2 && !video.seeking;
+      if (!live && !ready) return;
+      if (live ? video.currentTime !== seen : seen === -1) {
+        seen = live ? video.currentTime : 0;
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, live ? video : picture);
+      }
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      const scale = Math.max(stage[0] / 1600, stage[1] / 670);
+      const film = [1600 * scale, 670 * scale];
+      const fx = parseFloat(getComputedStyle(root).getPropertyValue("--fx"));
+      for (const { film: bubble, canvas, ink, size, centre } of lenses) {
+        if (!size) continue;
+        const w = size + BLEED * 2;
+        const W = Math.round(w * dpr);
+        if (sheet.width < W) sheet.width = sheet.height = W;
+        if (canvas.width !== W) {
+          canvas.width = canvas.height = W;
+          canvas.style.cssText = `width:${w}px;height:${w}px;left:${-BLEED}px;top:${-BLEED}px`;
+        } else ink.clearRect(0, 0, W, W);
+        const s = bubble.springs;
+        const grow = s.press.x * 0.2 * size * 0.5;
+        const amp = Math.hypot(s.a.x, s.b.x);
+        const cap = amp > 0.1 ? 0.1 / amp : 1;
+        gl.viewport(0, 0, W, W);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.uniform2f(at.uSize, w, w);
+        gl.uniform2f(at.uHalf, size / 2 + grow - 0.5, size / 2 + grow - 0.5);
+        gl.uniform1f(at.uRadius, size / 2 + grow - 0.5);
+        gl.uniform4f(at.uMode, s.a.x * cap, s.b.x * cap, s.c.x * cap, s.d.x * cap);
+        gl.uniform2f(at.uCentre, ...centre);
+        gl.uniform2f(at.uFilm, ...film);
+        gl.uniform2f(at.uShift, (stage[0] - film[0]) * fx, (stage[1] - film[1]) * 0.5);
+        gl.uniform1f(at.uDpr, dpr);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        ink.drawImage(sheet, 0, sheet.height - W, W, W, 0, 0, W, W);
+      }
+    };
+    // It draws while the film runs or a bubble rings, and rests otherwise.
+    const loop = {
+      frame() {
+        if (!onscreen) return false;
+        const moved = video.currentTime !== seen;
+        const ringing = lenses.some(({ film }) => !film.asleep);
+        if (moved || ringing || seen === -1) paint();
+        return !video.paused || ringing;
+      },
+    };
+    const look = () => kr.wake(loop);
+
+    /* ---- the controls ---- */
+    const show = () => {
+      const t = video.readyState ? video.currentTime : START;
+      root.style.setProperty("--at", t / long);
+      if (!held) range.value = (t / long) * 1000;
+      range.setAttribute("aria-valuetext", `${clock(t)} of ${clock(long)}`);
+      $("now").textContent = clock(t);
+      $("left").textContent = `-${clock(long - t)}`;
+    };
+    const state = () => {
+      root.classList.toggle("is-paused", video.paused);
+      look();
+    };
+    for (const type of ["play", "pause"]) video.addEventListener(type, state);
+    for (const type of ["seeked", "timeupdate", "loadeddata"])
+      video.addEventListener(type, () => {
+        show();
+        look();
+      });
+    const begin = () => {
+      long = video.duration;
+      video.currentTime = START;
+      show();
+    };
+    if (video.readyState) begin();
+    else video.addEventListener("loadedmetadata", begin, { once: true });
+
+    $("play-toggle").addEventListener("click", () => {
+      mine = !video.paused;
+      if (video.paused) video.play().catch(() => {});
+      else video.pause();
+    });
+    root.querySelectorAll("[data-hop]").forEach((button) =>
+      button.addEventListener("click", () => {
+        video.currentTime = (video.currentTime + Number(button.dataset.hop) + long) % long;
+        show();
+      }),
+    );
+    const thumb = kr.bubble($("thumb"));
+    range.addEventListener("input", () => {
+      video.currentTime = Math.min(long - 0.05, (range.value / 1000) * long);
+      show();
+    });
+    range.addEventListener("pointerdown", () => {
+      held = true;
+      thumb.press();
+    });
+    for (const type of ["pointerup", "pointercancel"])
+      range.addEventListener(type, () => {
+        held = false;
+        thumb.release();
+      });
+
+    new ResizeObserver(measure).observe(root);
+    new IntersectionObserver(([entry]) => {
+      onscreen = entry.isIntersecting;
+      if (!onscreen) video.pause();
+      else if (!mine) video.play().catch(() => {});
+      look();
+    }).observe(root);
+    document.fonts.ready.then(measure);
+    measure();
+    show();
+    state();
+  })();
+</script>

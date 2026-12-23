@@ -1,0 +1,544 @@
+---
+// A watch party you can break. One small model runs the three players and the
+// machine, with the numbers from Krida's playbackSync.ts and together.ts.
+import Machine from "../../components/story/Machine.astro";
+import { getImage } from "astro:assets";
+import "./decks.css";
+import decks from "./decks.svg?raw";
+import Icon from "./Icon.astro";
+import poster from "./img/sintel.jpg";
+import clip from "./sintel.mp4?url";
+
+const still = (await getImage({ src: poster, width: 640, format: "webp" })).src;
+const people = [
+  { name: "Ana", tint: "oklch(0.62 0.15 20)" },
+  { name: "Bo", tint: "oklch(0.6 0.12 240)" },
+  { name: "Cy", tint: "oklch(0.6 0.12 150)" },
+];
+---
+
+<section class="party" id="party" data-party>
+  <div class="people">
+    {
+      people.map(({ name, tint }) => (
+        <div class="person" data-person>
+          <div class="screen kr">
+            <video data-party-video data-from={clip} muted loop playsinline preload="none" poster={still} width="864" height="368" aria-label={`${name}'s screen, showing Sintel`} />
+            <span class="who" style={`--tint: ${tint}`}>
+              <i>{name[0]}</i>
+              {name}
+            </span>
+            <span class="wait" data-wait>
+              <i />
+              <span data-wait-text>Loading</span>
+            </span>
+            <span class="pause" data-paused>
+              <Icon name="pause" />
+            </span>
+          </div>
+          <p class="state" data-state>
+            In step
+          </p>
+          <button type="button" class="kr-key" data-cut aria-pressed="false">
+            <span data-cut-text>Cut {name}'s wifi</span>
+          </button>
+        </div>
+      ))
+    }
+  </div>
+  <div class="bench">
+    <div class="kr-room">
+      <h2>One clock runs the room</h2>
+      <p>If someone's wifi drops for two and a half seconds, everyone waits for them. Cut someone off and watch their deck run out of film. Then the brake drops on the wheel that turns all three.</p>
+      <button type="button" class="kr-key" data-late>Put Bo a second behind</button>
+    </div>
+    <Machine
+      svg={decks}
+      label="Three film decks on one shaft, one deck per person. A flywheel turns all three. When one deck runs out of film, a brake drops on the flywheel and all of them stop."
+      hint="Press a deck to cut it."
+      readout="Everyone's in step"
+    />
+  </div>
+</section>
+
+<style>
+  /* Above the machine, whose empty corner reaches up under the buttons. */
+  .people {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px;
+  }
+
+  .person {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--s-3);
+    min-width: 0;
+  }
+
+  .screen {
+    grid-column: 1 / -1;
+  }
+
+  .state {
+    padding-left: var(--gutter);
+  }
+
+  .person .kr-key {
+    margin-right: var(--gutter);
+  }
+
+  .screen {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 864 / 368;
+    overflow: clip;
+    background: black;
+  }
+
+  .screen video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: filter 300ms;
+  }
+
+  .person:global(.is-stopped) video {
+    filter: brightness(0.55);
+  }
+
+  .who {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px 3px 3px;
+    border-radius: 99px;
+    background: oklch(0.145 0.006 60 / 0.7);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .who i {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--tint);
+    font-size: 11px;
+    font-style: normal;
+  }
+
+  .wait,
+  .pause {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.92);
+    transition:
+      opacity 160ms,
+      transform 300ms var(--kr-spring);
+  }
+
+  .wait {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px 8px 10px;
+    border-radius: 99px;
+    background: oklch(0.145 0.006 60 / 0.82);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .wait > i {
+    width: 14px;
+    height: 14px;
+    border: 2px solid oklch(1 0 0 / 0.25);
+    border-top-color: white;
+    border-radius: 50%;
+  }
+
+  .pause {
+    font-size: 40px;
+  }
+
+  .person:global(.is-waiting) .wait,
+  .person:global(.is-paused:not(.is-waiting)) .pause {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+
+  :global(html[data-motion]) .person:global(.is-waiting) .wait > i {
+    animation: spin 800ms linear infinite;
+  }
+
+  @keyframes spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+
+  .state {
+    min-height: 1.5em;
+    color: var(--muted);
+    font-size: var(--t-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bench {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr);
+    align-items: end;
+    padding-inline: var(--gutter);
+  }
+
+  .kr-room {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-4);
+    z-index: 1;
+    padding-bottom: var(--s-4);
+  }
+
+  .kr-room h2 {
+    font-size: var(--t-hero);
+    letter-spacing: -0.04em;
+    line-height: 1.02;
+    text-wrap: wrap;
+  }
+
+  .kr-room p {
+    max-width: 34ch;
+    color: var(--muted);
+    font-size: var(--t-md);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .bench :global(.machine) {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, 96svh);
+    min-width: 0;
+    justify-self: end;
+    margin-top: calc(var(--s-6) * -1);
+  }
+
+  .bench :global(.machine__side) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding: 0;
+  }
+
+  .bench :global(.decks) {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .bench :global(.spin) {
+    transform-box: view-box;
+    transform-origin: 0 0;
+  }
+
+  @media (max-width: 700px) {
+    .screen {
+      aspect-ratio: 3 / 4;
+    }
+
+    .bench {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-8);
+      margin-top: var(--s-4);
+    }
+
+    .bench :global(.machine) {
+      order: -1;
+      width: 100%;
+      margin-top: 0;
+    }
+
+    .bench :global(.machine__art) {
+      margin-inline: calc(var(--gutter) * -0.75);
+    }
+
+    .wait {
+      padding: 6px;
+    }
+
+    .wait span {
+      display: none;
+    }
+
+    .state {
+      min-height: 3em;
+      font-size: var(--t-xs);
+      line-height: 1.5;
+    }
+
+    .person {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-2);
+    }
+
+    .state {
+      padding-inline: var(--s-2);
+    }
+
+    .person .kr-key {
+      margin-inline: var(--s-1);
+      padding: 0 var(--s-1);
+      min-height: 44px;
+      font-size: var(--t-xs);
+    }
+
+    .bench :global(.machine__side) {
+      min-height: 4.6em;
+      flex-direction: column;
+      justify-content: start;
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector("[data-party]");
+    const names = ["Ana", "Bo", "Cy"];
+    const cards = [...root.querySelectorAll("[data-person]")];
+    const videos = cards.map((card) => card.querySelector("video"));
+    const readout = root.querySelector("[data-readout]");
+    const svg = root.querySelector(".decks");
+    const rise = Number(svg.dataset.rise);
+
+    /* ---- the rules, as Krida has them ---- */
+    const CHECK = 1; // look at the clock once a second
+    const NUDGE = 0.35; // more than this off: 5% faster or slower
+    const JUMP = 2.5; // more than this off: jump
+    const HOLD_AFTER = 2.5; // a stall this long stops the room
+    const RESUME_AFTER = 0.6; // everyone's back for this long: go
+    const GIVE_UP = 20; // nobody waits longer than this
+    const EXCUSED = 30;
+    // Shorter than a real player keeps, so you don't wait a minute to see it run dry.
+    const LOADED = 3;
+
+    const room = { at: 18, held: null, heldFor: 0, clear: 0, check: 0 };
+    const people = names.map(() => ({ at: 18, loaded: LOADED, online: true, stall: 0, rate: 1, excused: 0, brake: 0 }));
+
+    const step = (dt) => {
+      const dry = (p) => p.loaded <= 0.001;
+      if (room.held === null) room.at += dt;
+      for (const p of people) {
+        p.excused = Math.max(0, p.excused - dt);
+        if (p.online) p.loaded = Math.min(LOADED, p.loaded + dt * 5);
+        if (room.held === null && !dry(p)) {
+          const move = Math.min(p.loaded, dt * p.rate);
+          p.at += move;
+          p.loaded -= p.online ? 0 : move;
+        }
+        // The first second back only fills the loop.
+        if (dry(p) || (p.stall && p.loaded < 0.8)) p.stall += dt;
+        else p.stall = 0;
+      }
+      if (room.held === null) {
+        const late = people.findIndex((p) => p.stall > HOLD_AFTER && !p.excused);
+        if (late >= 0) {
+          room.held = late;
+          room.heldFor = room.clear = 0;
+          for (const p of people) {
+            p.rate = 1;
+            // Everyone holds at the room's place, so nobody has to catch up after.
+            if (Math.abs(p.at - room.at) > 1) p.goal = room.at;
+          }
+        }
+      } else {
+        room.heldFor += dt;
+        room.clear = people.some((p) => p.stall && !p.excused) ? 0 : room.clear + dt;
+        if (room.heldFor > GIVE_UP) people.forEach((p) => p.stall && (p.excused = EXCUSED));
+        if (room.clear >= RESUME_AFTER) room.held = null;
+      }
+      for (const p of people) {
+        if (p.goal !== undefined && !p.stall) {
+          p.at = p.goal;
+          delete p.goal;
+        }
+      }
+      room.check += dt;
+      if (room.check < CHECK) return;
+      room.check = 0;
+      if (room.held !== null) return;
+      for (const p of people) {
+        const off = p.at - room.at;
+        if (p.stall) continue;
+        if (Math.abs(off) > JUMP) p.at = room.at;
+        p.rate = Math.abs(off) > JUMP || Math.abs(off) <= NUDGE ? 1 : off < 0 ? 1.05 : 0.95;
+      }
+    };
+
+    /* ---- the machine ---- */
+    const all = (name) => [...svg.querySelectorAll(name)];
+    const part = names.map((_, i) => ({ reels: all(`.reel-${i}`), needle: all(`.needle-${i}`)[0], weight: all(`.weight-${i}`)[0], lift: all(`.lift-${i}`)[0], rock: all(`.rock-${i}`)[0], loops: all(`.loop-${i}`).map((path) => ({ path, q: path.dataset.q.split(" ").map(Number) })) }));
+    const face = all(".wheel-face")[0];
+    const rail = all(".rail")[0];
+    let railAt = 0;
+    const slack = [1, 1, 1];
+    const tips = [0, 0, 0];
+    const ease = (from, to, dt, seconds) => to + (from - to) * Math.exp(-dt / seconds);
+    const TURN = 70; // degrees a second
+
+    const draw = (dt) => {
+      let drop = 0;
+      people.forEach((p, i) => {
+        const { reels, needle, weight, lift, rock, loops } = part[i];
+        slack[i] = ease(slack[i], p.loaded / LOADED, dt, 0.12);
+        const up = (1 - slack[i]) * 42;
+        const y = -up * rise;
+        weight.setAttribute("transform", `translate(0 ${y.toFixed(2)})`);
+        for (const { path, q } of loops) path.setAttribute("d", `M${q[0]} ${q[1]}L${q[2]} ${q[3]}L${q[4]} ${q[5] + y}L${q[6]} ${q[7] + y}Z`);
+        // Dry for two and a half seconds: the rocker goes over as that runs out.
+        const tip = p.excused ? 0 : Math.min(1, room.held === i ? 1 : p.stall / HOLD_AFTER);
+        tips[i] = ease(tips[i], tip, dt, 0.09);
+        drop = Math.max(drop, tips[i]);
+        rock.setAttribute("transform", `rotate(${(-15 * tips[i]).toFixed(2)})`);
+        lift.setAttribute("transform", `translate(0 ${(-5 * tips[i] * rise).toFixed(2)})`);
+        needle.setAttribute("transform", `rotate(${(130 - 260 * slack[i]).toFixed(1)})`);
+        for (const reel of reels) reel.setAttribute("transform", `rotate(${(-(p.at * TURN) % 360).toFixed(2)})`);
+      });
+      railAt = drop;
+      rail.setAttribute("transform", `translate(0 ${(railAt * 6.2 * rise).toFixed(2)})`);
+      face.setAttribute("transform", `rotate(${(-(room.at * TURN) % 360).toFixed(2)})`);
+    };
+
+    /* ---- what it says ---- */
+    let said = "";
+    const say = (text) => text !== said && (readout.textContent = said = text);
+    const tell = () => {
+      const held = room.held;
+      people.forEach((p, i) => {
+        const card = cards[i];
+        const off = p.at - room.at;
+        const stuck = p.stall > 0;
+        card.classList.toggle("is-stopped", stuck || held !== null);
+        card.classList.toggle("is-waiting", stuck || held !== null);
+        const pill = stuck ? "Loading" : `Waiting for ${names[held] ?? ""} to catch up`;
+        const label = card.querySelector("[data-wait-text]");
+        if (label.textContent !== pill) label.textContent = pill;
+        let state = "In step";
+        if (stuck && p.excused) state = "Left behind for now";
+        else if (stuck) state = held === i ? `Stuck, ${Math.max(0, GIVE_UP - room.heldFor).toFixed(0)} s until we go on` : `Ran dry ${p.stall.toFixed(1)} s ago`;
+        else if (held !== null) state = "Holding";
+        else if (!p.online) state = `${p.loaded.toFixed(1)} s left to play`;
+        else if (p.rate !== 1) state = `${Math.abs(off).toFixed(2)} s ${off < 0 ? "behind" : "ahead"}, playing at ${p.rate}×`;
+        const line = card.querySelector("[data-state]");
+        if (line.textContent !== state) line.textContent = state;
+      });
+      const low = people.findIndex((p) => !p.online && !p.excused);
+      const off = people.findIndex((p) => p.rate !== 1);
+      if (held !== null) say(people[held].stall ? `The brake is on. Everyone's waiting for ${names[held]}` : `${names[held]} is back. Rolling in a moment`);
+      else if (low >= 0) say(people[low].stall ? `${names[low]} ran dry. Brake in ${Math.max(0, HOLD_AFTER - people[low].stall).toFixed(1)} s` : `${names[low]}'s loop is running out`);
+      else if (off >= 0) say(`${names[off]} is ${Math.abs(people[off].at - room.at).toFixed(2)} s behind and catching up at 5% faster`);
+      else say("Everyone's in step");
+    };
+
+    const follow = () => {
+      videos.forEach((video, i) => {
+        if (!video.readyState || !onscreen) return;
+        const p = people[i];
+        const go = room.held === null && !p.stall;
+        if (go && video.paused) video.play().catch(() => {});
+        if (!go && !video.paused) video.pause();
+        const want = ((p.at % 60) + 60) % 60;
+        const gap = Math.abs(video.currentTime - want);
+        if (gap > 0.3 && gap < 59 && !video.seeking) video.currentTime = want;
+        if (video.playbackRate !== p.rate) video.playbackRate = p.rate;
+      });
+    };
+
+    /* ---- your part in it ---- */
+    let onscreen = false;
+    let touched = false;
+    let last = 0;
+    let since = 0;
+    const flush = () => {
+      // Without motion a press shows where things end up.
+      for (let t = 0; t < 9; t += 1 / 60) step(1 / 60);
+      for (let i = 0; i < 90; i++) draw(1 / 30);
+      tell();
+    };
+    const cut = (i, off = people[i].online) => {
+      people[i].online = !off;
+      const button = cards[i].querySelector("[data-cut]");
+      button.setAttribute("aria-pressed", off);
+      button.querySelector("[data-cut-text]").textContent = off ? `Give it back` : `Cut ${names[i]}'s wifi`;
+      if (kr.still) flush();
+    };
+    cards.forEach((card, i) =>
+      card.querySelector("[data-cut]").addEventListener("click", () => {
+        touched = true;
+        cut(i);
+      }),
+    );
+    root.querySelector("[data-late]").addEventListener("click", () => {
+      touched = true;
+      people[1].at = room.at - 1;
+      room.check = CHECK;
+      if (kr.still) step(0.001), draw(1), tell();
+    });
+    const zones = names.map((_, i) => part[i].rock);
+    svg.addEventListener("click", (event) => {
+      touched = true;
+      const near = zones.map((zone) => Math.abs(zone.getBoundingClientRect().left + 30 - event.clientX));
+      const i = near.indexOf(Math.min(...near));
+      cut(i);
+    });
+
+    const loop = {
+      frame(dt) {
+        step(dt);
+        draw(dt);
+        since += dt;
+        if (since > 0.1) {
+          since = 0;
+          tell();
+          follow();
+        }
+        // Until you break it, Ana's wifi drops now and then.
+        if (!touched) {
+          last += dt;
+          if (last > 5 && last < 13 && people[0].online) cut(0, true);
+          if (last > 13 && !people[0].online) cut(0, false);
+          if (last > 26) last = 0;
+        }
+        return onscreen;
+      },
+    };
+    kr.soon(root, () => {
+      if (kr.still) return;
+      for (const video of videos) {
+        video.preload = "auto";
+        video.src = video.dataset.from;
+      }
+    });
+    kr.seen(
+      root,
+      (on) => {
+        onscreen = on;
+        if (kr.still) return;
+        if (on) kr.wake(loop);
+        else videos.forEach((video) => video.pause());
+      },
+      0.12,
+    );
+    draw(1);
+    tell();
+  })();
+</script>

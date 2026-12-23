@@ -1,0 +1,134 @@
+---
+// What it cost: the dense part. Two problems with their numbers, then the rules
+// and the bugs in small print.
+import Bill from "./Bill.astro";
+import Cost from "./Cost.astro";
+import Lab from "./Lab.astro";
+---
+
+<section class="kr-notes">
+  <div class="kr-notes__row kr-notes__row--glass">
+    <div class="kr-notes__text">
+      <h2>A bubble that isn't moving costs nothing</h2>
+      <p>Each bubble is drawn on the graphics card. I tried letting them all drift a little, all the time, and that was 180 draws a second to show a page where nothing was happening. So now a bubble only draws while one of its springs is moving.</p>
+      <p>Over a film that makes glass cheaper than plain frosted buttons, most likely because frost has to blur every new frame. Running your pointer along the dock is the one place it clearly costs more. The bubbles are still a beta you turn on in settings.</p>
+    </div>
+    <Lab />
+    <Cost />
+  </div>
+
+  <div class="kr-notes__row kr-notes__row--bill">
+    <Bill />
+    <div class="kr-notes__text">
+      <h2>Rating one film read the whole library</h2>
+      <p>One day Krida stopped. My database had read 6.95 GB in ten days on a plan that allows 1 GB a month, so the host switched it off. Only a few friends use it.</p>
+      <p>The page kept your history live, which sounds right. But when you rated one film, three queries ran again, and each one read all 924 titles. Now the browser keeps its own copy and asks only for the rows that changed.</p>
+    </div>
+  </div>
+
+  <div class="kr-notes__small">
+    <div>
+      <h3>How close is in sync</h3>
+      <p>A room stores where the film was and at what moment, and every player checks itself against that once a second. Up to 0.35 seconds off is fine. Past that it plays 5% faster or slower, and past 2.5 seconds it jumps. The room waits 20 seconds for someone, then goes on.</p>
+    </div>
+    <div>
+      <h3>The invisible search</h3>
+      <p>On a phone the dock folds away to nothing so search can take its place. For a while the text field inside was only 10 pixels wide, so everything you typed was invisible.</p>
+    </div>
+    <div>
+      <h3>The tap that paused everyone</h3>
+      <p>Tapping the middle of the film should only show the controls. It also pressed the pause button that had just appeared under your finger, and in a watch party that paused the whole room.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .kr-notes {
+    display: grid;
+    gap: clamp(48px, 9svh, 88px);
+    margin-top: clamp(96px, 18svh, 180px);
+    padding: clamp(40px, 8svh, 72px) var(--gutter);
+    border-block: 1px solid var(--line);
+    background: var(--surface);
+  }
+
+  .kr-notes__row {
+    display: grid;
+    gap: var(--s-8) var(--s-12);
+    align-items: start;
+  }
+
+  .kr-notes__text {
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  .kr-notes p {
+    text-wrap: pretty;
+  }
+
+  .kr-notes__text p,
+  .kr-notes__small p {
+    color: var(--muted);
+    font-size: var(--t-sm);
+    line-height: 1.6;
+  }
+
+  .kr-notes h2 {
+    margin-bottom: var(--s-1);
+    font-size: var(--t-h2);
+  }
+
+  .kr-notes h3 {
+    margin-bottom: var(--s-2);
+    font-size: var(--t-sm);
+    font-weight: var(--w-bold);
+  }
+
+  .kr-notes__small {
+    display: grid;
+    gap: var(--s-8) var(--s-12);
+    padding-top: var(--s-6);
+    border-top: 1px solid var(--line);
+  }
+
+  @media (min-width: 900px) {
+    .kr-notes__small {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .kr-notes__row--bill {
+      grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+      align-items: end;
+    }
+
+    .kr-notes__row--glass {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    }
+
+    .kr-notes__row--glass > :global(:last-child) {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+
+    .kr-notes__row--glass > :global(:nth-child(2)) {
+      grid-column: 1;
+    }
+  }
+
+  @media (min-width: 1240px) {
+    .kr-notes__row--glass {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1.05fr);
+    }
+
+    .kr-notes__row--glass > :global(:nth-child(2)) {
+      grid-column: 2;
+      align-self: stretch;
+    }
+
+    .kr-notes__row--glass > :global(:last-child) {
+      grid-column: 3;
+      grid-row: 1;
+    }
+  }
+</style>
