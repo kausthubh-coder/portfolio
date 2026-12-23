@@ -30,6 +30,8 @@ Decide what the page is, then lay it out the way the best of that kind are laid 
 - **Documentation.** Contents that stay beside the text and follow the scroll, reference sections, live examples next to the rule they show.
 - **Launch page or devlog** for a game, an interactive essay, a spec sheet: anything that fits the project better.
 
+Amy is the first finished one (`src/pages/projects/amy.astro`): an announcement post that got better when its text was cut in half. Look at it for the standard, not the layout.
+
 The genre decides the opening, the column widths, the navigation and the ending. Test it by squinting at the four scroll sheets next to another project's: if the skeletons match, change yours. Clean and well spaced still beats clever.
 
 ## What makes a good one
@@ -37,6 +39,7 @@ The genre decides the opening, the column widths, the navigation and the ending.
 - **One idea leads.** Before designing, write down the single most interesting thing about the project. It gets the first screen or the biggest moment on the page.
 - **Show the thing working.** The best visuals are pieces of the real product, rebuilt in HTML, SVG or canvas from its own source (its tokens, sizes, springs, icons), so they move and can be touched. Then real screenshots and clips. Then a machine that explains a mechanism (below). A picture that could sit on another project's page doesn't belong.
 - **Each section has one job and its own form.** A held picture with steps, a live demo, a before and after, a full-width screen, a chart of real numbers, plain text. Don't repeat one layout down the page, and don't fall back on grids of cards with icons.
+- **Let one thing run through the page.** A character, a window, an object that keeps turning up and reacting holds it together better than matching sections. Amy's cat hangs off the phone, hides behind the machine and falls asleep on the footer.
 - **Pace it.** Big moments need quiet text around them. Around 600 to 1,200 words is plenty for most; a landing page needs fewer. Cut a section before you pad one.
 - **Tell what happened.** Why it exists, a decision and what it cost, something that broke or surprised him, what's next. Take these from the repo's docs, commits, issues and design notes. If you can't find a reason, leave it out.
 
