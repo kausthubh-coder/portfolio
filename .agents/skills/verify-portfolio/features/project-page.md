@@ -1,5 +1,7 @@
 # Project page
 
+A project with its own `src/pages/projects/<slug>.astro` is a story: `src/stories/README.md` covers it, and only `page-morph`, `page-lightbox` and `page-more` below apply. The rest is the shared template.
+
 Each `src/content/projects/<slug>.yaml` becomes `/projects/<slug>/`, in the order a visitor asks: name, status and platforms, the one-liner, a summary, one solid action button, a lead screenshot, up to three real numbers, what it does, more screens, why it was built, what it is built with, an optional "how it works", and a row of the other projects.
 
 ## Sub-features
@@ -21,7 +23,7 @@ Preconditions: preview running; start from `/`.
 - **Morph.** Click `a.work-row[data-slug="kriyan"]`. On the project page, the elements with a `view-transition-name` are exactly `root` and `project-logo-kriyan`. A second element with the same name would cancel the transition.
 - **Strip.** Run `document.querySelector("[data-shots]").scrollWidth > document.querySelector("[data-shots]").clientWidth`; it's true when there's more than one shot.
 - **Lightbox.** Click the first `.shot` (the lead screenshot, or the first in the strip). `document.querySelector("[data-lightbox]").open` is true, and its image `src` is a `/_astro/*.webp`. Press Escape and it's false.
-- **Budget.** In `report.json` from `bun run shots`, every `/projects/*` desktop height is at or under 2,800.
+- **Budget.** In `report.json` from `bun run shots`, every `/projects/*` desktop height on the shared template is at or under 2,800.
 
 - **Clip.** `document.querySelector("[data-clip]")` is playing (`paused === false`). With reduced motion it's paused and shows controls.
 

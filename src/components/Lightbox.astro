@@ -1,0 +1,25 @@
+---
+// One dialog that opens any [data-full] button's image at full size. A click or Escape closes it.
+---
+
+<dialog class="lightbox" data-lightbox aria-label="Screenshot">
+  <img alt="" data-lightbox-image />
+</dialog>
+
+<script is:inline>
+  (() => {
+    const dialog = document.querySelector("[data-lightbox]");
+    const full = dialog.querySelector("[data-lightbox-image]");
+    let opener = null;
+    document.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-full]");
+      if (!button) return;
+      opener = button;
+      full.src = button.dataset.full;
+      full.alt = button.querySelector("img")?.alt ?? "";
+      dialog.showModal();
+    });
+    dialog.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("close", () => opener?.focus());
+  })();
+</script>

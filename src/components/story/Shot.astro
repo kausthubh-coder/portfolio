@@ -1,0 +1,36 @@
+---
+// A real screenshot that opens large on click. `phone` draws it phone-shaped.
+import { Image, getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+type Props = {
+  src: ImageMetadata;
+  alt: string;
+  caption?: string;
+  phone?: boolean;
+  /** How wide it renders, for the browser to pick a file. Defaults suit the text column. */
+  sizes?: string;
+  /** Set it on the one image that shows in the first screen. */
+  eager?: boolean;
+  class?: string;
+};
+
+const { src, alt, caption, phone = false, eager = false, class: className } = Astro.props;
+const sizes = Astro.props.sizes ?? (phone ? "300px" : "(max-width: 700px) 100vw, 640px");
+const full = await getImage({ src, width: Math.min(src.width, 1800), format: "webp" });
+const widths = (phone ? [300, 600] : [640, 1280, 2080]).filter((width) => width <= src.width);
+---
+
+<figure class:list={["st-shot", phone && "st-shot--phone", className]}>
+  <button class="shot" type="button" data-full={full.src} aria-label={`Enlarge: ${alt}`}>
+    <Image
+      src={src}
+      alt={alt}
+      widths={widths.length ? widths : [src.width]}
+      sizes={sizes}
+      loading={eager ? "eager" : "lazy"}
+      fetchpriority={eager ? "high" : "auto"}
+    />
+  </button>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

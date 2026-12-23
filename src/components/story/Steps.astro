@@ -1,0 +1,21 @@
+---
+// A picture that holds still while the text scrolls past and changes it.
+//
+//   <Steps class="wide" label="How a dictation works">
+//     <MyDiagram slot="stage" />
+//     <Step>...</Step>
+//     <Step>...</Step>
+//   </Steps>
+//
+// The container's data-active is the index of the step being read, so the
+// picture is plain CSS: :global([data-active="1"]) .mic { opacity: 1 }. It also fires
+// "story:step" with detail.index. On a phone the stage sticks to the top and
+// the text scrolls under it, so design the stage for about 44svh there.
+type Props = { label: string; class?: string; flip?: boolean };
+const { label, class: className, flip = false } = Astro.props;
+---
+
+<div class:list={["st-steps", flip && "st-steps--flip", className]} data-steps data-active="0" role="group" aria-label={label}>
+  <div class="st-steps__stage"><slot name="stage" /></div>
+  <div class="st-steps__text"><slot /></div>
+</div>

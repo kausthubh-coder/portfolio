@@ -13,6 +13,7 @@ The site is static Astro. Nothing talks to a backend, so verification is: build,
 bun run shots                         # astro check + build, then shoot every route
 bun run shots -- --no-build           # reuse dist/
 bun run shots -- --only / --only /projects/kriyan/
+bun run shots -- --scroll             # also a sheet of frames down each page (*.scroll.png); use it for stories
 bun run shots -- --keep               # leave the preview up to drive it by hand
 ```
 
@@ -20,7 +21,7 @@ In Git Bash, prefix with `MSYS_NO_PATHCONV=1` when passing `--only /route/`, or 
 
 `scripts/shots.mjs` picks a free port, runs `astro preview` on it, and waits until `/` answers 200. It shoots each route at 1280x800 and 390x844 in light and dark, full page. It skips the one-time intro and roll call by seeding their sessionStorage keys, so shots show the settled page.
 
-Exit code 1 means a page logged a console error, threw, requested a same-origin URL that 404'd, or scrolls sideways. Each failure prints under its route.
+Exit code 1 means a page logged a console error, threw, requested a same-origin URL that 404'd, scrolls sideways, or left a `[data-reveal]` block hidden. Each failure prints under its route.
 
 ## Doctor
 
@@ -47,7 +48,7 @@ Shots and `report.json` go to `.artifacts/shots/<run>/` (gitignored). When repor
 Budgets this site holds itself to:
 
 - No console errors, no 404s, no sideways scroll at 390.
-- Project page height at 1280 at or under 2,800 px (it leads with a full-width screenshot).
+- Project page height at 1280 at or under 2,800 px on the shared template. Stories (`src/pages/projects/<slug>.astro`) have no height budget; `src/stories/README.md` says what they answer to.
 - Home is readable without hovering: every project's name and one-liner are visible text.
 
 ## Cleanup

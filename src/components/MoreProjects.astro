@@ -1,0 +1,22 @@
+---
+import type { Project } from "../lib/projects";
+
+type Props = { projects: Project[] };
+const { projects } = Astro.props;
+---
+
+<nav class="pd-section pd-more" aria-labelledby="more-title">
+  <h2 id="more-title">More things I've built</h2>
+  <ul>
+    {
+      projects.map((other) => (
+        <li>
+          <a href={`/projects/${other.slug}/`} style={`--tilt: ${other.angle}deg;`}>
+            <img src={other.logoSrc} alt="" width="48" height="48" />
+            <span>{other.name}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

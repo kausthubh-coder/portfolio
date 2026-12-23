@@ -9,7 +9,7 @@ Live at <https://kausthubh.dev>.
 | Route | What it is |
 | --- | --- |
 | `/` | identity, the project list, links to the workflow page and email |
-| `/projects/<slug>/` | one page per file in `src/content/projects/` |
+| `/projects/<slug>/` | one page per file in `src/content/projects/`: its own story when `src/pages/projects/<slug>.astro` exists, else the shared template |
 | `/workflow/` | tools I use every day and build products with, with a last-updated date |
 | `/404` | not-found page |
 | `/sitemap.xml`, `/robots.txt` | generated at build time |
@@ -24,7 +24,7 @@ bun run build    # check, then build to dist/
 bun run shots    # build, then screenshot every route at 1280 and 390, light and dark
 ```
 
-`bun run shots` fails on console errors, 404s and sideways scrolling. See `.agents/skills/verify-portfolio/SKILL.md`.
+`bun run shots` fails on console errors, 404s, sideways scrolling and story blocks that never appear. `-- --scroll` also saves what a visitor sees on the way down. See `.agents/skills/verify-portfolio/SKILL.md`.
 
 ```sh
 bun run peeks    # re-render the product clips in public/peeks/ (needs ffmpeg on PATH)
@@ -41,11 +41,14 @@ src/
   content.config.ts              the project schema; a bad field fails the build
   lib/projects.ts                loads projects in order, resolves logos and peeks
   data/site.ts                   site URL, description, email, workflow date
+  stories/                       how to write a project story (README.md), and each story's images and components
+  components/story/              what stories share: screenshots, held steps, scroll behaviour
+  layouts/StoryLayout.astro      the frame around a project story
   layouts/BaseLayout.astro       <head>, theme boot, share tags, page transitions
   components/IntroSequence.astro first-visit logo intro on the home page
   components/ThemeToggle.astro   light/dark switch
   pages/                         index, projects/[slug], workflow, 404, sitemap, robots
-  styles/global.css              tokens and every shared style
+  styles/global.css              tokens and every shared style (story.css: the story frame)
 public/                          font, site logo, share image, tool icons
 scripts/setup.mjs                setup and doctor; port.mjs runs dev on the checkout's port; remove.mjs removes a worktree
 scripts/shots.mjs                the screenshot check; browser.mjs picks Chrome or Playwright's Chromium

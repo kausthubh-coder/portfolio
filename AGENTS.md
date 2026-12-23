@@ -13,6 +13,7 @@ Kausthubh's personal site. Static Astro, Bun, deployed on Vercel from `main`. Th
 ## Where to change things
 
 - Project content: `src/content/projects/<slug>.yaml`, images in `src/content/projects/<slug>/`. Nothing else needs editing to add one.
+- A project's page as a story: `src/pages/projects/<slug>.astro` and `src/stories/<slug>/`. Read `src/stories/README.md` first. One story never edits another's files or the shared ones.
 - Styles: `src/styles/global.css`. Use the tokens at the top (`--t-*` sizes, `--w-*` weights, `--s-*` spacing). Don't add new raw sizes or colours.
 
 ## Cloud sessions

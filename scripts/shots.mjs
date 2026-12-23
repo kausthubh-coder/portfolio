@@ -4,10 +4,13 @@
 //   bun run shots -- --no-build    reuse dist/
 //   bun run shots -- --only /projects/kriyan/ --only /
 //   bun run shots -- --keep        leave the preview server running and print its URL
+//   bun run shots -- --scroll      also save what a visitor sees on the way down each page,
+//                                  as one sheet of frames per route (<name>.scroll.png)
 //
 // Each route is shot at 1280x800 and 390x844, in light and dark. Shots and a
 // report.json land in .artifacts/shots/<run>/. Exit code 1 means a page logged a
-// console error, threw, requested something that 404'd, or scrolled sideways.
+// console error, threw, requested something that 404'd, scrolled sideways, or left a
+// [data-reveal] block hidden after it scrolled past.
 import { spawn, spawnSync } from "node:child_process";
 import { mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
@@ -83,6 +86,33 @@ mkdirSync(out, { recursive: true });
 const browser = await launchBrowser();
 const report = [];
 
+// Walks down the page the way a visitor does, so scroll-driven parts have run
+// before the full-page shot. With --scroll it keeps a frame per stop.
+async function walk(page, { width, height }, sheet) {
+  const frames = [];
+  const step = Math.round(height * (sheet ? 0.5 : 0.7));
+  for (let y = 0; ; y += step) {
+    const end = await page.evaluate((top) => {
+      window.scrollTo({ top, behavior: "instant" });
+      return window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+    }, y);
+    await page.waitForTimeout(sheet ? 700 : 80);
+    if (sheet) frames.push((await page.screenshot({ type: "jpeg", quality: 80 })).toString("base64"));
+    if (end || y > 60000) break;
+  }
+  if (sheet) {
+    const cell = width > 700 ? 480 : 240;
+    const columns = width > 700 ? 4 : 8;
+    const paper = await page.context().browser().newPage({ viewport: { width: columns * (cell + 12) + 12, height: 800 } });
+    await paper.setContent(
+      `<body style="margin:12px;display:grid;grid-template-columns:repeat(${columns},${cell}px);gap:12px;background:#777">` +
+        frames.map((data) => `<img style="width:${cell}px;display:block" src="data:image/jpeg;base64,${data}">`).join(""),
+    );
+    await paper.screenshot({ path: sheet, fullPage: true });
+    await paper.close();
+  }
+}
+
 for (const viewport of viewports) {
   for (const colorScheme of schemes) {
     const context = await browser.newContext({
@@ -122,7 +152,13 @@ for (const viewport of viewports) {
       const height = await page.evaluate(() => document.documentElement.scrollHeight);
 
       const slug = route === "/" ? "home" : route.replace(/^\/|\/$/g, "").replace(/[/.]/g, "-");
-      const file = `${slug}.${viewport.name}.${colorScheme}.png`;
+      const name = `${slug}.${viewport.name}.${colorScheme}`;
+      const file = `${name}.png`;
+      await walk(page, viewport, flag("--scroll") ? join(out, `${name}.scroll.png`) : null);
+      const hidden = await page.evaluate(() => document.querySelectorAll("[data-reveal]:not(.is-in)").length);
+      if (hidden) problems.push(`${hidden} [data-reveal] blocks never showed`);
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+      await page.waitForTimeout(700);
       await page.screenshot({ path: join(out, file), fullPage: true });
       report.push({ route, viewport: viewport.name, colorScheme, height, file, problems });
       await page.close();

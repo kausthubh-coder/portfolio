@@ -36,6 +36,9 @@ export async function getProjects() {
 
 export type Project = Awaited<ReturnType<typeof getProjects>>[number];
 
+/** Whether the project has its own page, src/pages/projects/<slug>.astro, instead of the shared template. */
+export const hasStory = (slug: string) => existsSync(`src/pages/projects/${slug}.astro`);
+
 export const morphName = (slug: string) => `project-logo-${slug}`;
 
 export const iconFor = (key?: string): { path: string } | null => {

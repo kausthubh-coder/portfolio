@@ -1,0 +1,106 @@
+---
+// The scroll behaviour every story shares. Attributes, not imports:
+//
+//   data-reveal         fades up once when it enters. --i staggers siblings.
+//   data-play           has .is-playing while on screen, so loops stop when nobody's looking.
+//   data-scrub          sets --p from 0 (its top meets the bottom of the screen) to 1 (it has left).
+//   data-scrub="pin"    sets --p over a tall element's own scroll, for a sticky child. Height: --len.
+//   data-steps/-step    see Steps.astro.
+//   <video data-src>    loads when it's close and plays only while on screen.
+//
+// scrub also fires "story:progress" with detail.p, for a canvas. With reduced
+// motion or no script, everything shows in its finished state (--p is 1).
+---
+
+<script is:inline>
+  (() => {
+    const still = !document.documentElement.hasAttribute("data-motion");
+    const all = (selector) => [...document.querySelectorAll(selector)];
+
+    const reveal = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add("is-in");
+          reveal.unobserve(entry.target);
+        }
+      },
+      { rootMargin: "0px 0px -12% 0px" },
+    );
+    all("[data-reveal]").forEach((element) => reveal.observe(element));
+
+    if (!still) {
+      const play = new IntersectionObserver((entries) => {
+        for (const entry of entries) entry.target.classList.toggle("is-playing", entry.isIntersecting);
+      });
+      all("[data-play]").forEach((element) => play.observe(element));
+    }
+
+    const near = new IntersectionObserver(
+      (entries) => {
+        for (const { isIntersecting, target } of entries) {
+          if (!isIntersecting) continue;
+          target.src = target.dataset.src;
+          if (still) target.controls = true;
+          near.unobserve(target);
+        }
+      },
+      { rootMargin: "600px" },
+    );
+    const watch = new IntersectionObserver((entries) => {
+      for (const { isIntersecting, target } of entries) {
+        if (isIntersecting && !still) target.play().catch(() => {});
+        else if (!isIntersecting) target.pause();
+      }
+    });
+    all("video[data-src]").forEach((video) => {
+      near.observe(video);
+      watch.observe(video);
+    });
+
+    const scrubs = still ? [] : all("[data-scrub]");
+    const steps = all("[data-steps]").map((root) => ({ root, items: [...root.querySelectorAll("[data-step]")] }));
+    if (!scrubs.length && !steps.length) return;
+
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const height = window.innerHeight;
+      // Read everything first, then write, so the browser lays out once a frame.
+      const progress = scrubs.map((element) => {
+        const rect = element.getBoundingClientRect();
+        const pin = element.dataset.scrub === "pin";
+        const p = pin ? -rect.top / Math.max(1, rect.height - height) : (height - rect.top) / (height + rect.height);
+        return Math.min(1, Math.max(0, p));
+      });
+      const phone = window.innerWidth < 900;
+      const line = height * (phone ? 0.72 : 0.5);
+      const active = steps.map(({ items }) => {
+        let index = 0;
+        items.forEach((item, i) => {
+          if (item.getBoundingClientRect().top <= line) index = i;
+        });
+        return index;
+      });
+      scrubs.forEach((element, i) => {
+        if (element._p === progress[i]) return;
+        element._p = progress[i];
+        element.style.setProperty("--p", progress[i].toFixed(4));
+        element.dispatchEvent(new CustomEvent("story:progress", { detail: { p: progress[i] } }));
+      });
+      steps.forEach(({ root, items }, i) => {
+        if (root._step === active[i]) return;
+        root._step = active[i];
+        root.dataset.active = String(active[i]);
+        items.forEach((item, j) => item.classList.toggle("is-active", j === active[i]));
+        root.dispatchEvent(new CustomEvent("story:step", { detail: { index: active[i] } }));
+      });
+    };
+    const ask = () => {
+      frame ||= requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", ask, { passive: true });
+    window.addEventListener("resize", ask);
+    update();
+  })();
+</script>

@@ -1,13 +1,15 @@
 ---
 import { Image } from "astro:assets";
+import Lightbox from "../../components/Lightbox.astro";
+import MoreProjects from "../../components/MoreProjects.astro";
 import ThemeToggle from "../../components/ThemeToggle.astro";
 import { site } from "../../data/site";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { getProjects, iconFor, morphName, statusLabel, type Project } from "../../lib/projects";
+import { getProjects, hasStory, iconFor, morphName, statusLabel, type Project } from "../../lib/projects";
 
 export async function getStaticPaths() {
   const projects = await getProjects();
-  return projects.map((project, index) => ({
+  const pages = projects.map((project, index) => ({
     params: { slug: project.slug },
     props: {
       project,
@@ -15,6 +17,8 @@ export async function getStaticPaths() {
       moreProjects: [...projects.slice(index + 1), ...projects.slice(0, index)],
     },
   }));
+  // A project with its own page next to this one (likh.astro) tells its own story.
+  return pages.filter((page) => !hasStory(page.params.slug));
 }
 
 type Props = { project: Project; moreProjects: Project[] };
@@ -216,21 +220,7 @@ const [primary, ...secondary] = project.links;
       )
     }
 
-    <nav class="pd-section pd-more" aria-labelledby="more-title">
-      <h2 id="more-title">More things I've built</h2>
-      <ul>
-        {
-          moreProjects.map((other) => (
-            <li>
-              <a href={`/projects/${other.slug}/`} style={`--tilt: ${other.angle}deg;`}>
-                <img src={other.logoSrc} alt="" width="48" height="48" />
-                <span>{other.name}</span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </nav>
+    <MoreProjects projects={moreProjects} />
 
     <footer class="site-foot">
       <a class="back-link" href="/"><span aria-hidden="true">&larr;</span> Back home</a>
@@ -238,15 +228,11 @@ const [primary, ...secondary] = project.links;
     </footer>
   </main>
 
-  <dialog class="lightbox" data-lightbox aria-label="Screenshot">
-    <img alt="" data-lightbox-image />
-  </dialog>
+  <Lightbox />
 </BaseLayout>
 
 <script is:inline>
   (() => {
-    const dialog = document.querySelector("[data-lightbox]");
-    const full = dialog?.querySelector("[data-lightbox-image]");
     const strip = document.querySelector("[data-shots]");
     // Reduced motion: the clip waits for a press instead of playing on its own.
     const clip = document.querySelector("[data-clip]");
@@ -255,8 +241,6 @@ const [primary, ...secondary] = project.links;
       clip.pause();
       clip.controls = true;
     }
-
-    if (!dialog || !full) return;
 
     // With a mouse, the strip can be dragged sideways like a phone.
     let start = null;
@@ -279,20 +263,14 @@ const [primary, ...secondary] = project.links;
       strip?.classList.remove("is-dragging");
     });
 
-    let opener = null;
-    document.addEventListener("click", (event) => {
-      const button = event.target.closest("[data-full]");
-      if (!button) return;
-      if (moved) {
+    // The click that ends a drag isn't a click on the screenshot under it.
+    strip?.addEventListener(
+      "click",
+      (event) => {
+        if (moved) event.stopPropagation();
         moved = false;
-        return;
-      }
-      opener = button;
-      full.src = button.dataset.full;
-      full.alt = button.querySelector("img")?.alt ?? "";
-      dialog.showModal();
-    });
-    dialog.addEventListener("click", () => dialog.close());
-    dialog.addEventListener("close", () => opener?.focus());
+      },
+      true,
+    );
   })();
 </script>

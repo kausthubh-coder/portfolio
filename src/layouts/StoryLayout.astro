@@ -1,0 +1,86 @@
+---
+// A project's own page, told as a story. The frame is shared: the way back,
+// the logo that morphs from home, the links, the other projects and the scroll
+// behaviour. Everything between belongs to the project. See src/stories/README.md.
+import Lightbox from "../components/Lightbox.astro";
+import MoreProjects from "../components/MoreProjects.astro";
+import Runtime from "../components/story/Runtime.astro";
+import ThemeToggle from "../components/ThemeToggle.astro";
+import { site } from "../data/site";
+import { getProjects, morphName, statusLabel } from "../lib/projects";
+import "../styles/story.css";
+import BaseLayout from "./BaseLayout.astro";
+
+type Props = {
+  slug: string;
+  /** The page's headline: what it is or what's interesting about it, in plain words. */
+  headline: string;
+  /** One or two sentences under it. */
+  intro: string;
+};
+
+const { slug, headline, intro } = Astro.props;
+const projects = await getProjects();
+const index = projects.findIndex((project) => project.slug === slug);
+const project = projects[index];
+if (!project) throw new Error(`StoryLayout: no src/content/projects/${slug}.yaml`);
+const [primary, ...secondary] = project.links;
+---
+
+<BaseLayout title={`${project.name}: ${project.description} | ${site.name}`} description={project.summary}>
+  <script is:inline>
+    // Before the story parses, so nothing that fades in is painted first.
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.setAttribute("data-motion", "");
+  </script>
+  <main class="story" data-story={slug}>
+    <a class="back-link" href="/" data-astro-prefetch="hover"><span aria-hidden="true">&larr;</span> Back home</a>
+
+    <header class="st-head">
+      <div class="st-head__who">
+        <img
+          class="st-head__logo"
+          src={project.logoSrc}
+          alt=""
+          width="48"
+          height="48"
+          data-project-mark
+          data-morph-name={morphName(slug)}
+          style={`view-transition-name: ${morphName(slug)}; view-transition-class: project-logo;`}
+        />
+        <div>
+          <p class="st-head__name">{project.name}</p>
+          <p class="pd-meta">
+            <span class="status" data-status={project.status}>{statusLabel(project.status)}</span>
+            <span>{project.platforms}</span>
+            {project.license && <span>{project.license}</span>}
+          </p>
+        </div>
+      </div>
+      <h1>{headline}</h1>
+      <p class="st-head__intro">{intro}</p>
+      <div class="pd-actions">
+        <a class="button" href={primary.href} target="_blank" rel="noreferrer">
+          {primary.label} <span aria-hidden="true">&nearr;</span>
+        </a>
+        {
+          secondary.map((link) => (
+            <a class="link" href={link.href} target="_blank" rel="noreferrer">
+              {link.label}
+            </a>
+          ))
+        }
+      </div>
+    </header>
+
+    <slot />
+
+    <MoreProjects projects={[...projects.slice(index + 1), ...projects.slice(0, index)]} />
+
+    <footer class="site-foot">
+      <a class="back-link" href="/"><span aria-hidden="true">&larr;</span> Back home</a>
+      <ThemeToggle />
+    </footer>
+  </main>
+  <Lightbox />
+  <Runtime />
+</BaseLayout>
