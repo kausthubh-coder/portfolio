@@ -677,7 +677,7 @@ const dock = [
 
     .why__how,
     .side__note {
-      max-width: 480px;
+      max-width: 440px;
     }
   }
 
@@ -745,6 +745,8 @@ const dock = [
 
   const yours = new Map<string, number>();
   const statuses = new Map<string, Status>();
+  const drawn = new WeakMap<Element, string>();
+  let about = ""; // the last line answered, the one the panel is about
   let commitLast = false;
   let editing: { norm: string; text: string } | null = null;
   let toastTimer = 0;
@@ -799,9 +801,10 @@ const dock = [
     const found = answer(row.text, yours);
     const settle = () => {
       statuses.set(row.norm, found);
-      explain(row.text, found);
+      if (about === row.norm) explain(row.text, found);
       render(row.norm);
     };
+    about = row.norm;
     // Your own numbers land at once. The model takes a moment, so the demo does too.
     if (found.kind !== "estimate") return settle();
     statuses.set(row.norm, { busy: true });
@@ -839,9 +842,19 @@ const dock = [
       }),
     );
     const heights = [...measure.children].map((line) => line.getBoundingClientRect().height);
-    const focused = rail.contains(document.activeElement) ? [...rail.children].findIndex((item) => item.contains(document.activeElement)) : -1;
-    rail.innerHTML = list.map((row, i) => `<div class="slot" style="height:${heights[i]}px">${slot(row, i === list.length - 1, landed)}</div>`).join("");
-    if (focused >= 0) rail.children[focused]?.querySelector("button")?.focus();
+    // Only the slots that changed are redrawn. Leaving the note renders too, and swapping
+    // the button someone is moving to would lose their click or their focus.
+    list.forEach((row, i) => {
+      const item = (rail.children[i] as HTMLElement) ?? rail.appendChild(Object.assign(document.createElement("div"), { className: "slot" }));
+      item.style.height = `${heights[i]}px`;
+      const html = slot(row, i === list.length - 1, landed);
+      if (drawn.get(item) === html) return;
+      const focused = item.contains(document.activeElement);
+      item.innerHTML = html;
+      drawn.set(item, html);
+      if (focused) item.querySelector("button")?.focus();
+    });
+    while (rail.children.length > list.length) rail.lastElementChild!.remove();
     const total = list.reduce((sum, row) => {
       const status = row.done ? statuses.get(row.norm) : undefined;
       return sum + (status && "cal" in status ? status.cal : 0);
@@ -857,7 +870,8 @@ const dock = [
     const text = note.value.replace(/\s+$/, "");
     note.value = `${text ? `${text}\n` : ""}${line}\n`;
     commitLast = false;
-    const status = statuses.get(normalize(line));
+    about = normalize(line);
+    const status = statuses.get(about);
     if (status && !status.busy) explain(line, status);
     render();
     note.scrollTop = note.scrollHeight;
@@ -944,6 +958,12 @@ const dock = [
   note.addEventListener("input", () => {
     commitLast = false;
     render();
+    // A line it already knows isn't looked up again, but the panel still follows it.
+    const last = rows().filter((row) => row.done && loggable(row.text)).at(-1);
+    if (!last || last.norm === about) return;
+    about = last.norm;
+    const status = statuses.get(about);
+    if (status && !status.busy) explain(last.text, status);
   });
   note.addEventListener("scroll", follow, { passive: true });
   note.addEventListener("focus", () => {
