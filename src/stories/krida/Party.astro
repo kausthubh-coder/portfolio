@@ -501,7 +501,13 @@ const people = [
         return onscreen;
       },
     };
-    kr.soon(root, () => videos.forEach((video) => (video.src = video.dataset.from)));
+    kr.soon(root, () => {
+      if (kr.still) return;
+      for (const video of videos) {
+        video.preload = "auto";
+        video.src = video.dataset.from;
+      }
+    });
     kr.seen(
       root,
       (on) => {

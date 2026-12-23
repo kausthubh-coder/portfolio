@@ -293,10 +293,10 @@ import inter from "./inter.woff2?url";
         // The room's window, bent along the rim, and its twin on the far wall.
         float key = smoothstep(.72, 1., facing);
         float a = smoothstep(4.3 * s, 5. * s, deep) * smoothstep((5. + 6. * key) * s, (4.2 + 5.2 * key) * s, deep) * step(.001, key);
-        light += a * (film(300. + 190. * side + deep / s * 5. + uSeed * 30.) * .95 + .16) * smoothstep(0., .5, key);
+        light += a * (film(355. + 75. * side + deep / s * 5. + uSeed * 14.) * .92 + .1) * smoothstep(0., .5, key);
         float far = smoothstep(.8, 1., -facing);
         float b = smoothstep(4.6 * s, 5.4 * s, deep) * smoothstep((5.2 + 5. * far) * s, (4.4 + 4. * far) * s, deep) * step(.001, far);
-        light += b * film(470. + 200. * side + deep / s * 5.) * .62 * smoothstep(0., .6, far);
+        light += b * film(330. + 95. * side + deep / s * 4.) * .66 * smoothstep(0., .6, far);
         // Oil in the body: a trace, strongest near the rim.
         float haze = smoothstep(uBevel * 2.6, uBevel * .5, deep) * smoothstep(0., 4. * s, deep);
         light += haze * (.055 - .025 * uClear) * film(560. + 170. * sin(p.x * .021 + uSeed * 5.) + 130. * sin(p.y * .05 + uSeed * 3.));
@@ -353,12 +353,12 @@ import inter from "./inter.woff2?url";
 
     /* How each kind looks and moves. Springs are in Hz and damping ratio, kicks in radii a second. */
     const kinds = {
-      button: { body: [0.075, 0.07, 0.066, 0.62], bevel: 11, m2: hz(2.4, 0.18), m3: hz(3.8, 0.22), limit: 0.1, enter: 0.35, leave: 0.25, release: 0.35, swell: 0.12 },
+      button: { body: [0.075, 0.07, 0.066, 0.62], bevel: 11, m2: hz(2.4, 0.18), m3: hz(3.8, 0.22), limit: 0.1, enter: 0.35, leave: 0.25, release: 0.35, swell: 0.26 },
       bar: { body: [0.075, 0.07, 0.066, 0.62], bevel: 12, m2: hz(2.8, 0.24), m3: hz(4.4, 0.28), limit: 0.035, enter: 0.1, leave: 0.08, release: 0, swell: 0 },
       panel: { body: [0.075, 0.07, 0.066, 0.86], bevel: 12, m2: hz(2.6, 0.22), m3: hz(4, 0.26), limit: 0.05, enter: 0, leave: 0, release: 0, swell: 0 },
     };
     kinds.clear = { ...kinds.button, body: [0.05, 0.05, 0.05, 0.16], clear: 1 };
-    kinds.white = { ...kinds.button, body: [0.965, 0.957, 0.95, 1], swell: 0.08 };
+    kinds.white = { ...kinds.button, body: [0.965, 0.957, 0.95, 1], swell: 0.14 };
 
     let seeds = 0;
     const bubble = (host, options = {}) => {

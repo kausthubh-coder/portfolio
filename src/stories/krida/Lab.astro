@@ -128,12 +128,11 @@ const springs = [
     const lab = document.querySelector("[data-lab]");
     const orb = lab.querySelector("[data-orb]");
     const count = lab.querySelector("[data-count]");
-    const traces = [...lab.querySelectorAll("[data-trace]")].map((canvas) => ({ canvas, key: canvas.dataset.trace, span: canvas.dataset.trace === "press" ? 1.5 : canvas.dataset.trace === "a" ? 0.09 : 0.035 }));
+    const traces = [...lab.querySelectorAll("[data-trace]")].map((canvas) => ({ canvas, key: canvas.dataset.trace, span: canvas.dataset.trace === "press" ? 1.5 : canvas.dataset.trace === "a" ? 0.075 : 0.026 }));
     const SECONDS = 3;
     let clock = 0;
     let log = [];
     let stamps = [];
-    let onscreen = false;
     let touched = false;
 
     const paint = () => {
@@ -144,8 +143,8 @@ const springs = [
         const ink = canvas.getContext("2d");
         ink.setTransform(dpr, 0, 0, dpr, 0, 0);
         ink.clearRect(0, 0, w, h);
-        const floor = key === "press" ? h - 6 : h / 2;
-        const y = (v) => Math.max(2, Math.min(h - 2, floor - (v / span) * (key === "press" ? h - 10 : h / 2 - 3)));
+        const floor = key === "press" ? h * 0.72 : h / 2;
+        const y = (v) => Math.max(2, Math.min(h - 2, floor - (v / span) * (key === "press" ? h * 0.9 : h / 2 - 3)));
         ink.strokeStyle = "rgb(255 255 255 / 0.12)";
         ink.beginPath();
         ink.moveTo(0, floor);
@@ -167,11 +166,15 @@ const springs = [
 
     const film = kr.bubble(orb, {
       bevel: 30,
-      bleed: 40,
+      bleed: 60,
+      swell: 0.36,
+      enter: 0.7,
+      leave: 0.5,
+      release: 1,
       onframe(self, dt) {
-        const { press, a, c } = self.springs;
+        const { press, a, b, c, d } = self.springs;
         clock += dt;
-        log.push({ t: clock, press: press.x, a: a.x, c: c.x });
+        log.push({ t: clock, press: press.x, a: a.x + b.x, c: c.x + d.x });
         while (log.length && clock - log[0].t > SECONDS) log.shift();
         stamps.push(performance.now());
         orb.style.setProperty("--glyph", 1 - 0.32 * press.x);
@@ -199,7 +202,6 @@ const springs = [
     let ticking = 0;
     let rest = 0;
     kr.seen(lab, (on) => {
-      onscreen = on;
       clearInterval(ticking);
       if (!on) return;
       rest = 5;

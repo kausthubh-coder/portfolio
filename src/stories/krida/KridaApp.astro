@@ -39,7 +39,7 @@ const id = `app-${form}`;
       krida
     </div>
 
-    <div class="view home">
+    <div class="view start">
       <div class="lead">
         <p class="kicker" data-kicker>Continue watching</p>
         <p class="title" data-title>{films[0].title}</p>
@@ -52,10 +52,10 @@ const id = `app-${form}`;
       </div>
       <div class="row">
         <p class="row__name">Open films</p>
-        <div class="cards">
+        <div class="posters">
           {
             films.slice(1, wide ? 7 : 5).map((film) => (
-              <button type="button" class="card" data-pick={film.id} aria-label={film.title}>
+              <button type="button" class="poster" data-pick={film.id} aria-label={film.title}>
                 <Image src={film.art} alt="" widths={[240, 480]} sizes="180px" style={`object-position: ${film.focus}`} />
               </button>
             ))
@@ -69,7 +69,7 @@ const id = `app-${form}`;
       <div class="shelf">
         {
           films.map((film, i) => (
-            <button type="button" class="card" data-pick={film.id} aria-label={film.title}>
+            <button type="button" class="poster" data-pick={film.id} aria-label={film.title}>
               <Image src={film.art} alt="" widths={[240, 480]} sizes="260px" style={`object-position: ${film.focus}`} />
               <span class="card__name">{film.title}</span>
               {i % 3 === 0 && <span class="card__stars"><Icon name="star-fill" />{[9, 0, 0, 8, 0, 0, 7][i]}</span>}
@@ -253,7 +253,7 @@ const id = `app-${form}`;
   }
 
   .screen[data-view="home"] .library,
-  .screen[data-view="library"] .home {
+  .screen[data-view="library"] .start {
     opacity: 0;
     visibility: hidden;
     transition-delay: 0s, 220ms;
@@ -316,12 +316,12 @@ const id = `app-${form}`;
     letter-spacing: -0.01em;
   }
 
-  .cards {
+  .posters {
     display: flex;
     gap: calc(var(--u) * 12);
   }
 
-  .card {
+  .poster {
     position: relative;
     flex: none;
     width: calc(var(--u) * 172);
@@ -334,7 +334,7 @@ const id = `app-${form}`;
     transition: transform 160ms var(--kr-snappy);
   }
 
-  .card::after {
+  .poster::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -342,18 +342,18 @@ const id = `app-${form}`;
     box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.1);
   }
 
-  .card:active {
+  .poster:active {
     transform: scale(0.97);
   }
 
-  .card :global(img) {
+  .poster :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
 
   @media (hover: hover) {
-    .card:hover::after {
+    .poster:hover::after {
       box-shadow: inset 0 0 0 2px oklch(1 0 0 / 0.6);
     }
   }
@@ -392,7 +392,7 @@ const id = `app-${form}`;
     bottom: calc(var(--u) * 100);
   }
 
-  .app--phone .card {
+  .app--phone .poster {
     width: calc(var(--u) * 142);
   }
 
@@ -414,7 +414,7 @@ const id = `app-${form}`;
     margin-top: calc(var(--u) * 20);
   }
 
-  .shelf .card {
+  .shelf .poster {
     width: 100%;
   }
 
@@ -436,7 +436,7 @@ const id = `app-${form}`;
     right: calc(var(--u) * 10);
   }
 
-  .shelf .card :global(img) {
+  .shelf .poster :global(img) {
     filter: brightness(0.78);
   }
 

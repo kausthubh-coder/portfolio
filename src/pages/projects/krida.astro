@@ -22,7 +22,7 @@ import Stretch from "../../stories/krida/Stretch.astro";
   <section class="st-prose">
     <p>
       I wanted to watch things with friends without counting down "3, 2, 1, play" over a call. That part is a clock, and I'll get to it. First you have to find something to watch, and
-      most of my time went into making that feel good.
+      I put a lot of my time into making that feel good.
     </p>
     <p>
       Everything you press is a bubble. They come from <strong>Bubli</strong>, a UI kit I wrote for Krida. A bubble is a real shape with springs in it, so it swells when you press it
@@ -46,12 +46,12 @@ import Stretch from "../../stories/krida/Stretch.astro";
 
   <section class="st-prose">
     <h2>A bubble that isn't moving costs nothing</h2>
-    <p>Each bubble is drawn on the graphics card, and glass is slow if you let it be. An early version let every bubble drift a little, all the time. That was 180 draws a second to show a page where nothing was happening.</p>
+    <p>Each bubble is drawn on the graphics card, and glass is slow if you let it be. I tried letting every bubble drift a little, all the time. That was 180 draws a second to show a page where nothing was happening.</p>
     <p>So now a bubble only draws while one of its springs is moving. Poke this one and wait for the count to hit zero.</p>
   </section>
   <Lab />
   <section class="st-prose after">
-    <p>I measured it against plain frosted buttons. Over a film the bubbles are cheaper, because frosted glass has to blur every new frame and a still bubble doesn't. Running your pointer along the dock is the one place they clearly cost more.</p>
+    <p>I measured it against plain frosted buttons. Over a film the bubbles are cheaper, most likely because frosted glass has to blur every new frame and a bubble at rest does nothing. Running your pointer along the dock is the one place they clearly cost more.</p>
     <Cost />
     <p>They're still a beta you turn on in settings. The plain look is the default, so it had to be good on its own.</p>
   </section>
@@ -66,7 +66,7 @@ import Stretch from "../../stories/krida/Stretch.astro";
 
   <section class="st-prose">
     <h2>One clock runs the room</h2>
-    <p>A room stores one thing, which is where the film was and at what moment. Every player works out where it should be from that, once a second. Under a third of a second off is fine. More than that, it plays 5% faster or slower until it's back, which you can't hear. Past two and a half seconds it jumps.</p>
+    <p>A room stores one thing, which is where the film was and at what moment. Every player works out where it should be from that, once a second. Being 0.35 seconds off is fine. Past that, it plays 5% faster or slower until it's back. Past two and a half seconds it jumps.</p>
     <p>The hard part is a friend with bad wifi. If someone is stuck for two and a half seconds, the whole room stops and waits for them. Cut Ana's wifi and watch the loop of film on Ana's deck. When it pulls tight, the brake comes down on the one wheel that turns all three.</p>
   </section>
   <Party />
@@ -76,16 +76,15 @@ import Stretch from "../../stories/krida/Stretch.astro";
 
   <section class="st-prose">
     <h2>Rating one film read the whole library</h2>
-    <p>Then one day Krida stopped. My database had read 6.95 GB in ten days on a plan that allows 1 GB a month, so the host switched it off. With a handful of friends using it.</p>
+    <p>Then one day Krida stopped. My database had read 6.95 GB in ten days on a plan that allows 1 GB a month, so the host switched it off. Only a few friends use it.</p>
     <p>The page kept your history live, which sounds right. But when you rated one film, three queries ran again, and each one read all 924 titles.</p>
   </section>
   <Bill />
   <section class="st-prose after">
     <p>Now the browser keeps its own copy and asks only for the rows that changed. A rating reads a row or two.</p>
-    <p>Krida is private, and it stays small on purpose. Next up is getting the bubbles good enough to be the default. You've been using them this whole page.</p>
+    <p>Krida is private, for me and a few friends. The bubbles on this page run on the same springs as the ones in the app, so if you pressed a few, you've used the best part.</p>
     <p class="credit">
-      The films in these pictures are <a class="link" href="https://studio.blender.org/films/" target="_blank" rel="noreferrer">Blender Studio's open films</a>, shared under CC BY. In Krida the
-      screens hold whatever you're watching.
+      The films in these pictures are <a class="link" href="https://studio.blender.org/films/" target="_blank" rel="noreferrer">Blender Studio's open films</a>, shared under CC BY. 
     </p>
   </section>
 </StoryLayout>

@@ -4,7 +4,6 @@ import type { ImageMetadata } from "astro";
 import charge from "./img/charge.jpg";
 import coffee from "./img/coffee.jpg";
 import cosmos from "./img/cosmos.jpg";
-import hero from "./img/hero.jpg";
 import llama from "./img/llama.jpg";
 import sintel from "./img/sintel.jpg";
 import spring from "./img/spring.jpg";

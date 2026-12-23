@@ -35,7 +35,7 @@ const still = (await getImage({ src: poster, width: 960, format: "webp" })).src;
             <div class="track" data-track>
               <div class="rail"><b data-played></b></div>
               <span class="thumb" data-bubble="clear" data-thumb></span>
-              <div class="peek" data-peek aria-hidden="true"><div style={`background-image: url(${sheet})`} data-frame></div><span data-peek-time>0:00</span></div>
+              <div class="glimpse" data-peek aria-hidden="true"><div style={`background-image: url(${sheet})`} data-frame></div><span data-peek-time>0:00</span></div>
             </div>
             <span data-left>-1:00</span>
           </div>
@@ -47,13 +47,13 @@ const still = (await getImage({ src: poster, width: 960, format: "webp" })).src;
   <Step>
     <h2>The phone player lies down by itself</h2>
     <p>
-      Most phones have rotation locked. So on an upright phone, Krida turns the player a quarter turn instead of asking. You tip the phone and the film is already there. The bubbles
-      here are clear lenses, so the film shows through them.
+      If your phone is upright with rotation locked, Krida turns the player a quarter turn for you. You tip the phone and the film is already there. The bubbles here are clear lenses, so
+      the film shows through them.
     </p>
   </Step>
   <Step>
     <h3>Double tap a side to jump</h3>
-    <p>Ten seconds each way, and every extra tap adds ten more. Nothing waits on a button showing up first. Try it on the picture.</p>
+    <p>Ten seconds each way, and every extra tap adds ten more. You don't have to wait for the buttons to show up. Try it on the picture.</p>
   </Step>
   <Step>
     <h3>Hold the timeline to see where you're going</h3>
@@ -62,8 +62,8 @@ const still = (await getImage({ src: poster, width: 960, format: "webp" })).src;
   <Step>
     <h3>The rest of the glass is a control too</h3>
     <p>
-      Hold anywhere for 2× speed. Drag up the left side for brightness, or the right side for volume. One tap in the middle does nothing but show the controls. It used to land on the
-      pause button that had just appeared there, and in a watch party that paused everyone.
+      Hold anywhere for 2× speed. Drag up the left side for brightness, or the right side for volume. One tap in the middle only shows the controls. It used to also press the pause
+      button that had just appeared under your finger, and in a watch party that paused everyone.
     </p>
   </Step>
 </Steps>
@@ -267,7 +267,7 @@ const still = (await getImage({ src: poster, width: 960, format: "webp" })).src;
     scale: 1.45;
   }
 
-  .peek {
+  .glimpse {
     position: absolute;
     bottom: calc(100% + var(--u) * 4);
     left: clamp(calc(var(--u) * 92), calc(var(--at, 0.3) * 100%), calc(100% - var(--u) * 92));
@@ -283,7 +283,7 @@ const still = (await getImage({ src: poster, width: 960, format: "webp" })).src;
     pointer-events: none;
   }
 
-  .phone:global(.is-peeking) .peek {
+  .phone:global(.is-peeking) .glimpse {
     opacity: 1;
     transform: none;
     transition:
@@ -291,7 +291,7 @@ const still = (await getImage({ src: poster, width: 960, format: "webp" })).src;
       opacity 100ms;
   }
 
-  .peek div {
+  .glimpse div {
     aspect-ratio: 176 / 75;
     border-radius: calc(var(--u) * 16);
     background-size: 1000% 600%;
@@ -300,7 +300,7 @@ const still = (await getImage({ src: poster, width: 960, format: "webp" })).src;
       0 10px 30px oklch(0 0 0 / 0.6);
   }
 
-  .peek span {
+  .glimpse span {
     display: inline-block;
     margin-top: calc(var(--u) * 8);
     padding: calc(var(--u) * 3) calc(var(--u) * 12);
@@ -479,6 +479,12 @@ const still = (await getImage({ src: poster, width: 960, format: "webp" })).src;
     for (const type of ["play", "pause", "loadedmetadata"]) video.addEventListener(type, paused);
     video.addEventListener("loadedmetadata", () => (video.currentTime = 18), { once: true });
     video.addEventListener("timeupdate", () => seeking === null && show(video.currentTime));
+    if (kr.still) {
+      // The page adds the browser's own controls to a still video. This one has its own.
+      new MutationObserver(() => video.controls && (video.controls = false)).observe(video, { attributes: true, attributeFilter: ["controls"] });
+      video.controls = false;
+      paused();
+    }
     const toggle = () => (video.paused ? video.play().catch(() => {}) : video.pause());
 
     let hops = 0;

@@ -3,8 +3,23 @@
 // behind, and its width drawn against time on the curve the app uses.
 import Icon from "./Icon.astro";
 
-// Krida's --ease-spring, as [time, progress].
-const curve = [[0, 0], [0.0105, 0.009], [0.021, 0.035], [0.044, 0.141], [0.129, 0.723], [0.167, 0.938], [0.194, 1.017], [0.22, 1.067], [0.246, 1.077], [0.273, 1.067], [0.324, 1.017], [0.358, 0.996], [0.394, 0.991], [0.509, 1.001], [1, 1]];
+// Krida's --ease-spring, as [time, progress], with a smooth line through its points.
+const points = [[0, 0], [0.0105, 0.009], [0.021, 0.035], [0.044, 0.141], [0.129, 0.723], [0.167, 0.938], [0.194, 1.017], [0.22, 1.067], [0.246, 1.077], [0.273, 1.067], [0.324, 1.017], [0.358, 0.996], [0.394, 0.991], [0.509, 1.001], [1, 1]];
+const rise = points.slice(1).map(([t, v], i) => (v - points[i][1]) / (t - points[i][0]));
+const slope = points.map((_, i) => {
+  const [a, b] = [rise[i - 1] ?? 0, rise[i] ?? 0];
+  return a * b <= 0 ? 0 : (2 * a * b) / (a + b);
+});
+const curve = points.slice(1).flatMap(([t1, v1], i) => {
+  const [t0, v0] = points[i];
+  const w = t1 - t0;
+  return Array.from({ length: 8 }, (_, j) => {
+    const f = j / 8;
+    const v = v0 * (1 + 2 * f) * (1 - f) ** 2 + slope[i] * w * f * (1 - f) ** 2 + v1 * f * f * (3 - 2 * f) + slope[i + 1] * w * f * f * (f - 1);
+    return [+(t0 + w * f).toFixed(4), +v.toFixed(4)];
+  });
+});
+curve.push([1, 1]);
 const X = (t: number) => 40 + t * 520;
 const Y = (v: number) => 118 - v * 88;
 const line = curve.map(([t, v], i) => `${i ? "L" : "M"}${X(t).toFixed(1)} ${Y(v).toFixed(1)}`).join("");
@@ -37,7 +52,7 @@ const line = curve.map(([t, v], i) => `${i ? "L" : "M"}${X(t).toFixed(1)} ${Y(v)
     <ol class="says" data-says>
       <li>At rest it's a 64 pixel circle. The text field is already inside, folded to no width.</li>
       <li>Press it and that same circle gets wider. Nothing is swapped, so the glass never blinks.</li>
-      <li>It goes 8% too far and comes back. That overshoot is why it feels like a bubble and not a box.</li>
+      <li>It goes 8% too far and comes back. That overshoot is what makes it feel like a bubble.</li>
     </ol>
   </div>
 </div>
@@ -228,8 +243,6 @@ const line = curve.map(([t, v], i) => `${i ? "L" : "M"}${X(t).toFixed(1)} ${Y(v)
     const marks = [0, 0.05, 0.075, 0.1, 0.125, 0.16, 0.246];
     $("ghosts").innerHTML = marks.map(() => "<i></i>").join("");
     const ghosts = [...$("ghosts").children];
-    const line = $("line");
-    const total = line.getTotalLength?.() || 1;
     const lengths = curve.map(([t, v]) => [40 + t * 520, 118 - v * 88]);
     const sums = [0];
     lengths.slice(1).forEach(([x, y], i) => sums.push(sums[i] + Math.hypot(x - lengths[i][0], y - lengths[i][1])));
