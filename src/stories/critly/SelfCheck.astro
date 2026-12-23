@@ -1,0 +1,168 @@
+---
+// Runs the real Critly scripts (vendor/, copied from origin/main) on this very page.
+import check from "./vendor/check.js?url";
+import taste from "./vendor/taste.js?url";
+---
+
+<div class="self" data-check={check} data-taste={taste}>
+  <div class="self__do">
+    <button class="self__run" type="button">Run the lint on this page</button>
+    <button class="self__squint" type="button" aria-pressed="false">Squint at it</button>
+    <button class="self__boxes" type="button" aria-pressed="false">Count its boxes</button>
+  </div>
+  <div class="self__out" aria-live="polite">
+    <p class="self__line">Nothing has run yet.</p>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector(".self");
+    const out = root.querySelector(".self__out");
+    const [run, squint, boxes] = root.querySelectorAll("button");
+    const load = (src) =>
+      new Promise((done, fail) => {
+        if (document.querySelector(`script[src="${src}"]`)) return done();
+        const script = Object.assign(document.createElement("script"), { src, onload: done, onerror: fail });
+        document.head.append(script);
+      });
+    const print = (...lines) => {
+      out.replaceChildren(
+        ...lines.map((text, i) => Object.assign(document.createElement("p"), { textContent: text, className: i ? "" : "self__line" })),
+      );
+    };
+    const px = (selector) => parseFloat(getComputedStyle(document.querySelector(selector)).fontSize);
+    const failed = () => print("The script didn't load, so nothing ran. That's not a pass.");
+
+    // The site's tokens as a policy. The hero and the section headings scale with the window, so
+    // their size is read at this width.
+    const policy = () => ({
+      fonts: ["Sora"],
+      typeScale: [12, 14, 16, 20, px(".story h1"), px(".st-prose h2")],
+      exceptions: [
+        { selector: ".pb-host, .scan__marks, .taste__draw, .shout", rules: Object.keys(window.__critlyCheck.rules), reason: "Pictures of a page that's wrong on purpose." },
+        { selector: ".iso-svg", rules: ["type-scale", "text-contrast"], reason: "A drawing, not text." },
+      ],
+    });
+
+    run.addEventListener("click", async () => {
+      run.disabled = true;
+      try {
+        await load(root.dataset.check);
+        const dark = getComputedStyle(document.documentElement).colorScheme.includes("dark");
+        const start = performance.now();
+        const { findings, coverage } = await window.__critlyCheck(policy(), { scheme: dark ? "dark" : "light" });
+        const ms = Math.round(performance.now() - start);
+        const errors = findings.filter((f) => f.severity === "error").length;
+        print(
+          `${errors} ${errors === 1 ? "error" : "errors"}, ${findings.length - errors} to review. Exit ${findings.length ? 1 : 0}.`,
+          `Measured ${coverage.elements.toLocaleString("en")} elements at ${innerWidth}×${innerHeight} in ${dark ? "dark" : "light"}, in ${ms} ms.`,
+          ...findings.slice(0, 4).map((f) => `${f.rule}: ${f.where}, ${f.actual}. ${f.fix}`),
+        );
+        root.report = findings;
+      } catch {
+        failed();
+      }
+      run.disabled = false;
+    });
+
+    let timer = 0;
+    const clear = () => {
+      clearTimeout(timer);
+      window.__critlyTaste?.clear();
+      squint.setAttribute("aria-pressed", "false");
+      boxes.setAttribute("aria-pressed", "false");
+    };
+    const look = (button, draw) =>
+      button.addEventListener("click", async () => {
+        const on = button.getAttribute("aria-pressed") === "true";
+        clear();
+        if (on) return;
+        try {
+          await load(root.dataset.taste);
+          const report = await window.__critlyTaste({ ignore: [".pb-host"] });
+          draw(report);
+          button.setAttribute("aria-pressed", "true");
+          timer = setTimeout(clear, 5000);
+        } catch {
+          failed();
+        }
+      });
+    look(squint, () => {
+      window.__critlyTaste.squint(true);
+      print("Blurred by 6px. What do you see first?", "It clears itself after five seconds, or press Escape.");
+    });
+    look(boxes, (report) => {
+      window.__critlyTaste.overlay(report);
+      const { count, maxDepth } = report.boxes;
+      print(`${count} ${count === 1 ? "box" : "boxes"} on this screen, ${maxDepth} deep.`, `Lead: ${report.focus.lead?.where ?? "nothing"}. Scroll somewhere else and count again.`);
+    });
+    addEventListener("keydown", (event) => event.key === "Escape" && clear());
+    addEventListener("scroll", () => boxes.getAttribute("aria-pressed") === "true" && clear(), { passive: true });
+  })();
+</script>
+
+<style>
+  .self {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  .self__do {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-6);
+    align-items: center;
+  }
+
+  .self button {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: var(--t-sm);
+    font-weight: var(--w-medium);
+    cursor: pointer;
+  }
+
+  .self button:not(.self__run) {
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 0.3em;
+  }
+
+  .self button:not(.self__run):hover,
+  .self button[aria-pressed="true"] {
+    text-decoration-color: currentColor;
+  }
+
+  .self .self__run {
+    padding: 0 var(--s-6);
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--bg);
+    transition: transform 100ms var(--ease-out);
+  }
+
+  .self__run:active {
+    transform: scale(0.97);
+  }
+
+  .self__out {
+    display: grid;
+    align-content: start;
+    gap: var(--s-1);
+    min-height: 80px;
+    color: var(--muted);
+    font-size: var(--t-sm);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .self__out :global(.self__line) {
+    color: var(--ink);
+    font-size: var(--t-lg);
+    font-weight: var(--w-medium);
+    letter-spacing: -0.01em;
+  }
+</style>

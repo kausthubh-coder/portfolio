@@ -1,0 +1,257 @@
+---
+import StoryLayout from "../../layouts/StoryLayout.astro";
+import Corner from "../../stories/critly/Corner.astro";
+import Grader from "../../stories/critly/Grader.astro";
+import Scan from "../../stories/critly/Scan.astro";
+import SelfCheck from "../../stories/critly/SelfCheck.astro";
+import Sheets from "../../stories/critly/Sheets.astro";
+import Taste from "../../stories/critly/Taste.astro";
+import Throw from "../../stories/critly/Throw.astro";
+---
+
+<StoryLayout
+  slug="critly"
+  headline="I made design mistakes fail the build"
+  intro="Critly gives your coding agent 100 design concepts to build with. Then it opens the running app in a real browser and fails it when the screen breaks a rule."
+>
+  <Scan />
+
+  <section class="st-prose" data-reveal>
+    <h2>Writing code got cheap, so design is the slow part</h2>
+    <p>
+      The page up there is made up, but you've seen it before. Agents build pages like that all the time, and they work. This one also has four typefaces, gaps of 9, 13 and 18px, and a close button you can't hit with a thumb.
+    </p>
+    <p>
+      Design rules in a prompt get read once and forgotten. So Critly puts them in two places. Skills hand the agent the right concept while it's building. A lint checks the result and exits 1 until it's fixed. An agent can talk its way past a prompt, but not past an exit code.
+    </p>
+  </section>
+
+  <section class="wide feel">
+    <div class="st-prose feel__head" data-reveal>
+      <h2>Every concept is something you can try</h2>
+      <p>
+        There are 100, and each has a rule, real numbers and a demo you can flip between wrong and right. You feel the difference instead of reading about it. Here are three. Start by throwing this window.
+      </p>
+    </div>
+    <Throw />
+    <div class="st-prose feel__note">
+      <h3>Momentum</h3>
+      <p>Snap to the nearest corner when someone lets go, and the window just slides back. They threw it, so it should land where the throw was heading. The red dot is that spot, worked out from your speed.</p>
+    </div>
+    <div class="feel__pair">
+      <div>
+        <Sheets />
+        <div class="st-prose feel__note">
+          <h3>Interruptibility</h3>
+          <p>Press it, then press again before it finishes. The left one jumps, because a clip can only start from its first frame. The right one turns around from wherever it is.</p>
+        </div>
+      </div>
+      <div>
+        <Corner />
+        <div class="st-prose feel__note">
+          <h3>Nested corners</h3>
+          <p>Two boxes with the same radius pinch at the corner. Add the gap to the outer one and both curves share a centre. Drag it wider and watch the left one get worse.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wide grade">
+    <div class="st-prose grade__head" data-reveal>
+      <h2>The lint measures the screen, not the code</h2>
+      <p>
+        A button's size isn't written down anywhere. It comes from padding, a font, a parent and the width of the window. So Critly opens the app in Chrome at a phone and a desktop size, in light and in dark, and measures what got drawn. Picture a gap between two belts. A button that's big enough rides across.
+      </p>
+    </div>
+    <Grader />
+    <div class="st-prose grade__more">
+      <p>
+        Fifteen rules like this run by default, for things like contrast, line length and icon buttons with no name. They all live in one script with no dependencies. The command line runs it, Playwright tests run it, and an agent can paste it into its own browser. If the script can't measure something, like text on a photo, it doesn't guess. It fails too, and asks you to look.
+      </p>
+    </div>
+  </section>
+
+  <section class="st-prose" data-reveal>
+    <h2>Zero errors, and it's still not good</h2>
+    <p>
+      Here's the page from the top again, after every fix. The lint has nothing left to say about it. So I gave Critly a second command, <code>critly taste</code>. It never fails a page. It does what I'd do if I leaned back from the screen, then shows you the pictures.
+    </p>
+  </section>
+
+  <Taste />
+
+  <section class="st-prose" data-reveal>
+    <h2>Agents copied the wrong things from me</h2>
+    <p>
+      Critly's demos used an indigo accent and Inter. Agents read the code samples and took both as the house style, so unrelated apps came out in my colours. Now the build that makes the skills swaps those values for blanks the agent has to fill in.
+    </p>
+    <pre class="diff" aria-label="A code sample before and after"><code><span class="diff__old">- --accent: oklch(0.52 0.18 265);</span><span>+ --accent: oklch(0.52 0.18 var(--brand-hue));</span></code></pre>
+    <p>
+      They also gamed the lint. One rule says small all-caps text needs extra letter spacing. Agents started spacing out giant headlines just to make the error go away, which looks worse.
+    </p>
+    <div class="caps" aria-hidden="true">
+      <p class="shout shout--wide">SHIP IT</p>
+      <p class="shout">SHIP IT</p>
+      <p>Spaced out to pass</p>
+      <p>What it should have been</p>
+    </div>
+    <p>
+      The rule now stops at 24px, because a rule in a lint gets followed even where it's wrong. A rule in a prompt has the opposite problem. I also had a step that asked agents to pick a theme before designing, and it rewarded a nice story over a good screen. Now they build two first screens and keep the better one. This page started that way too.
+    </p>
+  </section>
+
+  <section class="st-prose">
+    <h2>This page has to pass too</h2>
+    <p>
+      The first run on this page found 18 errors. The lines were too long, the links were 21px tall and some grey text was too faint. They're fixed now, and you can check. These buttons run the same scripts as the command line, on what you're reading, at your window size. They skip the pictures of the broken page, since those are wrong on purpose.
+    </p>
+    <SelfCheck />
+    <p>To run it on your own app, start it and point Critly at it:</p>
+    <pre class="diff"><code>npx @kausthubh/critly check http://localhost:3000</code></pre>
+    <p>
+      Critly started from <a href="https://github.com/gustavo-fior/craft">Craft</a> by Gustavo Fior, which gave me the first concepts and the way the demos work. Next are three rules that are harder to measure: reduced motion, layout shift, and where focus goes when a menu opens.
+    </p>
+  </section>
+</StoryLayout>
+
+<style>
+  /* What Critly found in the frame every story shares, fixed for this page only. */
+  :global([data-story="critly"] .st-prose p) {
+    max-width: 592px;
+  }
+
+  :global([data-story="critly"] .st-head__intro) {
+    max-width: 720px;
+  }
+
+  :global([data-story="critly"] .pd-meta span) {
+    color: var(--muted);
+  }
+
+  :global([data-story="critly"] :is(.back-link, .pd-actions a, .theme-toggle)) {
+    position: relative;
+  }
+
+  :global([data-story="critly"] :is(.back-link, .pd-actions a, .theme-toggle)::after) {
+    content: "";
+    position: absolute;
+    inset: -12px 0;
+  }
+
+  :global([data-story="critly"] .site-foot .theme-toggle::after) {
+    inset: -7px;
+  }
+
+  /* The taste pass called the headline and the black button a tie. The headline should win. */
+  :global([data-story="critly"] .pd-actions .button) {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+
+  /* Steps fade out to 35% when they aren't being read, which is 1.7:1. Critly's own button caught it. */
+  :global(html[data-motion] [data-story="critly"] .st-step:not(.is-active)) {
+    opacity: 1;
+  }
+
+  .feel,
+  .grade {
+    display: grid;
+    gap: var(--s-6);
+  }
+
+  .feel__head,
+  .grade__head,
+  .grade__more {
+    width: 100%;
+    max-width: 640px;
+    margin-inline: auto;
+  }
+
+  .feel__note {
+    max-width: 560px;
+    gap: var(--s-1);
+  }
+
+  .feel__note h3 {
+    margin: 0;
+  }
+
+  .feel__pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-12) var(--s-6);
+    margin-top: var(--s-12);
+  }
+
+  .feel__pair > div {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: var(--s-6);
+    min-width: 0;
+  }
+
+  .st-prose code,
+  .diff {
+    font-family: inherit;
+  }
+
+  .diff {
+    margin: 0;
+    padding: var(--s-4) var(--s-6);
+    overflow-x: auto;
+    border-radius: var(--r-md);
+    background: var(--surface);
+  }
+
+  .st-prose .diff code {
+    display: grid;
+    padding: 0;
+    background: none;
+    font-size: var(--t-sm);
+    line-height: 1.9;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .diff__old {
+    color: var(--muted);
+    text-decoration: line-through;
+    text-decoration-color: var(--faint);
+  }
+
+  .caps {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: start;
+    align-items: baseline;
+    gap: 0 var(--s-12);
+    margin-block: var(--s-2);
+  }
+
+  .st-prose .caps p {
+    font-size: var(--t-sm);
+  }
+
+  .st-prose .caps .shout {
+    color: var(--ink);
+    font-size: clamp(1.75rem, 8vw, 4rem);
+    font-weight: var(--w-bold);
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .st-prose .caps .shout--wide {
+    letter-spacing: 0.08em;
+  }
+
+  @media (max-width: 760px) {
+    .feel__pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .caps {
+      gap: 0 var(--s-6);
+    }
+  }
+</style>

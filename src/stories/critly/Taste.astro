@@ -1,0 +1,231 @@
+---
+// The taste pass on the page the lint let through. The boxes, the ranks and the ratios are what
+// `critly taste` measured on it (measured.json).
+import Step from "../../components/story/Step.astro";
+import Steps from "../../components/story/Steps.astro";
+import Paper from "./Paper.astro";
+import { states, type View } from "./findings";
+
+const views: View[] = ["desk", "phone"];
+const [before, after] = [states[4].taste, states[5].taste];
+const at = (r: number[]) => `--x:${r[0]};--y:${r[1]};--w0:${r[2]};--h0:${r[3]}`;
+---
+
+<Steps class="wide taste" label="The taste pass on a page with zero lint errors">
+  <div slot="stage" class="taste__window" aria-hidden="true" inert>
+    <div class="taste__page taste__page--before"><Paper fix={4} /></div>
+    {
+      views.map((view) => (
+        <div class:list={["taste__draw", `taste__draw--${view}`]}>
+          <div class="taste__boxes">
+            {before[view].boxes.draw.map((box) => (
+              <i data-depth={box.depth} style={at(box.r)}>
+                {box.depth > 1 && <b>{box.depth}</b>}
+              </i>
+            ))}
+          </div>
+          <div class="taste__lead">
+            {before[view].lead.draw.map((r, i) => (
+              <i style={at(r)}>
+                <b>{i + 1}</b>
+              </i>
+            ))}
+          </div>
+        </div>
+      ))
+    }
+    <div class="taste__page taste__page--after"><Paper fix={5} /></div>
+  </div>
+  <Step>
+    <h3>Squint</h3>
+    <p>Blur it until you can't read the words. What's left is what people see first. Here that's two green buttons, and neither one wins.</p>
+  </Step>
+  <Step>
+    <h3>Count the boxes</h3>
+    <p>
+      <span class="only-desk">{before.desk.boxes.count} boxes on one screen.</span><span class="only-phone">{before.phone.boxes.count} boxes on one phone screen.</span>{" "}
+      They go {before.desk.boxes.deep} deep: an icon box, in a box, in a card. Each one asks to be looked at, and none of them groups anything that space couldn't.
+    </p>
+  </Step>
+  <Step>
+    <h3>Find the one thing</h3>
+    <p>
+      Critly ranks what your eye lands on. First is "Start Free Trial", second is "Book a Demo", and the gap is{" "}
+      <span class="only-desk">{before.desk.lead.ratio}×</span><span class="only-phone">{before.phone.lead.ratio}×</span>. It calls anything under 1.2× a tie.
+    </p>
+  </Step>
+  <Step>
+    <h3>Fix what you saw</h3>
+    <p>
+      One solid button. The boxes go, and the invoice comes in, because that's the product.{" "}
+      <span class="only-desk">Now the headline leads by {after.desk.lead.ratio}×.</span><span class="only-phone">On a phone the button leads by {after.phone.lead.ratio}×.</span>{" "}
+      The lint said zero before and it says zero now. You only find this by looking.
+    </p>
+  </Step>
+</Steps>
+
+<style>
+  .taste__window {
+    --mark: oklch(0.66 0.19 33);
+    --at: 0;
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1120 / 700;
+    overflow: clip;
+    border-radius: var(--r-md);
+    box-shadow: 0 0 0 1px var(--line), var(--shadow);
+    container: pb / inline-size;
+  }
+
+  :global(.st-steps.taste) {
+    grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
+    gap: var(--s-12);
+  }
+
+  .taste__page,
+  .taste__draw,
+  .taste__draw > div {
+    position: absolute;
+    inset: 0;
+  }
+
+  .taste__page--before {
+    background: #fbfcfb;
+    transition: filter 500ms var(--ease-out);
+  }
+
+  /* Blurred by 6px at full size, like the real squint. */
+  :global([data-active="0"]) .taste__page--before {
+    filter: blur(calc(6 * 100cqw / 1120));
+  }
+
+  .taste__page--after,
+  .taste__boxes,
+  .taste__lead {
+    opacity: 0;
+    transition: opacity 320ms var(--ease-out);
+  }
+
+  :global([data-active="1"]) .taste__boxes,
+  :global([data-active="2"]) .taste__lead,
+  :global([data-active="3"]) .taste__page--after {
+    opacity: 1;
+  }
+
+  .taste__draw {
+    --u: calc(100cqw / 1120);
+  }
+
+  .taste__draw--phone {
+    display: none;
+    --u: calc(100cqw / 390);
+  }
+
+  .taste__draw i {
+    position: absolute;
+    left: calc(var(--x) * var(--u));
+    top: calc(var(--y) * var(--u));
+    width: calc(var(--w0) * var(--u));
+    height: calc(var(--h0) * var(--u));
+    border: 1.5px solid var(--mark);
+    border-radius: 4px;
+  }
+
+  .taste__boxes i[data-depth="1"] {
+    border-color: color-mix(in oklch, var(--mark) 45%, transparent);
+  }
+
+  .taste__boxes i[data-depth="3"] {
+    background: color-mix(in oklch, var(--mark) 30%, transparent);
+  }
+
+  .taste__lead i {
+    margin: -5px;
+    padding: 5px;
+    box-sizing: content-box;
+    border-width: 2px;
+    border-radius: 10px;
+  }
+
+  .taste__draw b {
+    position: absolute;
+    top: -9px;
+    left: -9px;
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--mark);
+    color: oklch(0.16 0.02 33);
+    font: var(--w-bold) 11px/1 Sora, sans-serif;
+  }
+
+  @container pb (max-width: 30rem) {
+    .taste__lead i {
+      margin: -3px;
+      padding: 3px;
+    }
+  }
+
+  .taste__lead b {
+    top: -14px;
+    left: -14px;
+    width: 26px;
+    height: 26px;
+    font-size: 14px;
+  }
+
+  h3 {
+    font-size: var(--t-lg);
+    font-weight: var(--w-bold);
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+
+  p {
+    margin-top: var(--s-2);
+    color: var(--muted);
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  .only-phone {
+    display: none;
+  }
+
+  @media (max-width: 899px) {
+    :global(.st-steps.taste) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+  }
+
+  @media (max-width: 620px) {
+    /* The whole first screen at once, or the boxes it counts would be out of the picture. */
+    .taste__window {
+      width: auto;
+      height: calc(48svh - var(--s-4));
+      margin: var(--s-4) auto 0;
+      aspect-ratio: 390 / 600;
+      container-type: size;
+    }
+
+    :global([data-active="0"]) .taste__page--before {
+      filter: blur(calc(6 * 100cqw / 390));
+    }
+
+    .taste__draw--desk,
+    .only-desk {
+      display: none;
+    }
+
+    .taste__draw--phone {
+      display: block;
+    }
+
+    .only-phone {
+      display: inline;
+    }
+  }
+</style>
