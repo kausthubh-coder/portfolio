@@ -1,0 +1,203 @@
+---
+// 313 squares, one per megabyte: what one idle window cost on the GPU, and
+// what's left without it. Private memory, release builds, Windows 11, from
+// docs/plan.md (Measured so far). With no motion it rests on the whole field
+// with the CPU's seven filled in, and every number in the list.
+const rows = [
+  { mb: 313, label: "Drawn by the GPU, with DirectX 12" },
+  { mb: 229, label: "Drawn by the GPU, with Vulkan" },
+  { mb: 7, label: "Drawn by the CPU" },
+  { mb: 2, label: "Window closed, waiting in the tray" },
+];
+---
+
+<div class="memory full" data-memory data-scrub="pin" style="--len: 420svh">
+  <div class="hold">
+    <div class="inner">
+      <header>
+        <h2>One idle window took 313 MB</h2>
+        <p class="count" aria-hidden="true"><span data-count>313</span> MB</p>
+      </header>
+      <div class="field" aria-hidden="true">{Array.from({ length: 313 }, (_, i) => <i class:list={[i < 7 && "kept"]}></i>)}</div>
+      <ol>
+        {rows.map((row) => <li data-row><strong>{row.mb} MB</strong><span>{row.label}</span></li>)}
+      </ol>
+      <p class="note">Each square is 1 MB of private memory. Nobody was touching the app.</p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .hold {
+    display: grid;
+    align-items: center;
+    padding: var(--s-6) 0;
+  }
+
+  .inner {
+    display: grid;
+    gap: var(--s-6);
+    width: min(1080px, 100% - var(--gutter) * 2);
+    margin-inline: auto;
+  }
+
+  header {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--s-6);
+  }
+
+  .count {
+    font-size: var(--t-hero);
+    font-weight: var(--w-bold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  html:not([data-motion]) .count {
+    display: none;
+  }
+
+  .field {
+    --size: min(calc((min(1080px, 100vw - 48px) - 27 * 6px) / 28), calc((58svh - 11 * 6px) / 12));
+    display: grid;
+    grid-template-columns: repeat(28, var(--size));
+    justify-content: space-between;
+    gap: 6px 0;
+  }
+
+  .field i {
+    aspect-ratio: 1;
+    border-radius: 18%;
+    background: var(--line-strong);
+    transition:
+      opacity 260ms var(--ease-out),
+      transform 260ms var(--ease-out),
+      background-color 400ms var(--ease-out);
+  }
+
+  .field i:global(.off) {
+    opacity: 0.16;
+    transform: scale(0.5);
+  }
+
+  html:not([data-motion]) .kept,
+  .field:global([data-few]) .kept {
+    background: var(--lk-accent);
+  }
+
+  ol {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    gap: var(--s-1);
+    align-content: start;
+    font-size: var(--t-sm);
+    line-height: 1.45;
+    transition: opacity 240ms var(--ease-out);
+  }
+
+  li strong {
+    font-size: var(--t-lg);
+    font-weight: var(--w-medium);
+    font-variant-numeric: tabular-nums;
+  }
+
+  li span,
+  .note {
+    color: var(--muted);
+  }
+
+  .note {
+    font-size: var(--t-xs);
+  }
+
+  :global(html[data-motion]) li:not(:global(.now)) {
+    opacity: 0.45;
+  }
+
+  @media (max-width: 620px) {
+    .hold {
+      padding: var(--s-4) 0;
+    }
+
+    .inner {
+      gap: var(--s-4);
+    }
+
+    header {
+      display: grid;
+      gap: var(--s-3);
+    }
+
+    .field {
+      --size: min(calc((100vw - 32px - 17 * 4px) / 18), calc((44svh - 17 * 4px) / 18));
+      grid-template-columns: repeat(18, var(--size));
+      justify-content: start;
+      gap: 4px;
+    }
+
+    ol {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-1);
+    }
+
+    li {
+      grid-template-columns: 76px 1fr;
+      align-items: baseline;
+    }
+
+    li strong {
+      font-size: var(--t-md);
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector("[data-memory]");
+    const squares = [...root.querySelectorAll(".field i")];
+    const field = root.querySelector(".field");
+    const count = root.querySelector("[data-count]");
+    const rows = [...root.querySelectorAll("[data-row]")];
+    // [from p, to p, MB at the end]: hold, drain, hold, drain...
+    const stops = [
+      [0.16, 0.3, 229],
+      [0.42, 0.68, 7],
+      [0.8, 0.86, 2],
+    ];
+    // They go from the far corner, a little out of order.
+    const order = squares.map((_, i) => i).sort((a, b) => key(b) - key(a));
+    function key(i) {
+      return i < 7 ? i - 100 : i + 46 * Math.abs(Math.sin(i * 12.9898) % 1);
+    }
+    let left = -1;
+    root.addEventListener("story:progress", ({ detail: { p } }) => {
+      let mb = 313;
+      let row = 0;
+      stops.forEach(([from, to, end], i) => {
+        const u = Math.min(1, Math.max(0, (p - from) / (to - from)));
+        if (u > 0) {
+          mb = Math.round(mb + (end - mb) * u);
+          if (u > 0.5) row = i + 1;
+        }
+      });
+      if (mb === left) return;
+      left = mb;
+      count.textContent = mb;
+      order.forEach((square, i) => squares[square].classList.toggle("off", i < 313 - mb));
+      field.toggleAttribute("data-few", mb <= 7);
+      rows.forEach((item, i) => item.classList.toggle("now", i === row));
+    });
+  })();
+</script>

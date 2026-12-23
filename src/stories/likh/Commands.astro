@@ -1,0 +1,239 @@
+---
+// Spoken commands, run by a port of the app's own rules
+// (app/src/commands/mod.rs, default groups: lines, keys and scratch).
+const tries = [
+  { name: "A list", said: "Groceries. New bullet. Oat milk. New bullet, coffee beans. New bullet, the good bread." },
+  { name: "A change of mind", said: "Hi Sam. Let's meet at two. Scratch that. Let's meet at three." },
+  { name: "Send it", said: "Sounds good, see you at nine. Press enter." },
+];
+---
+
+<figure class="say" data-commands>
+  <div class="halves">
+    <div class="half">
+      <label for="likh-said">What you say</label>
+      <textarea id="likh-said" data-said rows="4" spellcheck="false">{tries[0].said}</textarea>
+      <div class="tries">{tries.map((item) => <button type="button" data-try={item.said}>{item.name}</button>)}</div>
+    </div>
+    <div class="half got">
+      <p class="label" id="likh-got">What lands</p>
+      <output data-got for="likh-said" aria-labelledby="likh-got">{"Groceries.\n- Oat milk.\n- Coffee beans.\n- The good bread."}</output>
+      <p class="key" data-key hidden>then presses <kbd></kbd></p>
+    </div>
+  </div>
+  <figcaption>The box runs the same rules as the app, so you can write your own line. Try "new line", "new paragraph" or "press tab" too.</figcaption>
+</figure>
+
+<style>
+  .halves {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-radius: var(--r-lg);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .half {
+    display: grid;
+    align-content: start;
+    gap: var(--s-3);
+    min-height: 250px;
+    padding: var(--s-6) var(--s-8);
+  }
+
+  .got {
+    border-radius: 0 var(--r-lg) var(--r-lg) 0;
+    background: var(--surface);
+  }
+
+  label,
+  .label {
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+
+  textarea,
+  output {
+    font: inherit;
+    font-size: var(--t-lg);
+    line-height: 1.5;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 122px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    resize: none;
+  }
+
+  output {
+    display: block;
+    white-space: pre-wrap;
+  }
+
+  .tries {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
+  button {
+    min-height: 40px;
+    padding: 0 var(--s-4);
+    border: 0;
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--t-sm);
+    cursor: pointer;
+    transition: transform 100ms var(--ease-out);
+  }
+
+  button:active {
+    transform: scale(0.97);
+  }
+
+  .key {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+
+  .key[hidden] {
+    display: none;
+  }
+
+  .key kbd {
+    padding: var(--s-1) var(--s-3);
+    border-radius: var(--r-sm);
+    background: var(--ink);
+    color: var(--bg);
+    font-family: inherit;
+    font-weight: var(--w-medium);
+  }
+
+  @media (max-width: 620px) {
+    .halves {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .half {
+      min-height: 0;
+      padding: var(--s-4);
+    }
+
+    .got {
+      min-height: 200px;
+      border-radius: 0 0 var(--r-lg) var(--r-lg);
+    }
+
+    textarea,
+    output {
+      font-size: var(--t-md);
+    }
+  }
+</style>
+
+<script is:inline>
+  likh.interpret = (() => {
+    const UNDO = ["scratch that", "undo that", "delete that"];
+    const BREAKS = [
+      ["new paragraph", "\n\n"],
+      ["new line", "\n"],
+      ["new bullet", "\n- "],
+    ];
+    const KEYS = [
+      ["press enter", "Enter"],
+      ["press tab", "Tab"],
+    ];
+    const word = /[\p{L}\p{N}]/u;
+    const trimEnd = (text, marks) => {
+      let end = text.length;
+      while (end && marks.includes(text[end - 1])) end--;
+      return text.slice(0, end);
+    };
+    // Whole words, any case.
+    const find = (text, phrase) => {
+      const lower = text.toLowerCase();
+      for (let at = lower.indexOf(phrase); at >= 0; at = lower.indexOf(phrase, at + 1)) {
+        const before = lower[at - 1];
+        const after = lower[at + phrase.length];
+        if (!(before && word.test(before)) && !(after && word.test(after))) return at;
+      }
+      return -1;
+    };
+    const skipMarks = (text, after) => {
+      while (after < text.length && ".,!? ".includes(text[after])) after++;
+      return after;
+    };
+    const capital = (text) => text.slice(0, 1).toUpperCase() + text.slice(1);
+    const scratch = (text, phrase) => {
+      let from = 0;
+      for (;;) {
+        const found = find(text.slice(from), phrase);
+        if (found < 0) return text;
+        const at = from + found;
+        const before = trimEnd(text.slice(0, at), " ");
+        const after = text.slice(at + phrase.length);
+        const own = !before || ".!?,\n".includes(before.at(-1));
+        const ends = !after || ".!,?".includes(after[0]);
+        if (!own || !ends) {
+          from = at + phrase.length;
+          continue;
+        }
+        const kept = trimEnd(before, ".!?, ");
+        const start = Math.max(...[".", "!", "?", "\n"].map((mark) => kept.lastIndexOf(mark))) + 1;
+        const head = trimEnd(text.slice(0, start), " ");
+        const rest = capital(text.slice(skipMarks(text, at + phrase.length)));
+        from = head.length;
+        text = head && rest ? `${head} ${rest}` : head + rest;
+      }
+    };
+    return (transcript) => {
+      const bare = [...transcript].filter((c) => word.test(c) || /\s/.test(c)).join("").toLowerCase().split(/\s+/).filter(Boolean).join(" ");
+      if (UNDO.includes(bare)) return { undo: true };
+      let text = transcript.trim();
+      let then = null;
+      for (const [phrase, key] of KEYS) {
+        const trimmed = trimEnd(text, ".!, ");
+        if (!trimmed.toLowerCase().endsWith(phrase) || find(trimmed, phrase) !== trimmed.length - phrase.length) continue;
+        text = trimEnd(trimmed.slice(0, -phrase.length), ", ");
+        then = key;
+        break;
+      }
+      for (const phrase of UNDO) text = scratch(text, phrase);
+      for (const [phrase, mark] of BREAKS) {
+        for (let at = find(text, phrase); at >= 0; at = find(text, phrase)) {
+          text = trimEnd(text.slice(0, at), ", ") + mark + capital(text.slice(skipMarks(text, at + phrase.length)));
+        }
+      }
+      return { text: text.replace(/^ +| +$/g, ""), then };
+    };
+  })();
+
+  (() => {
+    const root = document.querySelector("[data-commands]");
+    const said = root.querySelector("[data-said]");
+    const got = root.querySelector("[data-got]");
+    const key = root.querySelector("[data-key]");
+    const update = () => {
+      const { text, then, undo } = likh.interpret(said.value);
+      got.textContent = undo ? "(Your last paste is undone.)" : text || "(Nothing.)";
+      key.hidden = !then;
+      if (then) key.querySelector("kbd").textContent = then;
+    };
+    said.addEventListener("input", update);
+    root.addEventListener("click", (event) => {
+      const line = event.target.closest("[data-try]")?.dataset.try;
+      if (!line) return;
+      said.value = line;
+      update();
+    });
+    update();
+  })();
+</script>
