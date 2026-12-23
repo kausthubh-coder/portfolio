@@ -1,0 +1,489 @@
+---
+// The bubbles on this page: a small port of the physics Krida's kit uses, and a
+// renderer written for this page. Everything else in the story calls window.kr.
+//
+//   data-bubble="bar | button | clear | white | panel"   draws a bubble on that element
+//   kr.bubble(el)          the same from script; .press() .release() .kick() .fit()
+//   kr.spring(from, config, onUpdate)   a number that moves on a spring
+//
+// One WebGL canvas draws every bubble and copies it out, and a bubble only draws
+// while one of its springs is moving. Without WebGL, or with [data-solid] on an
+// ancestor, an element keeps its plain CSS look.
+import inter from "./inter.woff2?url";
+---
+
+<style is:global define:vars={{ inter: `url(${inter})` }}>
+  .story[data-story="krida"] {
+    /* Krida's own tokens, used only inside pictures of it. */
+    --kr-page: oklch(0.145 0.006 60);
+    --kr-surface: oklch(0.18 0.007 60);
+    --kr-raised: oklch(0.215 0.008 60);
+    --kr-line: oklch(1 0 0 / 0.09);
+    --kr-fg: oklch(0.95 0.005 60);
+    --kr-muted: oklch(0.76 0.01 60);
+    --kr-faint: oklch(0.66 0.012 60);
+    --kr-snappy: cubic-bezier(0.23, 1, 0.32, 1);
+    --kr-spring: linear(
+      0,
+      0.009,
+      0.035 2.1%,
+      0.141 4.4%,
+      0.723 12.9%,
+      0.938 16.7%,
+      1.017 19.4%,
+      1.067,
+      1.077 24.6%,
+      1.067 27.3%,
+      1.017 32.4%,
+      0.996 35.8%,
+      0.991 39.4%,
+      1.001 50.9%,
+      1
+    );
+  }
+
+  .kr {
+    color: var(--kr-fg);
+    font-family: "Krida Inter", ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .kr button {
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .kr :focus-visible {
+    outline: 2px solid var(--kr-fg);
+    outline-offset: 2px;
+  }
+
+  .kr-icon {
+    display: block;
+    width: 1em;
+    height: 1em;
+    flex: none;
+  }
+
+  [data-bubble] {
+    position: relative;
+    isolation: isolate;
+    border-radius: 999px;
+    background: var(--kr-raised);
+    box-shadow:
+      inset 0 0 0 1px oklch(1 0 0 / 0.12),
+      0 12px 30px -8px oklch(0 0 0 / 0.55);
+  }
+
+  .story [data-bubble="white"] {
+    background: oklch(0.97 0.004 60);
+    color: oklch(0.17 0.006 60);
+    box-shadow: 0 8px 18px -8px oklch(0 0 0 / 0.7);
+  }
+
+  [data-bubble][data-film] {
+    background: none;
+    box-shadow: 0 12px 30px -10px oklch(0 0 0 / 0.55);
+  }
+
+  [data-bubble][data-film]:is([data-bubble="bar"], [data-bubble="panel"]) {
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+
+  .story [data-bubble="white"][data-film] {
+    background: none;
+    box-shadow: 0 0 24px -6px oklch(1 0 0 / 0.24);
+  }
+
+  .kr-film {
+    position: absolute;
+    z-index: -1;
+    display: none;
+    pointer-events: none;
+  }
+
+  [data-film] > .kr-film {
+    display: block;
+  }
+</style>
+
+<script is:inline define:vars={{ inter }}>
+  (() => {
+    const face = new FontFace("Krida Inter", `url(${inter})`, { weight: "100 900", display: "swap" });
+    document.fonts.add(face);
+
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const STEP = 1 / 240;
+    const BLEED = 26;
+    const hz = (f, z) => ({ k: (2 * Math.PI * f) ** 2, c: 4 * Math.PI * f * z });
+
+    class Spring {
+      constructor(value, config, rest = 1e-3) {
+        this.x = this.to = value;
+        this.v = 0;
+        this.config = config;
+        this.rest = rest;
+      }
+      step(dt) {
+        this.v += ((this.to - this.x) * this.config.k - this.v * this.config.c) * dt;
+        this.x += this.v * dt;
+      }
+      get asleep() {
+        return Math.abs(this.x - this.to) < this.rest && Math.abs(this.v) < this.rest * 10;
+      }
+      snap(value = this.to) {
+        this.x = this.to = value;
+        this.v = 0;
+      }
+    }
+
+    /* ---- one frame loop for everything that moves ---- */
+    const awake = new Set();
+    let raf = 0;
+    let last = 0;
+    const frame = (now) => {
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+      last = now;
+      for (const thing of [...awake]) if (!thing.frame(dt)) awake.delete(thing);
+      raf = awake.size ? requestAnimationFrame(frame) : 0;
+      if (!raf) last = 0;
+    };
+    const wake = (thing) => {
+      awake.add(thing);
+      raf ||= requestAnimationFrame(frame);
+    };
+
+    const run = (springs, dt) => {
+      let left = dt;
+      while (left > 0) {
+        for (const s of springs) s.step(Math.min(STEP, left));
+        left -= STEP;
+      }
+    };
+
+    /** A number on a spring. `.to(1)` sends it, `.set(1)` puts it there. */
+    const spring = (from, config, onUpdate, onRest) => {
+      const s = new Spring(from, config);
+      const self = {
+        get x() {
+          return s.x;
+        },
+        get target() {
+          return s.to;
+        },
+        frame(dt) {
+          run([s], dt);
+          const done = s.asleep;
+          if (done) s.snap();
+          onUpdate(s.x, s.v);
+          if (done) onRest?.();
+          return !done;
+        },
+        to(value) {
+          s.to = value;
+          if (still) return self.set(value);
+          wake(self);
+        },
+        set(value) {
+          s.snap(value);
+          awake.delete(self);
+          onUpdate(value, 0);
+          onRest?.();
+        },
+      };
+      return self;
+    };
+
+    /* ---- the film ---- */
+    const VERTEX = "attribute vec2 a; void main() { gl_Position = vec4(a, 0., 1.); }";
+    const FRAGMENT = `
+      precision highp float;
+      uniform vec2 uSize, uHalf, uTilt, uSquash;
+      uniform vec4 uMode, uBody;
+      uniform float uRadius, uDpr, uBevel, uSeed, uClear, uGlow;
+      const float PI = 3.14159265;
+
+      // Round shapes ring as an oval and a pear. Long ones bow along their length.
+      vec2 rest(vec2 p) {
+        p /= uSquash;
+        float along = smoothstep(1.3, 2.2, uHalf.x / uHalf.y);
+        float a = p.x / uHalf.x * PI;
+        p.y /= 1. + along * (uMode.x * cos(a) + uMode.z * sin(a));
+        float t = atan(p.y, p.x);
+        return p / (1. + (1. - along) * (uMode.x * cos(2. * t) + uMode.y * sin(2. * t) + uMode.z * cos(3. * t) + uMode.w * sin(3. * t)));
+      }
+      float edge(vec2 p) {
+        vec2 q = abs(rest(p)) - uHalf + uRadius;
+        return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - uRadius;
+      }
+      // Light bouncing off both faces of a soap film this many nanometres thick.
+      vec3 film(float nm) {
+        vec3 c = .5 - .5 * cos(4. * PI * 1.33 * nm / vec3(640., 545., 450.));
+        float grey = dot(c, vec3(.3, .55, .15));
+        return clamp(mix(vec3(grey), c, 1.5), 0., 1.);
+      }
+      void main() {
+        vec2 p = gl_FragCoord.xy / uDpr - uSize * .5;
+        float d = edge(p);
+        float cover = clamp(.5 - d * uDpr, 0., 1.);
+        if (cover <= 0.) { gl_FragColor = vec4(0.); return; }
+        vec2 e = vec2(.6, 0.);
+        vec2 n = normalize(vec2(edge(p + e.xy) - edge(p - e.xy), edge(p + e.yx) - edge(p - e.yx)) + 1e-5);
+        float deep = -d;
+        float s = uBevel / 12.;
+        vec2 lamp = normalize(vec2(-.72, .69) + uTilt * .45);
+        float facing = dot(n, lamp);
+        float side = dot(n, vec2(-lamp.y, lamp.x));
+
+        vec3 light = vec3(0.);
+        // The outer lip.
+        float lip = smoothstep(2.3 * s, .3 * s, deep);
+        light += lip * vec3(.95, .97, 1.) * (.2 + .2 * max(n.y, 0.) + .1 * max(-n.y, 0.) + .16 * uGlow);
+        // The thin second reflection a few pixels in.
+        float ring = exp(-pow((deep - 5.6 * s) / (.62 * s), 2.));
+        light += ring * film(420. + 240. * side + 120. * n.y + uSeed * 60.) * (.1 + .62 * pow(abs(dot(n, vec2(.93, -.36))), 3.));
+        // The room's window, bent along the rim, and its twin on the far wall.
+        float key = smoothstep(.72, 1., facing);
+        float a = smoothstep(4.3 * s, 5. * s, deep) * smoothstep((5. + 6. * key) * s, (4.2 + 5.2 * key) * s, deep) * step(.001, key);
+        light += a * (film(330. + 300. * side + deep / s * 24. + uSeed * 40.) * 1.05 + .12) * smoothstep(0., .5, key);
+        float far = smoothstep(.8, 1., -facing);
+        float b = smoothstep(4.6 * s, 5.4 * s, deep) * smoothstep((5.2 + 5. * far) * s, (4.4 + 4. * far) * s, deep) * step(.001, far);
+        light += b * film(520. + 340. * side + deep / s * 30.) * .72 * smoothstep(0., .6, far);
+        // Oil in the body: a trace, strongest near the rim.
+        float haze = smoothstep(uBevel * 2.6, 0., deep);
+        light += haze * (.1 - .05 * uClear) * film(560. + 170. * sin(p.x * .021 + uSeed * 5.) + 130. * sin(p.y * .05 + uSeed * 3.));
+
+        float shade = uClear * (.5 * smoothstep(1.3 * s, .2, deep) + .16 * smoothstep(uBevel, 0., deep));
+        vec3 colour = uBody.rgb * uBody.a;
+        float alpha = uBody.a;
+        if (uBody.r > .8) {
+          // A white bubble takes the film as a tint on its rim.
+          float tint = ring * .3 + (a + b) * .34 + lip * .12;
+          colour = mix(colour, .45 + .55 * film(500. + 260. * side + uSeed * 60.), clamp(tint, 0., 1.));
+          light = vec3(0.);
+        }
+        alpha = alpha + shade * (1. - alpha);
+        float lit = max(light.r, max(light.g, light.b));
+        alpha = max(alpha, min(1., alpha + lit * (1. - alpha)));
+        gl_FragColor = vec4(min(colour + light, vec3(alpha)), alpha) * cover;
+      }`;
+
+    let gl;
+    let sheet;
+    const at = {};
+    const start = () => {
+      if (gl !== undefined) return gl;
+      sheet = document.createElement("canvas");
+      gl = sheet.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false }) || null;
+      if (!gl) return gl;
+      const program = gl.createProgram();
+      for (const [type, source] of [
+        [gl.VERTEX_SHADER, VERTEX],
+        [gl.FRAGMENT_SHADER, FRAGMENT],
+      ]) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        gl.attachShader(program, shader);
+      }
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return (gl = null);
+      gl.useProgram(program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0);
+      gl.bindAttribLocation(program, 0, "a");
+      gl.vertexAttribPointer(gl.getAttribLocation(program, "a"), 2, gl.FLOAT, false, 0, 0);
+      for (const name of ["uSize", "uHalf", "uTilt", "uSquash", "uMode", "uBody", "uRadius", "uDpr", "uBevel", "uSeed", "uClear", "uGlow"])
+        at[name] = gl.getUniformLocation(program, name);
+      sheet.addEventListener("webglcontextlost", () => {
+        gl = null;
+        document.querySelectorAll("[data-film]").forEach((el) => el.removeAttribute("data-film"));
+      });
+      return gl;
+    };
+
+    /* How each kind looks and moves. Springs are in Hz and damping ratio, kicks in radii a second. */
+    const kinds = {
+      button: { body: [0.075, 0.07, 0.066, 0.62], bevel: 11, m2: hz(2.4, 0.18), m3: hz(3.8, 0.22), limit: 0.1, enter: 0.35, leave: 0.25, release: 0.35, swell: 0.12 },
+      bar: { body: [0.075, 0.07, 0.066, 0.62], bevel: 12, m2: hz(2.8, 0.24), m3: hz(4.4, 0.28), limit: 0.035, enter: 0.1, leave: 0.08, release: 0, swell: 0 },
+      panel: { body: [0.075, 0.07, 0.066, 0.86], bevel: 12, m2: hz(2.6, 0.22), m3: hz(4, 0.26), limit: 0.05, enter: 0, leave: 0, release: 0, swell: 0 },
+    };
+    kinds.clear = { ...kinds.button, body: [0.05, 0.05, 0.05, 0.16], clear: 1 };
+    kinds.white = { ...kinds.button, body: [0.965, 0.957, 0.95, 1], swell: 0.08 };
+
+    let seeds = 0;
+    const bubble = (host, options = {}) => {
+      if (host._bubble) return host._bubble;
+      const kind = { ...kinds[host.dataset.bubble || "button"], ...options };
+      const canvas = document.createElement("canvas");
+      canvas.className = "kr-film";
+      canvas.setAttribute("aria-hidden", "true");
+      host.prepend(canvas);
+      const ink = canvas.getContext("2d");
+      const seed = (seeds++ * 0.37) % 1;
+      const s = {
+        a: new Spring(0, kind.m2),
+        b: new Spring(0, kind.m2),
+        c: new Spring(0, kind.m3),
+        d: new Spring(0, kind.m3),
+        press: new Spring(0, hz(5.63, 0.57)),
+        tx: new Spring(0, hz(1.6, 1), 2e-3),
+        ty: new Spring(0, hz(1.6, 1), 2e-3),
+      };
+      const all = Object.values(s);
+      let width = 0;
+      let height = 0;
+      let near = false;
+      let pressed = false;
+      const self = {
+        host,
+        springs: s,
+        draws: 0,
+        asleep: true,
+        /** Measure the box again. Say `ring` when it changed shape, so it wobbles. */
+        fit(ring = 0) {
+          width = host.offsetWidth;
+          height = host.offsetHeight;
+          if (ring) self.kick(ring, 0);
+          self.wake();
+        },
+        kick(strength, angle) {
+          if (still || !strength) return;
+          s.a.v += Math.cos(angle * 2) * strength;
+          s.b.v += Math.sin(angle * 2) * strength;
+          s.c.v += Math.cos(angle * 3) * strength * 0.5;
+          s.d.v += Math.sin(angle * 3) * strength * 0.5;
+          self.wake();
+        },
+        press() {
+          if (pressed) return;
+          pressed = true;
+          s.press.config = hz(5.63, 0.57);
+          s.press.to = 1;
+          if (still) s.press.to = 0;
+          self.wake();
+        },
+        release() {
+          if (!pressed) return;
+          pressed = false;
+          s.press.config = hz(3.26, 0.39);
+          s.press.to = 0;
+          self.kick(kind.release, Math.PI / 2);
+          self.wake();
+        },
+        tilt(x, y) {
+          s.tx.to = still ? 0 : x;
+          s.ty.to = still ? 0 : y;
+          self.wake();
+        },
+        wake() {
+          if (near) wake(self);
+        },
+        frame(dt) {
+          run(all, dt);
+          const done = all.every((x) => x.asleep);
+          if (done) all.forEach((x) => x.snap());
+          self.asleep = done;
+          self.draw();
+          kind.onframe?.(self, dt);
+          return !done;
+        },
+        draw() {
+          if (!width || !height || !start() || host.closest("[data-solid]")) return host.removeAttribute("data-film");
+          const dpr = Math.min(2, devicePixelRatio || 1);
+          const bleed = kind.bleed ?? BLEED;
+          const w = width + bleed * 2;
+          const h = height + bleed * 2;
+          const W = Math.round(w * dpr);
+          const H = Math.round(h * dpr);
+          if (sheet.width < W || sheet.height < H) {
+            sheet.width = Math.max(sheet.width, W);
+            sheet.height = Math.max(sheet.height, H);
+          }
+          if (canvas.width !== W || canvas.height !== H) {
+            canvas.width = W;
+            canvas.height = H;
+            canvas.style.cssText = `width:${w}px;height:${h}px;left:${-bleed}px;top:${-bleed}px`;
+          } else ink.clearRect(0, 0, W, H);
+          const grow = s.press.x * kind.swell * Math.min(width, height) * 0.5;
+          const amp = Math.hypot(s.a.x, s.b.x);
+          const cap = amp > kind.limit ? kind.limit / amp : 1;
+          const radius = kind.radius ?? (parseFloat(getComputedStyle(host).borderTopLeftRadius) || 999);
+          gl.viewport(0, 0, W, H);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+          gl.uniform2f(at.uSize, w, h);
+          gl.uniform2f(at.uHalf, width / 2 + grow, height / 2 + grow);
+          gl.uniform1f(at.uRadius, Math.min(radius, Math.min(width, height) / 2) + grow);
+          gl.uniform4f(at.uMode, s.a.x * cap, s.b.x * cap, s.c.x * cap, s.d.x * cap);
+          gl.uniform2f(at.uSquash, 1, 1);
+          gl.uniform2f(at.uTilt, s.tx.x, s.ty.x);
+          gl.uniform4fv(at.uBody, kind.body);
+          gl.uniform1f(at.uDpr, dpr);
+          gl.uniform1f(at.uBevel, Math.min(kind.bevel, Math.min(width, height) * 0.19));
+          gl.uniform1f(at.uSeed, seed);
+          gl.uniform1f(at.uClear, kind.clear ?? 0);
+          gl.uniform1f(at.uGlow, Math.max(0, s.press.x));
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          ink.drawImage(sheet, 0, sheet.height - H, W, H, 0, 0, W, H);
+          host.setAttribute("data-film", "");
+          self.draws++;
+        },
+      };
+
+      const from = (event) => {
+        const box = host.getBoundingClientRect();
+        const r = Math.min(box.width, box.height) / 2 || 1;
+        return [(event.clientX - box.left - box.width / 2) / r, -(event.clientY - box.top - box.height / 2) / r];
+      };
+      host.addEventListener("pointerenter", (event) => {
+        if (event.pointerType === "touch") return;
+        const [x, y] = from(event);
+        self.kick(kind.enter, Math.atan2(y, x));
+        self.tilt(Math.max(-1, Math.min(1, x)), Math.max(-1, Math.min(1, y)));
+      });
+      host.addEventListener("pointerleave", (event) => {
+        if (event.pointerType === "touch") return;
+        const [x, y] = from(event);
+        self.kick(kind.leave, Math.atan2(y, x));
+        self.tilt(0, 0);
+      });
+      if (kind.swell) {
+        host.addEventListener("pointerdown", () => self.press());
+        for (const type of ["pointerup", "pointercancel", "pointerleave"]) host.addEventListener(type, () => self.release());
+      }
+      new ResizeObserver(() => {
+        if (host.offsetWidth !== width || host.offsetHeight !== height) self.fit();
+      }).observe(host);
+      new IntersectionObserver(
+        ([entry]) => {
+          near = entry.isIntersecting;
+          if (near) self.fit();
+        },
+        { rootMargin: "200px" },
+      ).observe(host);
+      host._bubble = self;
+      return self;
+    };
+
+    /** Runs `init` the first time an element comes near the screen. */
+    const soon = (element, init) => {
+      const watch = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) return;
+          watch.disconnect();
+          init(element);
+        },
+        { rootMargin: "400px" },
+      );
+      watch.observe(element);
+    };
+
+    window.kr = { Spring, spring, bubble, soon, hz, still, wake, run };
+    document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("[data-bubble]").forEach((el) => bubble(el)));
+  })();
+</script>

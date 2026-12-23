@@ -1,0 +1,855 @@
+---
+// Krida's home, rebuilt from its own sizes: the dock, the search that stretches
+// out of its bubble, the panel above it. `u` is one of the app's pixels, so the
+// whole screen scales with the box it's given. Hero.astro makes it work.
+import { Image } from "astro:assets";
+import { films } from "./films";
+import Icon from "./Icon.astro";
+
+type Props = { form: "wide" | "phone"; class?: string };
+const { form, class: className } = Astro.props;
+const wide = form === "wide";
+const id = `app-${form}`;
+---
+
+<div class:list={["app", `app--${form}`, className]} data-app={form} role="group" aria-label={wide ? "Krida on a laptop. The dock and search work." : "Krida on a phone. The dock and search work."}>
+  <div class="screen kr" data-screen data-view="home">
+    <div class="art" aria-hidden="true">
+      {
+        films.map((film, i) => (
+          <Image
+            src={film.art}
+            alt=""
+            widths={[480, 960, 1280]}
+            sizes={wide ? "(min-width: 900px) 70vw, 100vw" : "(min-width: 900px) 45vw, 170vw"}
+            loading={i ? "lazy" : "eager"}
+            data-art={film.id}
+            class:list={[!i && "is-on"]}
+            style={`object-position: ${film.focus}`}
+          />
+        ))
+      }
+    </div>
+
+    <div class="wordmark">
+      <svg viewBox="12 17 38 30" fill="currentColor" stroke="currentColor" stroke-width="5" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="15,20 35,32 15,44" opacity=".32"></polygon>
+        <polygon points="27,20 47,32 27,44"></polygon>
+      </svg>
+      krida
+    </div>
+
+    <div class="view home">
+      <div class="lead">
+        <p class="kicker" data-kicker>Continue watching</p>
+        <p class="title" data-title>{films[0].title}</p>
+        <p class="meta" data-meta>{films[0].year} · {films[0].genres}</p>
+        <p class="line" data-line>{films[0].line}</p>
+        <div class="acts">
+          <button type="button" class="resume" data-bubble="white" data-resume><Icon name="play" /><span data-resume-label>Resume</span></button>
+          <button type="button" class="more" data-bubble="button" data-more aria-label="More info"><Icon name="info" />{wide && <span>More info</span>}</button>
+        </div>
+      </div>
+      <div class="row">
+        <p class="row__name">Open films</p>
+        <div class="cards">
+          {
+            films.slice(1, wide ? 7 : 5).map((film) => (
+              <button type="button" class="card" data-pick={film.id} aria-label={film.title}>
+                <Image src={film.art} alt="" widths={[240, 480]} sizes="180px" style={`object-position: ${film.focus}`} />
+              </button>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="view library">
+      <p class="library__name">Library</p>
+      <div class="shelf">
+        {
+          films.map((film, i) => (
+            <button type="button" class="card" data-pick={film.id} aria-label={film.title}>
+              <Image src={film.art} alt="" widths={[240, 480]} sizes="260px" style={`object-position: ${film.focus}`} />
+              <span class="card__name">{film.title}</span>
+              {i % 3 === 0 && <span class="card__stars"><Icon name="star-fill" />{[9, 0, 0, 8, 0, 0, 7][i]}</span>}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="scrim" aria-hidden="true"></div>
+
+    <div class="panel" data-panel data-bubble="panel">
+      <div class="panel__in">
+        {
+          !wide && (
+            <a class="opt opt--browse" href="#browse" data-browse>
+              <span class="opt__glyph"><Icon name="grid" /></span>
+              <span>
+                <b>Browse</b>
+                <small>Genres, languages, decades</small>
+              </span>
+            </a>
+          )
+        }
+        <p class="panel__name" data-panel-name>Recent searches</p>
+        <ul role="listbox" id={`${id}-list`} aria-label="Results" data-list></ul>
+      </div>
+    </div>
+
+    <div class="panel you" data-you data-bubble="panel">
+      <label class="switch">
+        <span>
+          <b>Bubble glass</b>
+          <small>Beta. Off is Krida's plain look.</small>
+        </span>
+        <input type="checkbox" role="switch" checked data-glass />
+        <i></i>
+      </label>
+    </div>
+
+    <div class="dock" data-dock>
+      <div class="places" data-bubble="bar" data-places>
+        <span class="lens" data-lens aria-hidden="true"></span>
+        <button type="button" class="place is-on" data-go="home" aria-label="Home" aria-pressed="true"><Icon name="house" class="off" /><Icon name="house-fill" class="on" /></button>
+        <button type="button" class="place" data-go="library" aria-label="Library" aria-pressed="false"><Icon name="books" class="off" /><Icon name="books-fill" class="on" /></button>
+        <a class="place" href="#party" aria-label="Watch party, further down this page"><Icon name="popcorn" class="off" /></a>
+        <button type="button" class="place" data-me aria-label="Settings" aria-expanded="false"><span class="avatar">K</span></button>
+      </div>
+      <form class="search" data-bubble="bar" data-search role="search">
+        <button type="button" class="glass" data-open aria-label="Search" aria-expanded="false"><Icon name="search" /></button>
+        <input
+          type="text"
+          inputmode="search"
+          enterkeyhint="search"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          tabindex="-1"
+          role="combobox"
+          aria-expanded="false"
+          aria-controls={`${id}-list`}
+          aria-label="Search films"
+          placeholder={wide ? "Search movies, shows, people" : "Titles, people, genres"}
+          data-input
+        />
+        {wide && <a class="grid" href="#browse" tabindex="-1" data-browse aria-label="Browse, further down this page"><Icon name="grid" /></a>}
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+  .app {
+    container-type: inline-size;
+    width: 100%;
+  }
+
+  .screen {
+    --u: calc(100cqw / 1000);
+    --t: max(12px, var(--u) * 15);
+    position: relative;
+    overflow: clip;
+    aspect-ratio: 1000 / 630;
+    border-radius: calc(var(--u) * 22);
+    background: var(--kr-page);
+    box-shadow:
+      0 0 0 1px oklch(1 0 0 / 0.1),
+      var(--shadow);
+    font-size: var(--t);
+    line-height: 1.4;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .app--phone .screen {
+    --u: calc(100cqw / 390);
+    --t: calc(var(--u) * 15);
+    aspect-ratio: 390 / 800;
+    border-radius: calc(var(--u) * 46);
+  }
+
+  /* ---- the film behind everything ---- */
+  .art,
+  .art :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .art :global(img) {
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 500ms var(--ease-out);
+  }
+
+  .art :global(img.is-on) {
+    opacity: 1;
+  }
+
+  .art::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to top, var(--kr-page) 4%, oklch(0.145 0.006 60 / 0.82) 28%, transparent 68%),
+      linear-gradient(to right, oklch(0.145 0.006 60 / 0.8), transparent 62%),
+      linear-gradient(to bottom, oklch(0.145 0.006 60 / 0.5), transparent 20%);
+    transition: opacity 300ms var(--ease-out);
+  }
+
+  .app--phone .art {
+    bottom: 26%;
+    height: auto;
+  }
+
+  .app--phone .art::after {
+    background:
+      linear-gradient(to top, var(--kr-page) 1%, oklch(0.145 0.006 60 / 0.75) 24%, transparent 60%),
+      linear-gradient(to bottom, oklch(0.145 0.006 60 / 0.65), transparent 18%);
+  }
+
+  .screen[data-view="library"] .art {
+    opacity: 0.12;
+  }
+
+  .art {
+    transition: opacity 300ms var(--ease-out);
+  }
+
+  .wordmark {
+    position: absolute;
+    top: calc(var(--u) * 26);
+    left: calc(var(--u) * 40);
+    display: flex;
+    align-items: center;
+    gap: calc(var(--u) * 6);
+    font-size: max(15px, var(--u) * 20);
+    font-weight: 650;
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
+
+  .wordmark svg {
+    height: 0.86em;
+  }
+
+  .app--phone .wordmark {
+    top: calc(var(--u) * 26);
+    left: calc(var(--u) * 24);
+    font-size: calc(var(--u) * 21);
+  }
+
+  /* ---- home ---- */
+  .view {
+    position: absolute;
+    inset: 0;
+    transition:
+      opacity 220ms var(--ease-out),
+      visibility 0s;
+  }
+
+  .screen[data-view="home"] .library,
+  .screen[data-view="library"] .home {
+    opacity: 0;
+    visibility: hidden;
+    transition-delay: 0s, 220ms;
+  }
+
+  .lead {
+    position: absolute;
+    left: calc(var(--u) * 40);
+    right: 40%;
+    bottom: calc(var(--u) * 252);
+  }
+
+  .kicker,
+  .meta {
+    color: var(--kr-muted);
+    font-size: max(11px, var(--u) * 14);
+  }
+
+  .title {
+    margin: calc(var(--u) * 6) 0;
+    font-size: calc(var(--u) * 54);
+    font-weight: 720;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    text-wrap: balance;
+  }
+
+  .line {
+    margin-top: calc(var(--u) * 6);
+    max-width: 38ch;
+    text-wrap: pretty;
+  }
+
+  .acts {
+    display: flex;
+    gap: calc(var(--u) * 12);
+    margin-top: calc(var(--u) * 18);
+  }
+
+  .acts button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--u) * 8);
+    height: calc(var(--u) * 48);
+    padding: 0 calc(var(--u) * 24);
+    font-weight: 600;
+  }
+
+  .row {
+    position: absolute;
+    left: calc(var(--u) * 40);
+    right: 0;
+    bottom: calc(var(--u) * 100);
+  }
+
+  .row__name {
+    margin-bottom: calc(var(--u) * 10);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .cards {
+    display: flex;
+    gap: calc(var(--u) * 12);
+  }
+
+  .card {
+    position: relative;
+    flex: none;
+    width: calc(var(--u) * 172);
+    aspect-ratio: 16 / 9;
+    padding: 0;
+    overflow: hidden;
+    border-radius: calc(var(--u) * 14);
+    background: var(--kr-surface);
+    text-align: left;
+    transition: transform 160ms var(--kr-snappy);
+  }
+
+  .card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.1);
+  }
+
+  .card:active {
+    transform: scale(0.97);
+  }
+
+  .card :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media (hover: hover) {
+    .card:hover::after {
+      box-shadow: inset 0 0 0 2px oklch(1 0 0 / 0.6);
+    }
+  }
+
+  .app--phone .lead {
+    left: calc(var(--u) * 20);
+    right: calc(var(--u) * 20);
+    bottom: calc(var(--u) * 232);
+    text-align: center;
+  }
+
+  .app--phone .line {
+    display: none;
+  }
+
+  .app--phone .title {
+    font-size: calc(var(--u) * 46);
+  }
+
+  .app--phone .resume {
+    flex: 1;
+  }
+
+  .app--phone .acts button {
+    height: calc(var(--u) * 50);
+  }
+
+  .app--phone .more {
+    width: calc(var(--u) * 50);
+    padding: 0;
+    font-size: calc(var(--u) * 22);
+  }
+
+  .app--phone .row {
+    left: calc(var(--u) * 20);
+    bottom: calc(var(--u) * 100);
+  }
+
+  .app--phone .card {
+    width: calc(var(--u) * 142);
+  }
+
+  /* ---- library ---- */
+  .library {
+    padding: calc(var(--u) * 84) calc(var(--u) * 40) 0;
+  }
+
+  .library__name {
+    font-size: calc(var(--u) * 34);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+  }
+
+  .shelf {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: calc(var(--u) * 14);
+    margin-top: calc(var(--u) * 20);
+  }
+
+  .shelf .card {
+    width: 100%;
+  }
+
+  .card__name,
+  .card__stars {
+    position: absolute;
+    left: calc(var(--u) * 10);
+    bottom: calc(var(--u) * 8);
+    font-size: max(10px, var(--u) * 13);
+    font-weight: 600;
+    text-shadow: 0 1px 6px oklch(0 0 0 / 0.8);
+  }
+
+  .card__stars {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    left: auto;
+    right: calc(var(--u) * 10);
+  }
+
+  .shelf .card :global(img) {
+    filter: brightness(0.78);
+  }
+
+  .app--phone .library {
+    padding: calc(var(--u) * 80) calc(var(--u) * 20) 0;
+  }
+
+  .app--phone .shelf {
+    grid-template-columns: repeat(2, 1fr);
+    gap: calc(var(--u) * 10);
+  }
+
+  .scrim {
+    position: absolute;
+    inset: 0;
+    background: oklch(0.1 0.004 60 / 0.55);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 260ms var(--ease-out);
+  }
+
+  .screen:is([data-searching], [data-settings]) .scrim {
+    opacity: 1;
+  }
+
+  /* ---- the dock ---- */
+  .dock {
+    position: absolute;
+    bottom: calc(var(--u) * 20);
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    gap: calc(var(--u) * 12);
+  }
+
+  .places,
+  .search {
+    height: calc(var(--u) * 64);
+    flex: none;
+  }
+
+  .places {
+    display: flex;
+    gap: calc(var(--u) * 4);
+    width: calc(var(--u) * 232);
+    padding: calc(var(--u) * 6);
+  }
+
+  .place {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: calc(var(--u) * 52);
+    height: calc(var(--u) * 52);
+    padding: 0;
+    border-radius: 999px;
+    color: var(--kr-muted);
+    font-size: calc(var(--u) * 24);
+    transition: color 120ms;
+  }
+
+  .place > :global(*) {
+    grid-area: 1 / 1;
+  }
+
+  .place :global(.on),
+  .place.is-on :global(.off) {
+    opacity: 0;
+  }
+
+  .place.is-on :global(.on) {
+    opacity: 1;
+  }
+
+  .place.is-on,
+  .place:hover {
+    color: var(--kr-fg);
+  }
+
+  .place:active :global(svg) {
+    transform: scale(0.88);
+  }
+
+  .place :global(svg) {
+    transition: transform 160ms var(--kr-snappy);
+  }
+
+  .avatar {
+    display: grid;
+    place-items: center;
+    width: calc(var(--u) * 30);
+    height: calc(var(--u) * 30);
+    border-radius: 50%;
+    background: linear-gradient(150deg, oklch(0.74 0.13 60), oklch(0.6 0.16 30));
+    color: white;
+    font-size: calc(var(--u) * 13);
+    font-weight: 650;
+  }
+
+  .lens {
+    position: absolute;
+    left: calc(var(--u) * 6);
+    top: calc(var(--u) * 6);
+    width: calc(var(--u) * 52);
+    height: calc(var(--u) * 52);
+    background: radial-gradient(ellipse closest-side, oklch(1 0 0 / 0.26), transparent);
+    pointer-events: none;
+  }
+
+  .search {
+    display: flex;
+    align-items: center;
+    width: calc(var(--u) * 64);
+    transition: width 360ms var(--kr-spring);
+  }
+
+  .glass {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: calc(var(--u) * 64);
+    height: 100%;
+    padding: 0;
+    border-radius: 999px;
+    color: var(--kr-fg);
+    font-size: calc(var(--u) * 24);
+  }
+
+  .search input {
+    min-width: 0;
+    flex: 1;
+    width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: var(--kr-fg);
+    font: inherit;
+    font-size: max(16px, var(--u) * 16);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 120ms;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .search input::placeholder {
+    color: var(--kr-faint);
+    opacity: 1;
+  }
+
+  .grid {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 0;
+    height: calc(var(--u) * 40);
+    overflow: hidden;
+    border-radius: 999px;
+    color: var(--kr-muted);
+    font-size: calc(var(--u) * 22);
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .grid:hover {
+    color: var(--kr-fg);
+  }
+
+  [data-searching] .search {
+    width: calc(var(--u) * 401);
+  }
+
+  [data-searching] .search input {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 180ms 80ms;
+  }
+
+  [data-searching] .grid {
+    width: calc(var(--u) * 40);
+    margin-inline: calc(var(--u) * 6) calc(var(--u) * 12);
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 180ms 120ms;
+  }
+
+  .app--phone .dock {
+    bottom: calc(var(--u) * 14);
+    left: calc(var(--u) * 12);
+    right: calc(var(--u) * 12);
+    gap: calc(var(--u) * 8);
+  }
+
+  .app--phone .places {
+    width: calc(var(--u) * 298);
+    padding: calc(var(--u) * 4);
+    gap: calc(var(--u) * 6);
+    transition:
+      width 360ms var(--kr-spring),
+      margin 360ms var(--kr-spring),
+      padding 360ms var(--kr-spring),
+      opacity 120ms;
+  }
+
+  .app--phone .place {
+    width: calc(var(--u) * 68);
+    height: calc(var(--u) * 56);
+    font-size: calc(var(--u) * 26);
+  }
+
+  .app--phone .lens {
+    left: calc(var(--u) * 4);
+    top: calc(var(--u) * 4);
+    width: calc(var(--u) * 68);
+    height: calc(var(--u) * 56);
+  }
+
+  .app--phone .search {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    transition: none;
+  }
+
+  .app--phone .glass {
+    width: calc(var(--u) * 60);
+  }
+
+  .app--phone [data-searching] .places,
+  .app--phone [data-searching].screen .places {
+    width: 0;
+    margin-right: calc(var(--u) * -8);
+    padding-inline: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      width 360ms var(--kr-spring),
+      margin 360ms var(--kr-spring),
+      padding 360ms var(--kr-spring),
+      opacity 120ms,
+      visibility 0s 360ms;
+  }
+
+  /* ---- the panel above it ---- */
+  .panel[data-bubble] {
+    position: absolute;
+    bottom: calc(var(--u) * 94);
+    left: calc(50% - var(--u) * 200);
+    width: calc(var(--u) * 445);
+    border-radius: calc(var(--u) * 28);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(calc(var(--u) * 14)) scale(0.92, 0.8);
+    transform-origin: 62% 100%;
+    transition:
+      transform 160ms var(--ease-out),
+      opacity 120ms,
+      visibility 0s 160ms;
+  }
+
+  [data-searching] .panel[data-panel],
+  [data-settings] .panel[data-you] {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      transform 420ms var(--kr-spring),
+      opacity 120ms;
+  }
+
+  .app--phone .panel[data-bubble] {
+    left: calc(var(--u) * 12);
+    right: calc(var(--u) * 12);
+    bottom: calc(var(--u) * 88);
+    width: auto;
+    transform-origin: 50% 100%;
+  }
+
+  .panel.you[data-bubble] {
+    left: calc(50% - var(--u) * 160);
+    width: calc(var(--u) * 320);
+    transform-origin: 60% 100%;
+  }
+
+  .app--phone .panel.you[data-bubble] {
+    left: calc(var(--u) * 12);
+    width: auto;
+  }
+
+  .panel__in {
+    padding: calc(var(--u) * 8);
+  }
+
+  .panel ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .panel__name {
+    padding: calc(var(--u) * 8) calc(var(--u) * 12) calc(var(--u) * 6);
+    color: var(--kr-faint);
+    font-size: max(11px, var(--u) * 13);
+  }
+
+  .panel :global(.opt) {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--u) * 12);
+    min-height: calc(var(--u) * 46);
+    padding: calc(var(--u) * 6) calc(var(--u) * 12);
+    border-radius: calc(var(--u) * 20);
+    cursor: pointer;
+  }
+
+  .panel :global(.opt:is([aria-selected="true"], a:hover)) {
+    background: oklch(1 0 0 / 0.1);
+  }
+
+  .panel :global(.opt img),
+  .panel :global(.opt__glyph) {
+    width: calc(var(--u) * 58);
+    aspect-ratio: 16 / 10;
+    flex: none;
+    object-fit: cover;
+    border-radius: calc(var(--u) * 9);
+  }
+
+  .panel :global(.opt__glyph) {
+    display: grid;
+    place-items: center;
+    width: calc(var(--u) * 36);
+    color: var(--kr-muted);
+    font-size: calc(var(--u) * 20);
+  }
+
+  .panel :global(b) {
+    font-weight: 650;
+  }
+
+  .panel :global(.opt i) {
+    font-style: normal;
+    font-weight: 400;
+    color: var(--kr-muted);
+  }
+
+  .panel :global(small) {
+    display: block;
+    color: var(--kr-faint);
+    font-size: max(11px, var(--u) * 12.5);
+  }
+
+  .panel :global(.none) {
+    padding: calc(var(--u) * 10) calc(var(--u) * 12) calc(var(--u) * 14);
+    color: var(--kr-muted);
+  }
+
+  .switch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(var(--u) * 16) calc(var(--u) * 20);
+    cursor: pointer;
+  }
+
+  .switch input {
+    position: absolute;
+    opacity: 0;
+  }
+
+  .switch i {
+    position: relative;
+    flex: none;
+    width: calc(var(--u) * 48);
+    height: calc(var(--u) * 28);
+    border-radius: 999px;
+    background: oklch(1 0 0 / 0.2);
+    transition: background 160ms;
+  }
+
+  .switch i::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--u) * 3) auto auto calc(var(--u) * 3);
+    width: calc(var(--u) * 22);
+    height: calc(var(--u) * 22);
+    border-radius: 50%;
+    background: var(--kr-fg);
+    transition: transform 260ms var(--kr-spring);
+  }
+
+  .switch input:checked + i {
+    background: oklch(0.97 0.004 60);
+  }
+
+  .switch input:checked + i::after {
+    background: var(--kr-page);
+    transform: translateX(calc(var(--u) * 20));
+  }
+
+  .switch input:focus-visible + i {
+    outline: 2px solid var(--kr-fg);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .screen *,
+    .screen *::after {
+      transition-duration: 1ms !important;
+    }
+  }
+</style>
