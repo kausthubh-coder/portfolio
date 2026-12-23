@@ -1,0 +1,242 @@
+---
+// Wires the docs to themselves. Every switch and slider sets a custom property on the page, then
+// the real check (vendor/, copied from origin/main) runs on the page and the contents show the result.
+import check from "./vendor/check.js?url";
+import taste from "./vendor/taste.js?url";
+import { breaks } from "./rules";
+---
+
+<script is:inline define:vars={{ check, taste, breaks }}>
+  (() => {
+    const story = document.querySelector('[data-story="critly"]');
+    const all = (selector) => [...story.querySelectorAll(selector)];
+    const one = (selector) => story.querySelector(selector);
+    const switches = all("[data-break]");
+    const sliders = all("[data-slide]");
+    const load = (src) =>
+      new Promise((done, fail) => {
+        const old = document.querySelector(`script[src="${src}"]`);
+        if (old?.ready) return done();
+        const script = old ?? document.head.appendChild(Object.assign(document.createElement("script"), { src }));
+        script.addEventListener("load", () => ((script.ready = true), done()));
+        script.addEventListener("error", fail);
+      });
+    const el = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+
+    // ---- the check --------------------------------------------------------
+
+    const size = (selector) => parseFloat(getComputedStyle(one(selector)).fontSize);
+    // This site's tokens. The two heading sizes follow the window, so they're read at this width.
+    const policy = () => ({
+      fonts: ["Sora"],
+      typeScale: [12, 14, 16, 20, 32, size("h1"), size("h2")],
+      rules: { "nested-radius": "error" },
+      ignore: [".scan__window", ".taste__window", ".iso-svg", ".critly-specimen", ".corner__pair"],
+    });
+    const row = (name, value) => {
+      const p = el("p", "");
+      p.append(el("span", name), el("span", value));
+      return p;
+    };
+    const show = ({ findings, coverage }, scheme) => {
+      const total = findings.length;
+      const by = (rule) => findings.filter((finding) => finding.rule === rule);
+      one("[data-total]").textContent = total;
+      one("[data-unit]").textContent = total === 1 ? "error here" : "errors here";
+      one(".critly-fix").hidden = !total;
+      for (const mark of all("[data-tally]")) mark.textContent = by(mark.dataset.tally).length || "";
+      for (const line of all("[data-finding]")) {
+        const [first] = by(line.dataset.finding);
+        line.textContent = first ? `${first.where}. ${first.actual}. ${first.fix}` : "Nothing found on this page.";
+      }
+      for (const button of switches) {
+        const { rule } = breaks.find(({ id }) => id === button.dataset.break);
+        button.setAttribute("aria-checked", String(!by(rule).length));
+      }
+      const kinds = [...new Set(findings.map((finding) => finding.rule))];
+      one("[data-output]").replaceChildren(
+        ...kinds.slice(0, 2).map((rule) => {
+          const [first] = by(rule);
+          const box = Object.assign(el("div", ""), { className: "critly-found" });
+          box.append(row("rule", rule), row("where", first.where), row("actual", first.actual), row("fix", first.fix));
+          return box;
+        }),
+        ...(kinds.length > 2 ? [el("p", `And ${kinds.length - 2} more ${kinds.length === 3 ? "rule" : "rules"} broken.`)] : []),
+      );
+      if (!total)
+        one("[data-output]").append(
+          el("p", `Measured ${coverage.elements} elements at ${innerWidth}×${innerHeight} in ${scheme}. Nothing breaks a rule.`),
+          el("p", "The pictures of broken pages further down are skipped, because they're wrong on purpose."),
+        );
+      one("[data-end]").textContent = `${total} ${total === 1 ? "error" : "errors"}, exit ${total ? 1 : 0}`;
+    };
+    let turn = 0;
+    const run = async () => {
+      const mine = ++turn;
+      try {
+        await load(check);
+        // Let the switch and the page paint first. The check holds the thread while it measures.
+        await new Promise((go) => requestAnimationFrame(() => setTimeout(go, 60)));
+        if (mine !== turn) return;
+        const dark = getComputedStyle(document.documentElement).colorScheme.includes("dark");
+        const report = await window.__critlyCheck(policy(), { scheme: dark ? "dark" : "light" });
+        if (mine === turn) show(report, dark ? "dark" : "light");
+      } catch (error) {
+        console.warn(error);
+        one("[data-end]").textContent = "It couldn't run here, exit 2. That's not a pass.";
+      }
+    };
+
+    // ---- breaking and fixing ----------------------------------------------
+
+    // The page above can get taller or shorter. What you're touching stays under your finger.
+    const hold = (anchor, change) => {
+      const before = anchor.getBoundingClientRect().top;
+      change();
+      const moved = anchor.getBoundingClientRect().top - before;
+      if (Math.abs(moved) > 0.5) scrollBy({ top: moved, behavior: "instant" });
+    };
+    const set = (prop, value) => (value ? story.style.setProperty(prop, value) : story.style.removeProperty(prop));
+    const read = () => {
+      for (const slider of sliders) slider.dispatchEvent(new CustomEvent("critly:read"));
+    };
+    for (const button of switches)
+      button.addEventListener("click", () => {
+        const { prop, bad } = breaks.find(({ id }) => id === button.dataset.break);
+        const breaking = button.getAttribute("aria-checked") === "true";
+        for (const twin of switches) if (twin.dataset.break === button.dataset.break) twin.setAttribute("aria-checked", String(!breaking));
+        hold(button, () => set(prop, breaking && bad));
+        read();
+        run();
+      });
+    one(".critly-fix").addEventListener("click", () => {
+      const here = document.elementFromPoint(innerWidth * 0.6, innerHeight * 0.4) ?? story;
+      hold(here, () => breaks.forEach(({ prop }) => set(prop, "")));
+      one(".critly-rail__menu").focus({ preventScroll: true });
+      read();
+      run();
+    });
+    for (const slider of sliders) {
+      slider.addEventListener("input", () => {
+        hold(slider, () => set(slider.dataset.slide, slider.dataset.value.replace("$", slider.value)));
+        read();
+      });
+      slider.addEventListener("change", run);
+    }
+
+    // ---- the readouts beside the sliders ----------------------------------
+
+    const paint = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+    const light = (color) => {
+      paint.fillStyle = color;
+      paint.fillRect(0, 0, 1, 1);
+      const [r, g, b] = [...paint.getImageData(0, 0, 1, 1).data].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const readers = {
+      "--muted": () => {
+        const [a, b] = [light(getComputedStyle(one("#contrast .st-prose p")).color), light(getComputedStyle(document.body).backgroundColor)].sort((x, y) => y - x);
+        const ratio = Math.floor(((a + 0.05) / (b + 0.05)) * 100) / 100;
+        return [`${ratio}:1`, ratio >= 4.5];
+      },
+      "--critly-body": () => {
+        const px = size("#type .st-prose p");
+        return [`${px}px`, [12, 14, 16, 20].includes(px)];
+      },
+      "--critly-line": () => {
+        const p = one(".critly-measure");
+        const wide = Math.round(p.getBoundingClientRect().width / 7.9);
+        return [`About ${wide} characters`, wide <= 77];
+      },
+    };
+    for (const slider of sliders) {
+      const prop = slider.dataset.slide;
+      slider.addEventListener("critly:read", () => {
+        const [text, ok] = readers[prop]();
+        const box = slider.closest(".critly-dial");
+        box.querySelector("output").textContent = text;
+        box.dataset.ok = String(ok);
+        const now = story.style.getPropertyValue(prop);
+        const { bad } = breaks.find((entry) => entry.prop === prop);
+        if (!now) slider.value = slider.defaultValue;
+        else if (now.trim() === bad) slider.value = slider.dataset.bad;
+      });
+    }
+    read();
+    new MutationObserver(() => (read(), run())).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    addEventListener("resize", read);
+
+    // ---- contents ---------------------------------------------------------
+
+    const menu = one(".critly-rail__menu");
+    const links = all("#critly-contents a");
+    const entries = all("[data-entry]");
+    const open = (on) => menu.setAttribute("aria-expanded", String(on));
+    menu.addEventListener("click", () => open(menu.getAttribute("aria-expanded") !== "true"));
+    links.forEach((link) => link.addEventListener("click", () => open(false)));
+    addEventListener("pointerdown", (event) => event.target.closest?.(".critly-rail") || open(false));
+    let asked = 0;
+    let here = 0;
+    const follow = () => {
+      asked = 0;
+      const line = innerHeight * 0.35;
+      let now = 0;
+      entries.forEach((entry, i) => entry.getBoundingClientRect().top <= line && (now = i));
+      if (now === here) return;
+      links[here].removeAttribute("aria-current");
+      links[(here = now)].setAttribute("aria-current", "true");
+      one(".critly-rail__here").textContent = links[now].firstElementChild.textContent;
+    };
+    addEventListener("scroll", () => (asked ||= requestAnimationFrame(follow)), { passive: true });
+    follow();
+
+    // ---- squint, boxes, copy ----------------------------------------------
+
+    let timer = 0;
+    const looks = all("[data-look]");
+    const clear = () => {
+      clearTimeout(timer);
+      window.__critlyTaste?.clear();
+      looks.forEach((button) => button.setAttribute("aria-pressed", "false"));
+    };
+    for (const button of looks)
+      button.addEventListener("click", async () => {
+        const on = button.getAttribute("aria-pressed") === "true";
+        clear();
+        if (on) return;
+        const say = one("[data-looked]");
+        try {
+          await load(taste);
+          const report = await window.__critlyTaste({ ignore: [".pb-host"] });
+          if (button.dataset.look === "squint") {
+            window.__critlyTaste.squint(true);
+            say.textContent = "Blurred by 6px. It clears itself after five seconds, or press Escape.";
+          } else {
+            window.__critlyTaste.overlay(report);
+            const { count, maxDepth } = report.boxes;
+            say.textContent = `${count} ${count === 1 ? "box" : "boxes"} on this screen, ${maxDepth} deep. Scroll somewhere else and count again.`;
+          }
+          button.setAttribute("aria-pressed", "true");
+          timer = setTimeout(clear, 5000);
+        } catch {
+          say.textContent = "The script didn't load.";
+        }
+      });
+    addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      clear();
+      open(false);
+    });
+    for (const button of all("[data-copy]"))
+      button.addEventListener("click", async () => {
+        await navigator.clipboard.writeText(button.dataset.copy).then(
+          () => (button.textContent = "Copied"),
+          () => (button.textContent = "Select it to copy"),
+        );
+        setTimeout(() => (button.textContent = "Copy"), 1600);
+      });
+
+    const start = () => (window.requestIdleCallback ?? setTimeout)(run);
+    document.readyState === "complete" ? start() : addEventListener("load", start, { once: true });
+  })();
+</script>

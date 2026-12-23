@@ -1,0 +1,158 @@
+---
+// Critly's Interruptibility demo: one button, two sheets. Left replays a clip, right turns round.
+const actions = ["Copy link", "Send by email", "Invite people"];
+---
+
+<div class="sheets" data-open="true">
+  {
+    ["clip", "turn"].map((kind) => (
+      <div class="sheets__side">
+        <div class="sheets__screen" aria-hidden="true">
+          <i style="width:50%" />
+          <i style="width:80%" />
+          <i style="width:66%" />
+          <div class={`sheets__sheet sheets__sheet--${kind}`}>
+            <b>Share</b>
+            {actions.map((label) => (
+              <span>{label}</span>
+            ))}
+          </div>
+        </div>
+        <p>{kind === "clip" ? "Replays a clip" : "Turns around"}</p>
+      </div>
+    ))
+  }
+  <button class="sheets__button" type="button" aria-pressed="true">Press twice, quickly</button>
+</div>
+
+<script is:inline>
+  document.querySelectorAll(".sheets").forEach((root) => {
+    const button = root.querySelector(".sheets__button");
+    let touched = false;
+    const flip = () => {
+      const open = root.dataset.open !== "true";
+      root.dataset.open = String(open);
+      button.setAttribute("aria-pressed", String(open));
+    };
+    button.addEventListener("click", () => {
+      touched = true;
+      flip();
+    });
+    // It changes its mind once by itself, so you see the jump before you're asked to cause it.
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const watch = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        watch.disconnect();
+        for (const wait of [700, 980]) setTimeout(() => touched || flip(), wait);
+      },
+      { threshold: 0.9 },
+    );
+    watch.observe(root);
+  });
+</script>
+
+<style>
+  .sheets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: center;
+    gap: var(--s-4);
+    height: 100%;
+    padding: var(--s-6);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    --away: translateY(calc(100% + 12px));
+  }
+
+  .sheets__screen {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--s-2);
+    height: 216px;
+    padding: var(--s-4);
+    overflow: clip;
+    border-radius: var(--r-md);
+    background: var(--surface-2);
+  }
+
+  .sheets__screen > i {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--line-strong);
+    opacity: 0.6;
+  }
+
+  .sheets__sheet {
+    position: absolute;
+    inset: auto 8px 8px;
+    display: grid;
+    gap: var(--s-2);
+    padding: var(--s-3);
+    border-radius: 6px;
+    background: var(--bg);
+    box-shadow: var(--shadow);
+    color: var(--muted);
+    font-size: var(--t-sm);
+    transform: var(--away);
+  }
+
+  .sheets__sheet b {
+    color: var(--ink);
+    font-weight: var(--w-medium);
+  }
+
+  /* Both slowed to 600ms, like the demo, so there's time to change your mind. */
+  [data-open="true"] .sheets__sheet--clip {
+    animation: sheet-in 600ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+
+  [data-open="false"] .sheets__sheet--clip {
+    animation: sheet-out 600ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+
+  .sheets__sheet--turn {
+    transition: transform 600ms cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  [data-open="true"] .sheets__sheet--turn {
+    transform: none;
+  }
+
+  @keyframes sheet-in {
+    from { transform: var(--away); }
+    to { transform: none; }
+  }
+
+  @keyframes sheet-out {
+    from { transform: none; }
+    to { transform: var(--away); }
+  }
+
+  .sheets p {
+    margin-top: var(--s-2);
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+
+  .sheets__button {
+    grid-column: 1 / -1;
+    justify-self: center;
+    min-height: 44px;
+    padding: 0 var(--s-6);
+    border: 0;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: var(--t-sm);
+    font-weight: var(--w-medium);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 100ms var(--ease-out);
+  }
+
+  .sheets__button:active {
+    transform: scale(0.97);
+  }
+</style>

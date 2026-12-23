@@ -1,0 +1,124 @@
+---
+// The first screen: six rules this page follows, and the real check's output next to them.
+import Switch from "./Switch.astro";
+import { breaks } from "./rules";
+---
+
+<div class="critly-console">
+  <div class="critly-console__in">
+    <div class="critly-console__rules" role="group" aria-label="Rules this page follows">
+      {
+        breaks.map(({ id, label }) => (
+          <div class:list={[id === "lines" && "critly-console__wide"]}>
+            <Switch id={id} label={label} />
+          </div>
+        ))
+      }
+    </div>
+    <div class="critly-console__out">
+      <p class="critly-console__cmd">critly check this page</p>
+      <div data-output></div>
+      <p class="critly-console__end" data-end aria-live="polite">Loading the check</p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .critly-console {
+    padding: var(--s-2);
+    border-radius: 20px;
+    background: var(--surface-2);
+  }
+
+  .critly-console__in {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--s-8);
+    min-height: 428px;
+    padding: var(--s-6);
+    border-radius: var(--critly-inner, 12px);
+    background: var(--bg);
+  }
+
+  .critly-console__rules {
+    display: grid;
+    align-content: space-between;
+  }
+
+  .critly-console__out {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: var(--s-4);
+    min-width: 0;
+    font-size: var(--t-sm);
+    line-height: 1.5;
+  }
+
+  .critly-console__cmd {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--muted);
+  }
+
+  .critly-console__out :global(.critly-found) {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 0 var(--s-2);
+    margin-bottom: var(--s-3);
+  }
+
+  .critly-console__out :global(.critly-found p) {
+    display: contents;
+  }
+
+  .critly-console__out :global(.critly-found p > :first-child) {
+    color: var(--muted);
+  }
+
+  .critly-console__out :global(.critly-found p > :last-child) {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow-wrap: anywhere;
+  }
+
+  .critly-console__out :global(.critly-found p:first-child > :last-child) {
+    font-weight: var(--w-medium);
+  }
+
+  .critly-console__out :global([data-output] > p + p) {
+    margin-top: var(--s-2);
+    color: var(--muted);
+  }
+
+  .critly-console__end {
+    font-size: var(--t-lg);
+    font-weight: var(--w-medium);
+    letter-spacing: -0.01em;
+  }
+
+  @media (max-width: 760px) {
+    .critly-console__in {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-4);
+      padding: var(--s-4);
+    }
+
+    .critly-console__out {
+      min-height: 304px;
+    }
+
+    .critly-console__out :global(.critly-found + .critly-found) {
+      display: none;
+    }
+  }
+
+  @media (max-width: 899px) {
+    .critly-console__wide {
+      display: none;
+    }
+  }
+</style>

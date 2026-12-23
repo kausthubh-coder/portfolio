@@ -1,0 +1,82 @@
+{
+ "axes": {
+  "x": [
+   0.9753598865891036,
+   0.6110976324782769
+  ],
+  "y": [
+   -1.122023199202772,
+   0.5312190674242458
+  ],
+  "z": [
+   0,
+   -1.246847606526444
+  ]
+ },
+ "knob": [
+  177.87358121628736,
+  191.30056914442756
+ ],
+ "top": 64,
+ "start": -112,
+ "edge": -68,
+ "end": 142,
+ "gap": 44,
+ "beltWidth": 12,
+ "rounds": [
+  [
+   {
+    "name": "Dismiss",
+    "size": 18,
+    "long": 18
+   },
+   {
+    "name": "Menu",
+    "size": 22,
+    "long": 22
+   },
+   {
+    "name": "Log in",
+    "size": 39,
+    "long": 62
+   },
+   {
+    "name": "Start Free Trial",
+    "size": 51.5,
+    "long": 62
+   },
+   {
+    "name": "Book a Demo",
+    "size": 51.5,
+    "long": 62
+   }
+  ],
+  [
+   {
+    "name": "Dismiss",
+    "size": 44,
+    "long": 44
+   },
+   {
+    "name": "Menu",
+    "size": 44,
+    "long": 44
+   },
+   {
+    "name": "Log in",
+    "size": 44,
+    "long": 62
+   },
+   {
+    "name": "Start Free Trial",
+    "size": 48,
+    "long": 62
+   },
+   {
+    "name": "Book a Demo",
+    "size": 48,
+    "long": 62
+   }
+  ]
+ ]
+}

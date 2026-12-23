@@ -1,0 +1,5562 @@
+{
+ "version": "0.2.1",
+ "policy": {
+  "fonts": [
+   "Sora"
+  ],
+  "typeScale": [
+   14,
+   16,
+   20,
+   32,
+   40,
+   48,
+   72
+  ],
+  "spacing": [
+   0,
+   2,
+   4,
+   8,
+   12,
+   16,
+   20,
+   24,
+   32,
+   48,
+   64
+  ],
+  "schemes": {
+   "light": {}
+  },
+  "rules": {
+   "spacing-scale": "error",
+   "nested-radius": "error"
+  }
+ },
+ "states": [
+  {
+   "count": 72,
+   "exit": 1,
+   "findings": [
+    {
+     "rule": "text-contrast",
+     "severity": "error",
+     "where": "p \"Draft an invoice from a past one in two …\" under \"Lightning Fast Invoices\"",
+     "actual": "4.01:1, #7c7f97 on #221f3c",
+     "fix": "Lighten it to #8689a1 or lighter, same hue; needs 4.5:1.",
+     "selector": "body > div > div > div:nth-of-type(5) > div:nth-of-type(1) > div > p",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       79,
+       597.2,
+       262,
+       19.5
+      ],
+      "phone": [
+       51,
+       592.5,
+       288,
+       19.5
+      ]
+     }
+    },
+    {
+     "rule": "hit-area",
+     "severity": "error",
+     "where": "button",
+     "actual": "18×18px",
+     "fix": "Make it at least 24×24px: add 3px of padding, or keep the look and extend the target with a ::after { content: \"\"; position: absolute; inset: -3px } on the position: relative control.",
+     "selector": "body > div > div > div:nth-of-type(2) > button",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       1084,
+       9.5,
+       18,
+       18
+      ]
+     }
+    },
+    {
+     "rule": "hit-area",
+     "severity": "error",
+     "where": "a \"Features\"",
+     "actual": "58.2×22.5px",
+     "fix": "Make it at least 24×24px: add 1px of padding top and bottom, or keep the look and extend the target with a ::after { content: \"\"; position: absolute; inset: -1px } on the position: relative control.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(2) > a:nth-of-type(1)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       374.4,
+       63.3,
+       58.2,
+       22.5
+      ]
+     }
+    },
+    {
+     "rule": "hit-area",
+     "severity": "error",
+     "where": "a \"Pricing\"",
+     "actual": "45.2×22.5px",
+     "fix": "Make it at least 24×24px: add 1px of padding top and bottom, or keep the look and extend the target with a ::after { content: \"\"; position: absolute; inset: -1px } on the position: relative control.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(2) > a:nth-of-type(2)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       459.6,
+       63.3,
+       45.2,
+       22.5
+      ]
+     }
+    },
+    {
+     "rule": "hit-area",
+     "severity": "error",
+     "where": "a \"Customers\"",
+     "actual": "69.8×22.5px",
+     "fix": "Make it at least 24×24px: add 1px of padding top and bottom, or keep the look and extend the target with a ::after { content: \"\"; position: absolute; inset: -1px } on the position: relative control.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(2) > a:nth-of-type(3)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       531.8,
+       63.3,
+       69.8,
+       22.5
+      ]
+     }
+    },
+    {
+     "rule": "hit-area",
+     "severity": "error",
+     "where": "a \"Docs\"",
+     "actual": "30.8×22.5px",
+     "fix": "Make it at least 24×24px: add 1px of padding top and bottom, or keep the look and extend the target with a ::after { content: \"\"; position: absolute; inset: -1px } on the position: relative control.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(2) > a:nth-of-type(4)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       628.6,
+       63.3,
+       30.8,
+       22.5
+      ]
+     }
+    },
+    {
+     "rule": "icon-button-name",
+     "severity": "error",
+     "where": "button",
+     "actual": "shows only an icon and has no accessible name",
+     "fix": "Add aria-label=\"…\" (name the action, not the icon), or put visually hidden text inside it: <span class=\"sr-only\">…</span>.",
+     "selector": "body > div > div > div:nth-of-type(2) > button",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       1084,
+       9.5,
+       18,
+       18
+      ],
+      "phone": [
+       354,
+       9.5,
+       18,
+       18
+      ]
+     }
+    },
+    {
+     "rule": "type-scale",
+     "severity": "error",
+     "where": "span \"🎉 Launch week: 20% off every plan\"",
+     "actual": "font-size 13px",
+     "fix": "Use 14px or 16px, the nearest steps on the type scale.",
+     "selector": "body > div > div > div:nth-of-type(2) > span",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       448.3,
+       8.8,
+       223.4,
+       19.5
+      ],
+      "phone": [
+       83.3,
+       8.8,
+       223.4,
+       19.5
+      ]
+     }
+    },
+    {
+     "rule": "font-family",
+     "severity": "error",
+     "where": "span \"🎉 Launch week: 20% off every plan\"",
+     "actual": "font-family Arial",
+     "fix": "Use Sora. Set it once on body and let it inherit.",
+     "selector": "body > div > div > div:nth-of-type(2) > span",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       448.3,
+       8.8,
+       223.4,
+       19.5
+      ],
+      "phone": [
+       83.3,
+       8.8,
+       223.4,
+       19.5
+      ]
+     }
+    },
+    {
+     "rule": "type-scale",
+     "severity": "error",
+     "where": "div \"Paperbird\"",
+     "actual": "font-size 21px",
+     "fix": "Use 20px or 16px, the nearest steps on the type scale.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       46,
+       58.8,
+       132.5,
+       31.5
+      ],
+      "phone": [
+       18,
+       54.8,
+       132.5,
+       31.5
+      ]
+     }
+    },
+    {
+     "rule": "font-family",
+     "severity": "error",
+     "where": "div \"Paperbird\"",
+     "actual": "font-family Trebuchet MS",
+     "fix": "Use Sora. Set it once on body and let it inherit.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       46,
+       58.8,
+       132.5,
+       31.5
+      ],
+      "phone": [
+       18,
+       54.8,
+       132.5,
+       31.5
+      ]
+     }
+    },
+    {
+     "rule": "type-scale",
+     "severity": "error",
+     "where": "a \"Features\"",
+     "actual": "font-size 15px",
+     "fix": "Use 14px or 16px, the nearest steps on the type scale.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(2) > a:nth-of-type(1)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       374.4,
+       63.3,
+       58.2,
+       22.5
+      ]
+     }
+    },
+    {
+     "rule": "font-family",
+     "severity": "error",
+     "where": "a \"Features\"",
+     "actual": "font-family Trebuchet MS",
+     "fix": "Use Sora. Set it once on body and let it inherit.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(2) > a:nth-of-type(1)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       374.4,
+       63.3,
+       58.2,
+       22.5
+      ]
+     }
+    },
+    {
+     "rule": "font-family",
+     "severity": "error",
+     "where": "button \"Log in\"",
+     "actual": "font-family Trebuchet MS",
+     "fix": "Use Sora. Set it once on body and let it inherit.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(3) > button:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       855.3,
+       55,
+       75.4,
+       39
+      ],
+      "phone": [
+       264.6,
+       51,
+       75.4,
+       39
+      ]
+     }
+    },
+    {
+     "rule": "font-family",
+     "severity": "error",
+     "where": "button \"Get Started 🚀\"",
+     "actual": "font-family Trebuchet MS",
+     "fix": "Use Sora. Set it once on body and let it inherit.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(3) > button:nth-of-type(2)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       940.7,
+       55,
+       133.3,
+       39
+      ]
+     }
+    },
+    {
+     "rule": "type-scale",
+     "severity": "error",
+     "where": "div \"✨ New: invoices that chase themselves\"",
+     "actual": "font-size 12px",
+     "fix": "Use 14px or 16px, the nearest steps on the type scale.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       438.5,
+       138,
+       243.1,
+       30
+      ],
+      "phone": [
+       73.5,
+       118,
+       243.1,
+       30
+      ]
+     }
+    },
+    {
+     "rule": "font-family",
+     "severity": "error",
+     "where": "div \"✨ New: invoices that chase themselves\"",
+     "actual": "font-family Arial",
+     "fix": "Use Sora. Set it once on body and let it inherit.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       438.5,
+       138,
+       243.1,
+       30
+      ],
+      "phone": [
+       73.5,
+       118,
+       243.1,
+       30
+      ]
+     }
+    },
+    {
+     "rule": "type-scale",
+     "severity": "error",
+     "where": "h1 \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "font-size 54px",
+     "fix": "Use 48px or 40px, the nearest steps on the type scale.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > h1",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       110,
+       181,
+       900,
+       121.6
+      ]
+     }
+    },
+    {
+     "rule": "font-family",
+     "severity": "error",
+     "where": "h1 \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "font-family Georgia",
+     "fix": "Use Sora. Set it once on body and let it inherit.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > h1",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       110,
+       181,
+       900,
+       121.6
+      ],
+      "phone": [
+       18,
+       161,
+       354,
+       129.3
+      ]
+     }
+    },
+    {
+     "rule": "type-scale",
+     "severity": "error",
+     "where": "em \"Invoicing\"",
+     "actual": "font-size 54px",
+     "fix": "Use 48px or 40px, the nearest steps on the type scale.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > h1 > em",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       676.1,
+       184,
+       296.5,
+       61
+      ]
+     }
+    },
+    {
+     "rule": "font-family",
+     "severity": "error",
+     "where": "em \"Invoicing\"",
+     "actual": "font-family Courier New",
+     "fix": "Use Sora. Set it once on body and let it inherit.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > h1 > em",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       676.1,
+       184,
+       296.5,
+       61
+      ],
+      "phone": [
+       143.9,
+       205.1,
+       214.2,
+       44
+      ]
+     }
+    },
+    {
+     "rule": "type-scale",
+     "severity": "error",
+     "where": "p \"Paperbird sends the invoice, reminds the…\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "font-size 17px",
+     "fix": "Use 16px or 14px, the nearest steps on the type scale.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > p",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       240,
+       319.6,
+       640,
+       54.4
+      ]
+     }
+    },
+    {
+     "rule": "font-family",
+     "severity": "error",
+     "where": "p \"Paperbird sends the invoice, reminds the…\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "font-family Arial",
+     "fix": "Use Sora. Set it once on body and let it inherit.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > p",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       240,
+       319.6,
+       640,
+       54.4
+      ],
+      "phone": [
+       18,
+       307.3,
+       354,
+       72
+      ]
+     }
+    },
+    {
+     "rule": "type-scale",
+     "severity": "error",
+     "where": "button \"Start Free Trial\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "font-size 17px",
+     "fix": "Use 16px or 14px, the nearest steps on the type scale.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(2) > button:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       387.1,
+       397,
+       171.1,
+       53.5
+      ],
+      "phone": [
+       38.1,
+       402.3,
+       155.1,
+       51.5
+      ]
+     }
+    },
+    {
+     "rule": "font-family",
+     "severity": "error",
+     "where": "button \"Start Free Trial\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "font-family Arial",
+     "fix": "Use Sora. Set it once on body and let it inherit.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(2) > button:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       387.1,
+       397,
+       171.1,
+       53.5
+      ],
+      "phone": [
+       38.1,
+       402.3,
+       155.1,
+       51.5
+      ]
+     }
+    },
+    {
+     "rule": "type-scale",
+     "severity": "error",
+     "where": "button \"Book a Demo\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "font-size 17px",
+     "fix": "Use 16px or 14px, the nearest steps on the type scale.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(2) > button:nth-of-type(2)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       572.2,
+       397,
+       160.6,
+       53.5
+      ],
+      "phone": [
+       207.2,
+       402.3,
+       144.6,
+       51.5
+      ]
+     }
+    },
+    {
+     "rule": "font-family",
+     "severity": "error",
+     "where": "button \"Book a Demo\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "font-family Arial",
+     "fix": "Use Sora. Set it once on body and let it inherit.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(2) > button:nth-of-type(2)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       572.2,
+       397,
+       160.6,
+       53.5
+      ],
+      "phone": [
+       207.2,
+       402.3,
+       144.6,
+       51.5
+      ]
+     }
+    },
+    {
+     "rule": "type-scale",
+     "severity": "error",
+     "where": "h3 \"Lightning Fast Invoices\"",
+     "actual": "font-size 19px",
+     "fix": "Use 20px or 16px, the nearest steps on the type scale.",
+     "selector": "body > div > div > div:nth-of-type(5) > div:nth-of-type(1) > div > h3",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       79,
+       567.5,
+       262,
+       24.7
+      ],
+      "phone": [
+       51,
+       562.8,
+       288,
+       24.7
+      ]
+     }
+    },
+    {
+     "rule": "font-family",
+     "severity": "error",
+     "where": "h3 \"Lightning Fast Invoices\"",
+     "actual": "font-family Trebuchet MS",
+     "fix": "Use Sora. Set it once on body and let it inherit.",
+     "selector": "body > div > div > div:nth-of-type(5) > div:nth-of-type(1) > div > h3",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       79,
+       567.5,
+       262,
+       24.7
+      ],
+      "phone": [
+       51,
+       562.8,
+       288,
+       24.7
+      ]
+     }
+    },
+    {
+     "rule": "type-scale",
+     "severity": "error",
+     "where": "p \"Draft an invoice from a past one in two …\" under \"Lightning Fast Invoices\"",
+     "actual": "font-size 13px",
+     "fix": "Use 14px or 16px, the nearest steps on the type scale.",
+     "selector": "body > div > div > div:nth-of-type(5) > div:nth-of-type(1) > div > p",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       79,
+       597.2,
+       262,
+       19.5
+      ],
+      "phone": [
+       51,
+       592.5,
+       288,
+       19.5
+      ]
+     }
+    },
+    {
+     "rule": "font-family",
+     "severity": "error",
+     "where": "p \"Draft an invoice from a past one in two …\" under \"Lightning Fast Invoices\"",
+     "actual": "font-family Arial",
+     "fix": "Use Sora. Set it once on body and let it inherit.",
+     "selector": "body > div > div > div:nth-of-type(5) > div:nth-of-type(1) > div > p",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       79,
+       597.2,
+       262,
+       19.5
+      ],
+      "phone": [
+       51,
+       592.5,
+       288,
+       19.5
+      ]
+     }
+    },
+    {
+     "rule": "letter-spacing",
+     "severity": "error",
+     "where": "h1 \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "54px display text with letter-spacing +0.54px (0.01em)",
+     "fix": "Remove the positive tracking: use 0 or about -0.02em; large text needs less space between letters, not more.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > h1",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       110,
+       181,
+       900,
+       121.6
+      ]
+     }
+    },
+    {
+     "rule": "letter-spacing",
+     "severity": "error",
+     "where": "em \"Invoicing\"",
+     "actual": "54px display text with letter-spacing +0.54px (0.01em)",
+     "fix": "Remove the positive tracking: use 0 or about -0.02em; large text needs less space between letters, not more.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > h1 > em",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       676.1,
+       184,
+       296.5,
+       61
+      ]
+     }
+    },
+    {
+     "rule": "line-length",
+     "severity": "error",
+     "where": "p \"Paperbird sends the invoice, reminds the…\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "about 80 characters per line (605px of 17px Arial)",
+     "fix": "Cap the measure near 75 characters: max-width: 60ch for this font and size, or a narrower column.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > p",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       240,
+       319.6,
+       640,
+       54.4
+      ]
+     }
+    },
+    {
+     "rule": "transition-all",
+     "severity": "error",
+     "where": "button \"Log in\"",
+     "actual": "transition: all 300ms",
+     "fix": "List only what changes: transition-property: color, background-color, box-shadow, or transform and opacity for movement. \"all\" animates layout properties too.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(3) > button:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       855.3,
+       55,
+       75.4,
+       39
+      ],
+      "phone": [
+       264.6,
+       51,
+       75.4,
+       39
+      ]
+     }
+    },
+    {
+     "rule": "transition-all",
+     "severity": "error",
+     "where": "button \"Get Started 🚀\"",
+     "actual": "transition: all 300ms",
+     "fix": "List only what changes: transition-property: color, background-color, box-shadow, or transform and opacity for movement. \"all\" animates layout properties too.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(3) > button:nth-of-type(2)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       940.7,
+       55,
+       133.3,
+       39
+      ]
+     }
+    },
+    {
+     "rule": "transition-all",
+     "severity": "error",
+     "where": "button \"Start Free Trial\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "transition: all 300ms",
+     "fix": "List only what changes: transition-property: color, background-color, box-shadow, or transform and opacity for movement. \"all\" animates layout properties too.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(2) > button:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       387.1,
+       397,
+       171.1,
+       53.5
+      ],
+      "phone": [
+       38.1,
+       402.3,
+       155.1,
+       51.5
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"Paperbird Features Pricing Customers Doc…\"",
+     "actual": "padding-top 18px, padding-right 46px, padding-bottom 18px, padding-left 46px",
+     "fix": "Use the nearest steps on the spacing scale: padding-bottom: 16px or 20px; padding-left: 48px or 32px.",
+     "selector": "body > div > div > div:nth-of-type(3)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       0,
+       37,
+       1120,
+       75
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"Paperbird\"",
+     "actual": "row-gap 9px, column-gap 9px",
+     "fix": "Use the nearest steps on the spacing scale: column-gap: 8px or 12px.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       46,
+       58.8,
+       132.5,
+       31.5
+      ],
+      "phone": [
+       18,
+       54.8,
+       132.5,
+       31.5
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"Features Pricing Customers Docs\"",
+     "actual": "row-gap 27px, column-gap 27px",
+     "fix": "Use the nearest steps on the spacing scale: column-gap: 24px or 32px.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(2)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       374.4,
+       63.3,
+       284.9,
+       22.5
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"Log in Get Started 🚀\"",
+     "actual": "row-gap 10px, column-gap 10px",
+     "fix": "Use the nearest steps on the spacing scale: column-gap: 8px or 12px.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(3)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       855.3,
+       55,
+       218.7,
+       39
+      ],
+      "phone": [
+       264.6,
+       51,
+       107.4,
+       39
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "button \"Log in\"",
+     "actual": "padding-top 9px, padding-right 18px, padding-bottom 9px, padding-left 18px",
+     "fix": "Use the nearest steps on the spacing scale: padding-bottom: 8px or 12px; padding-left: 16px or 20px.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(3) > button:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       855.3,
+       55,
+       75.4,
+       39
+      ],
+      "phone": [
+       264.6,
+       51,
+       75.4,
+       39
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "button \"Get Started 🚀\"",
+     "actual": "padding-top 9px, padding-right 18px, padding-bottom 9px, padding-left 18px",
+     "fix": "Use the nearest steps on the spacing scale: padding-bottom: 8px or 12px; padding-left: 16px or 20px.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(3) > button:nth-of-type(2)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       940.7,
+       55,
+       133.3,
+       39
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"✨ New: invoices that chase themselves Su…\"",
+     "actual": "padding-top 26px, padding-right 46px, padding-left 46px",
+     "fix": "Use the nearest steps on the spacing scale: padding-top: 24px or 20px; padding-left: 48px or 32px.",
+     "selector": "body > div > div > div:nth-of-type(4)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       0,
+       112,
+       1120,
+       338.5
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"✨ New: invoices that chase themselves\"",
+     "actual": "padding-top 5px, padding-right 13px, padding-bottom 5px, padding-left 13px",
+     "fix": "Use the nearest steps on the spacing scale: padding-bottom: 4px or 2px; padding-left: 12px or 16px.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       438.5,
+       138,
+       243.1,
+       30
+      ],
+      "phone": [
+       73.5,
+       118,
+       243.1,
+       30
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"Start Free Trial Book a Demo\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "row-gap 14px, column-gap 14px",
+     "fix": "Use the nearest steps on the spacing scale: column-gap: 12px or 16px.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(2)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       46,
+       397,
+       1028,
+       53.5
+      ],
+      "phone": [
+       18,
+       402.3,
+       354,
+       51.5
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "button \"Start Free Trial\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "padding-top 14px, padding-right 26px, padding-bottom 14px, padding-left 26px",
+     "fix": "Use the nearest steps on the spacing scale: padding-bottom: 12px or 16px; padding-left: 24px or 20px.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(2) > button:nth-of-type(1)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       387.1,
+       397,
+       171.1,
+       53.5
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "button \"Book a Demo\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "padding-top 14px, padding-right 26px, padding-bottom 14px, padding-left 26px",
+     "fix": "Use the nearest steps on the spacing scale: padding-bottom: 12px or 16px; padding-left: 24px or 20px.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(2) > button:nth-of-type(2)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       572.2,
+       397,
+       160.6,
+       53.5
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"⚡ Lightning Fast Invoices Draft an invoi…\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "padding-top 34px, padding-right 46px, padding-left 46px, row-gap 22px, column-gap 22px",
+     "fix": "Use the nearest steps on the spacing scale: padding-top: 32px or 24px; padding-left: 48px or 32px; column-gap: 20px or 24px.",
+     "selector": "body > div > div > div:nth-of-type(5)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       0,
+       450.5,
+       1120,
+       199.2
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"⚡ Lightning Fast Invoices Draft an invoi…\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "padding-top 14px, padding-right 14px, padding-bottom 14px, padding-left 14px",
+     "fix": "Use the nearest steps on the spacing scale: padding-left: 12px or 16px.",
+     "selector": "body > div > div > div:nth-of-type(5) > div:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       46,
+       484.5,
+       328,
+       165.2
+      ],
+      "phone": [
+       18,
+       479.8,
+       354,
+       165.2
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"⚡ Lightning Fast Invoices Draft an invoi…\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "padding-right 17px, padding-bottom 17px, padding-left 17px",
+     "fix": "Use the nearest steps on the spacing scale: padding-left: 16px or 20px.",
+     "selector": "body > div > div > div:nth-of-type(5) > div:nth-of-type(1) > div",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       61,
+       499.5,
+       298,
+       135.2
+      ],
+      "phone": [
+       33,
+       494.8,
+       324,
+       135.2
+      ]
+     }
+    },
+    {
+     "rule": "nested-radius",
+     "severity": "error",
+     "where": "div \"⚡ Lightning Fast Invoices Draft an invoi…\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "radius 26px inside 26px at a 15px inset",
+     "fix": "Set the inner radius to 11px (outer 26px minus the 15px inset, border included), so the curves stay concentric.",
+     "selector": "body > div > div > div:nth-of-type(5) > div:nth-of-type(1) > div",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       61,
+       499.5,
+       298,
+       135.2
+      ],
+      "phone": [
+       33,
+       494.8,
+       324,
+       135.2
+      ]
+     }
+    },
+    {
+     "rule": "hit-area",
+     "severity": "error",
+     "where": "button",
+     "actual": "18×18px",
+     "fix": "Make it at least 44×44px at ≤ 640px wide: add 13px of padding, or keep the look and extend the target with a ::after { content: \"\"; position: absolute; inset: -13px } on the position: relative control.",
+     "selector": "body > div > div > div:nth-of-type(2) > button",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       354,
+       9.5,
+       18,
+       18
+      ]
+     }
+    },
+    {
+     "rule": "hit-area",
+     "severity": "error",
+     "where": "button \"Log in\"",
+     "actual": "75.4×39px",
+     "fix": "Make it at least 44×44px at ≤ 640px wide: add 3px of padding top and bottom, or keep the look and extend the target with a ::after { content: \"\"; position: absolute; inset: -3px } on the position: relative control.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(3) > button:nth-of-type(1)",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       264.6,
+       51,
+       75.4,
+       39
+      ]
+     }
+    },
+    {
+     "rule": "hit-area",
+     "severity": "error",
+     "where": "button",
+     "actual": "22×22px",
+     "fix": "Make it at least 44×44px at ≤ 640px wide: add 11px of padding, or keep the look and extend the target with a ::after { content: \"\"; position: absolute; inset: -11px } on the position: relative control.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(3) > button:nth-of-type(3)",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       350,
+       59.5,
+       22,
+       22
+      ]
+     }
+    },
+    {
+     "rule": "icon-button-name",
+     "severity": "error",
+     "where": "button",
+     "actual": "shows only an icon and has no accessible name",
+     "fix": "Add aria-label=\"…\" (name the action, not the icon), or put visually hidden text inside it: <span class=\"sr-only\">…</span>.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(3) > button:nth-of-type(3)",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       350,
+       59.5,
+       22,
+       22
+      ]
+     }
+    },
+    {
+     "rule": "type-scale",
+     "severity": "error",
+     "where": "h1 \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "font-size 39px",
+     "fix": "Use 40px or 32px, the nearest steps on the type scale.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > h1",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       18,
+       161,
+       354,
+       129.3
+      ]
+     }
+    },
+    {
+     "rule": "type-scale",
+     "severity": "error",
+     "where": "em \"Invoicing\"",
+     "actual": "font-size 39px",
+     "fix": "Use 40px or 32px, the nearest steps on the type scale.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > h1 > em",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       143.9,
+       205.1,
+       214.2,
+       44
+      ]
+     }
+    },
+    {
+     "rule": "type-scale",
+     "severity": "error",
+     "where": "p \"Paperbird sends the invoice, reminds the…\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "font-size 15px",
+     "fix": "Use 14px or 16px, the nearest steps on the type scale.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > p",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       18,
+       307.3,
+       354,
+       72
+      ]
+     }
+    },
+    {
+     "rule": "letter-spacing",
+     "severity": "error",
+     "where": "h1 \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "39px display text with letter-spacing +0.39px (0.01em)",
+     "fix": "Remove the positive tracking: use 0 or about -0.02em; large text needs less space between letters, not more.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > h1",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       18,
+       161,
+       354,
+       129.3
+      ]
+     }
+    },
+    {
+     "rule": "letter-spacing",
+     "severity": "error",
+     "where": "em \"Invoicing\"",
+     "actual": "39px display text with letter-spacing +0.39px (0.01em)",
+     "fix": "Remove the positive tracking: use 0 or about -0.02em; large text needs less space between letters, not more.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > h1 > em",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       143.9,
+       205.1,
+       214.2,
+       44
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"Paperbird Log in\"",
+     "actual": "padding-top 14px, padding-right 18px, padding-bottom 14px, padding-left 18px",
+     "fix": "Use the nearest steps on the spacing scale: padding-bottom: 12px or 16px; padding-left: 16px or 20px.",
+     "selector": "body > div > div > div:nth-of-type(3)",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       0,
+       37,
+       390,
+       67
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"✨ New: invoices that chase themselves Su…\"",
+     "actual": "padding-top 14px, padding-right 18px, padding-left 18px",
+     "fix": "Use the nearest steps on the spacing scale: padding-top: 12px or 16px; padding-left: 16px or 20px.",
+     "selector": "body > div > div > div:nth-of-type(4)",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       0,
+       104,
+       390,
+       349.8
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "button \"Start Free Trial\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "padding-top 13px, padding-right 18px, padding-bottom 13px, padding-left 18px",
+     "fix": "Use the nearest steps on the spacing scale: padding-bottom: 12px or 16px; padding-left: 16px or 20px.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(2) > button:nth-of-type(1)",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       38.1,
+       402.3,
+       155.1,
+       51.5
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "button \"Book a Demo\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "padding-top 13px, padding-right 18px, padding-bottom 13px, padding-left 18px",
+     "fix": "Use the nearest steps on the spacing scale: padding-bottom: 12px or 16px; padding-left: 16px or 20px.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(2) > button:nth-of-type(2)",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       207.2,
+       402.3,
+       144.6,
+       51.5
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"⚡ Lightning Fast Invoices Draft an invoi…\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "padding-top 26px, padding-right 18px, padding-left 18px, row-gap 14px, column-gap 14px",
+     "fix": "Use the nearest steps on the spacing scale: padding-top: 24px or 20px; padding-left: 16px or 20px; column-gap: 12px or 16px.",
+     "selector": "body > div > div > div:nth-of-type(5)",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       0,
+       453.8,
+       390,
+       549.6
+      ]
+     }
+    },
+    {
+     "rule": "text-contrast",
+     "severity": "review",
+     "where": "span \"🎉 Launch week: 20% off every plan\"",
+     "actual": "can't measure: div has a background image or gradient behind it; over its darkest or lightest parts it can drop to 1:1",
+     "fix": "Look at it in each scheme listed: it needs 4.5:1. Fix it, or ask the user for a reasoned exception.",
+     "selector": "body > div > div > div:nth-of-type(2) > span",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       448.3,
+       8.8,
+       223.4,
+       19.5
+      ],
+      "phone": [
+       83.3,
+       8.8,
+       223.4,
+       19.5
+      ]
+     }
+    },
+    {
+     "rule": "text-contrast",
+     "severity": "review",
+     "where": "div \"Paperbird\"",
+     "actual": "can't measure: it sits over div, which has a background image or gradient; over its darkest or lightest parts it can drop to 1:1",
+     "fix": "Look at it in each scheme listed: it needs 3:1. Fix it, or ask the user for a reasoned exception.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       46,
+       58.8,
+       132.5,
+       31.5
+      ],
+      "phone": [
+       18,
+       54.8,
+       132.5,
+       31.5
+      ]
+     }
+    },
+    {
+     "rule": "text-contrast",
+     "severity": "review",
+     "where": "a \"Features\"",
+     "actual": "can't measure: it sits over div, which has a background image or gradient; over its darkest or lightest parts it can drop to 1:1",
+     "fix": "Look at it in each scheme listed: it needs 4.5:1. Fix it, or ask the user for a reasoned exception.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(2) > a:nth-of-type(1)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       374.4,
+       63.3,
+       58.2,
+       22.5
+      ]
+     }
+    },
+    {
+     "rule": "text-contrast",
+     "severity": "review",
+     "where": "button \"Log in\"",
+     "actual": "can't measure: button has a background image or gradient behind it; over its darkest or lightest parts it can drop to 1:1",
+     "fix": "Look at it in each scheme listed: it needs 4.5:1. Fix it, or ask the user for a reasoned exception.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(3) > button:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       855.3,
+       55,
+       75.4,
+       39
+      ],
+      "phone": [
+       264.6,
+       51,
+       75.4,
+       39
+      ]
+     }
+    },
+    {
+     "rule": "text-contrast",
+     "severity": "review",
+     "where": "h1 \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "can't measure: it is gradient or image text (background-clip: text)",
+     "fix": "Look at it in each scheme listed: it needs 3:1. Fix it, or ask the user for a reasoned exception.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > h1",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       110,
+       181,
+       900,
+       121.6
+      ],
+      "phone": [
+       18,
+       161,
+       354,
+       129.3
+      ]
+     }
+    },
+    {
+     "rule": "text-contrast",
+     "severity": "review",
+     "where": "div \"✨ New: invoices that chase themselves\"",
+     "actual": "can't measure: it sits over div, which has a background image or gradient; over its darkest or lightest parts it can drop to 1:1",
+     "fix": "Look at it in each scheme listed: it needs 4.5:1. Fix it, or ask the user for a reasoned exception.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(1)",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       73.5,
+       118,
+       243.1,
+       30
+      ]
+     }
+    }
+   ],
+   "taste": {},
+   "controls": {
+    "desk": [
+     {
+      "name": "Dismiss",
+      "box": [
+       1084,
+       9.5,
+       18,
+       18
+      ]
+     },
+     {
+      "name": "Features",
+      "box": [
+       374.4,
+       63.3,
+       58.2,
+       22.5
+      ]
+     },
+     {
+      "name": "Pricing",
+      "box": [
+       459.6,
+       63.3,
+       45.2,
+       22.5
+      ]
+     },
+     {
+      "name": "Customers",
+      "box": [
+       531.8,
+       63.3,
+       69.8,
+       22.5
+      ]
+     },
+     {
+      "name": "Docs",
+      "box": [
+       628.6,
+       63.3,
+       30.8,
+       22.5
+      ]
+     },
+     {
+      "name": "Log in",
+      "box": [
+       855.3,
+       55,
+       75.4,
+       39
+      ]
+     },
+     {
+      "name": "Get Started 🚀",
+      "box": [
+       940.7,
+       55,
+       133.3,
+       39
+      ]
+     },
+     {
+      "name": "Start Free Trial",
+      "box": [
+       387.1,
+       397,
+       171.1,
+       53.5
+      ]
+     },
+     {
+      "name": "Book a Demo",
+      "box": [
+       572.2,
+       397,
+       160.6,
+       53.5
+      ]
+     }
+    ],
+    "phone": [
+     {
+      "name": "Dismiss",
+      "box": [
+       354,
+       9.5,
+       18,
+       18
+      ]
+     },
+     {
+      "name": "Log in",
+      "box": [
+       264.6,
+       51,
+       75.4,
+       39
+      ]
+     },
+     {
+      "name": "Menu",
+      "box": [
+       350,
+       59.5,
+       22,
+       22
+      ]
+     },
+     {
+      "name": "Start Free Trial",
+      "box": [
+       38.1,
+       402.3,
+       155.1,
+       51.5
+      ]
+     },
+     {
+      "name": "Book a Demo",
+      "box": [
+       207.2,
+       402.3,
+       144.6,
+       51.5
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "count": 65,
+   "exit": 1,
+   "findings": [
+    {
+     "rule": "hit-area",
+     "severity": "error",
+     "where": "button",
+     "actual": "18×18px",
+     "fix": "Make it at least 24×24px: add 3px of padding, or keep the look and extend the target with a ::after { content: \"\"; position: absolute; inset: -3px } on the position: relative control.",
+     "selector": "body > div > div > div:nth-of-type(2) > button",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       1084,
+       9.5,
+       18,
+       18
+      ]
+     }
+    },
+    {
+     "rule": "hit-area",
+     "severity": "error",
+     "where": "a \"Features\"",
+     "actual": "58.2×22.5px",
+     "fix": "Make it at least 24×24px: add 1px of padding top and bottom, or keep the look and extend the target with a ::after { content: \"\"; position: absolute; inset: -1px } on the position: relative control.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(2) > a:nth-of-type(1)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       374.4,
+       63.3,
+       58.2,
+       22.5
+      ]
+     }
+    },
+    {
+     "rule": "hit-area",
+     "severity": "error",
+     "where": "a \"Pricing\"",
+     "actual": "45.2×22.5px",
+     "fix": "Make it at least 24×24px: add 1px of padding top and bottom, or keep the look and extend the target with a ::after { content: \"\"; position: absolute; inset: -1px } on the position: relative control.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(2) > a:nth-of-type(2)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       459.6,
+       63.3,
+       45.2,
+       22.5
+      ]
+     }
+    },
+    {
+     "rule": "hit-area",
+     "severity": "error",
+     "where": "a \"Customers\"",
+     "actual": "69.8×22.5px",
+     "fix": "Make it at least 24×24px: add 1px of padding top and bottom, or keep the look and extend the target with a ::after { content: \"\"; position: absolute; inset: -1px } on the position: relative control.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(2) > a:nth-of-type(3)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       531.8,
+       63.3,
+       69.8,
+       22.5
+      ]
+     }
+    },
+    {
+     "rule": "hit-area",
+     "severity": "error",
+     "where": "a \"Docs\"",
+     "actual": "30.8×22.5px",
+     "fix": "Make it at least 24×24px: add 1px of padding top and bottom, or keep the look and extend the target with a ::after { content: \"\"; position: absolute; inset: -1px } on the position: relative control.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(2) > a:nth-of-type(4)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       628.6,
+       63.3,
+       30.8,
+       22.5
+      ]
+     }
+    },
+    {
+     "rule": "icon-button-name",
+     "severity": "error",
+     "where": "button",
+     "actual": "shows only an icon and has no accessible name",
+     "fix": "Add aria-label=\"…\" (name the action, not the icon), or put visually hidden text inside it: <span class=\"sr-only\">…</span>.",
+     "selector": "body > div > div > div:nth-of-type(2) > button",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       1084,
+       9.5,
+       18,
+       18
+      ],
+      "phone": [
+       354,
+       9.5,
+       18,
+       18
+      ]
+     }
+    },
+    {
+     "rule": "type-scale",
+     "severity": "error",
+     "where": "span \"🎉 Launch week: 20% off every plan\"",
+     "actual": "font-size 13px",
+     "fix": "Use 14px or 16px, the nearest steps on the type scale.",
+     "selector": "body > div > div > div:nth-of-type(2) > span",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       448.3,
+       8.8,
+       223.4,
+       19.5
+      ],
+      "phone": [
+       83.3,
+       8.8,
+       223.4,
+       19.5
+      ]
+     }
+    },
+    {
+     "rule": "font-family",
+     "severity": "error",
+     "where": "span \"🎉 Launch week: 20% off every plan\"",
+     "actual": "font-family Arial",
+     "fix": "Use Sora. Set it once on body and let it inherit.",
+     "selector": "body > div > div > div:nth-of-type(2) > span",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       448.3,
+       8.8,
+       223.4,
+       19.5
+      ],
+      "phone": [
+       83.3,
+       8.8,
+       223.4,
+       19.5
+      ]
+     }
+    },
+    {
+     "rule": "type-scale",
+     "severity": "error",
+     "where": "div \"Paperbird\"",
+     "actual": "font-size 21px",
+     "fix": "Use 20px or 16px, the nearest steps on the type scale.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       46,
+       58.8,
+       132.5,
+       31.5
+      ],
+      "phone": [
+       18,
+       54.8,
+       132.5,
+       31.5
+      ]
+     }
+    },
+    {
+     "rule": "font-family",
+     "severity": "error",
+     "where": "div \"Paperbird\"",
+     "actual": "font-family Trebuchet MS",
+     "fix": "Use Sora. Set it once on body and let it inherit.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       46,
+       58.8,
+       132.5,
+       31.5
+      ],
+      "phone": [
+       18,
+       54.8,
+       132.5,
+       31.5
+      ]
+     }
+    },
+    {
+     "rule": "type-scale",
+     "severity": "error",
+     "where": "a \"Features\"",
+     "actual": "font-size 15px",
+     "fix": "Use 14px or 16px, the nearest steps on the type scale.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(2) > a:nth-of-type(1)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       374.4,
+       63.3,
+       58.2,
+       22.5
+      ]
+     }
+    },
+    {
+     "rule": "font-family",
+     "severity": "error",
+     "where": "a \"Features\"",
+     "actual": "font-family Trebuchet MS",
+     "fix": "Use Sora. Set it once on body and let it inherit.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(2) > a:nth-of-type(1)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       374.4,
+       63.3,
+       58.2,
+       22.5
+      ]
+     }
+    },
+    {
+     "rule": "font-family",
+     "severity": "error",
+     "where": "button \"Log in\"",
+     "actual": "font-family Trebuchet MS",
+     "fix": "Use Sora. Set it once on body and let it inherit.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(3) > button:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       855.3,
+       55,
+       75.4,
+       39
+      ],
+      "phone": [
+       264.6,
+       51,
+       75.4,
+       39
+      ]
+     }
+    },
+    {
+     "rule": "font-family",
+     "severity": "error",
+     "where": "button \"Get Started 🚀\"",
+     "actual": "font-family Trebuchet MS",
+     "fix": "Use Sora. Set it once on body and let it inherit.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(3) > button:nth-of-type(2)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       940.7,
+       55,
+       133.3,
+       39
+      ]
+     }
+    },
+    {
+     "rule": "type-scale",
+     "severity": "error",
+     "where": "div \"✨ New: invoices that chase themselves\"",
+     "actual": "font-size 12px",
+     "fix": "Use 14px or 16px, the nearest steps on the type scale.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       438.5,
+       138,
+       243.1,
+       30
+      ],
+      "phone": [
+       73.5,
+       118,
+       243.1,
+       30
+      ]
+     }
+    },
+    {
+     "rule": "font-family",
+     "severity": "error",
+     "where": "div \"✨ New: invoices that chase themselves\"",
+     "actual": "font-family Arial",
+     "fix": "Use Sora. Set it once on body and let it inherit.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       438.5,
+       138,
+       243.1,
+       30
+      ],
+      "phone": [
+       73.5,
+       118,
+       243.1,
+       30
+      ]
+     }
+    },
+    {
+     "rule": "type-scale",
+     "severity": "error",
+     "where": "h1 \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "font-size 54px",
+     "fix": "Use 48px or 40px, the nearest steps on the type scale.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > h1",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       110,
+       181,
+       900,
+       121.6
+      ]
+     }
+    },
+    {
+     "rule": "font-family",
+     "severity": "error",
+     "where": "h1 \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "font-family Georgia",
+     "fix": "Use Sora. Set it once on body and let it inherit.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > h1",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       110,
+       181,
+       900,
+       121.6
+      ],
+      "phone": [
+       18,
+       161,
+       354,
+       129.3
+      ]
+     }
+    },
+    {
+     "rule": "type-scale",
+     "severity": "error",
+     "where": "em \"Invoicing\"",
+     "actual": "font-size 54px",
+     "fix": "Use 48px or 40px, the nearest steps on the type scale.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > h1 > em",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       676.1,
+       184,
+       296.5,
+       61
+      ]
+     }
+    },
+    {
+     "rule": "font-family",
+     "severity": "error",
+     "where": "em \"Invoicing\"",
+     "actual": "font-family Courier New",
+     "fix": "Use Sora. Set it once on body and let it inherit.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > h1 > em",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       676.1,
+       184,
+       296.5,
+       61
+      ],
+      "phone": [
+       143.9,
+       205.1,
+       214.2,
+       44
+      ]
+     }
+    },
+    {
+     "rule": "type-scale",
+     "severity": "error",
+     "where": "p \"Paperbird sends the invoice, reminds the…\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "font-size 17px",
+     "fix": "Use 16px or 14px, the nearest steps on the type scale.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > p",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       240,
+       319.6,
+       640,
+       54.4
+      ]
+     }
+    },
+    {
+     "rule": "font-family",
+     "severity": "error",
+     "where": "p \"Paperbird sends the invoice, reminds the…\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "font-family Arial",
+     "fix": "Use Sora. Set it once on body and let it inherit.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > p",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       240,
+       319.6,
+       640,
+       54.4
+      ],
+      "phone": [
+       18,
+       307.3,
+       354,
+       72
+      ]
+     }
+    },
+    {
+     "rule": "type-scale",
+     "severity": "error",
+     "where": "button \"Start Free Trial\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "font-size 17px",
+     "fix": "Use 16px or 14px, the nearest steps on the type scale.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(2) > button:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       387.1,
+       397,
+       171.1,
+       53.5
+      ],
+      "phone": [
+       38.1,
+       402.3,
+       155.1,
+       51.5
+      ]
+     }
+    },
+    {
+     "rule": "font-family",
+     "severity": "error",
+     "where": "button \"Start Free Trial\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "font-family Arial",
+     "fix": "Use Sora. Set it once on body and let it inherit.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(2) > button:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       387.1,
+       397,
+       171.1,
+       53.5
+      ],
+      "phone": [
+       38.1,
+       402.3,
+       155.1,
+       51.5
+      ]
+     }
+    },
+    {
+     "rule": "type-scale",
+     "severity": "error",
+     "where": "button \"Book a Demo\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "font-size 17px",
+     "fix": "Use 16px or 14px, the nearest steps on the type scale.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(2) > button:nth-of-type(2)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       572.2,
+       397,
+       160.6,
+       53.5
+      ],
+      "phone": [
+       207.2,
+       402.3,
+       144.6,
+       51.5
+      ]
+     }
+    },
+    {
+     "rule": "font-family",
+     "severity": "error",
+     "where": "button \"Book a Demo\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "font-family Arial",
+     "fix": "Use Sora. Set it once on body and let it inherit.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(2) > button:nth-of-type(2)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       572.2,
+       397,
+       160.6,
+       53.5
+      ],
+      "phone": [
+       207.2,
+       402.3,
+       144.6,
+       51.5
+      ]
+     }
+    },
+    {
+     "rule": "type-scale",
+     "severity": "error",
+     "where": "h3 \"Lightning Fast Invoices\"",
+     "actual": "font-size 19px",
+     "fix": "Use 20px or 16px, the nearest steps on the type scale.",
+     "selector": "body > div > div > div:nth-of-type(5) > div:nth-of-type(1) > div > h3",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       79,
+       567.5,
+       262,
+       24.7
+      ],
+      "phone": [
+       51,
+       562.8,
+       288,
+       24.7
+      ]
+     }
+    },
+    {
+     "rule": "font-family",
+     "severity": "error",
+     "where": "h3 \"Lightning Fast Invoices\"",
+     "actual": "font-family Trebuchet MS",
+     "fix": "Use Sora. Set it once on body and let it inherit.",
+     "selector": "body > div > div > div:nth-of-type(5) > div:nth-of-type(1) > div > h3",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       79,
+       567.5,
+       262,
+       24.7
+      ],
+      "phone": [
+       51,
+       562.8,
+       288,
+       24.7
+      ]
+     }
+    },
+    {
+     "rule": "type-scale",
+     "severity": "error",
+     "where": "p \"Draft an invoice from a past one in two …\" under \"Lightning Fast Invoices\"",
+     "actual": "font-size 13px",
+     "fix": "Use 14px or 16px, the nearest steps on the type scale.",
+     "selector": "body > div > div > div:nth-of-type(5) > div:nth-of-type(1) > div > p",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       79,
+       597.2,
+       262,
+       19.5
+      ],
+      "phone": [
+       51,
+       592.5,
+       288,
+       19.5
+      ]
+     }
+    },
+    {
+     "rule": "font-family",
+     "severity": "error",
+     "where": "p \"Draft an invoice from a past one in two …\" under \"Lightning Fast Invoices\"",
+     "actual": "font-family Arial",
+     "fix": "Use Sora. Set it once on body and let it inherit.",
+     "selector": "body > div > div > div:nth-of-type(5) > div:nth-of-type(1) > div > p",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       79,
+       597.2,
+       262,
+       19.5
+      ],
+      "phone": [
+       51,
+       592.5,
+       288,
+       19.5
+      ]
+     }
+    },
+    {
+     "rule": "letter-spacing",
+     "severity": "error",
+     "where": "h1 \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "54px display text with letter-spacing +0.54px (0.01em)",
+     "fix": "Remove the positive tracking: use 0 or about -0.02em; large text needs less space between letters, not more.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > h1",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       110,
+       181,
+       900,
+       121.6
+      ]
+     }
+    },
+    {
+     "rule": "letter-spacing",
+     "severity": "error",
+     "where": "em \"Invoicing\"",
+     "actual": "54px display text with letter-spacing +0.54px (0.01em)",
+     "fix": "Remove the positive tracking: use 0 or about -0.02em; large text needs less space between letters, not more.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > h1 > em",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       676.1,
+       184,
+       296.5,
+       61
+      ]
+     }
+    },
+    {
+     "rule": "line-length",
+     "severity": "error",
+     "where": "p \"Paperbird sends the invoice, reminds the…\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "about 80 characters per line (605px of 17px Arial)",
+     "fix": "Cap the measure near 75 characters: max-width: 60ch for this font and size, or a narrower column.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > p",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       240,
+       319.6,
+       640,
+       54.4
+      ]
+     }
+    },
+    {
+     "rule": "transition-all",
+     "severity": "error",
+     "where": "button \"Log in\"",
+     "actual": "transition: all 300ms",
+     "fix": "List only what changes: transition-property: color, background-color, box-shadow, or transform and opacity for movement. \"all\" animates layout properties too.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(3) > button:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       855.3,
+       55,
+       75.4,
+       39
+      ],
+      "phone": [
+       264.6,
+       51,
+       75.4,
+       39
+      ]
+     }
+    },
+    {
+     "rule": "transition-all",
+     "severity": "error",
+     "where": "button \"Get Started 🚀\"",
+     "actual": "transition: all 300ms",
+     "fix": "List only what changes: transition-property: color, background-color, box-shadow, or transform and opacity for movement. \"all\" animates layout properties too.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(3) > button:nth-of-type(2)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       940.7,
+       55,
+       133.3,
+       39
+      ]
+     }
+    },
+    {
+     "rule": "transition-all",
+     "severity": "error",
+     "where": "button \"Start Free Trial\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "transition: all 300ms",
+     "fix": "List only what changes: transition-property: color, background-color, box-shadow, or transform and opacity for movement. \"all\" animates layout properties too.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(2) > button:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       387.1,
+       397,
+       171.1,
+       53.5
+      ],
+      "phone": [
+       38.1,
+       402.3,
+       155.1,
+       51.5
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"Paperbird Features Pricing Customers Doc…\"",
+     "actual": "padding-top 18px, padding-right 46px, padding-bottom 18px, padding-left 46px",
+     "fix": "Use the nearest steps on the spacing scale: padding-bottom: 16px or 20px; padding-left: 48px or 32px.",
+     "selector": "body > div > div > div:nth-of-type(3)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       0,
+       37,
+       1120,
+       75
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"Paperbird\"",
+     "actual": "row-gap 9px, column-gap 9px",
+     "fix": "Use the nearest steps on the spacing scale: column-gap: 8px or 12px.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       46,
+       58.8,
+       132.5,
+       31.5
+      ],
+      "phone": [
+       18,
+       54.8,
+       132.5,
+       31.5
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"Features Pricing Customers Docs\"",
+     "actual": "row-gap 27px, column-gap 27px",
+     "fix": "Use the nearest steps on the spacing scale: column-gap: 24px or 32px.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(2)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       374.4,
+       63.3,
+       284.9,
+       22.5
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"Log in Get Started 🚀\"",
+     "actual": "row-gap 10px, column-gap 10px",
+     "fix": "Use the nearest steps on the spacing scale: column-gap: 8px or 12px.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(3)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       855.3,
+       55,
+       218.7,
+       39
+      ],
+      "phone": [
+       264.6,
+       51,
+       107.4,
+       39
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "button \"Log in\"",
+     "actual": "padding-top 9px, padding-right 18px, padding-bottom 9px, padding-left 18px",
+     "fix": "Use the nearest steps on the spacing scale: padding-bottom: 8px or 12px; padding-left: 16px or 20px.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(3) > button:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       855.3,
+       55,
+       75.4,
+       39
+      ],
+      "phone": [
+       264.6,
+       51,
+       75.4,
+       39
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "button \"Get Started 🚀\"",
+     "actual": "padding-top 9px, padding-right 18px, padding-bottom 9px, padding-left 18px",
+     "fix": "Use the nearest steps on the spacing scale: padding-bottom: 8px or 12px; padding-left: 16px or 20px.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(3) > button:nth-of-type(2)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       940.7,
+       55,
+       133.3,
+       39
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"✨ New: invoices that chase themselves Su…\"",
+     "actual": "padding-top 26px, padding-right 46px, padding-left 46px",
+     "fix": "Use the nearest steps on the spacing scale: padding-top: 24px or 20px; padding-left: 48px or 32px.",
+     "selector": "body > div > div > div:nth-of-type(4)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       0,
+       112,
+       1120,
+       338.5
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"✨ New: invoices that chase themselves\"",
+     "actual": "padding-top 5px, padding-right 13px, padding-bottom 5px, padding-left 13px",
+     "fix": "Use the nearest steps on the spacing scale: padding-bottom: 4px or 2px; padding-left: 12px or 16px.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       438.5,
+       138,
+       243.1,
+       30
+      ],
+      "phone": [
+       73.5,
+       118,
+       243.1,
+       30
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"Start Free Trial Book a Demo\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "row-gap 14px, column-gap 14px",
+     "fix": "Use the nearest steps on the spacing scale: column-gap: 12px or 16px.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(2)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       46,
+       397,
+       1028,
+       53.5
+      ],
+      "phone": [
+       18,
+       402.3,
+       354,
+       51.5
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "button \"Start Free Trial\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "padding-top 14px, padding-right 26px, padding-bottom 14px, padding-left 26px",
+     "fix": "Use the nearest steps on the spacing scale: padding-bottom: 12px or 16px; padding-left: 24px or 20px.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(2) > button:nth-of-type(1)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       387.1,
+       397,
+       171.1,
+       53.5
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "button \"Book a Demo\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "padding-top 14px, padding-right 26px, padding-bottom 14px, padding-left 26px",
+     "fix": "Use the nearest steps on the spacing scale: padding-bottom: 12px or 16px; padding-left: 24px or 20px.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(2) > button:nth-of-type(2)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       572.2,
+       397,
+       160.6,
+       53.5
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"⚡ Lightning Fast Invoices Draft an invoi…\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "padding-top 34px, padding-right 46px, padding-left 46px, row-gap 22px, column-gap 22px",
+     "fix": "Use the nearest steps on the spacing scale: padding-top: 32px or 24px; padding-left: 48px or 32px; column-gap: 20px or 24px.",
+     "selector": "body > div > div > div:nth-of-type(5)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       0,
+       450.5,
+       1120,
+       199.2
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"⚡ Lightning Fast Invoices Draft an invoi…\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "padding-top 14px, padding-right 14px, padding-bottom 14px, padding-left 14px",
+     "fix": "Use the nearest steps on the spacing scale: padding-left: 12px or 16px.",
+     "selector": "body > div > div > div:nth-of-type(5) > div:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       46,
+       484.5,
+       328,
+       165.2
+      ],
+      "phone": [
+       18,
+       479.8,
+       354,
+       165.2
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"⚡ Lightning Fast Invoices Draft an invoi…\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "padding-right 17px, padding-bottom 17px, padding-left 17px",
+     "fix": "Use the nearest steps on the spacing scale: padding-left: 16px or 20px.",
+     "selector": "body > div > div > div:nth-of-type(5) > div:nth-of-type(1) > div",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       61,
+       499.5,
+       298,
+       135.2
+      ],
+      "phone": [
+       33,
+       494.8,
+       324,
+       135.2
+      ]
+     }
+    },
+    {
+     "rule": "nested-radius",
+     "severity": "error",
+     "where": "div \"⚡ Lightning Fast Invoices Draft an invoi…\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "radius 26px inside 26px at a 15px inset",
+     "fix": "Set the inner radius to 11px (outer 26px minus the 15px inset, border included), so the curves stay concentric.",
+     "selector": "body > div > div > div:nth-of-type(5) > div:nth-of-type(1) > div",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       61,
+       499.5,
+       298,
+       135.2
+      ],
+      "phone": [
+       33,
+       494.8,
+       324,
+       135.2
+      ]
+     }
+    },
+    {
+     "rule": "hit-area",
+     "severity": "error",
+     "where": "button",
+     "actual": "18×18px",
+     "fix": "Make it at least 44×44px at ≤ 640px wide: add 13px of padding, or keep the look and extend the target with a ::after { content: \"\"; position: absolute; inset: -13px } on the position: relative control.",
+     "selector": "body > div > div > div:nth-of-type(2) > button",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       354,
+       9.5,
+       18,
+       18
+      ]
+     }
+    },
+    {
+     "rule": "hit-area",
+     "severity": "error",
+     "where": "button \"Log in\"",
+     "actual": "75.4×39px",
+     "fix": "Make it at least 44×44px at ≤ 640px wide: add 3px of padding top and bottom, or keep the look and extend the target with a ::after { content: \"\"; position: absolute; inset: -3px } on the position: relative control.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(3) > button:nth-of-type(1)",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       264.6,
+       51,
+       75.4,
+       39
+      ]
+     }
+    },
+    {
+     "rule": "hit-area",
+     "severity": "error",
+     "where": "button",
+     "actual": "22×22px",
+     "fix": "Make it at least 44×44px at ≤ 640px wide: add 11px of padding, or keep the look and extend the target with a ::after { content: \"\"; position: absolute; inset: -11px } on the position: relative control.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(3) > button:nth-of-type(3)",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       350,
+       59.5,
+       22,
+       22
+      ]
+     }
+    },
+    {
+     "rule": "icon-button-name",
+     "severity": "error",
+     "where": "button",
+     "actual": "shows only an icon and has no accessible name",
+     "fix": "Add aria-label=\"…\" (name the action, not the icon), or put visually hidden text inside it: <span class=\"sr-only\">…</span>.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(3) > button:nth-of-type(3)",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       350,
+       59.5,
+       22,
+       22
+      ]
+     }
+    },
+    {
+     "rule": "type-scale",
+     "severity": "error",
+     "where": "h1 \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "font-size 39px",
+     "fix": "Use 40px or 32px, the nearest steps on the type scale.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > h1",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       18,
+       161,
+       354,
+       129.3
+      ]
+     }
+    },
+    {
+     "rule": "type-scale",
+     "severity": "error",
+     "where": "em \"Invoicing\"",
+     "actual": "font-size 39px",
+     "fix": "Use 40px or 32px, the nearest steps on the type scale.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > h1 > em",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       143.9,
+       205.1,
+       214.2,
+       44
+      ]
+     }
+    },
+    {
+     "rule": "type-scale",
+     "severity": "error",
+     "where": "p \"Paperbird sends the invoice, reminds the…\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "font-size 15px",
+     "fix": "Use 14px or 16px, the nearest steps on the type scale.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > p",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       18,
+       307.3,
+       354,
+       72
+      ]
+     }
+    },
+    {
+     "rule": "letter-spacing",
+     "severity": "error",
+     "where": "h1 \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "39px display text with letter-spacing +0.39px (0.01em)",
+     "fix": "Remove the positive tracking: use 0 or about -0.02em; large text needs less space between letters, not more.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > h1",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       18,
+       161,
+       354,
+       129.3
+      ]
+     }
+    },
+    {
+     "rule": "letter-spacing",
+     "severity": "error",
+     "where": "em \"Invoicing\"",
+     "actual": "39px display text with letter-spacing +0.39px (0.01em)",
+     "fix": "Remove the positive tracking: use 0 or about -0.02em; large text needs less space between letters, not more.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > h1 > em",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       143.9,
+       205.1,
+       214.2,
+       44
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"Paperbird Log in\"",
+     "actual": "padding-top 14px, padding-right 18px, padding-bottom 14px, padding-left 18px",
+     "fix": "Use the nearest steps on the spacing scale: padding-bottom: 12px or 16px; padding-left: 16px or 20px.",
+     "selector": "body > div > div > div:nth-of-type(3)",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       0,
+       37,
+       390,
+       67
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"✨ New: invoices that chase themselves Su…\"",
+     "actual": "padding-top 14px, padding-right 18px, padding-left 18px",
+     "fix": "Use the nearest steps on the spacing scale: padding-top: 12px or 16px; padding-left: 16px or 20px.",
+     "selector": "body > div > div > div:nth-of-type(4)",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       0,
+       104,
+       390,
+       349.8
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "button \"Start Free Trial\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "padding-top 13px, padding-right 18px, padding-bottom 13px, padding-left 18px",
+     "fix": "Use the nearest steps on the spacing scale: padding-bottom: 12px or 16px; padding-left: 16px or 20px.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(2) > button:nth-of-type(1)",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       38.1,
+       402.3,
+       155.1,
+       51.5
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "button \"Book a Demo\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "padding-top 13px, padding-right 18px, padding-bottom 13px, padding-left 18px",
+     "fix": "Use the nearest steps on the spacing scale: padding-bottom: 12px or 16px; padding-left: 16px or 20px.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(2) > button:nth-of-type(2)",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       207.2,
+       402.3,
+       144.6,
+       51.5
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"⚡ Lightning Fast Invoices Draft an invoi…\" under \"Supercharge Your Invoicing Workflow ⚡\"",
+     "actual": "padding-top 26px, padding-right 18px, padding-left 18px, row-gap 14px, column-gap 14px",
+     "fix": "Use the nearest steps on the spacing scale: padding-top: 24px or 20px; padding-left: 16px or 20px; column-gap: 12px or 16px.",
+     "selector": "body > div > div > div:nth-of-type(5)",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       0,
+       453.8,
+       390,
+       549.6
+      ]
+     }
+    }
+   ],
+   "taste": {},
+   "controls": {
+    "desk": [
+     {
+      "name": "Dismiss",
+      "box": [
+       1084,
+       9.5,
+       18,
+       18
+      ]
+     },
+     {
+      "name": "Features",
+      "box": [
+       374.4,
+       63.3,
+       58.2,
+       22.5
+      ]
+     },
+     {
+      "name": "Pricing",
+      "box": [
+       459.6,
+       63.3,
+       45.2,
+       22.5
+      ]
+     },
+     {
+      "name": "Customers",
+      "box": [
+       531.8,
+       63.3,
+       69.8,
+       22.5
+      ]
+     },
+     {
+      "name": "Docs",
+      "box": [
+       628.6,
+       63.3,
+       30.8,
+       22.5
+      ]
+     },
+     {
+      "name": "Log in",
+      "box": [
+       855.3,
+       55,
+       75.4,
+       39
+      ]
+     },
+     {
+      "name": "Get Started 🚀",
+      "box": [
+       940.7,
+       55,
+       133.3,
+       39
+      ]
+     },
+     {
+      "name": "Start Free Trial",
+      "box": [
+       387.1,
+       397,
+       171.1,
+       53.5
+      ]
+     },
+     {
+      "name": "Book a Demo",
+      "box": [
+       572.2,
+       397,
+       160.6,
+       53.5
+      ]
+     }
+    ],
+    "phone": [
+     {
+      "name": "Dismiss",
+      "box": [
+       354,
+       9.5,
+       18,
+       18
+      ]
+     },
+     {
+      "name": "Log in",
+      "box": [
+       264.6,
+       51,
+       75.4,
+       39
+      ]
+     },
+     {
+      "name": "Menu",
+      "box": [
+       350,
+       59.5,
+       22,
+       22
+      ]
+     },
+     {
+      "name": "Start Free Trial",
+      "box": [
+       38.1,
+       402.3,
+       155.1,
+       51.5
+      ]
+     },
+     {
+      "name": "Book a Demo",
+      "box": [
+       207.2,
+       402.3,
+       144.6,
+       51.5
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "count": 33,
+   "exit": 1,
+   "findings": [
+    {
+     "rule": "hit-area",
+     "severity": "error",
+     "where": "button",
+     "actual": "18×18px",
+     "fix": "Make it at least 24×24px: add 3px of padding, or keep the look and extend the target with a ::after { content: \"\"; position: absolute; inset: -3px } on the position: relative control.",
+     "selector": "body > div > div > div:nth-of-type(2) > button",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       1084,
+       9.5,
+       18,
+       18
+      ]
+     }
+    },
+    {
+     "rule": "hit-area",
+     "severity": "error",
+     "where": "a \"Features\"",
+     "actual": "60.8×21px",
+     "fix": "Make it at least 24×24px: add 2px of padding top and bottom, or keep the look and extend the target with a ::after { content: \"\"; position: absolute; inset: -2px } on the position: relative control.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(2) > a:nth-of-type(1)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       370.5,
+       64,
+       60.8,
+       21
+      ]
+     }
+    },
+    {
+     "rule": "hit-area",
+     "severity": "error",
+     "where": "a \"Pricing\"",
+     "actual": "50.3×21px",
+     "fix": "Make it at least 24×24px: add 2px of padding top and bottom, or keep the look and extend the target with a ::after { content: \"\"; position: absolute; inset: -2px } on the position: relative control.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(2) > a:nth-of-type(2)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       458.3,
+       64,
+       50.3,
+       21
+      ]
+     }
+    },
+    {
+     "rule": "hit-area",
+     "severity": "error",
+     "where": "a \"Customers\"",
+     "actual": "78.2×21px",
+     "fix": "Make it at least 24×24px: add 2px of padding top and bottom, or keep the look and extend the target with a ::after { content: \"\"; position: absolute; inset: -2px } on the position: relative control.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(2) > a:nth-of-type(3)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       535.5,
+       64,
+       78.2,
+       21
+      ]
+     }
+    },
+    {
+     "rule": "hit-area",
+     "severity": "error",
+     "where": "a \"Docs\"",
+     "actual": "36.5×21px",
+     "fix": "Make it at least 24×24px: add 2px of padding top and bottom, or keep the look and extend the target with a ::after { content: \"\"; position: absolute; inset: -2px } on the position: relative control.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(2) > a:nth-of-type(4)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       640.7,
+       64,
+       36.5,
+       21
+      ]
+     }
+    },
+    {
+     "rule": "icon-button-name",
+     "severity": "error",
+     "where": "button",
+     "actual": "shows only an icon and has no accessible name",
+     "fix": "Add aria-label=\"…\" (name the action, not the icon), or put visually hidden text inside it: <span class=\"sr-only\">…</span>.",
+     "selector": "body > div > div > div:nth-of-type(2) > button",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       1084,
+       9.5,
+       18,
+       18
+      ],
+      "phone": [
+       354,
+       9.5,
+       18,
+       18
+      ]
+     }
+    },
+    {
+     "rule": "transition-all",
+     "severity": "error",
+     "where": "button \"Log in\"",
+     "actual": "transition: all 300ms",
+     "fix": "List only what changes: transition-property: color, background-color, box-shadow, or transform and opacity for movement. \"all\" animates layout properties too.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(3) > button:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       865.1,
+       55,
+       79.4,
+       39
+      ],
+      "phone": [
+       260.6,
+       51,
+       79.4,
+       39
+      ]
+     }
+    },
+    {
+     "rule": "transition-all",
+     "severity": "error",
+     "where": "button \"Get Started\"",
+     "actual": "transition: all 300ms",
+     "fix": "List only what changes: transition-property: color, background-color, box-shadow, or transform and opacity for movement. \"all\" animates layout properties too.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(3) > button:nth-of-type(2)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       954.5,
+       55,
+       119.5,
+       39
+      ]
+     }
+    },
+    {
+     "rule": "transition-all",
+     "severity": "error",
+     "where": "button \"Start Free Trial\" under \"Supercharge Your Invoicing Workflow\"",
+     "actual": "transition: all 300ms",
+     "fix": "List only what changes: transition-property: color, background-color, box-shadow, or transform and opacity for movement. \"all\" animates layout properties too.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(2) > button:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       387.9,
+       326.1,
+       170.4,
+       52
+      ],
+      "phone": [
+       38.9,
+       348.6,
+       154.4,
+       50
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"Paperbird Features Pricing Customers Doc…\"",
+     "actual": "padding-top 18px, padding-right 46px, padding-bottom 18px, padding-left 46px",
+     "fix": "Use the nearest steps on the spacing scale: padding-bottom: 16px or 20px; padding-left: 48px or 32px.",
+     "selector": "body > div > div > div:nth-of-type(3)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       0,
+       37,
+       1120,
+       75
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"Paperbird\"",
+     "actual": "row-gap 9px, column-gap 9px",
+     "fix": "Use the nearest steps on the spacing scale: column-gap: 8px or 12px.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       46,
+       59.5,
+       136.6,
+       30
+      ],
+      "phone": [
+       18,
+       55.5,
+       136.6,
+       30
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"Features Pricing Customers Docs\"",
+     "actual": "row-gap 27px, column-gap 27px",
+     "fix": "Use the nearest steps on the spacing scale: column-gap: 24px or 32px.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(2)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       370.5,
+       64,
+       306.8,
+       21
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"Log in Get Started\"",
+     "actual": "row-gap 10px, column-gap 10px",
+     "fix": "Use the nearest steps on the spacing scale: column-gap: 8px or 12px.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(3)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       865.1,
+       55,
+       208.9,
+       39
+      ],
+      "phone": [
+       260.6,
+       51,
+       111.4,
+       39
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "button \"Log in\"",
+     "actual": "padding-top 9px, padding-right 18px, padding-bottom 9px, padding-left 18px",
+     "fix": "Use the nearest steps on the spacing scale: padding-bottom: 8px or 12px; padding-left: 16px or 20px.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(3) > button:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       865.1,
+       55,
+       79.4,
+       39
+      ],
+      "phone": [
+       260.6,
+       51,
+       79.4,
+       39
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "button \"Get Started\"",
+     "actual": "padding-top 9px, padding-right 18px, padding-bottom 9px, padding-left 18px",
+     "fix": "Use the nearest steps on the spacing scale: padding-bottom: 8px or 12px; padding-left: 16px or 20px.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(3) > button:nth-of-type(2)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       954.5,
+       55,
+       119.5,
+       39
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"New: invoices that chase themselves Supe…\"",
+     "actual": "padding-top 26px, padding-right 46px, padding-left 46px",
+     "fix": "Use the nearest steps on the spacing scale: padding-top: 24px or 20px; padding-left: 48px or 32px.",
+     "selector": "body > div > div > div:nth-of-type(4)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       0,
+       112,
+       1120,
+       266.1
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"New: invoices that chase themselves\"",
+     "actual": "padding-top 5px, padding-right 13px, padding-bottom 5px, padding-left 13px",
+     "fix": "Use the nearest steps on the spacing scale: padding-bottom: 4px or 2px; padding-left: 12px or 16px.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       416.3,
+       138,
+       287.3,
+       33
+      ],
+      "phone": [
+       51.3,
+       118,
+       287.3,
+       33
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"Start Free Trial Book a Demo\" under \"Supercharge Your Invoicing Workflow\"",
+     "actual": "row-gap 14px, column-gap 14px",
+     "fix": "Use the nearest steps on the spacing scale: column-gap: 12px or 16px.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(2)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       46,
+       326.1,
+       1028,
+       52
+      ],
+      "phone": [
+       18,
+       348.6,
+       354,
+       50
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "button \"Start Free Trial\" under \"Supercharge Your Invoicing Workflow\"",
+     "actual": "padding-top 14px, padding-right 26px, padding-bottom 14px, padding-left 26px",
+     "fix": "Use the nearest steps on the spacing scale: padding-bottom: 12px or 16px; padding-left: 24px or 20px.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(2) > button:nth-of-type(1)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       387.9,
+       326.1,
+       170.4,
+       52
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "button \"Book a Demo\" under \"Supercharge Your Invoicing Workflow\"",
+     "actual": "padding-top 14px, padding-right 26px, padding-bottom 14px, padding-left 26px",
+     "fix": "Use the nearest steps on the spacing scale: padding-bottom: 12px or 16px; padding-left: 24px or 20px.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(2) > button:nth-of-type(2)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       572.3,
+       326.1,
+       159.8,
+       52
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"Lightning Fast Invoices Draft an invoice…\" under \"Supercharge Your Invoicing Workflow\"",
+     "actual": "padding-top 34px, padding-right 46px, padding-left 46px, row-gap 22px, column-gap 22px",
+     "fix": "Use the nearest steps on the spacing scale: padding-top: 32px or 24px; padding-left: 48px or 32px; column-gap: 20px or 24px.",
+     "selector": "body > div > div > div:nth-of-type(5)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       0,
+       378.1,
+       1120,
+       217.8
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"Lightning Fast Invoices Draft an invoice…\" under \"Supercharge Your Invoicing Workflow\"",
+     "actual": "padding-top 14px, padding-right 14px, padding-bottom 14px, padding-left 14px",
+     "fix": "Use the nearest steps on the spacing scale: padding-left: 12px or 16px.",
+     "selector": "body > div > div > div:nth-of-type(5) > div:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       46,
+       412.1,
+       328,
+       183.8
+      ],
+      "phone": [
+       18,
+       424.6,
+       354,
+       183.8
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"Lightning Fast Invoices Draft an invoice…\" under \"Supercharge Your Invoicing Workflow\"",
+     "actual": "padding-right 17px, padding-bottom 17px, padding-left 17px",
+     "fix": "Use the nearest steps on the spacing scale: padding-left: 16px or 20px.",
+     "selector": "body > div > div > div:nth-of-type(5) > div:nth-of-type(1) > div",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       61,
+       427.1,
+       298,
+       153.8
+      ],
+      "phone": [
+       33,
+       439.6,
+       324,
+       153.8
+      ]
+     }
+    },
+    {
+     "rule": "nested-radius",
+     "severity": "error",
+     "where": "div \"Lightning Fast Invoices Draft an invoice…\" under \"Supercharge Your Invoicing Workflow\"",
+     "actual": "radius 26px inside 26px at a 15px inset",
+     "fix": "Set the inner radius to 11px (outer 26px minus the 15px inset, border included), so the curves stay concentric.",
+     "selector": "body > div > div > div:nth-of-type(5) > div:nth-of-type(1) > div",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       61,
+       427.1,
+       298,
+       153.8
+      ],
+      "phone": [
+       33,
+       439.6,
+       324,
+       153.8
+      ]
+     }
+    },
+    {
+     "rule": "hit-area",
+     "severity": "error",
+     "where": "button",
+     "actual": "18×18px",
+     "fix": "Make it at least 44×44px at ≤ 640px wide: add 13px of padding, or keep the look and extend the target with a ::after { content: \"\"; position: absolute; inset: -13px } on the position: relative control.",
+     "selector": "body > div > div > div:nth-of-type(2) > button",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       354,
+       9.5,
+       18,
+       18
+      ]
+     }
+    },
+    {
+     "rule": "hit-area",
+     "severity": "error",
+     "where": "button \"Log in\"",
+     "actual": "79.4×39px",
+     "fix": "Make it at least 44×44px at ≤ 640px wide: add 3px of padding top and bottom, or keep the look and extend the target with a ::after { content: \"\"; position: absolute; inset: -3px } on the position: relative control.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(3) > button:nth-of-type(1)",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       260.6,
+       51,
+       79.4,
+       39
+      ]
+     }
+    },
+    {
+     "rule": "hit-area",
+     "severity": "error",
+     "where": "button",
+     "actual": "22×22px",
+     "fix": "Make it at least 44×44px at ≤ 640px wide: add 11px of padding, or keep the look and extend the target with a ::after { content: \"\"; position: absolute; inset: -11px } on the position: relative control.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(3) > button:nth-of-type(3)",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       350,
+       59.5,
+       22,
+       22
+      ]
+     }
+    },
+    {
+     "rule": "icon-button-name",
+     "severity": "error",
+     "where": "button",
+     "actual": "shows only an icon and has no accessible name",
+     "fix": "Add aria-label=\"…\" (name the action, not the icon), or put visually hidden text inside it: <span class=\"sr-only\">…</span>.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(3) > button:nth-of-type(3)",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       350,
+       59.5,
+       22,
+       22
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"Paperbird Log in\"",
+     "actual": "padding-top 14px, padding-right 18px, padding-bottom 14px, padding-left 18px",
+     "fix": "Use the nearest steps on the spacing scale: padding-bottom: 12px or 16px; padding-left: 16px or 20px.",
+     "selector": "body > div > div > div:nth-of-type(3)",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       0,
+       37,
+       390,
+       67
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"New: invoices that chase themselves Supe…\"",
+     "actual": "padding-top 14px, padding-right 18px, padding-left 18px",
+     "fix": "Use the nearest steps on the spacing scale: padding-top: 12px or 16px; padding-left: 16px or 20px.",
+     "selector": "body > div > div > div:nth-of-type(4)",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       0,
+       104,
+       390,
+       294.6
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "button \"Start Free Trial\" under \"Supercharge Your Invoicing Workflow\"",
+     "actual": "padding-top 13px, padding-right 18px, padding-bottom 13px, padding-left 18px",
+     "fix": "Use the nearest steps on the spacing scale: padding-bottom: 12px or 16px; padding-left: 16px or 20px.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(2) > button:nth-of-type(1)",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       38.9,
+       348.6,
+       154.4,
+       50
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "button \"Book a Demo\" under \"Supercharge Your Invoicing Workflow\"",
+     "actual": "padding-top 13px, padding-right 18px, padding-bottom 13px, padding-left 18px",
+     "fix": "Use the nearest steps on the spacing scale: padding-bottom: 12px or 16px; padding-left: 16px or 20px.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(2) > button:nth-of-type(2)",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       207.3,
+       348.6,
+       143.8,
+       50
+      ]
+     }
+    },
+    {
+     "rule": "spacing-scale",
+     "severity": "error",
+     "where": "div \"Lightning Fast Invoices Draft an invoice…\" under \"Supercharge Your Invoicing Workflow\"",
+     "actual": "padding-top 26px, padding-right 18px, padding-left 18px, row-gap 14px, column-gap 14px",
+     "fix": "Use the nearest steps on the spacing scale: padding-top: 24px or 20px; padding-left: 16px or 20px; column-gap: 12px or 16px.",
+     "selector": "body > div > div > div:nth-of-type(5)",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       0,
+       398.6,
+       390,
+       605.4
+      ]
+     }
+    }
+   ],
+   "taste": {},
+   "controls": {
+    "desk": [
+     {
+      "name": "Dismiss",
+      "box": [
+       1084,
+       9.5,
+       18,
+       18
+      ]
+     },
+     {
+      "name": "Features",
+      "box": [
+       370.5,
+       64,
+       60.8,
+       21
+      ]
+     },
+     {
+      "name": "Pricing",
+      "box": [
+       458.3,
+       64,
+       50.3,
+       21
+      ]
+     },
+     {
+      "name": "Customers",
+      "box": [
+       535.5,
+       64,
+       78.2,
+       21
+      ]
+     },
+     {
+      "name": "Docs",
+      "box": [
+       640.7,
+       64,
+       36.5,
+       21
+      ]
+     },
+     {
+      "name": "Log in",
+      "box": [
+       865.1,
+       55,
+       79.4,
+       39
+      ]
+     },
+     {
+      "name": "Get Started",
+      "box": [
+       954.5,
+       55,
+       119.5,
+       39
+      ]
+     },
+     {
+      "name": "Start Free Trial",
+      "box": [
+       387.9,
+       326.1,
+       170.4,
+       52
+      ]
+     },
+     {
+      "name": "Book a Demo",
+      "box": [
+       572.3,
+       326.1,
+       159.8,
+       52
+      ]
+     }
+    ],
+    "phone": [
+     {
+      "name": "Dismiss",
+      "box": [
+       354,
+       9.5,
+       18,
+       18
+      ]
+     },
+     {
+      "name": "Log in",
+      "box": [
+       260.6,
+       51,
+       79.4,
+       39
+      ]
+     },
+     {
+      "name": "Menu",
+      "box": [
+       350,
+       59.5,
+       22,
+       22
+      ]
+     },
+     {
+      "name": "Start Free Trial",
+      "box": [
+       38.9,
+       348.6,
+       154.4,
+       50
+      ]
+     },
+     {
+      "name": "Book a Demo",
+      "box": [
+       207.3,
+       348.6,
+       143.8,
+       50
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "count": 13,
+   "exit": 1,
+   "findings": [
+    {
+     "rule": "hit-area",
+     "severity": "error",
+     "where": "button",
+     "actual": "18×18px",
+     "fix": "Make it at least 24×24px: add 3px of padding, or keep the look and extend the target with a ::after { content: \"\"; position: absolute; inset: -3px } on the position: relative control.",
+     "selector": "body > div > div > div:nth-of-type(2) > button",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       1084,
+       9,
+       18,
+       18
+      ]
+     }
+    },
+    {
+     "rule": "hit-area",
+     "severity": "error",
+     "where": "a \"Features\"",
+     "actual": "60.8×21px",
+     "fix": "Make it at least 24×24px: add 2px of padding top and bottom, or keep the look and extend the target with a ::after { content: \"\"; position: absolute; inset: -2px } on the position: relative control.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(2) > a:nth-of-type(1)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       379.5,
+       60,
+       60.8,
+       21
+      ]
+     }
+    },
+    {
+     "rule": "hit-area",
+     "severity": "error",
+     "where": "a \"Pricing\"",
+     "actual": "50.3×21px",
+     "fix": "Make it at least 24×24px: add 2px of padding top and bottom, or keep the look and extend the target with a ::after { content: \"\"; position: absolute; inset: -2px } on the position: relative control.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(2) > a:nth-of-type(2)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       464.3,
+       60,
+       50.3,
+       21
+      ]
+     }
+    },
+    {
+     "rule": "hit-area",
+     "severity": "error",
+     "where": "a \"Customers\"",
+     "actual": "78.2×21px",
+     "fix": "Make it at least 24×24px: add 2px of padding top and bottom, or keep the look and extend the target with a ::after { content: \"\"; position: absolute; inset: -2px } on the position: relative control.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(2) > a:nth-of-type(3)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       538.5,
+       60,
+       78.2,
+       21
+      ]
+     }
+    },
+    {
+     "rule": "hit-area",
+     "severity": "error",
+     "where": "a \"Docs\"",
+     "actual": "36.5×21px",
+     "fix": "Make it at least 24×24px: add 2px of padding top and bottom, or keep the look and extend the target with a ::after { content: \"\"; position: absolute; inset: -2px } on the position: relative control.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(2) > a:nth-of-type(4)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       640.7,
+       60,
+       36.5,
+       21
+      ]
+     }
+    },
+    {
+     "rule": "icon-button-name",
+     "severity": "error",
+     "where": "button",
+     "actual": "shows only an icon and has no accessible name",
+     "fix": "Add aria-label=\"…\" (name the action, not the icon), or put visually hidden text inside it: <span class=\"sr-only\">…</span>.",
+     "selector": "body > div > div > div:nth-of-type(2) > button",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       1084,
+       9,
+       18,
+       18
+      ],
+      "phone": [
+       354,
+       9,
+       18,
+       18
+      ]
+     }
+    },
+    {
+     "rule": "transition-all",
+     "severity": "error",
+     "where": "button \"Log in\"",
+     "actual": "transition: all 300ms",
+     "fix": "List only what changes: transition-property: color, background-color, box-shadow, or transform and opacity for movement. \"all\" animates layout properties too.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(3) > button:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       873.1,
+       52,
+       75.4,
+       37
+      ],
+      "phone": [
+       268.6,
+       48,
+       75.4,
+       37
+      ]
+     }
+    },
+    {
+     "rule": "transition-all",
+     "severity": "error",
+     "where": "button \"Get Started\"",
+     "actual": "transition: all 300ms",
+     "fix": "List only what changes: transition-property: color, background-color, box-shadow, or transform and opacity for movement. \"all\" animates layout properties too.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(3) > button:nth-of-type(2)",
+     "runs": [
+      "1120x700 light"
+     ],
+     "at": {
+      "desk": [
+       956.5,
+       52,
+       115.5,
+       37
+      ]
+     }
+    },
+    {
+     "rule": "transition-all",
+     "severity": "error",
+     "where": "button \"Start Free Trial\" under \"Supercharge Your Invoicing Workflow\"",
+     "actual": "transition: all 300ms",
+     "fix": "List only what changes: transition-property: color, background-color, box-shadow, or transform and opacity for movement. \"all\" animates layout properties too.",
+     "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(2) > button:nth-of-type(1)",
+     "runs": [
+      "1120x700 light",
+      "390x600 light"
+     ],
+     "at": {
+      "desk": [
+       392.9,
+       318.1,
+       166.4,
+       48
+      ],
+      "phone": [
+       43.9,
+       344.6,
+       150.4,
+       48
+      ]
+     }
+    },
+    {
+     "rule": "hit-area",
+     "severity": "error",
+     "where": "button",
+     "actual": "18×18px",
+     "fix": "Make it at least 44×44px at ≤ 640px wide: add 13px of padding, or keep the look and extend the target with a ::after { content: \"\"; position: absolute; inset: -13px } on the position: relative control.",
+     "selector": "body > div > div > div:nth-of-type(2) > button",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       354,
+       9,
+       18,
+       18
+      ]
+     }
+    },
+    {
+     "rule": "hit-area",
+     "severity": "error",
+     "where": "button \"Log in\"",
+     "actual": "75.4×37px",
+     "fix": "Make it at least 44×44px at ≤ 640px wide: add 4px of padding top and bottom, or keep the look and extend the target with a ::after { content: \"\"; position: absolute; inset: -4px } on the position: relative control.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(3) > button:nth-of-type(1)",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       268.6,
+       48,
+       75.4,
+       37
+      ]
+     }
+    },
+    {
+     "rule": "hit-area",
+     "severity": "error",
+     "where": "button",
+     "actual": "22×22px",
+     "fix": "Make it at least 44×44px at ≤ 640px wide: add 11px of padding, or keep the look and extend the target with a ::after { content: \"\"; position: absolute; inset: -11px } on the position: relative control.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(3) > button:nth-of-type(3)",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       352,
+       55.5,
+       22,
+       22
+      ]
+     }
+    },
+    {
+     "rule": "icon-button-name",
+     "severity": "error",
+     "where": "button",
+     "actual": "shows only an icon and has no accessible name",
+     "fix": "Add aria-label=\"…\" (name the action, not the icon), or put visually hidden text inside it: <span class=\"sr-only\">…</span>.",
+     "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(3) > button:nth-of-type(3)",
+     "runs": [
+      "390x600 light"
+     ],
+     "at": {
+      "phone": [
+       352,
+       55.5,
+       22,
+       22
+      ]
+     }
+    }
+   ],
+   "taste": {},
+   "controls": {
+    "desk": [
+     {
+      "name": "Dismiss",
+      "box": [
+       1084,
+       9,
+       18,
+       18
+      ]
+     },
+     {
+      "name": "Features",
+      "box": [
+       379.5,
+       60,
+       60.8,
+       21
+      ]
+     },
+     {
+      "name": "Pricing",
+      "box": [
+       464.3,
+       60,
+       50.3,
+       21
+      ]
+     },
+     {
+      "name": "Customers",
+      "box": [
+       538.5,
+       60,
+       78.2,
+       21
+      ]
+     },
+     {
+      "name": "Docs",
+      "box": [
+       640.7,
+       60,
+       36.5,
+       21
+      ]
+     },
+     {
+      "name": "Log in",
+      "box": [
+       873.1,
+       52,
+       75.4,
+       37
+      ]
+     },
+     {
+      "name": "Get Started",
+      "box": [
+       956.5,
+       52,
+       115.5,
+       37
+      ]
+     },
+     {
+      "name": "Start Free Trial",
+      "box": [
+       392.9,
+       318.1,
+       166.4,
+       48
+      ]
+     },
+     {
+      "name": "Book a Demo",
+      "box": [
+       571.3,
+       318.1,
+       155.8,
+       48
+      ]
+     }
+    ],
+    "phone": [
+     {
+      "name": "Dismiss",
+      "box": [
+       354,
+       9,
+       18,
+       18
+      ]
+     },
+     {
+      "name": "Log in",
+      "box": [
+       268.6,
+       48,
+       75.4,
+       37
+      ]
+     },
+     {
+      "name": "Menu",
+      "box": [
+       352,
+       55.5,
+       22,
+       22
+      ]
+     },
+     {
+      "name": "Start Free Trial",
+      "box": [
+       43.9,
+       344.6,
+       150.4,
+       48
+      ]
+     },
+     {
+      "name": "Book a Demo",
+      "box": [
+       206.3,
+       344.6,
+       139.8,
+       48
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "count": 0,
+   "exit": 0,
+   "findings": [],
+   "taste": {
+    "desk": {
+     "boxes": {
+      "count": 11,
+      "deep": 3,
+      "draw": [
+       {
+        "r": [
+         0,
+         0,
+         1120,
+         36
+        ],
+        "depth": 1
+       },
+       {
+        "r": [
+         417.328125,
+         129,
+         285.328125,
+         31
+        ],
+        "depth": 1
+       },
+       {
+        "r": [
+         48,
+         398.0625,
+         325.328125,
+         181.796875
+        ],
+        "depth": 1
+       },
+       {
+        "r": [
+         61,
+         411.0625,
+         299.328125,
+         155.796875
+        ],
+        "depth": 2
+       },
+       {
+        "r": [
+         78,
+         428.0625,
+         42,
+         42
+        ],
+        "depth": 3
+       },
+       {
+        "r": [
+         397.328125,
+         398.0625,
+         325.328125,
+         181.796875
+        ],
+        "depth": 1
+       },
+       {
+        "r": [
+         410.328125,
+         411.0625,
+         299.328125,
+         155.796875
+        ],
+        "depth": 2
+       },
+       {
+        "r": [
+         427.328125,
+         428.0625,
+         42,
+         42
+        ],
+        "depth": 3
+       },
+       {
+        "r": [
+         746.65625,
+         398.0625,
+         325.34375,
+         181.796875
+        ],
+        "depth": 1
+       },
+       {
+        "r": [
+         759.65625,
+         411.0625,
+         299.34375,
+         155.796875
+        ],
+        "depth": 2
+       },
+       {
+        "r": [
+         776.65625,
+         428.0625,
+         42,
+         42
+        ],
+        "depth": 3
+       }
+      ]
+     },
+     "edges": {
+      "count": 16,
+      "misses": [],
+      "draw": [
+       {
+        "x": 0,
+        "n": 1
+       },
+       {
+        "x": 48,
+        "n": 1
+       },
+       {
+        "x": 61,
+        "n": 1
+       },
+       {
+        "x": 78,
+        "n": 3
+       },
+       {
+        "x": 84,
+        "n": 1
+       },
+       {
+        "x": 379.5,
+        "n": 1
+       },
+       {
+        "x": 397.5,
+        "n": 1
+       },
+       {
+        "x": 410.5,
+        "n": 1
+       },
+       {
+        "x": 417.5,
+        "n": 1
+       },
+       {
+        "x": 427.5,
+        "n": 3
+       },
+       {
+        "x": 464.5,
+        "n": 1
+       },
+       {
+        "x": 538.5,
+        "n": 1
+       },
+       {
+        "x": 746.5,
+        "n": 1
+       },
+       {
+        "x": 759.5,
+        "n": 1
+       },
+       {
+        "x": 776.5,
+        "n": 3
+       },
+       {
+        "x": 873,
+        "n": 1
+       }
+      ]
+     },
+     "lead": {
+      "verdict": "tie",
+      "ratio": 1.03,
+      "ranked": [
+       {
+        "where": "button \"Start Free Trial\"",
+        "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(2) > button:nth-of-type(1)",
+        "kind": "solid control",
+        "weight": 1,
+        "rect": [
+         393,
+         318,
+         166,
+         48
+        ]
+       },
+       {
+        "where": "button \"Book a Demo\"",
+        "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(2) > button:nth-of-type(2)",
+        "kind": "solid control",
+        "weight": 0.97,
+        "rect": [
+         571,
+         318,
+         156,
+         48
+        ]
+       },
+       {
+        "where": "h1 \"Supercharge Your Invoicing Workf…\"",
+        "selector": "body > div > div > div:nth-of-type(4) > div > h1",
+        "kind": "text",
+        "weight": 0.96,
+        "rect": [
+         121,
+         170,
+         878,
+         61
+        ]
+       }
+      ],
+      "draw": [
+       [
+        392.859375,
+        318.0625,
+        166.421875,
+        48
+       ],
+       [
+        571.28125,
+        318.0625,
+        155.84375,
+        48
+       ]
+      ]
+     },
+     "looks": [
+      {
+       "id": "no-lead",
+       "text": "Nothing leads: button \"Start Free Trial\", button \"Book a Demo\", h1 \"Supercharge Your Invoicing Workf…\" weigh within 20% of each other. Decide which one this screen is for, and quiet the others with tone or weight, not size."
+      },
+      {
+       "id": "solid-actions",
+       "text": "4 solid buttons on one screen (button \"Start Free Trial\", button \"Book a Demo\", button \"Get Started\", button \"Log in\"). Keep one solid primary per area; make the rest secondary or plain."
+      },
+      {
+       "id": "all-bold",
+       "text": "57% of the text on screen is 600 or heavier. When everything is bold nothing leads; step details down to 400 and a lighter tone."
+      },
+      {
+       "id": "deep-boxes",
+       "text": "A box in a box in a box (3 deep): div > div > div. Let the inner group sit on its parent's surface and separate it with space."
+      },
+      {
+       "id": "deep-boxes",
+       "text": "A box in a box in a box (3 deep): div > div > div. Let the inner group sit on its parent's surface and separate it with space."
+      },
+      {
+       "id": "deep-boxes",
+       "text": "A box in a box in a box (3 deep): div > div > div. Let the inner group sit on its parent's surface and separate it with space."
+      }
+     ]
+    },
+    "phone": {
+     "boxes": {
+      "count": 5,
+      "deep": 3,
+      "draw": [
+       {
+        "r": [
+         0,
+         0,
+         390,
+         44
+        ],
+        "depth": 1
+       },
+       {
+        "r": [
+         52.328125,
+         128,
+         285.328125,
+         31
+        ],
+        "depth": 1
+       },
+       {
+        "r": [
+         16,
+         431.59375,
+         358,
+         181.796875
+        ],
+        "depth": 1
+       },
+       {
+        "r": [
+         29,
+         444.59375,
+         332,
+         155.796875
+        ],
+        "depth": 2
+       },
+       {
+        "r": [
+         46,
+         461.59375,
+         42,
+         42
+        ],
+        "depth": 3
+       }
+      ]
+     },
+     "edges": {
+      "count": 7,
+      "misses": [],
+      "draw": [
+       {
+        "x": 0,
+        "n": 1
+       },
+       {
+        "x": 16,
+        "n": 2
+       },
+       {
+        "x": 29,
+        "n": 1
+       },
+       {
+        "x": 46,
+        "n": 3
+       },
+       {
+        "x": 52,
+        "n": 2
+       },
+       {
+        "x": 246.5,
+        "n": 1
+       },
+       {
+        "x": 357,
+        "n": 1
+       }
+      ]
+     },
+     "lead": {
+      "verdict": "tie",
+      "ratio": 1.04,
+      "ranked": [
+       {
+        "where": "button \"Start Free Trial\"",
+        "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(2) > button:nth-of-type(1)",
+        "kind": "solid control",
+        "weight": 1,
+        "rect": [
+         44,
+         360,
+         150,
+         48
+        ]
+       },
+       {
+        "where": "button \"Book a Demo\"",
+        "selector": "body > div > div > div:nth-of-type(4) > div > div:nth-of-type(2) > button:nth-of-type(2)",
+        "kind": "solid control",
+        "weight": 0.96,
+        "rect": [
+         206,
+         360,
+         140,
+         48
+        ]
+       },
+       {
+        "where": "button \"Log in\"",
+        "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(3) > button:nth-of-type(1)",
+        "kind": "solid control",
+        "weight": 0.68,
+        "rect": [
+         247,
+         56,
+         75,
+         44
+        ]
+       }
+      ],
+      "draw": [
+       [
+        43.859375,
+        359.59375,
+        150.421875,
+        48
+       ],
+       [
+        206.28125,
+        359.59375,
+        139.84375,
+        48
+       ]
+      ]
+     },
+     "looks": [
+      {
+       "id": "no-lead",
+       "text": "Nothing leads: button \"Start Free Trial\", button \"Book a Demo\" weigh within 20% of each other. Decide which one this screen is for, and quiet the others with tone or weight, not size."
+      },
+      {
+       "id": "solid-actions",
+       "text": "3 solid buttons on one screen (button \"Start Free Trial\", button \"Book a Demo\", button \"Log in\"). Keep one solid primary per area; make the rest secondary or plain."
+      },
+      {
+       "id": "all-bold",
+       "text": "46% of the text on screen is 600 or heavier. When everything is bold nothing leads; step details down to 400 and a lighter tone."
+      },
+      {
+       "id": "deep-boxes",
+       "text": "A box in a box in a box (3 deep): div > div > div. Let the inner group sit on its parent's surface and separate it with space."
+      }
+     ]
+    }
+   },
+   "controls": {
+    "desk": [
+     {
+      "name": "Dismiss",
+      "box": [
+       1080,
+       4,
+       28,
+       28
+      ]
+     },
+     {
+      "name": "Features",
+      "box": [
+       379.5,
+       56,
+       60.8,
+       29
+      ]
+     },
+     {
+      "name": "Pricing",
+      "box": [
+       464.3,
+       56,
+       50.3,
+       29
+      ]
+     },
+     {
+      "name": "Customers",
+      "box": [
+       538.5,
+       56,
+       78.2,
+       29
+      ]
+     },
+     {
+      "name": "Docs",
+      "box": [
+       640.7,
+       56,
+       36.5,
+       29
+      ]
+     },
+     {
+      "name": "Log in",
+      "box": [
+       873.1,
+       52,
+       75.4,
+       37
+      ]
+     },
+     {
+      "name": "Get Started",
+      "box": [
+       956.5,
+       52,
+       115.5,
+       37
+      ]
+     },
+     {
+      "name": "Start Free Trial",
+      "box": [
+       392.9,
+       318.1,
+       166.4,
+       48
+      ]
+     },
+     {
+      "name": "Book a Demo",
+      "box": [
+       571.3,
+       318.1,
+       155.8,
+       48
+      ]
+     }
+    ],
+    "phone": [
+     {
+      "name": "Dismiss",
+      "box": [
+       342,
+       0,
+       44,
+       44
+      ]
+     },
+     {
+      "name": "Log in",
+      "box": [
+       246.6,
+       56,
+       75.4,
+       44
+      ]
+     },
+     {
+      "name": "Menu",
+      "box": [
+       330,
+       56,
+       44,
+       44
+      ]
+     },
+     {
+      "name": "Start Free Trial",
+      "box": [
+       43.9,
+       359.6,
+       150.4,
+       48
+      ]
+     },
+     {
+      "name": "Book a Demo",
+      "box": [
+       206.3,
+       359.6,
+       139.8,
+       48
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "count": 0,
+   "exit": 0,
+   "findings": [],
+   "taste": {
+    "desk": {
+     "boxes": {
+      "count": 2,
+      "deep": 1,
+      "draw": [
+       {
+        "r": [
+         0,
+         0,
+         1120,
+         36
+        ],
+        "depth": 1
+       },
+       {
+        "r": [
+         672,
+         145,
+         384,
+         316
+        ],
+        "depth": 1
+       }
+      ]
+     },
+     "edges": {
+      "count": 14,
+      "misses": [],
+      "draw": [
+       {
+        "x": 0,
+        "n": 1
+       },
+       {
+        "x": 64,
+        "n": 6
+       },
+       {
+        "x": 100,
+        "n": 1
+       },
+       {
+        "x": 279.5,
+        "n": 1
+       },
+       {
+        "x": 416,
+        "n": 2
+       },
+       {
+        "x": 457.5,
+        "n": 1
+       },
+       {
+        "x": 542,
+        "n": 1
+       },
+       {
+        "x": 616.5,
+        "n": 1
+       },
+       {
+        "x": 672,
+        "n": 1
+       },
+       {
+        "x": 696,
+        "n": 5
+       },
+       {
+        "x": 716,
+        "n": 3
+       },
+       {
+        "x": 768,
+        "n": 2
+       },
+       {
+        "x": 1012.5,
+        "n": 1
+       },
+       {
+        "x": 1039,
+        "n": 1
+       }
+      ]
+     },
+     "lead": {
+      "verdict": "clear",
+      "ratio": 1.72,
+      "ranked": [
+       {
+        "where": "h1 \"Get paid without chasing anyone\"",
+        "selector": "body > div > div > div:nth-of-type(4) > div:nth-of-type(1) > h1",
+        "kind": "text",
+        "weight": 1,
+        "rect": [
+         64,
+         136,
+         560,
+         163
+        ]
+       },
+       {
+        "where": "button \"Send your first invoice\"",
+        "selector": "body > div > div > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+        "kind": "solid control",
+        "weight": 0.58,
+        "rect": [
+         64,
+         423,
+         192,
+         37
+        ]
+       },
+       {
+        "where": "div \"Paperbird\"",
+        "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(1)",
+        "kind": "text",
+        "weight": 0.19,
+        "rect": [
+         100,
+         66,
+         100,
+         25
+        ]
+       }
+      ],
+      "draw": [
+       [
+        64,
+        136.109375,
+        560.234375,
+        163
+       ],
+       [
+        64,
+        422.890625,
+        191.609375,
+        37
+       ]
+      ]
+     },
+     "looks": []
+    },
+    "phone": {
+     "boxes": {
+      "count": 2,
+      "deep": 1,
+      "draw": [
+       {
+        "r": [
+         0,
+         0,
+         390,
+         44
+        ],
+        "depth": 1
+       },
+       {
+        "r": [
+         16,
+         440.78125,
+         358,
+         308
+        ],
+        "depth": 1
+       }
+      ]
+     },
+     "edges": {
+      "count": 7,
+      "misses": [],
+      "draw": [
+       {
+        "x": 0,
+        "n": 1
+       },
+       {
+        "x": 16,
+        "n": 5
+       },
+       {
+        "x": 36,
+        "n": 5
+       },
+       {
+        "x": 52,
+        "n": 1
+       },
+       {
+        "x": 148.5,
+        "n": 1
+       },
+       {
+        "x": 278.5,
+        "n": 1
+       },
+       {
+        "x": 357,
+        "n": 1
+       }
+      ]
+     },
+     "lead": {
+      "verdict": "clear",
+      "ratio": 2.21,
+      "ranked": [
+       {
+        "where": "button \"Send your first invoice\"",
+        "selector": "body > div > div > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(2) > button:nth-of-type(1)",
+        "kind": "solid control",
+        "weight": 1,
+        "rect": [
+         16,
+         309,
+         358,
+         48
+        ]
+       },
+       {
+        "where": "h1 \"Get paid without chasing anyone\"",
+        "selector": "body > div > div > div:nth-of-type(4) > div:nth-of-type(1) > h1",
+        "kind": "text",
+        "weight": 0.45,
+        "rect": [
+         16,
+         114,
+         311,
+         91
+        ]
+       },
+       {
+        "where": "div \"Paperbird\"",
+        "selector": "body > div > div > div:nth-of-type(3) > div:nth-of-type(1)",
+        "kind": "text",
+        "weight": 0.18,
+        "rect": [
+         52,
+         65,
+         100,
+         25
+        ]
+       }
+      ],
+      "draw": [
+       [
+        16,
+        308.78125,
+        358,
+        48
+       ],
+       [
+        16,
+        114,
+        311.234375,
+        91
+       ]
+      ]
+     },
+     "looks": []
+    }
+   },
+   "controls": {
+    "desk": [
+     {
+      "name": "Dismiss",
+      "box": [
+       1032,
+       4,
+       28,
+       28
+      ]
+     },
+     {
+      "name": "Features",
+      "box": [
+       457.3,
+       64,
+       60.8,
+       29
+      ]
+     },
+     {
+      "name": "Pricing",
+      "box": [
+       542.1,
+       64,
+       50.3,
+       29
+      ]
+     },
+     {
+      "name": "Customers",
+      "box": [
+       616.3,
+       64,
+       78.2,
+       29
+      ]
+     },
+     {
+      "name": "Docs",
+      "box": [
+       718.5,
+       64,
+       36.5,
+       29
+      ]
+     },
+     {
+      "name": "Log in",
+      "box": [
+       1012.7,
+       60,
+       43.3,
+       37
+      ]
+     },
+     {
+      "name": "Send your first invoice",
+      "box": [
+       64,
+       422.9,
+       191.6,
+       37
+      ]
+     },
+     {
+      "name": "See pricing",
+      "box": [
+       279.6,
+       422.9,
+       81.5,
+       37
+      ]
+     }
+    ],
+    "phone": [
+     {
+      "name": "Dismiss",
+      "box": [
+       342,
+       0,
+       44,
+       44
+      ]
+     },
+     {
+      "name": "Log in",
+      "box": [
+       270.7,
+       56,
+       59.3,
+       44
+      ]
+     },
+     {
+      "name": "Menu",
+      "box": [
+       338,
+       56,
+       44,
+       44
+      ]
+     },
+     {
+      "name": "Send your first invoice",
+      "box": [
+       16,
+       308.8,
+       358,
+       48
+      ]
+     },
+     {
+      "name": "See pricing",
+      "box": [
+       16,
+       360.8,
+       358,
+       48
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

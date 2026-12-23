@@ -1,0 +1,252 @@
+---
+// Critly's Momentum demo in one stage: throw the window, and it lands where the throw was going.
+// The dashed outline is where snapping to the corner nearest the release would put it.
+---
+
+<div class="throw">
+  <div class="throw__stage" data-play>
+    <div class="throw__ghost" aria-hidden="true"></div>
+    <svg class="throw__path" aria-hidden="true"><line></line><circle r="5"></circle></svg>
+    <button class="throw__pip" type="button" aria-label="Small video window. Throw it at a corner, or use the arrow keys.">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7.5v9l7-4.5z"></path></svg>
+    </button>
+    <p class="throw__say" aria-live="polite">Throw the little window at a corner</p>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const stage = document.querySelector(".throw__stage");
+    const pip = stage.querySelector(".throw__pip");
+    const ghost = stage.querySelector(".throw__ghost");
+    const line = stage.querySelector("line");
+    const dot = stage.querySelector("circle");
+    const say = stage.querySelector(".throw__say");
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const INSET = 16;
+    // Critly's own numbers: UIScrollView's 0.998 deceleration, and a 0.4s spring with no bounce.
+    const project = (v) => ((v / 1000) * 0.998) / (1 - 0.998);
+    const OMEGA = (2 * Math.PI) / 0.4;
+    const at = { x: INSET, y: INSET };
+    const speed = { x: 0, y: 0 };
+    let target = null;
+    let corner = [0, 0];
+    let frame = 0;
+    let last = 0;
+    let samples = [];
+    let grab = null;
+    let touched = false;
+
+    const size = () => ({ w: stage.clientWidth, h: stage.clientHeight, pw: pip.offsetWidth, ph: pip.offsetHeight });
+    const place = ([cx, cy]) => {
+      const { w, h, pw, ph } = size();
+      return { x: cx ? w - pw - INSET : INSET, y: cy ? h - ph - INSET : INSET };
+    };
+    const nearest = (point) => {
+      const all = [[0, 0], [1, 0], [0, 1], [1, 1]];
+      const far = (c) => Math.hypot(place(c).x - point.x, place(c).y - point.y);
+      return all.reduce((best, c) => (far(c) < far(best) ? c : best));
+    };
+    const draw = () => {
+      pip.style.transform = `translate(${at.x}px, ${at.y}px)`;
+    };
+    const tick = (now) => {
+      const dt = Math.min(0.032, last ? (now - last) / 1000 : 0.016);
+      last = now;
+      for (let i = 0; i < 4; i++)
+        for (const axis of ["x", "y"]) {
+          speed[axis] += (OMEGA * OMEGA * (target[axis] - at[axis]) - 2 * OMEGA * speed[axis]) * (dt / 4);
+          at[axis] += speed[axis] * (dt / 4);
+        }
+      const done = Math.hypot(target.x - at.x, target.y - at.y, speed.x / 20, speed.y / 20) < 0.3;
+      if (done) Object.assign(at, target);
+      draw();
+      frame = done ? 0 : requestAnimationFrame(tick);
+    };
+    const settle = () => {
+      target = place(corner);
+      if (still) return Object.assign(at, target), draw();
+      last = 0;
+      frame ||= requestAnimationFrame(tick);
+    };
+    const release = (vx, vy) => {
+      const { w, h, pw, ph } = size();
+      const aim = { x: at.x + project(vx), y: at.y + project(vy) };
+      const usual = nearest(at);
+      corner = nearest(aim);
+      speed.x = vx;
+      speed.y = vy;
+      const clamp = (n, max) => Math.min(max - 12, Math.max(12, n));
+      const end = { x: clamp(aim.x + pw / 2, w), y: clamp(aim.y + ph / 2, h) };
+      line.setAttribute("x1", at.x + pw / 2);
+      line.setAttribute("y1", at.y + ph / 2);
+      line.setAttribute("x2", end.x);
+      line.setAttribute("y2", end.y);
+      dot.setAttribute("cx", end.x);
+      dot.setAttribute("cy", end.y);
+      const home = place(usual);
+      ghost.style.transform = `translate(${home.x}px, ${home.y}px)`;
+      const differs = String(usual) !== String(corner);
+      stage.classList.toggle("has-ghost", differs);
+      stage.classList.add("has-path");
+      if (touched) say.textContent = differs ? "The dashed outline is the corner nearest to where you let go" : "Too soft to matter. Throw it harder";
+      settle();
+    };
+
+    pip.addEventListener("pointerdown", (event) => {
+      touched = true;
+      cancelAnimationFrame(frame);
+      frame = 0;
+      pip.setPointerCapture(event.pointerId);
+      grab = { x: event.clientX - at.x, y: event.clientY - at.y };
+      samples = [{ t: event.timeStamp, x: event.clientX, y: event.clientY }];
+      stage.classList.remove("has-ghost", "has-path");
+    });
+    pip.addEventListener("pointermove", (event) => {
+      if (!grab) return;
+      const { w, h, pw, ph } = size();
+      at.x = Math.min(w - pw, Math.max(0, event.clientX - grab.x));
+      at.y = Math.min(h - ph, Math.max(0, event.clientY - grab.y));
+      samples.push({ t: event.timeStamp, x: event.clientX, y: event.clientY });
+      samples = samples.filter((s) => event.timeStamp - s.t < 90);
+      draw();
+    });
+    const drop = (event) => {
+      if (!grab) return;
+      grab = null;
+      const first = samples[0];
+      const end = samples[samples.length - 1];
+      const dt = Math.max(8, end.t - first.t) / 1000;
+      const stale = event.timeStamp - end.t > 60;
+      release(stale ? 0 : (end.x - first.x) / dt, stale ? 0 : (end.y - first.y) / dt);
+    };
+    pip.addEventListener("pointerup", drop);
+    pip.addEventListener("pointercancel", drop);
+    pip.addEventListener("keydown", (event) => {
+      const move = { ArrowLeft: [0, null], ArrowRight: [1, null], ArrowUp: [null, 0], ArrowDown: [null, 1] }[event.key];
+      if (!move) return;
+      event.preventDefault();
+      touched = true;
+      stage.classList.remove("has-ghost", "has-path");
+      corner = [move[0] ?? corner[0], move[1] ?? corner[1]];
+      settle();
+    });
+    addEventListener("resize", () => {
+      if (grab) return;
+      stage.classList.remove("has-ghost", "has-path");
+      settle();
+    });
+    draw();
+
+    // One throw on its own, the first time it's properly on screen, so you see what it does.
+    if (!still) {
+      const watch = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) return;
+          watch.disconnect();
+          setTimeout(() => {
+            if (touched) return;
+            const { w, h } = size();
+            release(w * 1.35, h * 1.2);
+          }, 500);
+        },
+        { threshold: 0.8 },
+      );
+      watch.observe(stage);
+    }
+  })();
+</script>
+
+<style>
+  .throw__stage {
+    position: relative;
+    height: clamp(280px, 34vw, 380px);
+    overflow: clip;
+    border-radius: var(--r-lg);
+    background: var(--surface);
+  }
+
+  .throw__pip,
+  .throw__ghost {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: clamp(112px, 17vw, 184px);
+    aspect-ratio: 16 / 10;
+    border-radius: var(--r-md);
+  }
+
+  .throw__pip {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: var(--ink);
+    color: var(--bg);
+    box-shadow: var(--shadow);
+    cursor: grab;
+    touch-action: none;
+    transform: translate(16px, 16px);
+  }
+
+  .throw__pip:active {
+    cursor: grabbing;
+  }
+
+  .throw__pip:focus-visible {
+    border-radius: var(--r-md);
+  }
+
+  .throw__pip svg {
+    width: 32px;
+    height: 32px;
+    fill: currentColor;
+  }
+
+  .throw__ghost {
+    border: 1.5px dashed var(--faint);
+  }
+
+  .throw__path {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    stroke: var(--faint);
+    stroke-width: 1.5;
+    stroke-dasharray: 1 6;
+    stroke-linecap: round;
+  }
+
+  .throw__path circle {
+    fill: oklch(0.66 0.19 33);
+    stroke: none;
+  }
+
+  .throw__ghost,
+  .throw__path {
+    opacity: 0;
+    transition: opacity 240ms var(--ease-out);
+  }
+
+  .has-ghost .throw__ghost,
+  .has-path .throw__path {
+    opacity: 1;
+  }
+
+  .throw__say {
+    position: absolute;
+    inset: 50% 0 auto;
+    width: fit-content;
+    max-width: calc(100% - var(--s-12));
+    margin-inline: auto;
+    padding: var(--s-1) var(--s-3);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: var(--t-sm);
+    text-align: center;
+    translate: 0 -50%;
+    pointer-events: none;
+    text-wrap: balance;
+  }
+</style>
