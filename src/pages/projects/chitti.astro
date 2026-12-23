@@ -1,0 +1,41 @@
+---
+import StoryLayout from "../../layouts/StoryLayout.astro";
+import Crew from "../../stories/chitti/Crew.astro";
+import Team from "../../stories/chitti/Team.astro";
+import "../../stories/chitti/chitti.css";
+---
+
+<StoryLayout
+  slug="chitti"
+  headline="My Mac mini has a staff"
+  intro="Six bots live on it. Each one has a job, its own chat, its own memory and its own Chrome. I text them like coworkers, and they ask me before they pay for anything."
+>
+  <div class="wide hero"><Crew /></div>
+
+  <section class="st-prose">
+    <h2>I wanted Grok Bot on my own computer</h2>
+    <p>
+      I didn't want to pay for another AI plan, and I wanted the chats, the memory and the browsers on a machine I own.
+      So I built my own version. Chitti runs on an always-on Mac mini and uses the Claude and ChatGPT plans I already
+      pay for. My laptop and phone are windows into it.
+    </p>
+    <p>
+      It's named after the robot in the Tamil film <em>Enthiran</em>. That one gets out of hand. Mine has to ask first.
+    </p>
+  </section>
+
+  <section class="st-prose">
+    <h2>One text, three jobs at once</h2>
+    <p>
+      A bot looks like one contact, but it's a small team. Here's one message on its way through. The request and the
+      shops are made up. The steps are the real ones.
+    </p>
+  </section>
+  <Team />
+</StoryLayout>
+
+<style>
+  .hero.wide {
+    margin-top: var(--s-12);
+  }
+</style>

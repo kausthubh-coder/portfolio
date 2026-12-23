@@ -1,0 +1,182 @@
+/* Chitti's own colours and controls, from its web app (apps/web/src/ui/theme.css,
+   features/chat/card.css). Only pictures of Chitti use them: the page stays grey. */
+
+[data-story="chitti"] {
+  --c-bg: oklch(99.4% 0 0);
+  --c-bubble: oklch(96.12% 0 0);
+  --c-me: oklch(15.91% 0 0);
+  --c-on-me: oklch(100% 0 0);
+  --c-card: oklch(100% 0 0);
+  --c-ink: oklch(17.3% 0 0);
+  --c-ink2: oklch(42.76% 0 0);
+  --c-ink3: oklch(53.82% 0 0);
+  --c-need: oklch(52% 0.19 35);
+  --c-ok: oklch(62% 0.15 150);
+  --c-good: oklch(46% 0.12 150);
+  --c-bad: oklch(50% 0.19 27);
+  --c-decline: oklch(52% 0.2 27);
+  --c-line: oklch(0% 0 0 / 0.08);
+  --c-line2: oklch(0% 0 0 / 0.14);
+  --c-float: 0 0 0 1px rgb(0 0 0 / 0.05), 0 6px 20px rgb(0 0 0 / 0.08);
+  --c-pop: 0 0 0 1px rgb(0 0 0 / 0.06), 0 12px 40px rgb(0 0 0 / 0.16);
+  --c-blue: oklch(62% 0.13 245);
+  --c-teal: oklch(64% 0.1 195);
+  --c-orange: oklch(70% 0.15 62);
+  --c-purple: oklch(58% 0.14 305);
+  --c-green: oklch(64% 0.13 150);
+  --c-pink: oklch(62% 0.15 345);
+  --c-font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --c-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+:root[data-theme="dark"] [data-story="chitti"] {
+  --c-bg: oklch(18.67% 0 0);
+  --c-bubble: oklch(26.03% 0 0);
+  --c-me: oklch(96.12% 0 0);
+  --c-on-me: oklch(16.84% 0 0);
+  --c-card: oklch(21.78% 0 0);
+  --c-ink: oklch(96.42% 0 0);
+  --c-ink2: oklch(78.26% 0 0);
+  --c-ink3: oklch(65% 0 0);
+  --c-need: oklch(72% 0.15 38);
+  --c-ok: oklch(74% 0.13 150);
+  --c-good: oklch(78% 0.12 150);
+  --c-bad: oklch(74% 0.14 27);
+  --c-decline: oklch(55% 0.18 27);
+  --c-line: oklch(100% 0 0 / 0.08);
+  --c-line2: oklch(100% 0 0 / 0.14);
+  --c-float: inset 0 0 0 1px oklch(100% 0 0 / 0.07), 0 8px 24px oklch(0% 0 0 / 0.4);
+  --c-pop: inset 0 0 0 1px oklch(100% 0 0 / 0.09), 0 16px 48px oklch(0% 0 0 / 0.55);
+  --c-blue: oklch(74% 0.1 245);
+  --c-teal: oklch(76% 0.09 195);
+  --c-orange: oklch(78% 0.12 62);
+  --c-purple: oklch(72% 0.11 305);
+  --c-green: oklch(76% 0.11 150);
+  --c-pink: oklch(74% 0.12 345);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) [data-story="chitti"] {
+    --c-bg: oklch(18.67% 0 0);
+    --c-bubble: oklch(26.03% 0 0);
+    --c-me: oklch(96.12% 0 0);
+    --c-on-me: oklch(16.84% 0 0);
+    --c-card: oklch(21.78% 0 0);
+    --c-ink: oklch(96.42% 0 0);
+    --c-ink2: oklch(78.26% 0 0);
+    --c-ink3: oklch(65% 0 0);
+    --c-need: oklch(72% 0.15 38);
+    --c-ok: oklch(74% 0.13 150);
+    --c-good: oklch(78% 0.12 150);
+    --c-bad: oklch(74% 0.14 27);
+    --c-decline: oklch(55% 0.18 27);
+    --c-line: oklch(100% 0 0 / 0.08);
+    --c-line2: oklch(100% 0 0 / 0.14);
+    --c-float: inset 0 0 0 1px oklch(100% 0 0 / 0.07), 0 8px 24px oklch(0% 0 0 / 0.4);
+    --c-pop: inset 0 0 0 1px oklch(100% 0 0 / 0.09), 0 16px 48px oklch(0% 0 0 / 0.55);
+    --c-blue: oklch(74% 0.1 245);
+    --c-teal: oklch(76% 0.09 195);
+    --c-orange: oklch(78% 0.12 62);
+    --c-purple: oklch(72% 0.11 305);
+    --c-green: oklch(76% 0.11 150);
+    --c-pink: oklch(74% 0.12 345);
+  }
+}
+
+/* ---- the app's controls ------------------------------------------------- */
+
+.cx {
+  color: var(--c-ink);
+  font-family: var(--c-font);
+  font-size: 15px;
+  letter-spacing: -0.011em;
+  line-height: 21px;
+}
+
+.cx button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.cx-card {
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--c-card);
+  box-shadow: 0 0 0 1px var(--c-line);
+}
+
+.cx-title {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 22px;
+}
+
+.cx-who {
+  color: var(--c-ink3);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.cx-body {
+  color: var(--c-ink2);
+}
+
+.cx-acts {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.cx .cx-btn {
+  position: relative;
+  min-height: 34px;
+  padding: 7px 15px;
+  border-radius: 17px;
+  background: var(--c-bubble);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  transition: transform 160ms var(--c-out);
+}
+
+/* 44px to tap, 34px to look at. */
+.cx button.cx-btn::after {
+  content: "";
+  position: absolute;
+  inset: -5px -4px;
+}
+
+.cx button.cx-btn:active {
+  transform: scale(0.97);
+}
+
+.cx .cx-btn--yes {
+  background: var(--c-me);
+  color: var(--c-on-me);
+}
+
+.cx .cx-btn:disabled {
+  opacity: 0.45;
+}
+
+.cx-msg {
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 88%;
+  padding: 8px 13px;
+  border-radius: 18px 18px 18px 5px;
+  background: var(--c-bubble);
+  text-wrap: pretty;
+}
+
+.cx-msg--me {
+  align-self: flex-end;
+  border-radius: 18px 18px 5px 18px;
+  background: var(--c-me);
+  color: var(--c-on-me);
+}

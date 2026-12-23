@@ -1,0 +1,773 @@
+---
+// One request, followed from the phone to the finished order. The stage holds
+// while the steps scroll. data-at="2-4" shows an element during those steps.
+import Steps from "../../components/story/Steps.astro";
+import Step from "../../components/story/Step.astro";
+import Face from "./Face.astro";
+
+const steps = [
+  {
+    title: "I text one bot",
+    text: "Each bot has its own thread, like a contact. This one goes to research, and the other five never see it.",
+  },
+  {
+    title: "A manager reads it",
+    text: "Every message arrives with the bot's job and its short memory. It already knows how wide my wall is, so it doesn't ask.",
+  },
+  {
+    title: "It splits up the work",
+    text: "The manager takes one shop itself and gives the other two to helpers, each with a written brief. All three work at once, in separate tabs of the bot's own Chrome.",
+  },
+  {
+    title: "I change my mind halfway",
+    text: "I add one detail. The bot answers with a thumbs up and passes it on, and the helpers carry on from where they were.",
+  },
+  {
+    title: "Early reports wait",
+    text: "A finished report is held until the last helper is done, or for two minutes at most. I get one answer instead of three half answers.",
+  },
+  {
+    title: "It stops at the money",
+    text: "Paying always waits for my tap. There's no setting that turns this off, and on my phone it wants my fingerprint too.",
+  },
+  {
+    title: "It checks before it says done",
+    text: "The manager reads the order page after it pays. Then the card closes in the chat, on my laptop and my phone at the same moment.",
+  },
+];
+
+const shops = [
+  {
+    who: "manager",
+    shop: "Fjordly",
+    price: "$269",
+    fact: "Arrives Monday",
+    verdict: "Too late",
+    top: "#c9a37c",
+  },
+  {
+    who: "helper",
+    shop: "Deskhub",
+    price: "$249",
+    fact: "48 in, Thursday",
+    verdict: "Fits",
+    top: "#3d3a37",
+  },
+  {
+    who: "helper",
+    shop: "Boxwood",
+    price: "$219",
+    fact: "55 in wide",
+    verdict: "Too wide",
+    top: "#a56f45",
+  },
+];
+
+const log = [
+  ["item.added", "turn.started"],
+  ["turn.started", "work.started", "work.started"],
+  ["work.started", "work.started", "item.added"],
+  ["item.added", "work.updated", "work.updated"],
+  ["work.ended", "work.ended", "item.added"],
+  ["work.ended", "item.added", "turn.ended"],
+  ["card.closed", "item.added", "turn.ended"],
+];
+---
+
+<Steps class="team" label="One request, from my phone to a finished order">
+  <div slot="stage" class="stage cx" data-play data-team>
+    <div class="chat" aria-hidden="true">
+      <div class="chat__top"><Face color="purple" blob={1} face="resting" size={26} /><b>research</b></div>
+      <div class="chat__list">
+        <p class="cx-msg cx-msg--me" data-at="0-6" data-latest="0-2">Find me a desk under $300 that gets here before Saturday. It has to fit my wall.</p>
+        <p class="cx-msg cx-msg--me" data-at="3-6" data-latest="3">Black if they have it<span class="tap" data-at="3-6">👍</span></p>
+        <p class="cx-msg" data-at="4-6" data-latest="4">Deskhub, in black. It's 48 inches, so it fits the wall, and it gets here Thursday.</p>
+        <div class="cx-card pay" data-at="5-6" data-latest="5-6">
+          <p class="cx-title">Buy the desk?</p>
+          <p class="cx-body">$249.00 · Visa 4242</p>
+          <div class="pay__acts" data-at="5">
+            <span class="cx-btn">Don't pay</span>
+            <span class="cx-btn cx-btn--yes">Pay $249.00</span>
+          </div>
+          <p class="pay__done" data-at="6">
+            <svg viewBox="0 0 16 16" width="16" height="16"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            Ordered. It comes Thursday.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="mac" aria-hidden="true">
+      <div class="boss">
+        <span class="boss__face"><Face color="purple" blob={1} face="resting" /></span>
+        <div>
+          <b>Manager</b>
+          <p class="says">
+            <span data-at="0">Waiting for work</span>
+            <span data-at="1">Reading your message</span>
+            <span data-at="2">Two parts go to helpers</span>
+            <span data-at="3">Passing it on: black</span>
+            <span data-at="4">Comparing three reports</span>
+            <span data-at="5">Waiting for your yes</span>
+            <span data-at="6">Read the order page</span>
+          </p>
+        </div>
+        <ul class="knows">
+          <li data-at="1-6" style="--d: 0ms">Job: compare things and give him one pick</li>
+          <li data-at="1-6" style="--d: 120ms">Memory: the wall is 52 inches wide</li>
+        </ul>
+      </div>
+
+      <svg class="wires" viewBox="0 0 300 40" preserveAspectRatio="none" data-at="2-6">
+        <path d="M50 0V40" pathLength="1"></path>
+        <path d="M50 0V8Q50 20 62 20H138Q150 20 150 32V40" pathLength="1"></path>
+        <path d="M50 0V8Q50 20 62 20H238Q250 20 250 32V40" pathLength="1"></path>
+      </svg>
+
+      <div class="tabs">
+        {
+          shops.map((shop, i) => (
+            <div class:list={["tab", i === 1 && "tab--pick"]} style={`--n: ${i}`} data-at="2-6">
+              <p class="tab__who">
+                <span class="tab__dot" />
+                {shop.who === "manager" ? "Manager" : `Helper ${i}`}
+              </p>
+              <div class="web">
+                <p class="web__bar">{shop.shop}</p>
+                <svg class="web__desk" viewBox="0 0 120 70" style={`--top: ${shop.top}`}>
+                  <path class="web__leg" d="M22 30V62M98 30V62" />
+                  <rect class="web__top" x="12" y="24" width="96" height="8" rx="2" />
+                  <rect class="web__top" x="66" y="32" width="28" height="13" rx="1.5" opacity=".72" />
+                  <path class="web__floor" d="M4 62.5H116" />
+                </svg>
+                <span class="web__read" />
+                <div class="web__facts" data-at="3-6">
+                  <b>{shop.price}</b>
+                  <span>{shop.fact}</span>
+                </div>
+              </div>
+              <p class="tab__verdict" data-at="4-6">
+                {shop.verdict}
+              </p>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="log">
+        <span class="log__name">Event log</span>
+        {log.map((events, i) => (
+          <p data-at={String(i)}>{events.slice(0, 3).map((event) => <code>{event}</code>)}</p>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  {
+    steps.map((step) => (
+      <Step>
+        <h3 class="team__title">{step.title}</h3>
+        <p class="team__text">{step.text}</p>
+      </Step>
+    ))
+  }
+</Steps>
+
+<style>
+  .team__title {
+    font-size: var(--t-lg);
+    font-weight: var(--w-bold);
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  .team__text {
+    margin-top: var(--s-2);
+    color: var(--muted);
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  /* ---- what shows when ---- */
+
+  [data-at] {
+    opacity: 0;
+    transition:
+      opacity 180ms var(--c-out),
+      transform 420ms var(--c-out);
+  }
+
+  [data-at].on {
+    opacity: 1;
+    transition-duration: 320ms, 420ms;
+  }
+
+  .stage {
+    display: grid;
+    grid-template-columns: 236px minmax(0, 1fr);
+    gap: 20px;
+    align-items: stretch;
+    height: min(600px, 86svh);
+    font-size: 14px;
+    line-height: 19px;
+  }
+
+  /* ---- my phone ---- */
+
+  .chat {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 12px;
+    border-radius: 34px;
+    background: var(--c-bg);
+    box-shadow:
+      0 0 0 1px var(--c-line2),
+      0 0 0 7px var(--surface),
+      0 0 0 8px var(--c-line2);
+  }
+
+  .chat__top {
+    display: flex;
+    align-items: center;
+    align-self: center;
+    gap: 8px;
+    padding: 6px 16px 6px 8px;
+    border-radius: 22px;
+    background: var(--c-card);
+    box-shadow: var(--c-float);
+    font-weight: 600;
+  }
+
+  .chat__list {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 10px;
+    padding-top: 18px;
+  }
+
+  .chat__list > [data-at] {
+    transform: translateY(14px) scale(0.97);
+    transform-origin: 0 100%;
+  }
+
+  .chat__list > .cx-msg--me {
+    transform-origin: 100% 100%;
+  }
+
+  .chat__list > [data-at].on {
+    transform: none;
+  }
+
+  .cx-msg {
+    position: relative;
+  }
+
+  .tap {
+    position: absolute;
+    top: -13px;
+    left: -13px;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--c-bubble);
+    box-shadow: 0 0 0 2px var(--c-bg);
+    font-size: 14px;
+    transform: scale(0.4);
+  }
+
+  .tap.on {
+    transform: none;
+    transition: transform 420ms 500ms var(--ease-spring), opacity 120ms 500ms;
+  }
+
+  .pay {
+    margin-top: 2px;
+  }
+
+  .pay .cx-title {
+    font-size: 16px;
+  }
+
+  .pay__acts,
+  .pay__done {
+    margin-top: 12px;
+  }
+
+  .pay {
+    display: grid;
+  }
+
+  .pay__acts,
+  .pay__done {
+    grid-area: 3 / 1;
+  }
+
+  .pay__acts {
+    display: flex;
+    gap: 6px;
+  }
+
+  .pay__acts .cx-btn {
+    flex: auto;
+    padding-inline: 8px;
+    font-size: 13px;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .pay__done {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--c-good);
+    font-weight: 600;
+  }
+
+  /* ---- the Mac ---- */
+
+  .mac {
+    display: grid;
+    grid-template-rows: auto 40px minmax(0, 1fr) auto;
+    min-width: 0;
+    padding: 20px;
+    border-radius: 24px;
+    background: var(--surface);
+  }
+
+  .boss {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: 14px;
+  }
+
+  .boss b {
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .says {
+    display: grid;
+    color: var(--c-ink2);
+  }
+
+  .says > span {
+    grid-area: 1 / 1;
+  }
+
+  .knows {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .knows li {
+    padding: 7px 10px;
+    border-radius: 9px;
+    background: var(--c-card);
+    box-shadow: 0 0 0 1px var(--c-line);
+    font-size: 13px;
+    line-height: 17px;
+    transform: translateX(18px);
+    transition-delay: var(--d);
+  }
+
+  .knows li.on {
+    transform: none;
+  }
+
+  .wires {
+    width: 100%;
+    height: 40px;
+    overflow: visible;
+  }
+
+  .wires path {
+    fill: none;
+    stroke: var(--c-line2);
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    stroke-width: 1.5;
+    transition: stroke-dashoffset 600ms var(--c-out);
+    vector-effect: non-scaling-stroke;
+  }
+
+  .wires.on path {
+    stroke-dashoffset: 0;
+  }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    min-height: 0;
+  }
+
+  .tab {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    gap: 8px;
+    transform: translateY(-16px);
+    transition-delay: calc(var(--n) * 90ms + 160ms);
+  }
+
+  .tab.on {
+    transform: none;
+  }
+
+  .tab__who {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--c-ink2);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .tab__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--c-purple);
+  }
+
+  .web {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--c-card);
+    box-shadow: 0 0 0 1px var(--c-line);
+    transition:
+      box-shadow 300ms var(--c-out),
+      opacity 300ms var(--c-out);
+  }
+
+  .web__bar {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--c-line);
+    color: var(--c-ink2);
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  .web__desk {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    padding: 6px 10px 0;
+  }
+
+  .web__top {
+    fill: var(--top);
+    transition: fill 500ms var(--c-out);
+  }
+
+  .web__leg {
+    stroke: var(--c-ink3);
+    stroke-width: 3;
+  }
+
+  .web__floor {
+    stroke: var(--c-line2);
+  }
+
+  /* The line a bot is reading, going down the page. */
+  .web__read {
+    position: absolute;
+    inset: 33px 0 auto;
+    height: 26px;
+    background: color-mix(in oklch, var(--c-purple) 16%, transparent);
+    opacity: 0;
+  }
+
+  .web__facts {
+    display: grid;
+    padding: 8px 12px 12px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .web__facts b {
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  .web__facts span {
+    color: var(--c-ink2);
+  }
+
+  .tab__verdict {
+    color: var(--c-ink3);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .tab--pick .tab__verdict {
+    color: var(--c-good);
+  }
+
+  .stage[data-step="4"] .tab--pick .web,
+  .stage[data-step="5"] .tab--pick .web,
+  .stage[data-step="6"] .tab--pick .web {
+    box-shadow: 0 0 0 2px var(--c-ink);
+  }
+
+  .stage:is([data-step="4"], [data-step="5"], [data-step="6"]) .tab:not(.tab--pick) .web {
+    opacity: 0.5;
+  }
+
+  .stage.is-playing:is([data-step="2"], [data-step="3"]) .web__read {
+    opacity: 1;
+    animation: read 2.6s linear infinite;
+    animation-delay: calc(var(--n) * -0.8s);
+  }
+
+  .stage.is-playing:is([data-step="2"], [data-step="3"]) .tab__dot {
+    animation: busy 1.1s ease-in-out infinite alternate;
+    animation-delay: calc(var(--n) * -0.3s);
+  }
+
+  @keyframes read {
+    to {
+      transform: translateY(150px);
+    }
+  }
+
+  @keyframes busy {
+    to {
+      opacity: 0.25;
+    }
+  }
+
+  .log {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+    color: var(--c-ink3);
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  .log p {
+    display: flex;
+    grid-area: 1 / 2;
+    gap: 14px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .log code {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+
+  /* ---- wide, so the Mac has room ---- */
+
+  @media (min-width: 900px) {
+    :global(.story > .team) {
+      grid-column: full;
+      grid-template-columns: minmax(0, 1.95fr) minmax(0, 1fr);
+      width: min(1200px, 100% - var(--gutter) * 2);
+      margin-inline: auto;
+      gap: var(--s-12);
+    }
+  }
+
+  @media (min-width: 900px) and (max-width: 1140px) {
+    .stage {
+      grid-template-columns: 200px minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .boss {
+      grid-template-columns: 56px minmax(0, 1fr);
+    }
+
+    .knows {
+      display: none;
+    }
+  }
+
+  /* ---- a phone: the Mac on top, only the newest message under it ---- */
+
+  @media (max-width: 899px) {
+    .stage {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) auto;
+      gap: 10px;
+      height: 100%;
+      padding-block: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+      line-height: 17px;
+    }
+
+    .mac {
+      grid-template-rows: auto 16px minmax(0, 1fr);
+      order: 0;
+      padding: 12px;
+      border-radius: 18px;
+    }
+
+    .chat {
+      display: grid;
+      order: 1;
+      min-height: 64px;
+      padding: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+    }
+
+    .chat__top {
+      display: none;
+    }
+
+    .chat__list {
+      display: grid;
+      align-items: center;
+      padding: 0;
+    }
+
+    .chat__list > [data-at] {
+      grid-area: 1 / 1;
+      margin: 0;
+    }
+
+    .chat__list > [data-at]:not(.latest) {
+      opacity: 0;
+      transition-duration: 100ms;
+    }
+
+    .cx-msg--me {
+      justify-self: end;
+    }
+
+    .pay {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      width: 100%;
+      padding: 10px 12px;
+      column-gap: 10px;
+    }
+
+    .pay .cx-title {
+      font-size: 14px;
+      line-height: 18px;
+    }
+
+    .pay__acts,
+    .pay__done {
+      grid-area: 1 / 2 / 3 / 3;
+      justify-self: end;
+      margin: 0;
+    }
+
+    .pay__done {
+      max-width: 15ch;
+    }
+
+    .boss {
+      grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1.2fr);
+      gap: 10px;
+    }
+
+    .boss b {
+      font-size: 14px;
+    }
+
+    .knows {
+      gap: 4px;
+    }
+
+    .knows li {
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 11px;
+      line-height: 14px;
+    }
+
+    .knows li:first-child,
+    .log {
+      display: none;
+    }
+
+    .wires {
+      height: 16px;
+    }
+
+    .tabs {
+      gap: 8px;
+    }
+
+    .tab {
+      gap: 5px;
+    }
+
+    .tab__who,
+    .tab__verdict {
+      font-size: 12px;
+      line-height: 15px;
+    }
+
+    .web__bar {
+      padding: 4px 8px;
+      font-size: 11px;
+      line-height: 14px;
+    }
+
+    .web__read {
+      top: 23px;
+      height: 16px;
+    }
+
+    .web__facts {
+      padding: 4px 8px 7px;
+      font-size: 11px;
+      line-height: 14px;
+    }
+
+    .web__facts b {
+      font-size: 14px;
+      line-height: 18px;
+    }
+  }
+</style>
+
+<script>
+  import { faceOf, type FaceName } from "./faces";
+
+  const FACES: FaceName[] = ["resting", "reading", "working", "listening", "thinking", "need", "finished"];
+  const stage = document.querySelector<HTMLElement>("[data-team]")!;
+  const steps = stage.closest<HTMLElement>("[data-steps]")!;
+  const covers = (range: string, step: number) => {
+    const [from, to = from] = range.split("-").map(Number);
+    return step >= from! && step <= to!;
+  };
+  const parts = [...stage.querySelectorAll<HTMLElement>("[data-at]")];
+  const boss = faceOf(stage.querySelector<HTMLElement>(".boss .face")!);
+
+  const show = (step: number) => {
+    stage.dataset.step = String(step);
+    for (const part of parts) {
+      part.classList.toggle("on", covers(part.dataset.at!, step));
+      if (part.dataset.latest) part.classList.toggle("latest", covers(part.dataset.latest, step));
+    }
+    boss.show(FACES[step]!);
+  };
+  steps.addEventListener("story:step", (event) => show((event as CustomEvent<{ index: number }>).detail.index));
+  show(Number(steps.dataset.active ?? 0));
+</script>

@@ -1,0 +1,344 @@
+---
+// The bots, standing in line. Tap one to see what it does, remembers and asks about.
+import Face from "./Face.astro";
+import type { FaceName } from "./faces";
+
+type Bot = {
+  id: string;
+  color: string;
+  blob: number;
+  face: FaceName;
+  job: string;
+  remembers: string;
+  chrome: string;
+  asks: string;
+};
+
+const bots: Bot[] = [
+  {
+    id: "school",
+    color: "blue",
+    blob: 0,
+    face: "reading",
+    job: "Watches my courses and tells me what's due.",
+    remembers: "Lab reports go in as PDF",
+    chrome: "The course page",
+    asks: "It submits anything",
+  },
+  {
+    id: "inbox",
+    color: "orange",
+    blob: 2,
+    face: "need",
+    job: "Reads my mail and brings me the ones that need an answer.",
+    remembers: "Newsletters can wait until Sunday",
+    chrome: "Nothing right now",
+    asks: "It sends an email",
+  },
+  {
+    id: "research",
+    color: "purple",
+    blob: 1,
+    face: "working",
+    job: "Compares things to buy and gives me one pick.",
+    remembers: "The wall by the window is 52 inches wide",
+    chrome: "Three shops, looking at desks",
+    asks: "It buys something",
+  },
+  {
+    id: "errands",
+    color: "green",
+    blob: 0,
+    face: "finished",
+    job: "Books tables, orders food and keeps my to-dos.",
+    remembers: "No peanuts",
+    chrome: "A table for four",
+    asks: "It pays or books",
+  },
+  {
+    id: "cto",
+    color: "pink",
+    blob: 2,
+    face: "thinking",
+    job: "Runs my coding agents and answers their questions.",
+    remembers: "Small pull requests, one change each",
+    chrome: "A site's analytics",
+    asks: "It merges code",
+  },
+  {
+    id: "infra",
+    color: "teal",
+    blob: 1,
+    face: "resting",
+    job: "Looks after my sites and servers.",
+    remembers: "Renew domains a month early",
+    chrome: "Nothing right now",
+    asks: "It pays a renewal",
+  },
+];
+const start = 2;
+---
+
+<div class="crew" data-crew>
+  <div class="crew__line" role="tablist" aria-label="My bots">
+    {
+      bots.map((bot, i) => (
+        <button
+          class="crew__bot"
+          type="button"
+          role="tab"
+          id={`crew-${bot.id}`}
+          aria-controls={`crew-${bot.id}-panel`}
+          aria-selected={i === start ? "true" : "false"}
+          tabindex={i === start ? 0 : -1}
+          style={`--i: ${i}`}
+        >
+          <Face color={bot.color} blob={bot.blob} face={bot.face} />
+          <span class="crew__name">{bot.id}</span>
+        </button>
+      ))
+    }
+  </div>
+  <div class="crew__panels">
+    {
+      bots.map((bot, i) => (
+        <div
+          class="crew__panel"
+          role="tabpanel"
+          id={`crew-${bot.id}-panel`}
+          aria-labelledby={`crew-${bot.id}`}
+          data-on={i === start ? "" : undefined}
+        >
+          <p class="crew__job">{bot.job}</p>
+          <dl>
+            <div>
+              <dt>Remembers</dt>
+              <dd>{bot.remembers}</dd>
+            </div>
+            <div>
+              <dt>Open in its Chrome</dt>
+              <dd>{bot.chrome}</dd>
+            </div>
+            <div>
+              <dt>Asks me before</dt>
+              <dd>{bot.asks}</dd>
+            </div>
+          </dl>
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .crew__line {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    align-items: end;
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .crew__bot {
+    position: relative;
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: var(--s-3);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    font: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* The name hangs under the floor, the feet stand on it. */
+  .crew__name {
+    position: absolute;
+    top: calc(100% + var(--s-3));
+    font-size: var(--t-md);
+    line-height: 1.4;
+  }
+
+  .crew__bot :global(.face) {
+    width: min(132px, 88%);
+    height: auto;
+    aspect-ratio: 1;
+    margin-bottom: -10px;
+    transform-origin: 50% 92%;
+    transition: transform 420ms var(--ease-spring);
+  }
+
+  .crew__bot[aria-selected="true"] {
+    color: var(--ink);
+    font-weight: var(--w-medium);
+  }
+
+  .crew__bot[aria-selected="true"] :global(.face) {
+    transform: scale(1.18);
+  }
+
+  .crew__bot:active :global(.face) {
+    transform: scale(1.1, 1.02);
+  }
+
+  .crew__bot:focus-visible {
+    outline: none;
+  }
+
+  .crew__bot:focus-visible .crew__name {
+    outline: 2px solid var(--ink);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  .crew__panels {
+    display: grid;
+    margin-top: calc(var(--s-16) + var(--s-4));
+  }
+
+  .crew__panel {
+    display: grid;
+    grid-area: 1 / 1;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: var(--s-6) var(--s-16);
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 120ms var(--ease-out),
+      visibility 0s 120ms;
+  }
+
+  .crew__panel[data-on] {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 240ms var(--ease-out);
+  }
+
+  .crew__job {
+    max-width: 24ch;
+    font-size: var(--t-lg);
+    font-weight: var(--w-medium);
+    letter-spacing: -0.015em;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  .crew dl {
+    display: grid;
+    align-content: start;
+    gap: var(--s-3);
+  }
+
+  .crew dl > div {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr);
+    gap: var(--s-4);
+    line-height: 1.5;
+  }
+
+  .crew dt {
+    color: var(--muted);
+  }
+
+  .crew dd {
+    margin: 0;
+  }
+
+  @media (max-width: 700px) {
+    .crew__line {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      row-gap: 56px;
+      border-bottom: 0;
+    }
+
+    .crew__bot::before {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 1px;
+      background: var(--line-strong);
+    }
+
+    .crew__bot :global(.face) {
+      width: min(88px, 80%);
+    }
+
+    .crew__panels {
+      margin-top: calc(var(--s-12) + var(--s-4));
+    }
+
+    .crew__panel {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-4);
+    }
+
+    .crew dl > div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .crew dt {
+      font-size: var(--t-sm);
+    }
+  }
+</style>
+
+<script>
+  import { faceOf } from "./faces";
+
+  const crew = document.querySelector<HTMLElement>("[data-crew]")!;
+  const tabs = [...crew.querySelectorAll<HTMLElement>("[role=tab]")];
+  const faces = tabs.map((tab) => tab.querySelector<HTMLElement>(".face")!);
+
+  const choose = (index: number, focus = false) => {
+    tabs.forEach((tab, i) => {
+      const on = i === index;
+      tab.setAttribute("aria-selected", String(on));
+      tab.tabIndex = on ? 0 : -1;
+      document.getElementById(tab.getAttribute("aria-controls")!)!.toggleAttribute("data-on", on);
+    });
+    if (focus) tabs[index]!.focus();
+    // The others glance at whoever was picked.
+    const to = faces[index]!.getBoundingClientRect();
+    faces.forEach((face, i) => {
+      if (i === index) return;
+      const from = face.getBoundingClientRect();
+      faceOf(face).look(to.x - from.x, to.y - from.y);
+    });
+  };
+
+  tabs.forEach((tab, i) => {
+    tab.addEventListener("click", () => {
+      choose(i);
+      faceOf(faces[i]!).poke();
+    });
+    tab.addEventListener("keydown", (event) => {
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+      const to = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : step && (i + step + tabs.length) % tabs.length;
+      if (to === undefined) return;
+      event.preventDefault();
+      choose(to, true);
+      faceOf(faces[to]!).poke();
+    });
+  });
+
+  // Eyes follow a mouse near them, a few times a second.
+  let looked = 0;
+  window.addEventListener(
+    "pointermove",
+    (event) => {
+      if (event.pointerType !== "mouse" || event.timeStamp - looked < 140) return;
+      const box = crew.getBoundingClientRect();
+      if (box.top > innerHeight || box.bottom < 0) return;
+      looked = event.timeStamp;
+      for (const face of faces) {
+        const { x, y, width, height } = face.getBoundingClientRect();
+        faceOf(face).look(event.clientX - x - width / 2, event.clientY - y - height / 2);
+      }
+    },
+    { passive: true },
+  );
+</script>

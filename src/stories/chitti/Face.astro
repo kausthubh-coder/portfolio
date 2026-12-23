@@ -1,0 +1,52 @@
+---
+// One bot's face. Drawn at build time, then faces.ts keeps it alive.
+import { BLOBS, drawFace, poseOf, SMALL, type FaceName } from "./faces";
+
+type Props = { color: string; blob?: number; face?: FaceName; small?: boolean; size?: number; class?: string };
+const { color, blob = 0, face = "resting", size, class: className } = Astro.props;
+const small = Astro.props.small ?? (size !== undefined && size < SMALL);
+const drawn = drawFace(poseOf(face), small);
+---
+
+<span
+  class:list={["face", className]}
+  data-face={face}
+  data-small={small ? "" : undefined}
+  style={`--c: var(--c-${color});${size ? ` width: ${size}px; height: ${size}px;` : ""}`}
+  aria-hidden="true"
+>
+  <svg viewBox="0 0 24 24">
+    <g transform={drawn.place}>
+      <path class="face__skin" d={BLOBS[blob]}></path>
+      <path d={drawn.whites} fill="#fff"></path>
+      <path d={drawn.pupils} fill="#17140f"></path>
+      <path class="face__skin" d={drawn.lids}></path>
+      <path d={drawn.smile} fill="none" stroke="#17140f" stroke-width="1.6" stroke-linecap="round"></path>
+      <path d={drawn.brows} opacity={drawn.browsOn} fill="none" stroke="#17140f" stroke-width="1.2" stroke-linecap="round"></path>
+      <path d={drawn.mouth} fill="#17140f" stroke="#17140f" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"></path>
+    </g>
+  </svg>
+</span>
+
+<style>
+  .face {
+    display: block;
+    flex: none;
+  }
+
+  .face svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .face__skin {
+    fill: var(--c);
+  }
+</style>
+
+<script>
+  import { faceOf } from "./faces";
+  document.querySelectorAll<HTMLElement>("[data-story='chitti'] .face").forEach(faceOf);
+</script>
