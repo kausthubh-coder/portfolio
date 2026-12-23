@@ -69,6 +69,7 @@ The method, the parts vocabulary and the painter's order rules are worth reading
 
 Children of `StoryLayout` run edge to edge with no margins. `class="wide"` holds one to about 1080px and `class="text"` to a 640px column; past that, write your own grid in scoped styles. `.st-prose` styles running text. `--gutter` is the page's side margin. If your opening is dark, set `--back-ink` on `.story` so the back link shows, and leave its corner free.
 
+- Text is `--ink` or `--muted`. `--faint` is too light to read (3.6:1), so keep it for lines and marks. On phones, anything you tap is at least 44px tall.
 - Start your class names with the slug. `global.css` is site-wide, and names like `.peek` and `.shot` are taken.
 - `data-step`, `data-active`, `data-play` and the rest of the table below belong to the runtime. Use other names for your own state.
 

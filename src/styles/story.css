@@ -192,6 +192,8 @@
 
 .st-prose p,
 .st-prose li {
+  /* About 70 characters a line. */
+  max-width: 35rem;
   color: var(--muted);
   font-size: var(--t-md);
   line-height: 1.7;
@@ -319,6 +321,20 @@ html[data-motion] [data-scrub="pin"] > :first-child {
 
   .st-step:last-child {
     min-height: 40svh;
+  }
+}
+
+/* Sizes a thumb can hit. */
+@media (max-width: 620px), (pointer: coarse) {
+  .story :is(.button, .back-link, .st-next, .st-links .link) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .story .theme-toggle {
+    width: 44px;
+    height: 44px;
   }
 }
 
