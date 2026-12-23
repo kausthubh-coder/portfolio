@@ -12,9 +12,11 @@ import BaseLayout from "./BaseLayout.astro";
 
 type Props = {
   slug: string;
+  /** For a page that's one colour on both themes: what the phone's browser paints around it. */
+  themeColor?: string;
 };
 
-const { slug } = Astro.props;
+const { slug, themeColor } = Astro.props;
 const projects = await getProjects();
 const index = projects.findIndex((project) => project.slug === slug);
 const project = projects[index];
@@ -22,7 +24,7 @@ if (!project) throw new Error(`StoryLayout: no src/content/projects/${slug}.yaml
 const next = projects[(index + 1) % projects.length];
 ---
 
-<BaseLayout title={`${project.name}: ${project.description} | ${site.name}`} description={project.summary}>
+<BaseLayout title={`${project.name}: ${project.description} | ${site.name}`} description={project.summary} themeColor={themeColor}>
   <script is:inline>
     // Before the story parses, so nothing that fades in is painted first.
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.setAttribute("data-motion", "");

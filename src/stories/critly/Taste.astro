@@ -1,8 +1,6 @@
 ---
 // The taste pass on the page the lint let through. The boxes, the ranks and the ratios are what
 // `critly taste` measured on it (measured.json).
-import Step from "../../components/story/Step.astro";
-import Steps from "../../components/story/Steps.astro";
 import Paper from "./Paper.astro";
 import { states, type View } from "./findings";
 
@@ -11,8 +9,9 @@ const [before, after] = [states[4].taste, states[5].taste];
 const at = (r: number[]) => `--x:${r[0]};--y:${r[1]};--w0:${r[2]};--h0:${r[3]}`;
 ---
 
-<Steps class="taste" label="The taste pass on a page with zero lint errors">
-  <div slot="stage" class="taste__window" aria-hidden="true" inert>
+<div class="taste" data-scrub="pin" data-look="3" style="--len: 340svh" role="group" aria-label="The taste pass on a page with zero lint errors">
+  <div class="taste__hold">
+  <div class="taste__window" aria-hidden="true" inert>
     <div class="taste__page taste__page--before"><Paper fix={4} /></div>
     {
       views.map((view) => (
@@ -36,33 +35,44 @@ const at = (r: number[]) => `--x:${r[0]};--y:${r[1]};--w0:${r[2]};--h0:${r[3]}`;
     }
     <div class="taste__page taste__page--after"><Paper fix={5} /></div>
   </div>
-  <Step>
+  <ol>
+  <li>
     <h3>Squint</h3>
     <p>Blur it until you can't read the words. What's left is what people see first. Here that's two green buttons, and neither one wins.</p>
-  </Step>
-  <Step>
+  </li>
+  <li>
     <h3>Count the boxes</h3>
     <p>
       <span class="only-desk">{before.desk.boxes.count} boxes on one screen.</span><span class="only-phone">{before.phone.boxes.count} boxes on one phone screen.</span>{" "}
       They go {before.desk.boxes.deep} deep: an icon box, in a box, in a card. Each one asks to be looked at, and none of them groups anything that space couldn't.
     </p>
-  </Step>
-  <Step>
+  </li>
+  <li>
     <h3>Find the one thing</h3>
     <p>
       Critly ranks what your eye lands on. First is "Start Free Trial", second is "Book a Demo", and the gap is{" "}
       <span class="only-desk">{before.desk.lead.ratio}×</span><span class="only-phone">{before.phone.lead.ratio}×</span>. It calls anything under 1.2× a tie.
     </p>
-  </Step>
-  <Step>
+  </li>
+  <li>
     <h3>Fix what you saw</h3>
     <p>
       One solid button. The boxes go, and the invoice comes in, because that's the product.{" "}
       <span class="only-desk">Now the headline leads by {after.desk.lead.ratio}×.</span><span class="only-phone">On a phone the button leads by {after.phone.lead.ratio}×.</span>{" "}
       The lint said zero before and it says zero now. You only find this by looking.
     </p>
-  </Step>
-</Steps>
+  </li>
+  </ol>
+  </div>
+</div>
+
+<script is:inline>
+  document.querySelectorAll(".taste").forEach((taste) => {
+    taste.addEventListener("story:progress", ({ detail }) => {
+      taste.dataset.look = String(Math.min(3, Math.floor(detail.p * 4.2)));
+    });
+  });
+</script>
 
 <style>
   .taste__window {
@@ -77,9 +87,45 @@ const at = (r: number[]) => `--x:${r[0]};--y:${r[1]};--w0:${r[2]};--h0:${r[3]}`;
     container: pb / inline-size;
   }
 
-  :global(.st-steps.taste) {
-    grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
-    gap: var(--s-12);
+  .taste__hold {
+    display: grid;
+    align-content: center;
+    justify-content: center;
+    gap: var(--s-6);
+    --width: min(100%, (100svh - 284px) * 1.6);
+    grid-template-columns: var(--width);
+  }
+
+  ol {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s-6);
+  }
+
+  /* The one being looked at is in ink. The rest wait in grey, still readable. */
+  li {
+    padding-top: var(--s-3);
+    border-top: 2px solid var(--line);
+    transition: border-color 200ms var(--ease-out);
+  }
+
+  li h3 {
+    color: var(--muted);
+    transition: color 200ms var(--ease-out);
+  }
+
+  [data-look="0"] li:nth-child(1),
+  [data-look="1"] li:nth-child(2),
+  [data-look="2"] li:nth-child(3),
+  [data-look="3"] li:nth-child(4) {
+    border-color: var(--ink);
+  }
+
+  [data-look="0"] li:nth-child(1) h3,
+  [data-look="1"] li:nth-child(2) h3,
+  [data-look="2"] li:nth-child(3) h3,
+  [data-look="3"] li:nth-child(4) h3 {
+    color: var(--ink);
   }
 
   .taste__page,
@@ -95,7 +141,7 @@ const at = (r: number[]) => `--x:${r[0]};--y:${r[1]};--w0:${r[2]};--h0:${r[3]}`;
   }
 
   /* Blurred by 6px at full size, like the real squint. */
-  :global([data-active="0"]) .taste__page--before {
+  [data-look="0"] .taste__page--before {
     filter: blur(calc(6 * 100cqw / 1120));
   }
 
@@ -106,9 +152,9 @@ const at = (r: number[]) => `--x:${r[0]};--y:${r[1]};--w0:${r[2]};--h0:${r[3]}`;
     transition: opacity 320ms var(--ease-out);
   }
 
-  :global([data-active="1"]) .taste__boxes,
-  :global([data-active="2"]) .taste__lead,
-  :global([data-active="3"]) .taste__page--after {
+  [data-look="1"] .taste__boxes,
+  [data-look="2"] .taste__lead,
+  [data-look="3"] .taste__page--after {
     opacity: 1;
   }
 
@@ -177,16 +223,17 @@ const at = (r: number[]) => `--x:${r[0]};--y:${r[1]};--w0:${r[2]};--h0:${r[3]}`;
   }
 
   h3 {
-    font-size: var(--t-lg);
-    font-weight: var(--w-bold);
-    letter-spacing: -0.015em;
-    line-height: 1.3;
+    font-size: var(--t-md);
+    font-weight: var(--w-medium);
+    letter-spacing: -0.01em;
+    line-height: 1.4;
   }
 
   p {
-    margin-top: var(--s-2);
+    margin-top: var(--s-1);
     color: var(--muted);
-    line-height: 1.65;
+    font-size: var(--t-sm);
+    line-height: 1.55;
     text-wrap: pretty;
   }
 
@@ -194,29 +241,49 @@ const at = (r: number[]) => `--x:${r[0]};--y:${r[1]};--w0:${r[2]};--h0:${r[3]}`;
     display: none;
   }
 
+  /* Four columns don't fit, so the looks take turns in one place. */
   @media (max-width: 899px) {
-    :global(.st-steps.taste) {
+    ol {
       grid-template-columns: minmax(0, 1fr);
-      gap: 0;
     }
 
-    /* Below the contents bar. */
-    :global(.taste .st-steps__stage) {
-      top: 53px;
+    :global(html[data-motion]) li {
+      grid-area: 1 / 1;
+      opacity: 0;
+      transition: opacity 180ms var(--ease-out);
+    }
+
+    [data-look="0"] li:nth-child(1),
+    [data-look="1"] li:nth-child(2),
+    [data-look="2"] li:nth-child(3),
+    [data-look="3"] li:nth-child(4) {
+      opacity: 1 !important;
+    }
+
+    p {
+      font-size: var(--t-md);
+      line-height: 1.6;
     }
   }
 
   @media (max-width: 620px) {
+    .taste__hold {
+      --width: 100%;
+      align-content: start;
+      gap: var(--s-4);
+      padding-top: 68px;
+    }
+
     /* The whole first screen at once, or the boxes it counts would be out of the picture. */
     .taste__window {
       width: auto;
-      height: calc(48svh - var(--s-4));
-      margin: var(--s-4) auto 0;
+      height: 58svh;
+      margin-inline: auto;
       aspect-ratio: 390 / 600;
       container-type: size;
     }
 
-    :global([data-active="0"]) .taste__page--before {
+    [data-look="0"] .taste__page--before {
       filter: blur(calc(6 * 100cqw / 390));
     }
 

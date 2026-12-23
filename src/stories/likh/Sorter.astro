@@ -37,14 +37,33 @@ import sorter from "./sorter.svg?raw";
   /* The drawing takes the whole width, and the controls sit in its empty corners. */
   .lk-rig {
     position: relative;
-    padding: var(--s-8) var(--gutter) var(--s-12);
+    --side: var(--s-6);
+    padding: var(--side) var(--side) var(--s-6);
+    overflow: clip;
+    border-radius: 20px;
     background: var(--surface);
   }
 
   .lk-rig :global(.machine) {
     display: block;
-    width: min(100%, 150svh, 1180px);
-    margin: calc(var(--s-12) * -1) auto calc(var(--s-8) * -1);
+    width: min(100%, 150svh, 960px);
+    margin: calc(var(--s-4) * -1) auto calc(var(--s-8) * -1);
+  }
+
+  /* A step lighter than the site's dark machines, because this plate is darker. */
+  .lk-rig :global(.iso) {
+    --anatomy-paper: #30333e;
+    --anatomy-face: #30333e;
+    --anatomy-top: #3a3d4a;
+    --anatomy-shade-0: #22242d;
+    --anatomy-shade-1: #262932;
+    --anatomy-shade-2: #2b2e38;
+    --anatomy-shade-3: #30333e;
+    --anatomy-lit-top: #4a4e5d;
+    --anatomy-lit-shade: #3a3d4a;
+    --anatomy-mid: #8a8d99;
+    --anatomy-lo: #636673;
+    --anatomy-faint: #4c4f5b;
   }
 
   .top,
@@ -62,7 +81,7 @@ import sorter from "./sorter.svg?raw";
 
   .bottom {
     align-items: end;
-    gap: var(--lk-lane);
+    gap: var(--s-8);
     pointer-events: none;
   }
 
@@ -164,7 +183,7 @@ import sorter from "./sorter.svg?raw";
   }
 
   .tell {
-    width: min(100%, 400px);
+    width: min(100%, 340px);
     min-height: 6.4em;
     font-size: var(--t-sm);
     line-height: 1.55;
@@ -177,7 +196,7 @@ import sorter from "./sorter.svg?raw";
 
   .state {
     margin-bottom: var(--s-1);
-    font-size: var(--t-lg);
+    font-size: var(--t-md);
     font-weight: var(--w-medium);
     letter-spacing: -0.01em;
   }
@@ -229,12 +248,13 @@ import sorter from "./sorter.svg?raw";
 
   @media (max-width: 899px) {
     .lk-rig {
-      padding-block: var(--s-6) var(--s-12);
+      --side: var(--s-4);
+      padding-block: var(--s-4);
     }
 
     .lk-rig :global(.machine) {
-      width: calc(100% + var(--gutter) * 2);
-      margin: var(--s-6) calc(var(--gutter) * -1);
+      width: calc(100% + var(--side) * 2);
+      margin: var(--s-6) calc(var(--side) * -1);
     }
 
     .top {

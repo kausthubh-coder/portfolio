@@ -1,6 +1,6 @@
 ---
-// The page's one pill, at its real size, where Windows puts it: bottom centre,
-// 24 px up. It shows what the part you're reading is about, from
+// The page's own pill, at its real size, where Windows puts it: bottom centre,
+// 24 px up. likh.page.mirror(canvas) makes another one do the same, at any size. It shows what the part you're reading is about, from
 //
 //   data-pill="thinking"          the state, "awake" for listening to nobody yet
 //   data-pill-at="0.6 0.6"        shows from when its top passes the first line
@@ -77,17 +77,25 @@
     const chatter = likh.speech("Can we move the demo to Thursday? I still have to fix the shortcut, and then I'll send it.");
     let chatterFrom = now();
     let take = null;
-    const loudness = () => {
+    const heard = () => {
       if (take) return take.voice ? take.voice.loudness(now() - take.from) : 0;
       if (scene === "awake" || scene === "quiet") return 0;
       const t = now() - chatterFrom;
       if (t > chatter.length + 0.6) chatterFrom = now();
       return chatter.loudness(t);
     };
-    const pill = likh.pill(dock.querySelector("canvas"), {
+    // One voice, however many pills are listening.
+    let sound = 0;
+    let soundAt = 0;
+    const loudness = () => {
+      if (now() - soundAt > 0.02) [sound, soundAt] = [heard(), now()];
+      return sound;
+    };
+    const pills = [];
+    const pill = { show: (...args) => pills.forEach((each) => each.show(...args)) };
+    const mirror = (canvas, options) => pills.push(likh.pill(canvas, { keep: true, voice: loudness, ...options }));
+    mirror(dock.querySelector("canvas"), {
       crop: [Math.min(400, document.documentElement.clientWidth), 112],
-      keep: true,
-      voice: loudness,
     });
 
     let phase = "idle";
@@ -197,7 +205,7 @@
       if (phase !== "idle") rest();
     };
 
-    const page = { target: null, begin, finish, drop, setScene, onTake: [] };
+    const page = { target: null, mirror, begin, finish, drop, setScene, onTake: [] };
     const press = () => {
       if (phase === "free") return finish();
       page.onTake.forEach((run) => run());
@@ -214,9 +222,9 @@
     page.release = release;
 
     // A pointer on the pill, or on any [data-hold] button, is the shortcut.
-    page.holds = (element) => {
+    page.holds = (element, only) => {
       element.addEventListener("pointerdown", (event) => {
-        if (event.button) return;
+        if (event.button || (only && event.pointerType !== only)) return;
         element.setPointerCapture(event.pointerId);
         press();
       });

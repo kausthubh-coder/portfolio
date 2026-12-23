@@ -1,0 +1,330 @@
+---
+// One dictation on a desktop, start to finish, with what happens at each moment written
+// underneath. The pill is Likh's own at twice its size. The words land all at once, because
+// that's what the app does. Timings are docs/plan.md (Measured so far) in the Likh repo.
+const said = "Can we move the demo to Thursday? I still have to fix the shortcut, and then I'll send it.";
+const moments = [
+  { cost: "0 ms", title: "Windows wakes it up", body: "Until you press the keys Likh is asleep and uses no CPU. The app you're typing in never sees them." },
+  { cost: "300 ms", title: "The mic opens", body: "On a good day. The newest sound is the middle bar and older ones move outwards, so a voice has a shape." },
+  { cost: "0 bytes", title: "Silence isn't sent", body: "It checks that somebody spoke. Before that, silence came back as a made-up sentence and got pasted." },
+  { cost: "0.9 s", title: "ChatGPT writes it down", body: "That's for 7 seconds of talking, in my prototype. It uses the sign-in Codex already saved." },
+  { cost: "250 ms", title: "The words land", body: "It borrows your clipboard to paste, then puts back what you'd copied. A copied image is lost." },
+];
+---
+
+<div class="lk-desk" data-desk data-line={said} data-at="4">
+  <div class="scene" role="img" aria-label="A reply to Priya being dictated in a mail window, with Likh's pill at the bottom of the screen">
+    <svg class="hills" viewBox="0 0 1080 372" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#a86f86" opacity=".55" d="M0 150C140 90 250 130 380 96s230-70 360-20 220 30 340-14v310H0z"></path>
+      <path fill="#6b4c74" opacity=".8" d="M0 220c120-50 260-20 400-54s260 6 380 10 200-40 300-30v226H0z"></path>
+      <path fill="#352c4d" d="M0 292c180-46 300 6 470-14s300-52 610-6v100H0z"></path>
+    </svg>
+    <div class="window" aria-hidden="true">
+      <div class="head">
+        <span>Reply to Priya</span>
+        <svg viewBox="0 0 86 12"><path d="M2 6h10M38 1h10v10H38zM74 1l10 10M84 1 74 11"></path></svg>
+      </div>
+      <dl>
+        <div><dt>To</dt><dd>Priya</dd></div>
+        <div><dt>Subject</dt><dd>Re: Thursday</dd></div>
+      </dl>
+      <p class="mail">Thanks for the notes.<span data-landed>{` ${said}`}</span><i></i></p>
+    </div>
+    <div class="caps" aria-hidden="true"><kbd>Ctrl</kbd><kbd>Space</kbd></div>
+    <canvas aria-hidden="true"></canvas>
+  </div>
+  <ol>
+    {
+      moments.map(({ cost, title, body }) => (
+        <li>
+          <h3>{title}</h3>
+          <p><b>{cost}.</b> {body}</p>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<style>
+  .scene {
+    position: relative;
+    height: 500px;
+    overflow: clip;
+    border-radius: 20px;
+    background:
+      radial-gradient(60% 50% at 74% 8%, #ffd9b8 0, #ffd9b800 70%),
+      linear-gradient(180deg, #e9a98d 0, #d98a86 30%, #8d6584 62%, #3c3557 100%);
+  }
+
+  .hills {
+    position: absolute;
+    inset: auto 0 0;
+    width: 100%;
+    height: 62%;
+  }
+
+  .window {
+    position: absolute;
+    top: 48px;
+    left: 50%;
+    width: 720px;
+    height: 300px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.1),
+      0 40px 80px -20px rgb(30 15 45 / 0.55);
+    color: #1b1b1f;
+    font-family: var(--lk-ui);
+    transform: translateX(-50%);
+  }
+
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 44px;
+    padding: 0 var(--s-4);
+    border-bottom: 1px solid #ececee;
+    color: #55555c;
+    font-size: 13px;
+  }
+
+  .head svg {
+    width: 86px;
+    fill: none;
+    stroke: #77777e;
+  }
+
+  dl {
+    margin: 0;
+    padding: 0 var(--s-6);
+    font-size: 14px;
+  }
+
+  dl div {
+    display: flex;
+    gap: var(--s-3);
+    padding-block: 11px;
+    border-bottom: 1px solid #f0f0f2;
+  }
+
+  dt {
+    width: 56px;
+    color: #77777e;
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  .mail {
+    padding: var(--s-4) var(--s-6);
+    font-size: 20px;
+    line-height: 1.5;
+  }
+
+  .lk-desk:global([data-empty]) [data-landed] {
+    display: none;
+  }
+
+  .mail i {
+    display: inline-block;
+    width: 1.5px;
+    height: 1.1em;
+    margin-left: 2px;
+    background: currentColor;
+    vertical-align: -0.18em;
+  }
+
+  .scene canvas {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 260px;
+    height: 140px;
+    transform: translateX(-50%);
+  }
+
+  /* The keys, held for as long as the talking lasts. */
+  .caps {
+    position: absolute;
+    bottom: 32px;
+    left: 32px;
+    display: flex;
+    gap: var(--s-2);
+  }
+
+  kbd {
+    display: grid;
+    place-items: center;
+    height: 40px;
+    padding-inline: var(--s-4);
+    border-radius: var(--r-sm);
+    background: #f6f4f3;
+    box-shadow: 0 3px 0 #b9aeb6;
+    color: #1b1b1f;
+    font-family: inherit;
+    font-size: var(--t-sm);
+    font-weight: var(--w-medium);
+    transition:
+      transform 90ms var(--ease-out),
+      box-shadow 90ms var(--ease-out),
+      background-color 90ms var(--ease-out);
+  }
+
+  kbd + kbd {
+    padding-inline: var(--s-8);
+  }
+
+  .lk-desk:global([data-held]) kbd {
+    background: var(--lk-accent);
+    box-shadow: 0 0 0 #b9aeb6;
+    transform: translateY(3px);
+  }
+
+  ol {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--s-6);
+    margin: var(--s-6) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    padding-top: var(--s-3);
+    border-top: 2px solid var(--line);
+    transition: border-color 200ms var(--ease-out);
+  }
+
+  h3 {
+    color: var(--muted);
+    font-size: var(--t-sm);
+    font-weight: var(--w-medium);
+    line-height: 1.4;
+    transition: color 200ms var(--ease-out);
+  }
+
+  li p {
+    margin-top: var(--s-1);
+    color: var(--muted);
+    font-size: var(--t-sm);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  li b {
+    color: var(--ink);
+    font-weight: var(--w-medium);
+  }
+
+  [data-at="0"] li:nth-child(1),
+  [data-at="1"] li:nth-child(2),
+  [data-at="2"] li:nth-child(3),
+  [data-at="3"] li:nth-child(4),
+  [data-at="4"] li:nth-child(5) {
+    border-color: var(--lk-accent);
+  }
+
+  [data-at="0"] li:nth-child(1) h3,
+  [data-at="1"] li:nth-child(2) h3,
+  [data-at="2"] li:nth-child(3) h3,
+  [data-at="3"] li:nth-child(4) h3,
+  [data-at="4"] li:nth-child(5) h3 {
+    color: var(--ink);
+  }
+
+  @media (max-width: 899px) {
+    .window {
+      width: calc(100% - 32px);
+    }
+
+    ol {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    li {
+      padding: var(--s-3) 0 var(--s-3) var(--s-4);
+      border-top: 0;
+      border-left: 2px solid var(--line);
+    }
+
+    li p {
+      max-width: 60ch;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .scene {
+      height: 460px;
+      margin-inline: calc(var(--gutter) * -1);
+      border-radius: 0;
+    }
+
+    .window {
+      top: 24px;
+      height: 296px;
+    }
+
+    .mail {
+      font-size: 18px;
+    }
+
+    .scene canvas {
+      right: var(--s-2);
+      left: auto;
+      width: 200px;
+      height: 108px;
+      transform: none;
+    }
+
+    .caps {
+      bottom: 28px;
+      left: var(--s-4);
+    }
+
+    kbd {
+      padding-inline: var(--s-3);
+    }
+
+    kbd + kbd {
+      padding-inline: var(--s-4);
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector("[data-desk]");
+    const line = root.dataset.line;
+    const voice = likh.speech(line);
+    let from = 0;
+    const now = () => performance.now() / 1000;
+    const pill = likh.pill(root.querySelector("canvas"), { crop: [130, 70], lift: 16, voice: () => voice.loudness(now() - from) });
+    if (likh.still()) return pill.show("listening", { levels: [0.95, 0.6, 0.85, 0.4], now: true });
+
+    // Each moment lasts long enough to read about, except the talking, which takes what it takes.
+    const acts = [
+      [1.5, () => (root.setAttribute("data-empty", ""), root.removeAttribute("data-held"), pill.show("hidden"))],
+      [voice.length + 0.3, () => (root.setAttribute("data-held", ""), (from = now()), pill.show("listening"))],
+      [1.5, () => (root.removeAttribute("data-held"), pill.show("thinking"))],
+      [1.8, () => {}],
+      [4.5, () => (root.removeAttribute("data-empty"), pill.show("done"))],
+    ];
+    let timer = 0;
+    const play = (at) => {
+      root.dataset.at = at;
+      acts[at][1]();
+      timer = setTimeout(() => play((at + 1) % acts.length), acts[at][0] * 1000);
+    };
+    new IntersectionObserver(
+      (entries) => {
+        clearTimeout(timer);
+        if (entries[entries.length - 1].isIntersecting) play(0);
+      },
+      { threshold: 0.35 },
+    ).observe(root.querySelector(".scene"));
+  })();
+</script>

@@ -31,7 +31,7 @@ A cloud VM (Claude Code on the web, Codex Cloud) is Linux with a bare clone. The
 - Keep the home intro animation.
 - No placeholder or "coming soon" pages. Unreleased things get a line inside a real page, not their own page.
 - Copy is plain, in Kausthubh's voice, not marketing polish. Sentences start with a capital and use proper grammar (he switched from all-lowercase on Dec 18, 2026).
-- Greys only. The project logos are the only colour, and they only show it on hover or focus.
+- Greys only. The project logos are the only colour, and they only show it on hover or focus. Story pages have their own colour rules in `src/stories/README.md`.
 - Back must feel like back: the return transition reverses the forward one.
 - Krida: never mention its stream source.
 - Don't commit, push or deploy unless asked.

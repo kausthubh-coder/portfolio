@@ -7,6 +7,7 @@ type Props = {
   description?: string;
   introBoot?: boolean;
   noindex?: boolean;
+  themeColor?: string;
 };
 
 const {
@@ -14,6 +15,7 @@ const {
   description = site.description,
   introBoot = false,
   noindex = false,
+  themeColor,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, site.url).href;
@@ -29,8 +31,8 @@ const shareImage = new URL(site.shareImage, site.url).href;
     <style is:inline>@view-transition { navigation: auto; }</style>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#fdfdfd" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content={themeColor ?? "#fdfdfd"} media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content={themeColor ?? "#161616"} media="(prefers-color-scheme: dark)" />
     <script is:inline>
       // Before first paint, so a saved theme never flashes the other one.
       (() => {

@@ -20,7 +20,12 @@ import Links from "../../components/story/Links.astro";
 
 ## Pick a genre
 
-Kausthubh rejected the old layout: a small logo and name, a headline, a line of text, buttons, then sections in a column. Don't bring it back.
+Kausthubh rejected the shared template, where every page had the same skeleton. He then rejected the first round of custom pages too: giant type, near-empty screens and small pictures. Critly and Likh were rebuilt after that, so look at those two for the standard:
+
+- **Normal-size type.** `--t-xl` for the h1, `--t-h2` or smaller for section headings, body at 16px. The product is the big thing on the screen, not the headline.
+- **No empty screens.** Wherever someone stops scrolling, there's something finished to look at.
+- **Two first screens before one page.** Build both for real, look at them side by side, and show him. Critly's calm column with two pages under it and Likh's giant pill both won that way.
+- **Judge it at real size.** Open single screens at 1440, 1366×680 and 390×664. Thumbnails hide type that's too big and pictures that are too small.
 
 Decide what the page is, then lay it out the way the best of that kind are laid out:
 
@@ -29,8 +34,6 @@ Decide what the page is, then lay it out the way the best of that kind are laid 
 - **Technical blog.** A question or a problem first, then how it was solved. Figures carry the argument, with notes in the margin and code where code is the point.
 - **Documentation.** Contents that stay beside the text and follow the scroll, reference sections, live examples next to the rule they show.
 - **Launch page or devlog** for a game, an interactive essay, a spec sheet: anything that fits the project better.
-
-Amy is the first finished one (`src/pages/projects/amy.astro`): an announcement post that got better when its text was cut in half. Look at it for the standard, not the layout.
 
 The genre decides the opening, the column widths, the navigation and the ending. Test it by squinting at the four scroll sheets next to another project's: if the skeletons match, change yours. Clean and well spaced still beats clever.
 
@@ -48,6 +51,7 @@ The genre decides the opening, the column widths, the navigation and the ending.
 - **Every claim is checked** against the project's latest `origin/main`, its release or its live site, and the number is current. Never invent a number, a quote, a user or a motive. List the source of each claim in your report.
 - **Copy** is Kausthubh's voice: first person, plain, short sentences, sentence case, no marketing polish, no em dashes. Run `unslop` on it. Headings say something specific ("The GPU cost 200 MB, so I dropped it"), not a category ("Architecture").
 - **Colour:** the page itself is greys, from the tokens in `global.css`. The product's own colours appear only inside a picture of the product. Diagrams use greys, and may use the product's one accent for the thing being pointed at.
+- **Likh is the one exception:** its page is near-black in both themes with the pill's coral on it, because the page is the product's own window. It passes `themeColor` to `StoryLayout` and hides the theme button. Ask him before doing that on another page.
 - **Type and spacing** come from the tokens (`--t-*`, `--w-*`, `--s-*`, plus `--t-hero` and `--t-h2` in stories). Sora only, except inside a product picture. No tiny uppercase labels above headings, no gradient text, no glow blobs.
 - **No dates or timelines** for the project. No private data in a picture: use made-up names, courses, mail and events. No keys, hostnames, IPs or account ids.
 - **Both themes, both sizes.** A picture of a dark product stays dark on the light page. At 390px, redesign a visual for the width instead of shrinking it. Hover is never the only way to something.

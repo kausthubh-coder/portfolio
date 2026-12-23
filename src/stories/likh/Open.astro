@@ -1,32 +1,32 @@
 ---
-// The first screen: the title at full size, the pill at its real one. The title
-// is dictated once when you arrive. Then it's your turn, with scripted lines.
+// The first screen: Likh's pill, nine times its size, taking down one line after another.
+// The page's own pill does the same thing under it at its real size. Hold the keys and
+// it's your turn, with the same scripted lines.
 import Links from "../../components/story/Links.astro";
 import Mark from "../../components/story/Mark.astro";
-const title = "A 76-pixel pill that types what I say";
 const lines = [
+  "Can we move the demo to Thursday? I still have to fix the shortcut, and then I'll send it.",
   "I'm not typing this. I'm holding two keys and talking.",
   "If I let go early, it only gets the part I said.",
   "When I stop, all of it lands at once.",
 ];
 ---
 
-<header class="lk-open" data-open data-lines={JSON.stringify(lines)} data-pill="listening" data-pill-at="1 0.7">
-  <div class="said">
-    <h1 data-title>{title.split(" ").map((word) => <><span>{word}</span>{" "}</>)}</h1>
-    <p data-attempt hidden></p>
+<header class="lk-open" data-open data-lines={JSON.stringify(lines)} data-pill="awake" data-pill-at="1 0.7">
+  <div class="title">
+    <Mark slug="likh" size={44} />
+    <h1>Likh types what I say</h1>
   </div>
+  <div class="big" data-big><canvas aria-hidden="true"></canvas></div>
+  <p class="said" data-attempt>{lines[0].split(" ").map((word) => <><span class="heard">{word}</span>{" "}</>)}</p>
   <div class="bar">
     <div class="who">
-      <p>
-        <Mark slug="likh" size={48} />
-        <span>Likh is dictation for Windows. Hold two keys, talk, let go, and the words land wherever you're typing.</span>
-      </p>
       <button class="keys" type="button" data-hold aria-describedby="lk-cue">
         Hold <kbd>Ctrl</kbd><kbd>Space</kbd>
       </button>
       <p class="cue" id="lk-cue" data-cue>Try it. This page never touches your microphone, so the words are scripted.</p>
     </div>
+    <p class="real" aria-hidden="true">Actual size</p>
     <div class="get">
       <Links slug="likh" />
       <p class="cue">Live on Windows, Mac in alpha. MIT license.</p>
@@ -37,96 +37,120 @@ const lines = [
 <style>
   .lk-open {
     display: grid;
-    grid-template-rows: 1fr auto;
-    gap: var(--s-8);
+    grid-template-rows: auto 1fr auto auto;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
     min-height: 100svh;
-    padding: calc(var(--s-24) + var(--s-6)) var(--gutter) var(--s-6);
+    padding: 72px var(--gutter) var(--s-6);
+  }
+
+  .title {
+    display: grid;
+    justify-items: center;
+    gap: var(--s-4);
+  }
+
+  h1 {
+    font-size: var(--t-xl);
+    font-weight: var(--w-medium);
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  /* The canvas is wider than the pill in it, which leaves room for its shadow. --rest is
+     the height of everything else, so on a short screen the pill shrinks and the buttons stay. */
+  .big {
+    --rest: 420px;
+    align-self: center;
+    width: min(92vw, 820px, max(240px, (100svh - var(--rest)) * 88 / 46));
+  }
+
+  .big canvas {
+    display: block;
+    width: 100%;
+    aspect-ratio: 88 / 46;
   }
 
   .said {
-    position: relative;
-  }
-
-  h1,
-  .said p {
-    max-width: 21ch;
-    font-size: var(--lk-giant);
-    font-weight: var(--w-bold);
-    letter-spacing: -0.045em;
-    line-height: 1;
+    display: grid;
+    align-content: center;
+    min-height: 2lh;
+    max-width: 640px;
+    font-size: 1.5rem;
+    letter-spacing: -0.015em;
+    line-height: 1.45;
+    text-align: center;
     text-wrap: balance;
   }
 
-  .said p {
-    position: absolute;
-    inset: 0 0 auto;
-    max-width: 24ch;
+  .said:global([data-attempt]) {
+    display: block;
   }
 
   .said :global(span) {
-    white-space: nowrap;
-    transition: color 220ms var(--ease-out);
+    color: var(--lk-unsaid);
+    transition: color 200ms var(--ease-out);
   }
 
-  /* Said, then heard, then on the page. */
-  .lk-open:global([data-take]) .said :global(span) {
-    color: var(--faint);
-  }
-
-  .lk-open:global([data-take]) .said :global(.heard) {
-    color: var(--muted);
-  }
-
-  .lk-open:global([data-yours]) h1 {
-    visibility: hidden;
+  .said :global(.heard) {
+    color: var(--ink);
   }
 
   .bar {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 400px));
-    justify-content: space-between;
+    grid-template-columns: minmax(0, 1fr) 160px minmax(0, 1fr);
     align-items: end;
-    column-gap: var(--lk-lane);
+    width: 100%;
+    margin-top: var(--s-12);
   }
 
-  .who {
+  .who,
+  .get {
     display: grid;
+    gap: var(--s-2);
     justify-items: start;
-    gap: var(--s-4);
-  }
-
-  .who p:first-child {
-    display: flex;
-    align-items: center;
-    gap: var(--s-4);
-    line-height: 1.5;
-    text-wrap: pretty;
   }
 
   .get {
-    display: grid;
     justify-items: end;
-    gap: var(--s-4);
+    text-align: right;
   }
 
-  .cue {
-    min-height: 1.5em;
+  .cue,
+  .real {
     color: var(--muted);
     font-size: var(--t-xs);
     line-height: 1.5;
+  }
+
+  .cue {
+    max-width: 300px;
+    min-height: 2lh;
+  }
+
+  .get .cue {
+    min-height: 0;
+  }
+
+  /* Over the page's own pill, which is 36px tall and 24px up. */
+  .real {
+    margin-bottom: 52px;
+    text-align: center;
   }
 
   .keys {
     display: flex;
     align-items: center;
     gap: var(--s-2);
-    min-height: 56px;
+    min-height: 44px;
     padding: 0;
     border: 0;
     background: none;
     color: var(--ink);
     cursor: pointer;
     font: inherit;
+    font-size: var(--t-sm);
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
@@ -136,84 +160,101 @@ const lines = [
   kbd {
     display: grid;
     place-items: center;
-    min-width: 60px;
-    height: 44px;
+    height: 32px;
+    padding-inline: var(--s-3);
     border-radius: var(--r-sm);
-    background: var(--surface);
+    background: var(--surface-2);
     box-shadow:
-      inset 0 0 0 1px var(--line),
-      0 3px 0 var(--line-strong);
+      inset 0 1px 0 oklch(1 0 0 / 0.08),
+      0 2px 0 oklch(0 0 0 / 0.6);
     font-family: inherit;
     font-size: var(--t-sm);
     font-weight: var(--w-medium);
     transition:
       transform 90ms var(--ease-out),
-      box-shadow 90ms var(--ease-out);
-  }
-
-  kbd:first-of-type {
-    margin-left: var(--s-1);
+      background-color 90ms var(--ease-out);
   }
 
   kbd + kbd {
-    min-width: 128px;
+    padding-inline: var(--s-6);
   }
 
   .lk-open:global([data-down]) kbd {
-    background: var(--ink);
-    box-shadow: 0 0 0 var(--ink);
-    color: var(--bg);
-    transform: translateY(3px);
+    background: var(--lk-accent);
+    box-shadow: none;
+    color: var(--lk-on-accent);
+    transform: translateY(2px);
   }
 
   @media (max-width: 899px) {
     .lk-open {
-      padding-bottom: 96px;
-    }
-
-    .said p {
-      font-size: var(--t-hero);
-      line-height: 1.08;
+      padding-bottom: 100px;
     }
 
     .bar {
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--s-6);
+      gap: var(--s-4);
+      margin-top: var(--s-8);
     }
 
+    .who,
     .get {
-      justify-items: start;
-      gap: var(--s-2);
+      justify-items: center;
+      text-align: center;
     }
 
-    .keys {
-      width: 100%;
+    /* Links come first on a phone, and the thumb reaches the keys. */
+    .get {
+      order: -1;
     }
 
-    kbd + kbd {
-      flex: 1;
+    .get .cue {
+      display: none;
+    }
+
+    .real {
+      display: none;
+    }
+
+    .keys kbd {
+      height: 40px;
     }
   }
 
   @media (max-width: 620px) {
     .lk-open {
-      padding-top: calc(var(--s-16) + var(--s-6));
-    }
-  }
-
-  /* A short phone still fits everything above the pill. */
-  @media (max-width: 899px) and (max-height: 780px) {
-    .lk-open {
-      gap: var(--s-6);
+      padding-top: 80px;
     }
 
     h1 {
-      font-size: calc(var(--t-hero) * 1.3);
+      font-size: 1.75rem;
     }
 
-    .bar,
-    .who {
+    .big {
+      --rest: 510px;
+      width: min(100% + var(--gutter) * 2, max(240px, (100svh - var(--rest)) * 88 / 46));
+      margin-inline: calc(var(--gutter) * -1);
+    }
+
+    .said {
+      min-height: 3lh;
+      font-size: var(--t-lg);
+    }
+  }
+
+  @media (max-width: 620px) and (max-height: 720px) {
+    .lk-open {
+      padding-top: 60px;
+      padding-bottom: 76px;
+    }
+
+    .title {
       gap: var(--s-3);
+    }
+
+    .bar {
+      gap: var(--s-2);
+      margin-top: var(--s-4);
     }
   }
 </style>
@@ -221,46 +262,70 @@ const lines = [
 <script is:inline>
   (() => {
     const root = document.querySelector("[data-open]");
-    const title = root.querySelector("[data-title]");
+    const big = root.querySelector("[data-big]");
     const attempt = root.querySelector("[data-attempt]");
     const cue = root.querySelector("[data-cue]");
     const lines = JSON.parse(root.dataset.lines);
+    const idle = cue.textContent;
     let turn = 0;
-    let back = 0;
+    let next = 0;
+    let auto = 0;
 
-    const heard = (where) => (count) => [...where.children].forEach((word, i) => word.classList.toggle("heard", i < count));
-    const landed = () => {
-      root.removeAttribute("data-take");
-      root.removeAttribute("data-down");
-    };
+    likh.page.mirror(big.querySelector("canvas"), { crop: [88, 46], lift: 5, close: true });
+
+    const write = (line) =>
+      attempt.replaceChildren(
+        ...line.split(" ").flatMap((word) => {
+          const span = document.createElement("span");
+          span.textContent = word;
+          return [span, " "];
+        }),
+      );
+    const heard = (count) => [...attempt.children].forEach((word, i) => word.classList.toggle("heard", i < count));
     const home = () => {
-      clearTimeout(back);
-      landed();
-      root.removeAttribute("data-yours");
-      attempt.hidden = true;
+      root.removeAttribute("data-down");
+      heard(Infinity);
+    };
+
+    // It keeps talking by itself while you're here, one line after another.
+    const wait = (seconds) => {
+      clearTimeout(next);
+      if (!likh.still()) next = setTimeout(perform, seconds * 1000);
+    };
+    const stop = () => {
+      clearTimeout(next);
+      if (!auto) return;
+      clearTimeout(auto);
+      auto = 0;
+      likh.page.drop();
+      home();
+    };
+    const perform = () => {
+      const line = lines[turn % lines.length];
+      write(line);
+      root.setAttribute("data-down", "");
+      likh.page.begin({ line, heard, hold: 0.4, think: () => root.removeAttribute("data-down"), land: home });
+      auto = setTimeout(() => {
+        auto = 0;
+        turn++;
+        likh.page.finish(line);
+        wait(4.2);
+      }, likh.speech(line).length * 1000 + 250);
     };
 
     // Your turn.
     likh.page.target = () => {
       if (root.getBoundingClientRect().bottom < innerHeight * 0.5) return null;
-      home();
       const line = lines[turn % lines.length];
       return {
         line,
         hold: 1.6,
-        start(voice) {
-          attempt.replaceChildren(
-            ...voice.words.flatMap(({ word }) => {
-              const span = document.createElement("span");
-              span.textContent = word;
-              return [span, " "];
-            }),
-          );
-          attempt.hidden = false;
-          for (const name of ["take", "yours", "down"]) root.setAttribute(`data-${name}`, "");
+        start() {
+          write(line);
+          root.setAttribute("data-down", "");
           cue.textContent = "Listening. Read it out loud, and let go when you're done.";
         },
-        heard: heard(attempt),
+        heard,
         free() {
           root.removeAttribute("data-down");
           cue.textContent = "Hands-free. Press again to stop, or let it go quiet.";
@@ -272,42 +337,32 @@ const lines = [
         },
         land(text) {
           turn++;
-          attempt.textContent = text;
-          landed();
+          write(text);
+          home();
           cue.textContent = "Again? Hold, or tap once for hands-free. Esc cancels.";
-          back = setTimeout(home, 5000);
+          wait(7);
         },
         empty() {
           home();
           cue.textContent = "You let go before the first word, so nothing was sent.";
+          wait(5);
         },
         cancel() {
           home();
           cue.textContent = "Cancelled. Nothing is sent and nothing is pasted.";
+          wait(5);
         },
       };
     };
-    likh.page.holds(root.querySelector("[data-hold]"));
-
-    // The title, once.
-    if (likh.still() || scrollY > 40) return;
-    root.setAttribute("data-take", "");
-    let auto = setTimeout(() => {
-      const line = title.textContent.trim();
-      likh.page.begin({ line, heard: heard(title), land: landed, hold: 0.8 });
-      auto = setTimeout(() => {
-        auto = 0;
-        likh.page.finish();
-      }, likh.speech(line).length * 1000 + 250);
-    }, 900);
-    const stop = () => {
-      if (!auto) return;
-      clearTimeout(auto);
-      auto = 0;
-      likh.page.drop();
-      landed();
-    };
     likh.page.onTake.push(stop);
+    likh.page.holds(root.querySelector("[data-hold]"));
+    // The big one is a button for a mouse only, so a thumb can still scroll past it.
+    likh.page.holds(big, "mouse");
+
     root.addEventListener("likh:out", stop);
+    root.addEventListener("likh:in", () => {
+      cue.textContent = idle;
+      wait(0.9);
+    });
   })();
 </script>

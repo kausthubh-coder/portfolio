@@ -225,11 +225,21 @@
         ctx.lineWidth = 0.5;
         ctx.stroke();
         const shine = ctx.createLinearGradient(0, y, 0, y + h / 2);
-        shine.addColorStop(0, "rgb(255 255 255 / 0.1)");
+        // Magnified, the app's 1px highlight would be a thick band. A close-up gets a finer one,
+        // and the light spreads over the top of the pill instead.
+        const rim = options.close ? 0.18 : 1;
+        shine.addColorStop(0, `rgb(255 255 255 / ${options.close ? 0.3 : 0.1})`);
         shine.addColorStop(1, "rgb(255 255 255 / 0)");
-        capsule(x + 0.5, y + 0.5, w - 1, h - 1);
+        if (options.close) {
+          const sheen = ctx.createLinearGradient(0, y, 0, y + h);
+          sheen.addColorStop(0, "rgb(255 255 255 / 0.075)");
+          sheen.addColorStop(0.6, "rgb(255 255 255 / 0)");
+          capsule(x, y, w, h);
+          fill(sheen);
+        }
+        capsule(x + rim / 2, y + rim / 2, w - rim, h - rim);
         ctx.strokeStyle = shine;
-        ctx.lineWidth = 1;
+        ctx.lineWidth = rim;
         ctx.stroke();
 
         ctx.save();
@@ -406,7 +416,29 @@
     src: url("./fonts/GeistMono-Medium.woff2") format("woff2");
   }
 
+  /* The page is Likh's own near-black on both themes. It's on the root, so the page behind,
+     the scrollbar and the lightbox follow. Three times :root, to win over the theme's rules. */
+  :root:root:root:has([data-story="likh"]) {
+    color-scheme: dark;
+    --bg: #07080b;
+    --surface: #12131a;
+    --surface-2: #1c1e27;
+    --ink: #f0eeec;
+    --muted: #a5a6ae;
+    --faint: #72747d;
+    --line: #23252e;
+    --line-strong: #41444f;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -8px rgb(0 0 0 / 0.6);
+  }
+
+  /* It has one look, so there's nothing to switch. */
+  [data-story="likh"] .theme-toggle {
+    display: none;
+  }
+
   [data-story="likh"] {
+    --t-h2: 1.5rem;
+    --lk-unsaid: #5d5f69;
     --lk-bg: #0b0c11;
     --lk-surface: #12131a;
     --lk-elevated: #191b23;
@@ -417,10 +449,5 @@
     --lk-on-accent: #26160f;
     --lk-ui: "Geist Likh", sans-serif;
     --lk-mono: "Geist Mono Likh", monospace;
-    /* The one oversized step, for the title and the numbers the pill is measured against. */
-    --lk-giant: calc(var(--t-hero) * 1.65);
-    /* Desktop pages leave this much free down the middle, where the pill floats. */
-    --lk-lane: 112px;
-    --gutter: max(clamp(var(--s-4), 5vw, var(--s-16)), (100vw - 1240px) / 2);
   }
 </style>

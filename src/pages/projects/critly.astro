@@ -1,474 +1,304 @@
 ---
-// Critly's docs, laid out as docs, and linted by Critly while you read them.
+// Critly as a post: one calm column of text, and a made-up page that keeps coming back in the
+// pictures. The page is linted by Critly while you read it (Live.astro).
 import Links from "../../components/story/Links.astro";
+import Mark from "../../components/story/Mark.astro";
 import StoryLayout from "../../layouts/StoryLayout.astro";
 import Console from "../../stories/critly/Console.astro";
-import Corner from "../../stories/critly/Corner.astro";
-import Dial from "../../stories/critly/Dial.astro";
 import Grader from "../../stories/critly/Grader.astro";
 import Live from "../../stories/critly/Live.astro";
-import Rail from "../../stories/critly/Rail.astro";
-import Rule from "../../stories/critly/Rule.astro";
+import Paper from "../../stories/critly/Paper.astro";
 import Scan from "../../stories/critly/Scan.astro";
 import Sheets from "../../stories/critly/Sheets.astro";
 import Taste from "../../stories/critly/Taste.astro";
 import Throw from "../../stories/critly/Throw.astro";
+import { states } from "../../stories/critly/findings";
 
 const commands = [
   { run: "npx skills add kausthubh-coder/critly -g", does: "Gives Claude Code, Codex or Cursor the 100 concepts, so it builds with them." },
   { run: "npx @kausthubh/critly check http://localhost:3000", does: "Opens your app at a phone and a desktop size, in light and dark, and measures it." },
 ];
-const exits = [
-  ["0", "Nothing is broken."],
-  ["1", "Something is, or the lint found something it couldn't measure, like words on a photo. It asks you to look."],
-  ["2", "It couldn't run. That's never a pass."],
+const pair = [
+  { fix: 0, name: "What an agent makes", count: states[0].count, looks: "A landing page in neon gradients, with four typefaces and boxes inside boxes" },
+  { fix: 5, name: "After Critly", count: states[5].count, looks: "The same page, calm, with one headline, one button and a paid invoice" },
 ];
 ---
 
 <StoryLayout slug="critly">
-  <div class="critly-docs">
-    <Rail />
-    <div class="critly-main">
-      <header id="introduction" class="critly-open" data-entry>
-        <h1>Break a rule and this page fails</h1>
-        <p class="critly-lead">
-          Critly gives coding agents 100 design concepts to build with. Then its lint opens the running app and fails it when the screen breaks one. These are the docs, and they have to pass too. Turn something off.
-        </p>
-        <Console />
-        <div class="critly-why st-prose">
-          <h2>Writing code got cheap, so design is the slow part</h2>
-          <div class="st-prose">
-            <p>Agents build pages that work, and most of them look the same: default easings, spacing that's nearly even, nothing past the happy path.</p>
-            <p>Rules in a prompt get read once and forgotten. So Critly puts them in two places. Skills hand the agent the right concept while it's building. A lint checks the result. An agent can talk its way past a prompt, but not past an exit code.</p>
+  <header class="critly-open text">
+    <div class="critly-who">
+      <Mark slug="critly" size={40} />
+      <p><b>Critly</b><span>Live, open source, MIT</span></p>
+    </div>
+    <h1>Design taste your coding agent can use, and a check it can't skip</h1>
+    <p class="critly-lead">
+      Agents write pages that work and look like every other page. Critly gives them 100 design concepts to build with. Then it opens the running app and fails it when the screen breaks a rule.
+    </p>
+    <Links slug="critly" />
+  </header>
+
+  <div class="critly-pair wide">
+    {
+      pair.map(({ fix, name, count, looks }) => (
+        <figure>
+          <p><b>{name}</b> <span>{count} problems</span></p>
+          <div class="critly-pair__shot" role="img" aria-label={looks}>
+            <div aria-hidden="true" inert><Paper fix={fix} styles={fix === 0} /></div>
           </div>
-        </div>
-      </header>
+        </figure>
+      ))
+    }
+  </div>
 
-      <section id="example" class="critly-example" data-entry>
-        <div class="st-prose">
-          <h2>72 problems on one ordinary page</h2>
-          <p>This invoicing page is made up, but you've seen it before. Scroll, and Critly's concepts fix it one at a time. Every number comes from a real run of the lint.</p>
-        </div>
-        <Scan />
-      </section>
+  <section class="text st-prose critly-part">
+    <h2>Writing code got cheap, so design is the slow part</h2>
+    <p>Agents build pages that work, and most of them look the same: default easings, spacing that's nearly even, nothing past the happy path.</p>
+    <p>Rules in a prompt get read once and forgotten. So Critly puts them in two places. Skills hand the agent the right concept while it's building. A lint checks the result. An agent can talk its way past a prompt, but not past an exit code.</p>
+  </section>
 
-      <section id="setup" class="critly-setup" data-entry>
-        <h2>Two commands set it up</h2>
-        <ol>
-          {
-            commands.map(({ run, does }) => (
-              <li>
-                <div>
-                  <code>{run}</code>
-                  <button type="button" data-copy={run} aria-label={`Copy ${run}`}>
-                    Copy
-                  </button>
-                </div>
-                <p>{does}</p>
-              </li>
-            ))
-          }
-        </ol>
-        <div class="critly-setup__more">
-          <table>
-            <caption>What the lint exits with</caption>
-            <tbody>
-              {
-                exits.map(([code, means]) => (
-                  <tr>
-                    <th scope="row">{code}</th>
-                    <td>{means}</td>
-                  </tr>
-                ))
-              }
-            </tbody>
-          </table>
-          <div class="st-prose">
-            <p>Fifteen rules run by default. They live in one script with no dependencies, so the same file runs from the command line, inside Playwright tests and in an agent's own browser. It's also what's running on this page.</p>
-            <Links slug="critly" />
-          </div>
-        </div>
-      </section>
+  <section class="text st-prose critly-part">
+    <h2>72 problems on one ordinary page</h2>
+    <p>This invoicing page is made up, but you've seen it before. Scroll, and Critly fixes it one concept at a time. Every number comes from a real run of the lint.</p>
+  </section>
+  <div class="wide"><Scan /></div>
 
-      <Rule id="contrast" title="Grey text still has to be readable" rule="text-contrast" number="4.5:1, or 3:1 for big text" off="Readable grey text">
-        <p>Quiet text is good. Text people have to squint at isn't. Drag the grey, and every quiet line in these docs goes with it.</p>
-        <div slot="show" class="critly-card">
-          <p class="critly-sample">The invoice was sent on Tuesday and paid by Friday.</p>
-          <Dial prop="--muted" unit="color-mix(in oklch, var(--ink), var(--bg) $%)" label="Contrast of this grey" min={0} max={90} start={34} bad={66} />
-        </div>
-      </Rule>
+  <section class="text st-prose critly-part">
+    <h2>Zero errors, and it's still not good</h2>
+    <p>The lint has nothing left to say, and I still wouldn't ship that page. So I gave Critly a second command, <code>critly taste</code>. It never fails a page. It looks at it the way you would from across the room, then shows you the pictures.</p>
+  </section>
+  <div class="wide"><Taste /></div>
 
-      <Rule id="type" title="17px looks like a mistake" rule="type-scale" number="Only sizes on your scale" off="Text sizes from one scale">
-        <p>Pick a few sizes and use only those. This site has 12, 14, 16 and 20, and a few bigger ones for headings. 17px is so close to 16 that it doesn't read as a choice.</p>
-        <div slot="show" class="critly-card">
-          <p class="critly-steps" aria-hidden="true"><span>12</span><span>14</span><span>16</span><span>20</span><span>32</span></p>
-          <Dial prop="--critly-body" unit="$px" label="Body text on this page" min={13} max={20} start={16} bad={17} />
-        </div>
-      </Rule>
+  <section class="text st-prose critly-part">
+    <h2>It measures the screen, not the code</h2>
+    <p>A button's real size isn't written down anywhere. It comes from padding, a font, a parent and the width of the window. So the lint opens the page in a browser and measures what's there. In this machine the gap between two belts is the rule, and a button that's big enough rides across.</p>
+  </section>
+  <div class="wide critly-figure"><Grader /></div>
 
-      <Rule id="lines" title="Long lines make you lose your place" rule="line-length" number="75 characters" off="Lines short enough to follow" wide>
-        <p class="critly-measure">When a line runs too long, your eye has to travel all the way back and guess which one comes next. A phone almost can't get this wrong. A big monitor gets it wrong all the time, because nobody set a limit. <span class="critly-far">Drag it and read this paragraph again.</span><span class="critly-near">Open these docs on a wide screen to break this one.</span></p>
-        <div slot="show" class="critly-lines">
-          <Dial prop="--critly-line" unit="calc($ * 7.9px)" label="Longest line on this page" min={40} max={112} start={75} bad={110} limit={77} />
-        </div>
-      </Rule>
+  <section class="text st-prose critly-part">
+    <h2>This page has to pass too</h2>
+    <p>The real lint is running on the page you're reading. Turn a rule off and the whole page breaks it. Then read what your agent would get back.</p>
+  </section>
+  <div class="wide critly-figure"><Console /></div>
 
-      <Rule id="targets" title="Size a button for a thumb, not an icon" rule="hit-area" number="24px with a mouse, 44px on a phone" off="Targets big enough to hit" wide>
-        <p>A button's real size isn't written down in the code. It comes from padding, a font, a parent and the width of the window. So the lint measures the screen instead. Here the gap between two belts is the rule, and a button that's big enough rides across.</p>
-        <Grader slot="show" />
-      </Rule>
-
-      <Rule id="tracking" title="Agents gamed this one" rule="letter-spacing" number="Loosen all caps under 24px, never big text" off="Tight headings">
-        <p>Small all-caps text needs extra letter spacing. The rule used to cover every size, so agents spaced out giant headlines just to make the error go away. Now it stops at 24px, because a rule in a lint gets followed even where it's wrong.</p>
-        <div slot="show" class="critly-card critly-specimen">
-          <p class="critly-shout critly-shout--wide">SHIP IT</p>
-          <p>Spaced out to pass</p>
-          <p class="critly-shout">SHIP IT</p>
-          <p>What it should have been</p>
-        </div>
-      </Rule>
-
-      <Rule id="corners" title="The outer corner needs the bigger curve" rule="nested-radius" number="Outer = inner + gap, opt-in" off="Corners that match">
-        <p>Two boxes with the same radius pinch at the corner. Add the gap to the outer one and both curves share a centre. The switch breaks the panel at the top of this page.</p>
-        <Corner slot="show" />
-      </Rule>
-
-      <section id="motion" class="critly-motion" data-entry>
-        <div class="st-prose">
-          <h2>Some things you have to feel</h2>
-          <p>Most of the 100 concepts have no lint rule, because a script can't tell how something feels. Each one has a demo that flips between wrong and right. Throw this window at a corner.</p>
-        </div>
-        <Throw />
-        <div class="critly-motion__pair">
-          <div class="st-prose">
-            <h3>Finish the throw</h3>
-            <p>Snap to the nearest corner when someone lets go, and the window just slides back. They threw it, so it should land where the throw was heading. The red dot is that spot, worked out from your speed.</p>
-            <h3>Let people change their mind</h3>
-            <p>Press the button twice. The left sheet jumps, because a clip can only start from its first frame. The right one turns around from wherever it is.</p>
-          </div>
-          <Sheets />
-        </div>
-      </section>
-
-      <section id="taste" class="critly-taste" data-entry>
-        <div class="st-prose">
-          <h2>Zero errors, and it's still not good</h2>
-          <p>Here's the invoicing page again, after every fix. The lint has nothing left to say. So I gave Critly a second command, <code>critly taste</code>. It never fails a page. It looks at it the way you would from across the room, then shows you the pictures.</p>
-        </div>
-        <Taste />
-        <div class="critly-look">
-          <p>Now try it on these docs.</p>
-          <button type="button" aria-pressed="false" data-look="squint">Squint at them</button>
-          <button type="button" aria-pressed="false" data-look="boxes">Count their boxes</button>
-          <p data-looked aria-live="polite"></p>
-        </div>
-      </section>
-
-      <section id="mistakes" class="critly-mistakes" data-entry>
-        <h2>Agents copied the wrong things from me</h2>
-        <div>
-          <pre aria-label="A code sample before and after"><code><del>--accent: oklch(0.52 0.18 265);</del><ins>--accent: oklch(0.52 0.18 var(--brand-hue));</ins></code></pre>
-          <div class="st-prose">
-            <p>Critly's demos used an indigo accent and Inter. Agents read the code samples and took both as the house style. Now the build that makes the skills swaps those values for blanks the agent has to fill in.</p>
-            <p>I also had a step that asked agents to pick a theme before designing. It rewarded a nice story over a good screen. Now they build two first screens and keep the better one.</p>
-            <p>These docs got it wrong too. The first time the lint ran on this page it found 18 errors: long lines, links 21px tall, and grey text that was too faint.</p>
-            <p>Next are three rules that are harder to measure: reduced motion, layout shift, and where focus goes when a menu opens. Critly started from <a href="https://github.com/gustavo-fior/craft">Craft</a> by Gustavo Fior, which gave me the first concepts and the way the demos work.</p>
-          </div>
-        </div>
-      </section>
+  <section class="text st-prose critly-part">
+    <h2>Some things you have to feel</h2>
+    <p>Most of the 100 concepts have no lint rule, because a script can't tell how something feels. Each one has a demo that flips between wrong and right. These two are about motion.</p>
+  </section>
+  <div class="wide critly-figure critly-feel">
+    <div>
+      <Throw />
+      <h3>Finish the throw</h3>
+      <p class="critly-note">Snap to the nearest corner when someone lets go, and the window slides back. They threw it, so it should land where the throw was heading. The red dot is that spot, worked out from your speed.</p>
+    </div>
+    <div>
+      <Sheets />
+      <h3>Let people change their mind</h3>
+      <p class="critly-note">The left sheet jumps, because a clip can only start from its first frame. The right one turns around from wherever it is.</p>
     </div>
   </div>
+
+  <section class="text st-prose critly-part">
+    <h2>Agents copied the wrong things from me</h2>
+    <p>Critly's demos used an indigo accent and Inter. Agents read the code samples and took both as the house style. Now the build that makes the skills swaps those values for blanks the agent has to fill in.</p>
+    <pre aria-label="A code sample before and after"><code><del>--accent: oklch(0.52 0.18 265);</del><ins>--accent: oklch(0.52 0.18 var(--brand-hue));</ins></code></pre>
+    <p>They also gamed a rule. Small all-caps text needs extra letter spacing, and the lint used to ask for it at every size. So agents spaced out giant headlines to make the error go away. Now it stops at 24px.</p>
+    <div class="critly-specimen" aria-hidden="true">
+      <p><b class="critly-shout critly-shout--wide">SHIP IT</b><span>Spaced out to pass</span></p>
+      <p><b class="critly-shout">SHIP IT</b><span>What it should have been</span></p>
+    </div>
+    <p>And I had a step that asked agents to pick a theme before designing. It rewarded a nice story over a good screen. Now they build two first screens and keep the better one. That's how this page got its opening.</p>
+  </section>
+
+  <section class="text st-prose critly-part critly-setup">
+    <h2>Two commands set it up</h2>
+    <ol>
+      {
+        commands.map(({ run, does }) => (
+          <li>
+            <div>
+              <code>{run}</code>
+              <button type="button" data-copy={run} aria-label={`Copy ${run}`}>
+                Copy
+              </button>
+            </div>
+            <p>{does}</p>
+          </li>
+        ))
+      }
+    </ol>
+    <p>Fifteen rules run by default. The lint exits 0 when nothing is broken and 1 when something is. If it couldn't run it exits 2, and that's never a pass.</p>
+    <p>Next are three rules that are harder to measure: reduced motion, layout shift, and where focus goes when a menu opens. Critly started from <a class="critly-a" href="https://github.com/gustavo-fior/craft">Craft</a> by Gustavo Fior, which gave me the first concepts and the way the demos work.</p>
+    <Links slug="critly" />
+  </section>
   <Live />
 </StoryLayout>
 
 <style>
   :global(.story[data-story="critly"]) {
     --critly-red: oklch(0.66 0.19 33);
-    --t-hero: clamp(2.25rem, 5vw, 3.5rem);
+    --t-h2: 1.5rem;
   }
 
-  .critly-docs {
-    display: grid;
-    grid-template-columns: 256px minmax(0, 1fr);
+  .critly-open {
+    padding-top: 96px;
   }
 
-  .critly-main {
-    display: grid;
-    gap: 128px;
-    width: 100%;
-    max-width: 1088px;
-    min-width: 0;
-    padding: 72px clamp(24px, 5vw, 64px) 0;
+  .critly-who {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    font-size: var(--t-sm);
+    line-height: 1.45;
   }
 
-  .critly-main > :global(*) {
-    min-width: 0;
-    scroll-margin-top: 48px;
+  .critly-who :is(b, span) {
+    display: block;
   }
 
-  /* The values the switches and sliders change. */
-  .critly-main :global(.st-prose p) {
-    max-width: var(--critly-line, 592px);
-    font-size: var(--critly-body, 16px);
+  .critly-who b,
+  .critly-pair b {
+    font-weight: var(--w-medium);
   }
 
-  .critly-main :global(:is(h1, h2)) {
-    letter-spacing: var(--critly-track, -0.03em);
-  }
-
-  .critly-main :global(.st-prose h3) {
-    font-weight: var(--w-bold);
-  }
-
-  .critly-main :global(:is(pre, code)) {
-    font-family: inherit;
+  .critly-who span,
+  .critly-pair span {
+    color: var(--muted);
   }
 
   h1 {
-    font-size: var(--t-hero);
-    font-weight: var(--w-bold);
-    line-height: 1.06;
+    margin-top: var(--s-6);
+    font-size: var(--t-xl);
+    font-weight: var(--w-medium);
+    letter-spacing: var(--critly-track, -0.03em);
+    line-height: 1.2;
     text-wrap: balance;
   }
 
   .critly-lead {
-    max-width: 700px;
-    margin-block: var(--s-4) var(--s-8);
+    max-width: var(--critly-line, 592px);
+    margin-block: var(--s-4) var(--s-6);
     color: var(--muted);
-    font-size: var(--t-lg);
-    line-height: 1.5;
+    font-size: var(--critly-body, 1rem);
+    line-height: 1.7;
     text-wrap: pretty;
   }
 
-  .critly-why {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: var(--s-4) var(--s-12);
-    margin-top: 96px;
-  }
+  /* ---- the two pages ---- */
 
-  .critly-setup ol {
+  .critly-pair {
     display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: var(--s-6);
-    margin-top: var(--s-6);
-  }
-
-  .critly-setup li > div {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s-4);
-    min-height: 56px;
-    padding-inline: var(--s-6) var(--s-3);
-    border-radius: var(--r-md);
-    background: var(--surface);
-  }
-
-  .critly-setup code {
-    min-width: 0;
-    padding-block: var(--s-3);
-    font-weight: var(--w-medium);
-    overflow-wrap: anywhere;
-  }
-
-  .critly-setup li p {
-    margin-top: var(--s-2);
-    color: var(--muted);
-    font-size: var(--t-sm);
-  }
-
-  .critly-setup button,
-  .critly-look button {
-    flex: none;
-    min-height: 44px;
-    padding: 0 var(--s-3);
-    border: 0;
-    background: none;
-    color: var(--ink);
-    font-size: var(--t-sm);
-    font-weight: var(--w-medium);
-    text-decoration: underline var(--line-strong);
-    text-underline-offset: 0.3em;
-    cursor: pointer;
-  }
-
-  .critly-setup__more {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    gap: var(--s-8) var(--s-12);
     margin-top: var(--s-12);
   }
 
-  .critly-setup__more .st-prose {
-    align-content: start;
-    gap: var(--s-6);
-  }
-
-  table {
-    align-self: start;
-    font-size: var(--t-sm);
-    line-height: 1.5;
-  }
-
-  caption {
-    padding-bottom: var(--s-2);
-    font-weight: var(--w-medium);
-    text-align: left;
-  }
-
-  :is(th, td) {
-    padding: var(--s-2) 0;
-    vertical-align: baseline;
-    text-align: left;
-  }
-
-  th {
-    width: 48px;
-    font-size: var(--t-lg);
-    font-weight: var(--w-bold);
-  }
-
-  td {
-    color: var(--muted);
-  }
-
-  /* The links in the text and the shared frame, big enough for the lint. */
-  :global([data-story="critly"] :is(.link, .site-foot .back-link)) {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-  }
-
-  :global([data-story="critly"] .st-links .button),
-  :global([data-story="critly"] .st-next),
-  :global([data-story="critly"] > .back-link) {
-    min-height: 44px;
-  }
-
-  :global([data-story="critly"] .site-foot .theme-toggle) {
-    width: 44px;
-    height: 44px;
-  }
-
-  /* Steps fade to 35% when they aren't being read, which is 1.7:1. */
-  :global(html[data-motion] [data-story="critly"] .st-step:not(.is-active)) {
-    opacity: 1;
-  }
-
-  .critly-card {
-    display: grid;
-    align-content: space-between;
-    gap: var(--s-6);
-    min-height: 220px;
-    padding: var(--s-6);
-    border-radius: var(--r-lg);
-    background: var(--surface);
-  }
-
-  .critly-sample {
-    color: var(--muted);
-    font-size: var(--t-lg);
-    line-height: 1.5;
-    text-wrap: balance;
-  }
-
-  .critly-steps {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    font-weight: var(--w-medium);
-    line-height: 1.2;
-  }
-
-  .critly-steps :nth-child(1) { font-size: 12px; }
-  .critly-steps :nth-child(2) { font-size: 14px; }
-  .critly-steps :nth-child(3) { font-size: 16px; }
-  .critly-steps :nth-child(4) { font-size: 20px; }
-  .critly-steps :nth-child(5) { font-size: 32px; }
-
-  .critly-lines {
-    max-width: 592px;
-  }
-
-  .critly-near {
-    display: none;
-  }
-
-  .critly-specimen {
-    gap: 0;
-    color: var(--muted);
-    font-size: var(--t-sm);
-  }
-
-  .critly-shout {
-    color: var(--ink);
-    font-size: clamp(2.5rem, 6vw, 4rem);
-    font-weight: var(--w-bold);
-    letter-spacing: -0.03em;
-    line-height: 1.2;
-    white-space: nowrap;
-  }
-
-  .critly-shout--wide {
-    letter-spacing: 0.08em;
-  }
-
-  .critly-shout:not(:first-child) {
-    margin-top: var(--s-4);
-  }
-
-  .critly-motion,
-  .critly-example {
-    display: grid;
-    gap: var(--s-8);
-  }
-
-  .critly-motion > *,
-  .critly-example > :global(*) {
+  .critly-pair figure {
     min-width: 0;
   }
 
-  .critly-motion__pair {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: var(--s-8) var(--s-12);
-    align-items: center;
-  }
-
-  .critly-look {
+  .critly-pair p {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 0 var(--s-4);
+    justify-content: space-between;
+    gap: 0 var(--s-3);
+    margin-bottom: var(--s-3);
     font-size: var(--t-sm);
+    line-height: 1.45;
   }
 
-  .critly-look [data-looked] {
-    flex-basis: 100%;
-    min-height: 1lh;
-    color: var(--muted);
+  .critly-pair__shot {
+    aspect-ratio: 1120 / 700;
+    overflow: clip;
+    border-radius: var(--r-md);
+    box-shadow:
+      0 0 0 1px var(--line),
+      var(--shadow);
+    container: pb / inline-size;
   }
 
-  .critly-mistakes > div {
-    display: grid;
-    gap: var(--s-6);
-    margin-top: var(--s-6);
+  .critly-pair__shot > div {
+    height: 100%;
   }
 
-  .critly-mistakes a {
+  /* ---- the text, and the values the switches change ---- */
+
+  .critly-part {
+    padding-top: 112px;
+  }
+
+  .critly-part h2 {
+    font-weight: var(--w-medium);
+    letter-spacing: var(--critly-track, -0.025em);
+    line-height: 1.3;
+  }
+
+  .critly-part > p {
+    width: var(--critly-line, auto);
+    max-width: var(--critly-line, 592px);
+    font-size: var(--critly-body, 1rem);
+  }
+
+  .critly-a {
     color: var(--ink);
     text-decoration: underline var(--line-strong);
     text-underline-offset: 0.22em;
   }
 
-  pre {
-    margin: 0;
-    padding: var(--s-4) var(--s-6);
+  .critly-figure {
+    margin-top: var(--s-8);
+  }
+
+  .critly-feel {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    gap: 0 var(--s-6);
+  }
+
+  /* Both pictures share a height, and both captions start on one line. */
+  .critly-feel > div {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+  }
+
+  .critly-feel h3 {
+    margin-top: var(--s-4);
+    font-size: var(--t-md);
+    font-weight: var(--w-medium);
+    letter-spacing: -0.01em;
+  }
+
+  .critly-note {
+    max-width: 480px;
+    margin-top: var(--s-1);
+    color: var(--muted);
+    font-size: var(--t-sm);
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  /* ---- code, and the specimen ---- */
+
+  pre,
+  .critly-specimen {
+    margin: var(--s-2) 0;
     border-radius: var(--r-md);
     background: var(--surface);
   }
 
+  pre {
+    padding: var(--s-4) var(--s-6);
+  }
+
+  .critly-part :is(pre, code) {
+    font-family: inherit;
+  }
+
   pre code {
     display: grid;
+    padding: 0;
+    background: none;
     font-size: var(--t-sm);
     line-height: 2;
     white-space: pre-wrap;
@@ -485,55 +315,149 @@ const exits = [
     text-decoration: none;
   }
 
-  @media (max-width: 1099px) {
-    .critly-why,
-    .critly-setup__more,
-    .critly-motion__pair {
-      grid-template-columns: minmax(0, 1fr);
-    }
+  .critly-specimen {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: space-around;
+    gap: var(--s-4) var(--s-6);
+    padding: var(--s-8) var(--s-6);
+  }
+
+  .critly-specimen p {
+    font-size: var(--t-sm);
+  }
+
+  .critly-shout {
+    display: block;
+    margin-bottom: var(--s-2);
+    color: var(--ink);
+    font-size: 44px;
+    font-weight: var(--w-bold);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .critly-shout--wide {
+    letter-spacing: 0.08em;
+  }
+
+  /* ---- setup ---- */
+
+  .critly-setup ol {
+    display: grid;
+    gap: var(--s-4);
+    margin-block: var(--s-2);
+  }
+
+  .critly-setup li > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    min-height: 52px;
+    padding-inline: var(--s-4) var(--s-1);
+    border-radius: var(--r-md);
+    background: var(--surface);
+  }
+
+  .critly-setup li code {
+    min-width: 0;
+    padding: var(--s-3) 0;
+    background: none;
+    font-family: inherit;
+    font-size: var(--t-sm);
+    font-weight: var(--w-medium);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .critly-setup li p {
+    margin-top: var(--s-2);
+    font-size: var(--t-sm);
+  }
+
+  .critly-setup button {
+    flex: none;
+    min-height: 44px;
+    padding: 0 var(--s-3);
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font-size: var(--t-sm);
+    font-weight: var(--w-medium);
+    text-decoration: underline var(--line-strong);
+    text-underline-offset: 0.3em;
+    cursor: pointer;
+  }
+
+  .critly-setup > :global(.st-links) {
+    margin-top: var(--s-4);
+  }
+
+  /* Big enough for the lint. */
+  :global([data-story="critly"] :is(.st-links .link, .st-links .button, .site-foot .back-link, .st-next)),
+  :global([data-story="critly"] > .back-link) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  :global([data-story="critly"] .site-foot .theme-toggle) {
+    width: 44px;
+    height: 44px;
   }
 
   @media (max-width: 899px) {
-    .critly-docs {
+    .critly-feel {
       grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+      gap: var(--s-8);
     }
 
-    .critly-main {
-      gap: 96px;
-      padding: var(--s-8) var(--gutter) 0;
+    .critly-feel > div {
+      grid-row: auto;
+      grid-template-rows: none;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .critly-open {
+      padding-top: 80px;
     }
 
-    .critly-main > :global(*) {
-      scroll-margin-top: 76px;
-    }
-
-    .critly-main :global(#lines .critly-rule__show) {
-      display: none;
-    }
-
-    .critly-far {
-      display: none;
-    }
-
-    .critly-near {
-      display: inline;
-    }
-
-    .critly-look > p {
-      flex-basis: 100%;
-    }
-
-    .critly-look button {
-      padding: 0;
-    }
-
-    .critly-why {
-      margin-top: 72px;
+    h1 {
+      font-size: 1.75rem;
     }
 
     .critly-lead {
-      font-size: var(--t-md);
       line-height: 1.6;
+    }
+
+    /* Two phones side by side, so the first screen still shows both. */
+    .critly-pair {
+      gap: var(--s-3);
+      margin-top: var(--s-8);
+    }
+
+    .critly-pair p {
+      display: grid;
+    }
+
+    .critly-pair__shot {
+      aspect-ratio: 390 / 640;
+    }
+
+    .critly-part {
+      padding-top: 88px;
+    }
+
+    .critly-shout {
+      font-size: 32px;
+    }
+
+    .critly-specimen {
+      padding-inline: var(--s-4);
     }
   }
 </style>
