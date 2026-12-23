@@ -5,6 +5,7 @@
 import { Image } from "astro:assets";
 import logo from "../../content/projects/amy/logo.png";
 import "./amy.css";
+import Cat from "./Cat.astro";
 
 // The finished state, so the picture is complete before (or without) script.
 const lines = [
@@ -30,7 +31,11 @@ const dock = [
 ];
 ---
 
-<div class="today wide" data-today>
+<div class="today" data-today>
+  <div class="today__start"><slot name="start" /></div>
+  <div class="today__more"><slot name="more" /></div>
+  <div class="handset">
+  <Cat class="amy-cat--phone" paws />
   <div class="phone amy" data-play>
     <div class="screen">
       <div class="bar" aria-hidden="true">
@@ -108,6 +113,7 @@ const dock = [
       </form>
     </div>
   </div>
+  </div>
 
   <div class="side">
     <div class="tries" role="group" aria-label="Lines to try">
@@ -122,8 +128,8 @@ const dock = [
       <p class="why__how" data-why-how>Assumed 1 cup of spaghetti with marinara. "Some" could be anything, so the number gets a ~ and turns orange.</p>
     </div>
     <p class="side__note">
-      This is the real screen, rebuilt for this page. The demo knows 30 foods, with the calories I test Amy's estimates
-      against. Nothing you type leaves the page.
+      This is a demo of the real screen. It knows 30 foods, with the calories I test Amy's estimates against. Nothing
+      you type leaves the page.
     </p>
   </div>
 </div>
@@ -131,10 +137,42 @@ const dock = [
 <style>
   .today {
     display: grid;
-    grid-template-columns: 400px minmax(0, 1fr);
-    gap: var(--s-16);
-    align-items: center;
-    justify-content: center;
+    grid-template:
+      "start phone side" auto
+      "more phone side" 1fr / minmax(0, 1fr) 400px minmax(0, 1fr);
+    gap: var(--s-6) var(--s-16);
+  }
+
+  .today__start {
+    grid-area: start;
+  }
+
+  .today__more {
+    grid-area: more;
+  }
+
+  /* The cat hangs over the top of the phone: head behind it, paws in front. */
+  .handset {
+    position: relative;
+    grid-area: phone;
+    margin-top: 168px;
+  }
+
+  .handset :global(.amy-cat--phone) {
+    position: absolute;
+    top: -146px;
+    left: 92px;
+    width: 216px;
+  }
+
+  .handset :global(.amy-cat--phone .amy-cat__paws) {
+    top: 142px;
+    margin: 0;
+  }
+
+  .handset .phone {
+    position: relative;
+    z-index: 1;
   }
 
   .phone {
@@ -564,8 +602,9 @@ const dock = [
 
   .side {
     display: grid;
-    gap: var(--s-12);
-    max-width: 420px;
+    grid-area: side;
+    align-content: start;
+    gap: var(--s-8);
   }
 
   .tries p {
@@ -607,11 +646,11 @@ const dock = [
     display: grid;
     align-content: start;
     gap: var(--s-2);
-    min-height: 200px;
+    min-height: 190px;
   }
 
   .why__line {
-    font-size: var(--t-xl);
+    font-size: var(--t-lg);
     font-weight: var(--w-bold);
     letter-spacing: -0.025em;
     line-height: 1.15;
@@ -636,55 +675,44 @@ const dock = [
 
   /* Room for it, the phone stands beside the headline: both are the first thing you
      see. The wrapper steps aside so its two halves sit on the page's own grid. */
-  @media (min-width: 1100px) {
-    :global(.story[data-story="amy"] > .st-head) {
-      grid-row: 2;
-      max-width: 600px;
-    }
-
-    :global(.story[data-story="amy"] > .back-link) {
-      grid-row: 1;
-    }
-
+  @media (max-width: 1139px) {
     .today {
-      display: contents;
-    }
-
-    .phone {
-      grid-column: wide;
-      grid-row: 1 / span 3;
-      place-self: start end;
-      width: 400px;
+      grid-template:
+        "start start" auto
+        "phone side" auto
+        "phone more" 1fr / 400px minmax(0, 1fr);
+      gap: var(--s-6) var(--s-12);
     }
 
     .side {
-      grid-column: wide;
-      grid-row: 3;
-      place-self: start;
-      gap: var(--s-8);
-      width: 616px;
-      max-width: none;
-      margin-top: var(--s-8);
-    }
-
-    .why {
-      min-height: 150px;
-    }
-
-    .why__line {
-      font-size: var(--t-lg);
-    }
-
-    .why__how,
-    .side__note {
-      max-width: 440px;
+      padding-top: 116px;
     }
   }
 
   @media (max-width: 899px) {
     .today {
-      grid-template-columns: minmax(0, 400px);
-      gap: var(--s-6);
+      grid-template:
+        "start" auto
+        "phone" auto
+        "side" auto
+        "more" auto / minmax(0, 420px);
+      gap: var(--s-8);
+      justify-content: center;
+    }
+
+    .handset {
+      margin-top: 100px;
+    }
+
+    .handset :global(.amy-cat--phone) {
+      top: -121px;
+      right: 28px;
+      left: auto;
+      width: 180px;
+    }
+
+    .handset :global(.amy-cat--phone .amy-cat__paws) {
+      top: 117px;
     }
 
     .screen {
@@ -700,7 +728,7 @@ const dock = [
 
     .side {
       gap: var(--s-6);
-      max-width: none;
+      padding-top: 0;
     }
 
     .why {
@@ -802,6 +830,7 @@ const dock = [
     const settle = () => {
       statuses.set(row.norm, found);
       if (about === row.norm) explain(row.text, found);
+      document.dispatchEvent(new CustomEvent("amy:logged", { detail: found.kind !== "unknown" }));
       render(row.norm);
     };
     about = row.norm;

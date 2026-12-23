@@ -1,0 +1,154 @@
+---
+// A till receipt from version 1.0.10, printed by the function I deleted (madeUp in
+// foods.ts is a port of it). The last line is yours to type.
+import { madeUp } from "./foods";
+
+const lines = ["black coffee", "an apple", "chickpeas", "eggplant"];
+const yours = "glass of water";
+const show = (cal: number) => cal.toLocaleString("en-US");
+const total = [...lines, yours].reduce((sum, line) => sum + madeUp(line), 0);
+---
+
+<div class="receipt" data-receipt data-reveal>
+  <div class="receipt__paper">
+    <p class="receipt__top"><strong>Amy 1.0.10</strong><span>Every number made up fresh</span></p>
+    <dl>
+      {
+        lines.map((line) => (
+          <div>
+            <dt>{line}</dt>
+            <dd>{show(madeUp(line))}</dd>
+          </div>
+        ))
+      }
+      <div class="receipt__yours">
+        <dt><input data-receipt-line type="text" value={yours} aria-label="Try your own line" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" /></dt>
+        <dd data-receipt-cal aria-live="polite">{show(madeUp(yours))}</dd>
+      </div>
+      <div class="receipt__total">
+        <dt>Total</dt>
+        <dd data-receipt-total>{show(total)}</dd>
+      </div>
+    </dl>
+    <p class="receipt__end">Type over the last line to order something else.</p>
+  </div>
+</div>
+
+<style>
+  .receipt {
+    filter: drop-shadow(0 1px 1px oklch(0 0 0 / 0.14)) drop-shadow(0 18px 32px oklch(0 0 0 / 0.14));
+    rotate: 3deg;
+  }
+
+  .receipt__paper {
+    --tooth: 10px;
+    padding: var(--s-12) var(--s-8) calc(var(--s-12) + var(--tooth));
+    background: light-dark(oklch(1 0 0), oklch(0.24 0 0));
+    font-variant-numeric: tabular-nums;
+    mask:
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / calc(var(--tooth) * 2) var(--tooth) repeat-x,
+      linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--tooth) + 0.5px) no-repeat;
+  }
+
+  .receipt__top {
+    display: grid;
+    gap: var(--s-1);
+    padding-bottom: var(--s-6);
+    text-align: center;
+  }
+
+  .receipt__top strong {
+    font-size: var(--t-xl);
+    font-weight: var(--w-bold);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  .receipt__top span,
+  .receipt__end {
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+
+  dl {
+    margin: 0;
+    border-top: 2px dashed var(--line-strong);
+  }
+
+  dl > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    min-height: 48px;
+    font-size: var(--t-lg);
+  }
+
+  dl > div:first-child {
+    margin-top: var(--s-3);
+  }
+
+  dt {
+    flex: 1;
+    min-width: 0;
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  input {
+    width: calc(100% + var(--s-3));
+    height: 48px;
+    margin-left: calc(var(--s-3) * -1);
+    padding: 0 var(--s-3);
+    border: 0;
+    border-radius: 10px;
+    background: light-dark(oklch(0.955 0 0), oklch(0.32 0 0));
+    color: var(--ink);
+    font: inherit;
+  }
+
+  input:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 1px;
+  }
+
+  .receipt__total {
+    margin-top: var(--s-4);
+    padding-top: var(--s-3);
+    border-top: 2px dashed var(--line-strong);
+    font-weight: var(--w-bold);
+  }
+
+  .receipt__end {
+    margin-top: var(--s-6);
+    text-align: center;
+  }
+
+  @media (max-width: 899px) {
+    .receipt {
+      rotate: 2deg;
+    }
+
+    .receipt__paper {
+      padding-inline: var(--s-6);
+    }
+  }
+</style>
+
+<script>
+  import { madeUp } from "./foods";
+
+  const root = document.querySelector<HTMLElement>("[data-receipt]")!;
+  const input = root.querySelector<HTMLInputElement>("[data-receipt-line]")!;
+  const show = (cal: number) => cal.toLocaleString("en-US");
+  const rest = ["black coffee", "an apple", "chickpeas", "eggplant"].reduce((sum, line) => sum + madeUp(line), 0);
+  input.addEventListener("input", () => {
+    // It ignored anything shorter than four letters.
+    const line = input.value.trim();
+    const cal = line.length < 4 ? 0 : madeUp(line);
+    root.querySelector("[data-receipt-cal]")!.textContent = cal ? show(cal) : "";
+    root.querySelector("[data-receipt-total]")!.textContent = show(rest + cal);
+  });
+</script>

@@ -1,246 +1,163 @@
 ---
-// One food over three days: Amy asks once, then answers from what you told it. The
-// picture swipes between days the way the app does; Steps drives it.
-import Step from "../../components/story/Step.astro";
-import Steps from "../../components/story/Steps.astro";
+// One food over three days, as three notes from the app laid over each other. Amy asks
+// on Monday and answers by itself after that. They slide into place with the scroll.
 import "./amy.css";
 ---
 
-<Steps class="wide" label="What happens to a latte over three days" flip>
-  <div class="days amy" slot="stage" data-play>
-    <div class="card">
-      <div class="track">
-        <div class="day">
-          <span class="day__pill">Mon</span>
-          <p class="line"><span>turkey sandwich</span><b>360 cal</b></p>
-          <p class="line">
-            <span>latte</span>
-            <span class="swap"><i class="amy-chip ask">+ cal</i><b class="own">190 cal</b></span>
-          </p>
-        </div>
-        <div class="day">
-          <span class="day__pill">Tue</span>
-          <p class="line"><span>oatmeal with banana</span><b>260 cal</b></p>
-          <p class="line"><span>2 lattes</span><b class="own">380 cal</b></p>
-        </div>
-        <div class="day">
-          <span class="day__pill">Wed</span>
-          <p class="line"><span>latte</span><b class="own">190 cal</b></p>
-          <p class="line"><span>pad thai</span><i class="amy-chip amy-chip--busy">Estimating…</i></p>
-          <p class="line"><span>an apple</span><i class="amy-chip amy-chip--busy">Estimating…</i></p>
-        </div>
-      </div>
-      <p class="kept">
-        <span>Your numbers</span>
-        <strong>latte <b>190 cal</b></strong>
-      </p>
-    </div>
+<div class="days" data-scrub>
+  <div class="amy day day--mon">
+    <p class="day__name">Mon</p>
+    <p class="day__line"><span>turkey sandwich</span><b>360 cal</b></p>
+    <p class="day__line"><span>latte</span><b class="own">190 cal</b></p>
+    <p class="day__toast">Logged 190 cal. Amy will remember "latte".</p>
   </div>
-
-  <Step>
-    <div class="st-prose">
-      <h2>It only asks once</h2>
-      <p>
-        On Monday you write "latte". You haven't set up AI, so Amy has no number for it. It puts
-        a <strong>+ cal</strong> button where the number would go and leaves the line alone.
-      </p>
-    </div>
-  </Step>
-  <Step>
-    <div class="st-prose">
-      <p>
-        You tap it and enter 190. Amy logs it and keeps it. The same thing happens when you correct an estimate: once
-        you've saved a number, it's yours.
-      </p>
-    </div>
-  </Step>
-  <Step>
-    <div class="st-prose">
-      <p>
-        On Tuesday you have two. Amy knows "2 lattes" is the thing you logged yesterday, twice, so it's 380 straight
-        away. Nothing goes over the network.
-      </p>
-    </div>
-  </Step>
-  <Step>
-    <div class="st-prose">
-      <p>
-        If you add an OpenRouter key, the model only gets the lines your phone can't answer. They go out together, up to
-        eight in a request, and the latte isn't one of them. If you write "iced latte", your 190 goes along as the number
-        to trust.
-      </p>
-    </div>
-  </Step>
-</Steps>
+  <div class="amy day day--tue">
+    <p class="day__name">Tue</p>
+    <p class="day__line"><span>2 lattes</span><b class="own">380 cal</b></p>
+    <p class="day__line"><span>banana</span><b>105 cal</b></p>
+  </div>
+  <div class="amy day day--wed" data-play>
+    <p class="day__name">Wed</p>
+    <p class="day__line"><span>latte</span><b class="own">190 cal</b></p>
+    <p class="day__line"><span>pad thai</span><i class="amy-chip amy-chip--busy">Estimating…</i></p>
+  </div>
+</div>
 
 <style>
   .days {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-content: center;
-    height: 100%;
-  }
-
-  .card {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    overflow: hidden;
-    border-radius: 36px;
-    background: var(--amy-bg);
-    box-shadow:
-      0 0 0 1px light-dark(transparent, oklch(1 0 0 / 0.14)),
-      var(--shadow);
-  }
-
-  .track {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 100%;
-    transition: transform 520ms var(--ease-out);
+    --in: calc(1 - min(1, var(--p) * 2.4));
+    position: relative;
+    height: 640px;
   }
 
   .day {
-    min-height: 268px;
-    padding: 28px 32px;
+    position: absolute;
+    padding: 24px 28px 28px;
+    border-radius: 36px;
+    background: var(--amy-bg);
+    box-shadow:
+      0 0 0 1px light-dark(transparent, oklch(1 0 0 / 0.16)),
+      var(--shadow);
   }
 
-  .day__pill {
+  .day--mon {
+    top: 0;
+    left: -56px;
+    width: 420px;
+    transform: rotate(-5deg);
+  }
+
+  .day--tue {
+    top: 236px;
+    right: 0;
+    width: 360px;
+    transform: translateY(calc(var(--in) * 90px)) rotate(4deg);
+  }
+
+  .day--wed {
+    top: 404px;
+    left: -8px;
+    width: 380px;
+    transform: translateY(calc(var(--in) * 180px)) rotate(-2deg);
+  }
+
+  .day__name {
     display: grid;
     place-items: center;
-    width: 104px;
-    height: 48px;
-    margin: 0 auto 22px;
+    width: 84px;
+    height: 40px;
+    margin: 0 auto 16px;
     border: 1px solid rgb(255 255 255 / 0.16);
     border-radius: 99px;
     background: rgb(32 32 34 / 0.72);
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 800;
   }
 
-  .line {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    font-size: 24px;
-    font-weight: 500;
-    line-height: 40px;
-  }
-
-  .line b {
-    color: var(--amy-dim);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  .line i {
-    font-style: normal;
-  }
-
-  .line .own {
-    color: var(--amy-green);
-  }
-
-  .swap {
-    display: grid;
-    align-items: center;
-    justify-items: end;
-  }
-
-  .swap > * {
-    grid-area: 1 / 1;
-    transition:
-      opacity 240ms var(--ease-out),
-      transform 240ms var(--ease-out);
-  }
-
-  .kept {
+  .day__line {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin: 0 14px 14px;
-    padding: 16px 18px;
-    border: 1px solid var(--amy-line);
-    border-radius: 22px;
-    background: var(--amy-panel);
-    color: var(--amy-muted);
-    font-size: 14px;
-    font-weight: 700;
-    transition:
-      opacity 320ms var(--ease-out),
-      transform 320ms var(--ease-out);
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 38px;
+    white-space: nowrap;
   }
 
-  .kept strong {
-    color: var(--amy-ink);
-    font-size: 16px;
+  .day__line b {
+    color: var(--amy-dim);
     font-weight: 700;
-  }
-
-  .kept b {
-    margin-left: 8px;
-    color: var(--amy-green);
     font-variant-numeric: tabular-nums;
   }
 
-  /* ---- the steps ---- */
-  :global([data-active="0"]) .own:is(.swap *),
-  :global([data-active="1"]) .ask,
-  :global([data-active="2"]) .ask,
-  :global([data-active="3"]) .ask {
-    opacity: 0;
-    transform: translateY(6px);
+  .day__line .own {
+    color: var(--amy-green);
   }
 
-  :global([data-active="0"]) .kept {
-    opacity: 0;
-    transform: translateY(12px);
+  .day__line i {
+    font-style: normal;
   }
 
-  :global([data-active="2"]) .track {
-    transform: translateX(-100%);
+  .day__toast {
+    margin-top: 20px;
+    padding: 12px 16px;
+    border: 1px solid var(--amy-green);
+    border-radius: 18px;
+    background: var(--amy-panel);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.4;
   }
 
-  :global([data-active="3"]) .track {
-    transform: translateX(-200%);
+  @media (max-width: 1239px) {
+    .day--mon {
+      left: 0;
+      width: 380px;
+    }
   }
 
   @media (max-width: 899px) {
     .days {
-      align-content: center;
-    }
-
-    .card {
-      border-radius: 28px;
+      width: min(100%, 420px);
+      height: 500px;
+      margin-inline: auto;
     }
 
     .day {
-      min-height: 212px;
-      padding: 18px 20px;
+      padding: 18px 22px 20px;
+      border-radius: 28px;
     }
 
-    .day__pill {
-      height: 40px;
-      margin-bottom: 14px;
+    .day--mon {
+      left: -6px;
+      width: 312px;
     }
 
-    .line {
-      font-size: 21px;
-      line-height: 36px;
+    .day--tue {
+      top: 206px;
+      right: -4px;
+      width: 268px;
     }
 
-    .kept {
-      padding: 12px 16px;
+    .day--wed {
+      top: 334px;
+      left: 0;
+      width: 300px;
     }
-  }
 
-  @media (prefers-reduced-motion: reduce) {
-    .track,
-    .kept,
-    .swap > * {
-      transition: none;
+    .day__name {
+      height: 34px;
+      margin-bottom: 10px;
+    }
+
+    .day__line {
+      font-size: 20px;
+      line-height: 32px;
+    }
+
+    .day__toast {
+      margin-top: 12px;
     }
   }
 </style>

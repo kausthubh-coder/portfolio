@@ -4,10 +4,12 @@
 // the plug is the app dying mid-save. The model below drives the parts and the readout.
 // The drawing comes from pie-case.build.mjs.
 import Machine from "../../components/story/Machine.astro";
+import Cat from "./Cat.astro";
 import art from "./pie-case.svg?raw";
 ---
 
-<div class="diary wide" data-diary data-order="last">
+<div class="diary" data-diary>
+  <Cat mood="look" class="amy-cat--case" />
   <Machine
     svg={art}
     label="A diner's pie case. Each window holds one month of the diary, and the menu on top lists the months."
@@ -26,7 +28,20 @@ import art from "./pie-case.svg?raw";
 
 <style>
   .diary {
-    margin-top: calc(var(--s-4) * -1);
+    position: relative;
+  }
+
+  /* It stands behind the case, so the drawing covers its chin. */
+  .diary :global(.amy-cat--case) {
+    position: absolute;
+    top: 3.5%;
+    left: 51%;
+    width: 24%;
+    rotate: 8deg;
+  }
+
+  .diary :global(.machine) {
+    position: relative;
   }
 
   .diary :global([data-readout]) {
@@ -39,10 +54,10 @@ import art from "./pie-case.svg?raw";
     flex-wrap: wrap;
     gap: var(--s-3);
     align-items: center;
+    justify-content: center;
   }
 
   .controls p {
-    flex: 1 1 240px;
     margin-left: var(--s-3);
     color: var(--muted);
     font-size: var(--t-sm);
@@ -124,12 +139,16 @@ import art from "./pie-case.svg?raw";
     stroke-width: 2;
   }
 
-  .diary :global(svg) {
-    transition: opacity 240ms var(--ease-out);
-  }
-
-  .diary[data-off] :global(svg) {
-    opacity: 0.6;
+  /* Lights out: every face drops to the darkest grey and the lines go faint. */
+  .diary[data-off] :global(.machine__art) {
+    --anatomy-top: var(--anatomy-shade-0);
+    --anatomy-face: var(--anatomy-shade-0);
+    --anatomy-paper: var(--anatomy-shade-0);
+    --anatomy-shade-1: var(--anatomy-shade-0);
+    --anatomy-shade-2: var(--anatomy-shade-0);
+    --anatomy-shade-3: var(--anatomy-shade-0);
+    --anatomy-hi: var(--anatomy-mid);
+    --anatomy-lo: light-dark(oklch(0.7 0 0), oklch(0.36 0 0));
   }
 
   .diary :global(.plug) {
@@ -163,10 +182,6 @@ import art from "./pie-case.svg?raw";
   }
 
   @media (max-width: 899px) {
-    .diary {
-      margin-top: 0;
-    }
-
     /* The drawing is wide and the screen isn't, so let it use the gutters. */
     .diary :global(.machine__art) {
       margin-inline: calc(var(--gutter, var(--s-6)) * -1 + 4px);
@@ -181,6 +196,17 @@ import art from "./pie-case.svg?raw";
       min-height: 3em;
     }
 
+    /* Headroom, so the cat doesn't stand on the line above. */
+    .diary {
+      margin-top: 12vw;
+    }
+
+    .diary :global(.amy-cat--case) {
+      top: -5vw;
+      left: 53%;
+      width: 28%;
+    }
+
     .controls {
       margin-top: var(--s-2);
     }
@@ -188,6 +214,7 @@ import art from "./pie-case.svg?raw";
     .controls p {
       flex-basis: 100%;
       margin-left: 0;
+      text-align: center;
     }
   }
 </style>
@@ -251,7 +278,10 @@ import art from "./pie-case.svg?raw";
   };
 
   function draw() {
-    root.toggleAttribute("data-off", !power);
+    if (root.hasAttribute("data-off") === power) {
+      root.toggleAttribute("data-off", !power);
+      document.dispatchEvent(new CustomEvent("amy:power", { detail: power }));
+    }
     move(parts.carriage, pose.arm, 0, 0);
     move(parts.peel, pose.arm, -pose.push * reach, 0);
     // While the peel is inside an opening, that opening hides what's behind its frame.
