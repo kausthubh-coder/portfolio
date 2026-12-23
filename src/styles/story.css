@@ -67,7 +67,7 @@
   grid-column: full;
   top: var(--s-6);
   left: var(--gutter);
-  min-height: 40px;
+  min-height: 44px;
   color: var(--back-ink, var(--muted));
 }
 
@@ -76,7 +76,7 @@
 }
 
 .story--free > .site-foot .back-link {
-  min-height: 40px;
+  min-height: 44px;
 }
 
 .st-next {
@@ -330,7 +330,7 @@ html[data-motion] [data-scrub="pin"] > :first-child {
 
 /* Sizes a thumb can hit. */
 @media (max-width: 620px), (pointer: coarse) {
-  .story.story :is(.button, .back-link, .st-next, .st-links .link) {
+  .story.story :where(.button, .back-link, .st-next, .st-links .link) {
     display: inline-flex;
     align-items: center;
     min-height: 44px;

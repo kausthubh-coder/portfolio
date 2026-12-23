@@ -559,14 +559,10 @@ const apk = project.links.find((link) => link.label === "Android APK")!.href;
 
     .kriyan-open__app {
       order: -1;
-      align-items: center;
     }
 
-    .kriyan-open__what {
-      display: none;
-    }
-
-    .kriyan-open__app :global(.link) {
+    /* Docs and GitHub are in the list at the end. */
+    .kriyan-open__app :global(.link:nth-child(n + 3)) {
       display: none;
     }
 
