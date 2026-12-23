@@ -4,12 +4,12 @@
 import Inky from "./Inky.astro";
 import Pointer from "./Pointer.astro";
 
-const labels = ["Save draft", "Next question", "Turn in", "Finish attempt"];
+const labels = ["Submit", "Save draft", "Next question", "Turn in"];
 ---
 
 <div class="rf" data-refuse data-play>
   <div class="rf-stage" data-stage>
-    <button type="button" class="rf-big" data-big aria-describedby="rf-verdict"><span data-label>Turn in</span></button>
+    <button type="button" class="rf-big" data-big aria-describedby="rf-verdict"><span data-label>Submit</span></button>
     <Pointer />
     <div class="rf-inky">
       <p class="studi-say" id="rf-verdict" data-verdict aria-live="polite">Not that one. That's yours.</p>
@@ -18,7 +18,7 @@ const labels = ["Save draft", "Next question", "Turn in", "Finish attempt"];
   </div>
   <div class="rf-try">
     <div class="rf-chips" role="group" aria-label="What the button says">
-      {labels.map((label) => <button type="button" data-chip aria-pressed={label === "Turn in" ? "true" : "false"}>{label}</button>)}
+      {labels.map((label) => <button type="button" data-chip aria-pressed={label === "Submit" ? "true" : "false"}>{label}</button>)}
     </div>
     <label>
       <span>Or write your own</span>
@@ -64,6 +64,7 @@ const labels = ["Save draft", "Next question", "Turn in", "Finish attempt"];
   .rf-big span {
     display: inline-block;
     font-size: calc(1em * var(--fit, 1));
+    letter-spacing: -0.05em;
   }
 
   .rf-big:is(:active, [data-down]) {
@@ -93,6 +94,10 @@ const labels = ["Save draft", "Next question", "Turn in", "Finish attempt"];
     gap: var(--s-3);
     align-items: center;
     pointer-events: none;
+  }
+
+  .rf-inky .studi-say {
+    max-width: 180px;
   }
 
   .rf-inky :global(.studi-inky) {
@@ -211,7 +216,7 @@ const labels = ["Save draft", "Next question", "Turn in", "Finish attempt"];
       if (refused) {
         face(inky, "needs");
         say("Not that one. That's yours.");
-        await wait(pointAt(pointer, big, [0.96, 1.12], 1.6));
+        await wait(pointAt(pointer, big, [0.24, 1.08], 1.6));
         return;
       }
       pointer.toggleAttribute("data-down", true);
@@ -222,7 +227,7 @@ const labels = ["Save draft", "Next question", "Turn in", "Finish attempt"];
       face(inky, "done");
       say(DRAFT.test(text) ? "Saved. Nobody's seen it but you." : "Pressed it.");
       await wait(500);
-      await wait(pointAt(pointer, big, [0.92, 1.1], 1.2));
+      await wait(pointAt(pointer, big, [0.24, 1.08], 1.2));
     });
   }
 
@@ -244,7 +249,7 @@ const labels = ["Save draft", "Next question", "Turn in", "Finish attempt"];
   let typing = 0;
   own.addEventListener("input", () => {
     touched = true;
-    const text = own.value.trim() || "Turn in";
+    const text = own.value.trim() || "Submit";
     name(text);
     show.drop();
     clearTimeout(typing);
