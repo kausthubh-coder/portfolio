@@ -1,0 +1,21 @@
+---
+// The project's logo. Home's row morphs into it on the way in and back out, so
+// a page has exactly one, somewhere on its first screen, at any size.
+import { getProjects, morphName } from "../../lib/projects";
+
+type Props = { slug: string; size?: number; class?: string };
+const { slug, size = 48, class: className } = Astro.props;
+const project = (await getProjects()).find((entry) => entry.slug === slug);
+if (!project) throw new Error(`Mark: no src/content/projects/${slug}.yaml`);
+---
+
+<img
+  class:list={["st-mark", className]}
+  src={project.logoSrc}
+  alt=""
+  width={size}
+  height={size}
+  data-project-mark
+  data-morph-name={morphName(slug)}
+  style={`--size: ${size}px; view-transition-name: ${morphName(slug)}; view-transition-class: project-logo;`}
+/>
