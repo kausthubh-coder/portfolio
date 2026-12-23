@@ -1,0 +1,29 @@
+---
+// Draws one state of the made-up page as a picture: same markup and CSS the lint ran on, with
+// every px turned into a share of the picture's width.
+import css from "./paperbird.css?raw";
+import { FIXES, paperbird } from "./paperbird.mjs";
+
+type Props = { fix: number; styles?: boolean };
+const { fix, styles = false } = Astro.props;
+const scaled = css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(-?[\d.]+)px/g, "calc($1 * var(--u))");
+---
+
+{styles && <style is:inline set:html={scaled} />}
+<div class="pb-host paper" set:html={paperbird(FIXES[fix])} />
+<style is:global>
+  .paper {
+    height: 100%;
+    --u: calc(100cqw / 1120);
+  }
+
+  .paper > .pb {
+    --u: calc(100cqw / 1120);
+  }
+
+  @container pb (max-width: 30rem) {
+    .paper > .pb {
+      --u: calc(100cqw / 390);
+    }
+  }
+</style>

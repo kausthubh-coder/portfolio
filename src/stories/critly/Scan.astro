@@ -1,0 +1,401 @@
+---
+// The lead. One page, five states. Scrolling drags the gauge line across it, and what it has
+// passed is fixed. Outlines, values and counts are all from measured.json.
+import Paper from "./Paper.astro";
+import { marks, quote, states, type View } from "./findings";
+
+const steps = [
+  {
+    title: "Colour",
+    body: "One accent instead of a gradient on everything. Six of these are question marks: the lint can't measure text on a gradient, so it makes you look.",
+    quote: quote(0, "text-contrast", "4.01"),
+  },
+  {
+    title: "Type",
+    body: "Four typefaces become one, and 13, 15, 17, 19 and 21px become 14, 16 and 20. The emoji go too, though no rule catches those.",
+    quote: quote(1, "type-scale", "Paperbird"),
+  },
+  {
+    title: "Spacing",
+    body: "Gaps of 9, 13, 18 and 27px move to the nearest step on one scale. The inner corners get smaller, so they follow the outer ones.",
+    quote: quote(2, "nested-radius"),
+  },
+  {
+    title: "Touch",
+    body: "The close button was 18px. On a phone it needs 44. The two icon buttons also get names, for people who can't see the icons.",
+    quote: quote(3, "hit-area", "add 13px"),
+  },
+];
+const views: View[] = ["desk", "phone"];
+const last = steps.length;
+---
+
+<section class="full scan" data-scrub="pin" data-at="0" style={`--len: ${last * 95 + 100}svh`} aria-label="A made-up landing page, fixed one concept at a time">
+  <div class="scan__hold">
+    <div class="scan__window" aria-hidden="true" inert>
+      {
+        Array.from({ length: last + 1 }, (_, i) => (
+          <div class="scan__layer" style={`--i: ${i}`}>
+            <Paper fix={i} styles={i === 0} />
+            {i < last &&
+              views.map((view) => (
+                <div class:list={["scan__marks", `scan__marks--${view}`]}>
+                  {marks(i, view).map(({ box, end, label }) => (
+                    <i style={`--x:${box[0]};--y:${box[1]};--w0:${box[2]};--h0:${box[3]}`}>{label && <b class:list={{ end }}>{label}</b>}</i>
+                  ))}
+                </div>
+              ))}
+          </div>
+        ))
+      }
+      {steps.map((_, i) => <div class="scan__line" style={`--i: ${i + 1}`} />)}
+    </div>
+    <div class="scan__read">
+      <p class="scan__count">
+        <span class="scan__reel" aria-hidden="true">
+          {states.slice(0, last + 1).map((state) => <span>{state.count}</span>)}
+        </span>
+        <span class="scan__unit">
+          <span>problems found</span>
+          <span class="scan__exit" aria-hidden="true"><span>exit 1</span><span>exit 0</span></span>
+        </span>
+      </p>
+      <ol class="scan__steps">
+        {
+          steps.map((step, i) => (
+            <li style={`--i: ${i}`}>
+              <div>
+                <h2>
+                  {step.title}
+                  <span class="scan__drop">
+                    {states[i].count} to {states[i + 1].count}
+                  </span>
+                </h2>
+                <p>{step.body}</p>
+              </div>
+              <dl class="scan__quote">
+                <div>
+                  <dt>actual</dt>
+                  <dd>{step.quote.actual}</dd>
+                </div>
+                <div>
+                  <dt>fix</dt>
+                  <dd>{step.quote.fix.split(/[:;,] (?=add|needs|so |or )/)[0].replace(/\.$/, "")}.</dd>
+                </div>
+              </dl>
+            </li>
+          ))
+        }
+        <li style={`--i: ${last}`}>
+          <div>
+            <h2>Nothing left to report</h2>
+            <p>The lint exits 0, so the agent is allowed to say it's done. It still isn't a good page. I'll come back to that.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  document.querySelectorAll(".scan").forEach((scan) => {
+    // The number changes when the line has finished, because that's the page the lint ran on.
+    scan.addEventListener("story:progress", ({ detail }) => {
+      const q = 0.62 + detail.p * 3.93;
+      scan.dataset.at = String(Math.min(4, Math.floor(q)));
+      scan.dataset.count = String([0, 1, 2, 3].filter((i) => q >= i + 0.94).length);
+    });
+  });
+</script>
+
+<style>
+  .scan {
+    --mark: oklch(0.66 0.19 33);
+    --q: calc(0.62 + var(--p) * 3.93);
+  }
+
+  .scan__hold {
+    display: grid;
+    align-content: center;
+    justify-content: center;
+    gap: var(--s-6);
+    padding-inline: var(--gutter);
+    --width: min(1160px, 100vw - var(--gutter) * 2, (100svh - 220px) * 1.6);
+    grid-template-columns: var(--width);
+  }
+
+  .scan__window {
+    position: relative;
+    aspect-ratio: 1120 / 700;
+    overflow: clip;
+    border-radius: var(--r-md);
+    box-shadow: 0 0 0 1px var(--line), var(--shadow);
+    container: pb / inline-size;
+  }
+
+  .scan__layer {
+    --w: clamp(0, (var(--q) - var(--i) + 0.6) / 0.52, 1);
+    position: absolute;
+    inset: 0;
+    contain: strict;
+  }
+
+  .scan__layer:not(:first-child) {
+    clip-path: inset(0 calc((1 - var(--w)) * 100%) 0 0);
+  }
+
+  .scan__line {
+    --w: clamp(0, (var(--q) - var(--i) + 0.6) / 0.52, 1);
+    position: absolute;
+    inset: 0;
+    opacity: calc(min(var(--w), 1 - var(--w)) * 60);
+    transform: translateX(calc(var(--w) * 100%));
+  }
+
+  /* A gauge: a straight edge with ticks on its worked side. */
+  .scan__line::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 -9px;
+    width: 10px;
+    border-right: 2px solid var(--mark);
+    background:
+      repeating-linear-gradient(var(--mark) 0 1px, transparent 1px 50px) right / 9px 100% no-repeat,
+      repeating-linear-gradient(var(--mark) 0 1px, transparent 1px 10px) right / 5px 100% no-repeat;
+  }
+
+  .scan__marks {
+    position: absolute;
+    inset: 0;
+    opacity: clamp(0, (var(--q) - var(--i) + 0.02) * 9, 1);
+    --u: calc(100cqw / 1120);
+  }
+
+  .scan__marks--phone {
+    display: none;
+    --u: calc(100cqw / 390);
+  }
+
+  .scan__marks i {
+    position: absolute;
+    left: calc((var(--x) - 4) * var(--u));
+    top: calc((var(--y) - 3) * var(--u));
+    width: calc((var(--w0) + 8) * var(--u));
+    height: calc((var(--h0) + 6) * var(--u));
+    border: 1.5px solid var(--mark);
+    border-radius: 3px;
+  }
+
+  .scan__marks b {
+    position: absolute;
+    left: -1.5px;
+    bottom: 100%;
+    padding: 1px 5px 2px;
+    border-radius: 3px 3px 0 0;
+    background: var(--mark);
+    color: oklch(0.16 0.02 33);
+    font: var(--w-medium) 11px/1.35 Sora, sans-serif;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .scan__marks b.end {
+    left: auto;
+    right: -1.5px;
+  }
+
+  /* ---- what the lint says ---- */
+
+  .scan__read {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 var(--s-12);
+    min-height: 124px;
+  }
+
+  .scan__count {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-3);
+  }
+
+  .scan__reel {
+    height: 1em;
+    overflow: clip;
+    font-size: var(--t-hero);
+    font-weight: var(--w-bold);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .scan__reel span {
+    display: block;
+    min-width: 1.35em;
+    text-align: right;
+    transition: transform 420ms var(--ease-out);
+    transform: translateY(calc(var(--n, 4) * -100%));
+  }
+
+  [data-count="0"] { --n: 0; }
+  [data-count="1"] { --n: 1; }
+  [data-count="2"] { --n: 2; }
+  [data-count="3"] { --n: 3; }
+  [data-count="4"] { --n: 4; }
+
+  .scan__unit {
+    display: grid;
+    padding-top: 0.35em;
+    color: var(--muted);
+    font-size: var(--t-sm);
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .scan__exit {
+    display: grid;
+    color: var(--ink);
+  }
+
+  .scan__exit span {
+    grid-area: 1 / 1;
+    transition: opacity 200ms;
+  }
+
+  .scan__exit span:first-child,
+  [data-count]:not([data-count="4"]) .scan__exit span:last-child {
+    opacity: 0;
+  }
+
+  [data-count]:not([data-count="4"]) .scan__exit span:first-child {
+    opacity: 1;
+  }
+
+  .scan__steps {
+    display: grid;
+    gap: var(--s-6);
+  }
+
+  .scan__steps li {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-content: start;
+    gap: 0 var(--s-12);
+  }
+
+  .scan h2 {
+    font-size: var(--t-lg);
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+
+  .scan__drop {
+    margin-left: var(--s-2);
+    color: var(--muted);
+    font-size: var(--t-sm);
+    font-weight: var(--w-regular);
+    letter-spacing: 0;
+  }
+
+  .scan__steps p {
+    margin-top: var(--s-2);
+    color: var(--muted);
+    font-size: var(--t-sm);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .scan__quote {
+    display: grid;
+    align-content: start;
+    gap: var(--s-2);
+    margin: 0;
+    padding-top: var(--s-1);
+    font-size: var(--t-sm);
+    line-height: 1.5;
+  }
+
+  .scan__quote div {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+  }
+
+  .scan__quote dt {
+    color: var(--muted);
+  }
+
+  .scan__quote dd {
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  /* Moving: one step at a time, in one place. */
+  :global(html[data-motion]) .scan__steps li {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transition: opacity 180ms var(--ease-out);
+  }
+
+  :global(html[data-motion]) .scan__drop {
+    display: none;
+  }
+
+  [data-at="0"] li:nth-child(1),
+  [data-at="1"] li:nth-child(2),
+  [data-at="2"] li:nth-child(3),
+  [data-at="3"] li:nth-child(4),
+  [data-at="4"] li:nth-child(5) {
+    opacity: 1 !important;
+    transition-delay: 120ms !important;
+  }
+
+  @media (max-width: 899px) {
+    .scan__steps li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .scan__quote {
+      display: none;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .scan__hold {
+      --width: 100%;
+      grid-template-rows: 58svh auto;
+      align-content: start;
+      gap: var(--s-4);
+      padding-top: var(--s-4);
+    }
+
+    .scan__window {
+      aspect-ratio: auto;
+    }
+
+    .scan__marks--desk {
+      display: none;
+    }
+
+    .scan__marks--phone {
+      display: block;
+    }
+
+    .scan__read {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-3);
+    }
+
+    .scan__count {
+      align-items: center;
+    }
+
+    .scan__unit {
+      padding: 0;
+    }
+
+    .scan__reel span {
+      min-width: 0;
+      text-align: left;
+    }
+  }
+</style>
