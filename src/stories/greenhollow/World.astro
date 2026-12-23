@@ -1,0 +1,177 @@
+---
+// The held shot behind the whole page. It sticks to the screen while grey panels slide
+// over it, and every [data-hours="from,to"] section says what time it is while it's up.
+// The pictures cross-fade, so only opacity moves.
+import { both, HOURS, TALL } from "./day";
+
+const frames = await Promise.all(HOURS.map(async ([time, file]) => ({ time, ...(await both(file)) })));
+const front = await both("front");
+---
+
+<div class="gh-track">
+<div class="gh-world" data-gh-world data-tall={TALL}>
+  <div class="gh-frame">
+    <picture>
+      <source media={TALL} srcset={frames[0].tall} />
+      <img
+        src={frames[0].wide}
+        alt="Greenhollow at dawn: a hero with a satchel on a grassy hill, looking over a river at a town of timber houses with its lamps still lit."
+        width="1760"
+        height="1100"
+        fetchpriority="high"
+      />
+    </picture>
+    {
+      frames.slice(1).map((frame) => (
+        <img data-hour={frame.time} data-wide={frame.wide} data-tall={frame.tall} alt="" width="1760" height="1100" decoding="async" />
+      ))
+    }
+    <div class="gh-title"><slot name="title" /></div>
+    <picture class="gh-front">
+      <source media={TALL} srcset={front.tall} />
+      <img src={front.wide} alt="" width="1760" height="1100" fetchpriority="high" />
+    </picture>
+  </div>
+  <slot />
+  <p class="gh-clock" data-gh-clock role="img" aria-label="The time of day in the game">05:46</p>
+</div>
+</div>
+
+<style>
+  .gh-track {
+    position: absolute;
+    inset: 0;
+  }
+
+  .gh-world {
+    position: sticky;
+    top: 0;
+    height: 100lvh;
+    overflow: clip;
+    background: oklch(0.6 0.07 330);
+    color: var(--sky-ink);
+  }
+
+  .gh-frame [data-hour] {
+    opacity: 0;
+  }
+
+  .gh-title {
+    position: absolute;
+    right: 0;
+    left: 0;
+    translate: 0 calc(var(--sink, 0) * 34%);
+  }
+
+  .gh-title,
+  .gh-front {
+    opacity: calc(2.2 - var(--sink, 0) * 2.2);
+  }
+
+  .gh-world[data-day] :is(.gh-title, .gh-front) {
+    visibility: hidden;
+  }
+
+  .gh-clock {
+    position: absolute;
+    top: var(--s-6);
+    right: var(--gutter);
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    font-size: var(--t-md);
+    font-weight: var(--w-medium);
+    font-variant-numeric: tabular-nums;
+  }
+
+</style>
+
+<script>
+  const world = document.querySelector<HTMLElement>("[data-gh-world]")!;
+  const day = world.closest<HTMLElement>(".gh-day")!;
+  const clock = world.querySelector<HTMLElement>("[data-gh-clock]")!;
+  const tall = matchMedia(world.dataset.tall!);
+  const layers = [...world.querySelectorAll<HTMLImageElement>("[data-hour]")].map((img) => ({ img, time: Number(img.dataset.hour) }));
+  const times = [0.24, ...layers.map((layer) => layer.time)];
+  const still = !document.documentElement.hasAttribute("data-motion");
+
+  // Where on the page each hour falls, measured once and again whenever the page changes height.
+  const skies = [...day.querySelectorAll<HTMLElement>(".gh-gap, .gh-peel, .gh-stars")];
+  let tops: number[] = [];
+  let marks: [y: number, time: number][] = [];
+  const measure = () => {
+    const h = innerHeight;
+    tops = skies.map((section) => section.getBoundingClientRect().top + scrollY - h * 0.2);
+    marks = [...day.querySelectorAll<HTMLElement>("[data-hours]")].flatMap((section) => {
+      const [from, to] = section.dataset.hours!.split(",").map(Number);
+      const top = section.getBoundingClientRect().top + scrollY;
+      return [
+        [top - h * 0.7, from],
+        // data-by: the share of a long section it takes to get there.
+        [section.dataset.by ? top + section.offsetHeight * Number(section.dataset.by) : top + section.offsetHeight - h * 0.55, to],
+      ] as [number, number][];
+    });
+    update();
+  };
+
+  const timeAt = (y: number) => {
+    if (!marks.length || y <= marks[0][0]) return times[0];
+    for (let i = 1; i < marks.length; i++) {
+      const [y0, t0] = marks[i - 1];
+      const [y1, t1] = marks[i];
+      if (y < y1) return t0 + (t1 - t0) * Math.max(0, (y - y0) / Math.max(1, y1 - y0));
+    }
+    return marks[marks.length - 1][1];
+  };
+
+  const load = (i: number) => {
+    const layer = layers[i];
+    if (!layer) return;
+    const src = tall.matches ? layer.img.dataset.tall! : layer.img.dataset.wide!;
+    if (layer.img.getAttribute("src") !== src) layer.img.src = src;
+  };
+  const here = (i: number) => i < 0 || (layers[i].img.complete && layers[i].img.naturalWidth > 0);
+  layers.forEach(({ img }) =>
+    img.addEventListener("load", () => {
+      shown = "";
+      ask();
+    }),
+  );
+
+  let frame = 0;
+  let shown = "";
+  function update() {
+    frame = 0;
+    const y = scrollY;
+    const sink = Math.min(1, Math.max(0, y / (innerHeight * 0.9)));
+    if (!still && sink < 1) world.style.setProperty("--sink", sink.toFixed(3));
+    world.toggleAttribute("data-day", still ? y > innerHeight * 0.6 : sink >= 1);
+
+    skies.forEach((section, i) => section.toggleAttribute("data-up", y > tops[i]));
+
+    const time = timeAt(y);
+    let at = 0;
+    while (at < times.length - 2 && times[at + 1] <= time) at++;
+    let mix = Math.min(1, Math.max(0, (time - times[at]) / (times[at + 1] - times[at])));
+    if (still) mix = Math.round(mix);
+    // Layer k holds times[k + 1]. Everything under the one fading in is already covered.
+    for (let i = at - 1; i <= at + 3; i++) load(i);
+    // Until the right hour has loaded, the closest earlier one stands in.
+    let base = at - 1;
+    while (!here(base)) base--;
+    const state = `${at} ${mix.toFixed(3)}`;
+    if (state !== shown) {
+      shown = state;
+      layers.forEach(({ img }, i) => (img.style.opacity = i === base ? "1" : i === at ? mix.toFixed(3) : "0"));
+      const minutes = Math.round((time % 1) * 24 * 60);
+      clock.textContent = `${String(Math.floor(minutes / 60) % 24).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+      day.toggleAttribute("data-night", time > 0.755 && time < 1.13);
+    }
+  }
+  const ask = () => (frame ||= requestAnimationFrame(update));
+  addEventListener("scroll", ask, { passive: true });
+  tall.addEventListener("change", ask);
+  new ResizeObserver(measure).observe(day);
+  addEventListener("resize", measure);
+  measure();
+</script>

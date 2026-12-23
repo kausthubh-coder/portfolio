@@ -1,0 +1,182 @@
+---
+// One corner of the town at each graphics level, with what drawing it costs. I measured the
+// numbers on the live beta through the game's own debug door, at this exact view. The
+// budgets are the game's (docs/fast-everywhere.md there); two of the levels don't have one.
+import { Image } from "astro:assets";
+import { picture } from "./day";
+
+const LEVELS = [
+  { id: "low", name: "Low", calls: 77, triangles: 94951, budget: [80, 150000] },
+  { id: "medium", name: "Medium", calls: 104, triangles: 252243 },
+  { id: "high", name: "High", calls: 110, triangles: 303777, budget: [150, 400000] },
+  { id: "ultra", name: "Ultra", calls: 108, triangles: 369487 },
+];
+const n = (value: number) => value.toLocaleString("en-US");
+const METERS = [
+  { key: "calls", name: "Draw calls", max: 160, at: 0 },
+  { key: "triangles", name: "Triangles", max: 420000, at: 1 },
+] as const;
+---
+
+<div class="gh-levels" data-gh-levels data-level="0">
+  <div class="gh-levels__view">
+    {
+      LEVELS.map((level, i) => (
+        <Image
+          src={picture(`level-${level.id}`)}
+          alt={`The town green at dusk on ${level.name.toLowerCase()}: four townsfolk under a great oak, a well, stone ruins and houses with lit windows.`}
+          widths={[720, 1440]}
+          sizes="(max-width: 1240px) 100vw, 1240px"
+          loading="lazy"
+          data-view={i}
+        />
+      ))
+    }
+    <div class="gh-tabs" role="group" aria-label="Graphics level">
+      {LEVELS.map((level, i) => <button type="button" data-pick={i} aria-pressed={i === 0 ? "true" : "false"}>{level.name}</button>)}
+    </div>
+  </div>
+  {
+    LEVELS.map((level, i) => (
+      <dl class="gh-levels__cost" data-cost={i}>
+        {METERS.map((meter) => {
+          const value = level[meter.key];
+          const budget = level.budget?.[meter.at];
+          return (
+            <div>
+              <dt>{meter.name}</dt>
+              <dd>
+                <strong>{n(value)}</strong> <span>{budget ? `of a ${n(budget)} budget` : "with no budget set yet"}</span>
+                <i class="gh-meter" aria-hidden="true">
+                  <b style={`scale: ${value / meter.max} 1`} />
+                  {budget && <s style={`left: ${(budget / meter.max) * 100}%`} />}
+                </i>
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
+    ))
+  }
+</div>
+
+<style>
+  .gh-levels {
+    max-width: 1240px;
+    margin-inline: auto;
+  }
+
+  .gh-levels__view {
+    position: relative;
+    display: grid;
+    overflow: clip;
+    background: var(--surface);
+  }
+
+  .gh-levels__view > :global(img) {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1.6;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 160ms var(--ease-out);
+  }
+
+  .gh-levels[data-level="0"] :global([data-view="0"]),
+  .gh-levels[data-level="1"] :global([data-view="1"]),
+  .gh-levels[data-level="2"] :global([data-view="2"]),
+  .gh-levels[data-level="3"] :global([data-view="3"]) {
+    opacity: 1;
+  }
+
+  /* Above the pictures: a fading one makes its own layer and would take the clicks. */
+  .gh-tabs {
+    z-index: 1;
+    grid-area: 1 / 1;
+    align-self: end;
+    justify-self: center;
+    margin-bottom: var(--s-6);
+  }
+
+  .gh-levels__cost {
+    display: none;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-8);
+    margin: 0;
+    padding: var(--s-6) var(--gutter) 0;
+  }
+
+  .gh-levels[data-level="0"] [data-cost="0"],
+  .gh-levels[data-level="1"] [data-cost="1"],
+  .gh-levels[data-level="2"] [data-cost="2"],
+  .gh-levels[data-level="3"] [data-cost="3"] {
+    display: grid;
+  }
+
+  dt,
+  dd span {
+    color: var(--muted);
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  dd strong {
+    font-size: var(--t-xl);
+    font-weight: var(--w-bold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.035em;
+  }
+
+  .gh-meter {
+    position: relative;
+    display: block;
+    height: 8px;
+    margin-top: var(--s-3);
+    background: var(--surface-2);
+  }
+
+  .gh-meter b {
+    position: absolute;
+    inset: 0;
+    background: var(--ink);
+    transform-origin: 0 0;
+  }
+
+  .gh-meter s {
+    position: absolute;
+    top: -5px;
+    width: 2px;
+    height: 18px;
+    background: var(--ink);
+  }
+
+  @media (max-width: 699px) {
+    .gh-levels__view > :global(img) {
+      aspect-ratio: 1;
+      object-position: 62% 50%;
+    }
+
+    .gh-tabs {
+      margin-bottom: var(--s-4);
+    }
+
+    .gh-levels__cost {
+      grid-template-columns: 1fr;
+      gap: var(--s-6);
+    }
+  }
+</style>
+
+<script>
+  const levels = document.querySelector<HTMLElement>("[data-gh-levels]")!;
+  const picks = [...levels.querySelectorAll<HTMLButtonElement>("[data-pick]")];
+  picks.forEach((pick, i) =>
+    pick.addEventListener("click", () => {
+      levels.dataset.level = String(i);
+      picks.forEach((other) => other.setAttribute("aria-pressed", String(other === pick)));
+    }),
+  );
+</script>
