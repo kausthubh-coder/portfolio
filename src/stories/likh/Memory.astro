@@ -122,7 +122,7 @@ const rows = [
     font-size: var(--t-xs);
   }
 
-  :global(html[data-motion]) li:not(:global(.now)) {
+  :global(html[data-motion]) li:not([data-now]) {
     opacity: 0.45;
   }
 
@@ -197,7 +197,7 @@ const rows = [
       count.textContent = mb;
       order.forEach((square, i) => squares[square].classList.toggle("off", i < 313 - mb));
       field.toggleAttribute("data-few", mb <= 7);
-      rows.forEach((item, i) => item.classList.toggle("now", i === row));
+      rows.forEach((item, i) => item.toggleAttribute("data-now", i === row));
     });
   })();
 </script>

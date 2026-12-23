@@ -14,7 +14,7 @@ const lines = [
   <div class="scene">
     <div class="doc">
       <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>Untitled note</span></div>
-      <p class="text" aria-live="polite"><span data-typed>{lines[0]}</span><span class="caret" aria-hidden="true"></span></p>
+      <p class="text" data-text><span data-typed>{lines[0]}</span><span class="caret" aria-hidden="true"></span></p>
     </div>
     <div class="pill">
       <canvas data-pill aria-hidden="true"></canvas>
@@ -389,7 +389,8 @@ const lines = [
 
     const begin = () => {
       clear();
-      if (take && take % lines.length === 0) typed.replaceChildren();
+      // Start on a clean page: the sample line goes first, then every full round.
+      if (take % lines.length === 0) typed.replaceChildren();
       setLine(take % lines.length);
       phase = "hold";
       quiet = false;
@@ -478,6 +479,7 @@ const lines = [
     const takeOver = () => {
       if (!auto) return;
       auto = false;
+      find("text").setAttribute("aria-live", "polite");
       clear();
       root.removeAttribute("data-held");
       pill.show("hidden");
@@ -520,6 +522,7 @@ const lines = [
       release();
     });
     window.addEventListener("blur", () => {
+      if (auto) return;
       keyed = false;
       release();
     });
