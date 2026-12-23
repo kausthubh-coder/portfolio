@@ -1,0 +1,165 @@
+---
+import Links from "../../components/story/Links.astro";
+import Mark from "../../components/story/Mark.astro";
+import StoryLayout from "../../layouts/StoryLayout.astro";
+import Call from "../../stories/chitti/Call.astro";
+import Crew from "../../stories/chitti/Crew.astro";
+import Digest from "../../stories/chitti/Digest.astro";
+import Memory from "../../stories/chitti/Memory.astro";
+import Phone from "../../stories/chitti/Phone.astro";
+import States from "../../stories/chitti/States.astro";
+import TakeOver from "../../stories/chitti/TakeOver.astro";
+import Team from "../../stories/chitti/Team.astro";
+import Thread from "../../stories/chitti/Thread.astro";
+import Tools from "../../stories/chitti/Tools.astro";
+import "../../stories/chitti/chitti.css";
+---
+
+<StoryLayout slug="chitti">
+  <header class="ch-open">
+    <div class="ch-open__top">
+      <Mark slug="chitti" size={44} />
+      <p><b>Chitti</b> <span>Live on the web and Android, self-hosted on a Mac</span></p>
+      <Links slug="chitti" />
+    </div>
+    <h1>My Mac mini has&nbsp;a&nbsp;staff</h1>
+    <Crew />
+  </header>
+
+  <section class="ch-sides ch-intro">
+    <div class="ch-mine">
+      <h2 class="ch-h">What I see</h2>
+      <p class="ch-big">Six contacts. I text them, I call them, and one of them is always behind my phone's power button.</p>
+      <p class="ch-p">I wanted Grok Bot, but on a computer I own. So I built my own and named it after the robot in the Tamil film Enthiran. That one gets out of hand. Mine has to ask first.</p>
+    </div>
+    <div class="ch-theirs">
+      <h2 class="ch-h">What happens behind&nbsp;it</h2>
+      <p class="ch-big">A Mac that never sleeps. Each bot has a manager, helpers, a short memory and its own Chrome.</p>
+      <p class="ch-p">Claude usually manages and GPT usually helps, on plans I already pay for. This page is split the same way. My side is light, theirs is dark.</p>
+    </div>
+  </section>
+
+  <Team />
+  <Phone />
+  <Tools />
+  <Call />
+  <Memory />
+  <Digest />
+  <TakeOver />
+  <Thread />
+  <States />
+
+  <p class="ch-end ch-mine">
+    <a href="https://github.com/kausthubh-coder/chitti" target="_blank" rel="noreferrer">The code is public, so you can hire your own staff&nbsp;<span aria-hidden="true">&nearr;</span></a>
+  </p>
+</StoryLayout>
+
+<style>
+  .ch-open {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    min-height: 100svh;
+    overflow: clip;
+  }
+
+  .ch-open__top {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    padding: var(--s-6) var(--gutter) 0 calc(var(--gutter) + 160px);
+  }
+
+  .ch-open__top p {
+    flex: 1;
+    font-size: var(--t-sm);
+  }
+
+  .ch-open__top b {
+    font-weight: var(--w-bold);
+  }
+
+  .ch-open__top span {
+    margin-left: var(--s-2);
+    color: var(--muted);
+  }
+
+  .ch-open h1 {
+    margin-top: clamp(16px, 4svh, 56px);
+    padding-inline: var(--gutter);
+    font-size: min(8.3vw, 18svh);
+    font-weight: var(--w-bold);
+    letter-spacing: -0.055em;
+    line-height: 0.98;
+  }
+
+  .ch-intro > * {
+    min-height: 78svh;
+  }
+
+  .ch-big {
+    max-width: 24ch;
+    margin-top: auto;
+    font-size: var(--t-h2);
+    font-weight: var(--w-medium);
+    letter-spacing: -0.03em;
+    line-height: 1.25;
+    text-wrap: pretty;
+  }
+
+  .ch-intro > * {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-6);
+  }
+
+  .ch-intro .ch-h {
+    color: var(--muted);
+  }
+
+  .ch-end {
+    padding: clamp(72px, 16svh, 160px) var(--edge) clamp(24px, 6svh, 64px);
+    font-size: min(6.4vw, 96px);
+    font-weight: var(--w-bold);
+    letter-spacing: -0.05em;
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+
+  @media (hover: hover) {
+    .ch-end a:hover {
+      color: var(--muted);
+    }
+  }
+
+  @media (max-width: 899px) {
+    .ch-end {
+      font-size: var(--t-hero);
+    }
+
+    .ch-intro > * {
+      min-height: 0;
+    }
+
+    .ch-big {
+      margin-top: var(--s-4);
+    }
+  }
+
+  @media (max-width: 700px) {
+    .ch-open__top {
+      flex-wrap: wrap;
+      padding: var(--s-16) var(--gutter) 0;
+    }
+
+    .ch-open__top span {
+      display: block;
+      margin: 0;
+      font-size: var(--t-xs);
+    }
+
+    .ch-open h1 {
+      margin-top: var(--s-6);
+      font-size: calc(var(--t-hero) * 1.42);
+    }
+  }
+</style>

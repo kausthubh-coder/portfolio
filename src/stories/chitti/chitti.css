@@ -1,0 +1,253 @@
+/* Chitti's own colours and controls, from its web app (apps/web/src/ui/theme.css,
+   features/chat/card.css). Only pictures of Chitti use them: the page stays grey.
+   light-dark() follows color-scheme, so the dark side of the page gets the app's
+   dark theme without asking. */
+
+[data-story="chitti"] {
+  --c-bg: light-dark(oklch(99.4% 0 0), oklch(18.67% 0 0));
+  --c-bubble: light-dark(oklch(96.12% 0 0), oklch(26.03% 0 0));
+  --c-me: light-dark(oklch(15.91% 0 0), oklch(96.12% 0 0));
+  --c-on-me: light-dark(oklch(100% 0 0), oklch(16.84% 0 0));
+  --c-card: light-dark(oklch(100% 0 0), oklch(21.78% 0 0));
+  --c-ink: light-dark(oklch(17.3% 0 0), oklch(96.42% 0 0));
+  --c-ink2: light-dark(oklch(42.76% 0 0), oklch(78.26% 0 0));
+  --c-ink3: light-dark(oklch(50% 0 0), oklch(68% 0 0));
+  --c-need: light-dark(oklch(52% 0.19 35), oklch(72% 0.15 38));
+  --c-ok: light-dark(oklch(62% 0.15 150), oklch(74% 0.13 150));
+  --c-good: light-dark(oklch(46% 0.12 150), oklch(78% 0.12 150));
+  --c-bad: light-dark(oklch(50% 0.19 27), oklch(74% 0.14 27));
+  --c-line: light-dark(oklch(0% 0 0 / 0.08), oklch(100% 0 0 / 0.08));
+  --c-line2: light-dark(oklch(0% 0 0 / 0.14), oklch(100% 0 0 / 0.14));
+  --c-float: 0 0 0 1px light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.08)), 0 8px 24px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.4));
+  --c-blue: light-dark(oklch(62% 0.13 245), oklch(74% 0.1 245));
+  --c-teal: light-dark(oklch(64% 0.1 195), oklch(76% 0.09 195));
+  --c-orange: light-dark(oklch(70% 0.15 62), oklch(78% 0.12 62));
+  --c-purple: light-dark(oklch(58% 0.14 305), oklch(72% 0.11 305));
+  --c-green: light-dark(oklch(64% 0.13 150), oklch(76% 0.11 150));
+  --c-pink: light-dark(oklch(62% 0.15 345), oklch(74% 0.12 345));
+  --c-font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --c-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+/* ---- the two sides -------------------------------------------------------
+   Light is my side: the chat, the phone, the call. Dark is theirs: the Mac.
+   The story root keeps the page's own greys, so my side can come back inside
+   the dark one. */
+
+[data-story="chitti"] {
+  --edge: clamp(16px, 5vw, 88px);
+  --mine-bg: var(--bg);
+  --mine-surface: var(--surface);
+  --mine-surface-2: var(--surface-2);
+  --mine-ink: var(--ink);
+  --mine-muted: var(--muted);
+  --mine-faint: var(--faint);
+  --mine-line: var(--line);
+  --mine-line-strong: var(--line-strong);
+  --theirs-bg: oklch(0.165 0 0);
+}
+
+.ch-mine {
+  color-scheme: light;
+  --bg: var(--mine-bg);
+  --surface: var(--mine-surface);
+  --surface-2: var(--mine-surface-2);
+  --ink: var(--mine-ink);
+  --muted: var(--mine-muted);
+  --faint: var(--mine-faint);
+  --line: var(--mine-line);
+  --line-strong: var(--mine-line-strong);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.ch-theirs {
+  color-scheme: dark;
+  --bg: var(--theirs-bg);
+  --surface: oklch(0.21 0 0);
+  --surface-2: oklch(0.255 0 0);
+  --ink: oklch(0.95 0 0);
+  --muted: oklch(0.72 0 0);
+  --faint: oklch(0.58 0 0);
+  --line: oklch(0.29 0 0);
+  --line-strong: oklch(0.42 0 0);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] [data-story="chitti"] {
+  --theirs-bg: oklch(0.105 0 0);
+}
+
+:root[data-theme="dark"] .ch-mine {
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) [data-story="chitti"] {
+    --theirs-bg: oklch(0.105 0 0);
+  }
+
+  :root:not([data-theme="light"]) .ch-mine {
+    color-scheme: dark;
+  }
+}
+
+.ch-sides {
+  display: grid;
+  grid-template-columns: minmax(0, var(--mine, 1fr)) minmax(0, var(--theirs, 1fr));
+}
+
+.ch-sides > * {
+  min-width: 0;
+  padding: clamp(56px, 11svh, 120px) var(--edge);
+}
+
+.ch-h {
+  font-size: calc(var(--t-hero) * 0.82);
+  font-weight: var(--w-bold);
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.story .ch-h {
+  font-size: calc(var(--t-hero) * 0.82);
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+.ch-p {
+  max-width: 46ch;
+  color: var(--muted);
+  font-size: var(--t-md);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+.ch-h + .ch-p {
+  margin-top: var(--s-6);
+}
+
+.ch-p + .ch-p {
+  margin-top: var(--s-4);
+}
+
+/* A tool call as the bot makes it, and what it gets back. */
+.ch-code {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: var(--t-sm);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 899px) {
+  .ch-sides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ch-sides > * {
+    padding-block: var(--s-16);
+  }
+}
+
+/* ---- the app's controls ------------------------------------------------- */
+
+.cx {
+  color: var(--c-ink);
+  font-family: var(--c-font);
+  font-size: 15px;
+  letter-spacing: -0.011em;
+  line-height: 21px;
+}
+
+.cx button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.cx-card {
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--c-card);
+  box-shadow: 0 0 0 1px var(--c-line);
+}
+
+.cx-title {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 22px;
+}
+
+.cx-who {
+  color: var(--c-ink3);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.cx-body {
+  color: var(--c-ink2);
+}
+
+.cx-acts {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.cx .cx-btn {
+  position: relative;
+  min-height: 34px;
+  padding: 7px 15px;
+  border-radius: 17px;
+  background: var(--c-bubble);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  transition: transform 160ms var(--c-out);
+}
+
+/* 44px to tap, 34px to look at. */
+.cx button.cx-btn::after {
+  content: "";
+  position: absolute;
+  inset: -5px -4px;
+}
+
+.cx button.cx-btn:active {
+  transform: scale(0.97);
+}
+
+.cx .cx-btn--yes {
+  background: var(--c-me);
+  color: var(--c-on-me);
+}
+
+.cx .cx-btn:disabled {
+  opacity: 0.45;
+}
+
+.cx-msg {
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 88%;
+  padding: 8px 13px;
+  border-radius: 18px 18px 18px 5px;
+  background: var(--c-bubble);
+  text-wrap: pretty;
+}
+
+.cx-msg--me {
+  align-self: flex-end;
+  border-radius: 18px 18px 5px 18px;
+  background: var(--c-me);
+  color: var(--c-on-me);
+}

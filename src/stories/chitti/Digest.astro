@@ -1,0 +1,245 @@
+---
+// Approve an email, change a letter, try to send it. The digest is the real one
+// (cards/execution.ts, actionDigest): SHA-256 of the request in a fixed order.
+// Here the line lies flat: my card on top, and the two digests right under it.
+import Face from "./Face.astro";
+---
+
+<section class="dig" data-digest>
+  <div class="dig__mine ch-mine">
+    <div>
+      <h2 class="ch-h">My yes covers one exact email</h2>
+      <p class="ch-p">When I approve an email, Chitti keeps a fingerprint of it. Right before it goes out, it takes the fingerprint again. One changed letter and nothing is sent.</p>
+    </div>
+    <div class="dig__card cx cx-card">
+      <div class="dig__top">
+        <Face color="orange" blob={2} face="need" size={48} />
+        <p><span class="cx-title" data-title>Send this email?</span><span class="cx-who">inbox, to sam@example.com</span></p>
+      </div>
+      <label class="dig__label" for="dig-text">The email</label>
+      <textarea id="dig-text" rows="4" spellcheck="false">Hi Sam, Tuesday at 10 works for the plumber. I'll be home. Please ask them to bring a new tap.</textarea>
+      <div class="cx-acts">
+        <button class="cx-btn cx-btn--yes" type="button" data-go>Send</button>
+      </div>
+    </div>
+  </div>
+  <div class="dig__theirs ch-theirs">
+    <p class="dig__verdict" data-verdict role="status">Press Send to approve it.</p>
+    <p class="dig__of">What I approved</p>
+    <code data-yes>Nothing yet</code>
+    <p class="dig__of">What is about to go out</p>
+    <code data-now></code>
+  </div>
+</section>
+
+<style>
+  .dig__mine {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
+    align-items: end;
+    gap: var(--s-8) 88px;
+    padding: clamp(72px, 14svh, 140px) var(--edge) 0;
+  }
+
+  .dig__mine > div:first-child {
+    padding-bottom: clamp(48px, 9svh, 88px);
+  }
+
+  /* The card hangs over the line. */
+  .dig__card {
+    position: relative;
+    z-index: 1;
+    margin-bottom: -56px;
+    padding: 24px;
+    border-radius: 28px;
+    box-shadow: var(--c-float);
+    font-size: 17px;
+    line-height: 24px;
+  }
+
+  .dig__top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .dig__top span {
+    display: block;
+  }
+
+  .dig__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .dig textarea {
+    display: block;
+    width: 100%;
+    margin-top: 18px;
+    padding: 16px 18px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--c-bubble);
+    color: var(--c-ink);
+    font: inherit;
+    letter-spacing: inherit;
+    resize: none;
+  }
+
+  .dig :is(textarea, button):focus-visible {
+    outline: 2px solid var(--c-ink);
+    outline-offset: 2px;
+  }
+
+  .dig .cx-btn {
+    cursor: pointer;
+  }
+
+  .dig__theirs {
+    padding: 40px var(--edge) clamp(64px, 12svh, 120px);
+  }
+
+  .dig__verdict {
+    min-height: 2.6em;
+    max-width: min(26ch, 48%);
+    font-size: var(--t-xl);
+    font-weight: var(--w-bold);
+    letter-spacing: -0.025em;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  .dig__of {
+    margin-top: var(--s-8);
+    color: var(--muted);
+  }
+
+  /* 64 characters from edge to edge. */
+  .dig code {
+    display: block;
+    height: 1.4em;
+    margin-top: var(--s-1);
+    font-family: var(--mono);
+    font-size: calc((100vw - var(--edge) * 2) / 64 * 1.62);
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .dig [data-yes]:not(:has(span)) {
+    color: var(--faint);
+  }
+
+  .dig code :global(i) {
+    background: var(--ink);
+    color: var(--bg);
+    font-style: normal;
+  }
+
+  @media (max-width: 899px) {
+    .dig__mine {
+      grid-template-columns: minmax(0, 1fr);
+      padding-top: var(--s-16);
+    }
+
+    .dig__mine > div:first-child {
+      padding-bottom: 0;
+    }
+
+    .dig__card {
+      margin-bottom: -40px;
+      padding: 18px;
+    }
+
+    .dig__theirs {
+      padding-top: 72px;
+    }
+
+    .dig__verdict {
+      max-width: none;
+    }
+
+    .dig code {
+      height: 2.8em;
+      font-size: calc((100vw - var(--edge) * 2) / 32 * 1.62);
+      white-space: normal;
+      word-break: break-all;
+    }
+  }
+</style>
+
+<script>
+  import { faceOf } from "./faces";
+
+  const root = document.querySelector<HTMLElement>("[data-digest]")!;
+  const one = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+  const text = one<HTMLTextAreaElement>("textarea");
+  const go = one<HTMLButtonElement>("[data-go]");
+  const face = faceOf(one(".face"));
+  const first = text.value;
+
+  const sha256 = async (value: string) => {
+    const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+    return [...new Uint8Array(bytes)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  };
+  const canonical = async (input: unknown): Promise<unknown> => {
+    if (typeof input === "string") return ["string", await sha256(input)];
+    const pairs = await Promise.all(Object.entries(input as object).map(async ([key, value]) => [await sha256(key), await canonical(value)] as const));
+    return ["object", pairs.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))];
+  };
+  const digestOf = async () => sha256(JSON.stringify(await canonical({ to: "sam@example.com", subject: "The plumber", body: text.value })));
+
+  let approved = "";
+  let state = "asking";
+  const show = (into: HTMLElement, digest: string, against = "") => {
+    into.replaceChildren(
+      ...digest.match(/.{8}/g)!.flatMap((group, i) => {
+        const same = !against || against.slice(i * 8, i * 8 + 8) === group;
+        const part = document.createElement(same ? "span" : "i");
+        part.textContent = group;
+        return [part];
+      }),
+    );
+  };
+  const set = (next: string, title: string, button: string, verdict: string, mood: "need" | "finished" | "thinking") => {
+    state = next;
+    one("[data-title]").textContent = title;
+    go.textContent = button;
+    one("[data-verdict]").textContent = verdict;
+    face.show(mood);
+  };
+  const update = async () => {
+    const digest = await digestOf();
+    show(one("[data-now]"), digest, approved);
+    return digest;
+  };
+
+  go.addEventListener("click", async () => {
+    const digest = await digestOf();
+    if (state === "asking") {
+      approved = digest;
+      show(one("[data-yes]"), digest);
+      await update();
+      set("approved", "Approved", "Run it", "Now change one letter of the email, then run it.", "thinking");
+    } else if (state === "approved" && digest === approved) {
+      set("sent", "Sent", "Start over", "They match, so it goes out once.", "finished");
+      text.readOnly = true;
+    } else if (state === "approved") {
+      set("stopped", "Not sent", "Start over", "The details changed after approval. Nothing was sent.", "need");
+      text.readOnly = true;
+    } else {
+      approved = "";
+      text.value = first;
+      text.readOnly = false;
+      one("[data-yes]").textContent = "Nothing yet";
+      await update();
+      set("asking", "Send this email?", "Send", "Press Send to approve it.", "need");
+    }
+  });
+  text.addEventListener("input", update);
+  update();
+</script>

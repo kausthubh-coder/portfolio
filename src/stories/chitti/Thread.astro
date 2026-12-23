@@ -1,0 +1,325 @@
+---
+// One coding job. The card on the line is the one that stays in cto's chat and
+// changes in place; the dark side is what cto does at each stage. The stages, their
+// words and the tools are Chitti's (t3Card.logic.ts, t3/t3Tools.ts).
+import { Image } from "astro:assets";
+import Face from "./Face.astro";
+import shot from "./thread.webp";
+
+const stages = [
+  { name: "Start", tone: "need", status: "Start this thread?", line: "Add a dark mode toggle to settings", yes: "Start", no: "Not now", call: "t3_start", says: "Writes the brief, then waits for my tap." },
+  { name: "Running", tone: "busy", status: "Running", line: "2 of 4 steps done", no: "Stop", part: 0.5, event: "Every ten seconds", says: "Chitti looks at the thread, so I don't." },
+  { name: "Question", tone: "need", status: "Question for you", line: "Should it follow the system setting at first?", yes: "Yes", no: "No", call: "t3_send", says: "Passes on what I say. The thread carries on." },
+  { name: "Checks", tone: "busy", status: "Checks running", line: "3 of 4 checks passed", part: 0.75, diff: true, event: "Checks", says: "One failing check, and the merge button stays away." },
+  { name: "Ready", tone: "need", status: "Ready to merge", line: "4 checks passed", yes: "Merge", diff: true, call: "t3_merge", says: "Tied to this commit. If the code changes, my yes is void." },
+  { name: "Merged", tone: "done", status: "Merged", line: "The thread knows, and stopped", diff: true, event: "Merged", says: "GitHub confirms it, and cto tells the thread." },
+];
+---
+
+<section class="thread" data-thread data-play>
+  <div class="thread__mine ch-mine">
+    <h2 class="ch-h">One bot runs my coding&nbsp;agents</h2>
+    <p class="ch-p">I write code with agents in T3 Code, and cto looks after them. I get one card that changes as the work does, and I can open the thread and read along.</p>
+    <Image class="thread__shot" src={shot} widths={[640, 960, 1488]} sizes="(max-width: 899px) 120vw, 60vw" alt="Chitti showing a finished coding thread: a dark mode toggle in settings, with five files changed. Test data." />
+  </div>
+
+  <div class="thread__theirs ch-theirs">
+    <div class="thread__rail" role="group" aria-label="Stages of the job">
+      {
+        stages.map((stage, i) => (
+          <button type="button" aria-pressed={i === 0 ? "true" : "false"} data-to={i}>
+            <b class:list={{ thread__tool: stage.call }}>{stage.call ?? stage.event}</b>
+            <span>{stage.says}</span>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="thread__card ch-mine cx cx-card">
+    <div class="thread__top">
+      <Face color="pink" blob={2} face="need" size={48} />
+      <p><b>Dark mode toggle in settings</b><span class="cx-who">notes-app</span></p>
+    </div>
+    <div class="thread__body">
+      {
+        stages.map((stage, i) => (
+          <div class="thread__stage" data-stage={i} data-on={i === 0 ? "" : undefined}>
+            <p class="thread__status" data-tone={stage.tone}>{stage.status}</p>
+            <p class="cx-body">{stage.line}{stage.diff && <span class="thread__diff"><i>+186</i> <i>−23</i></span>}</p>
+            {stage.part && <span class="thread__part"><i style={`transform: scaleX(${stage.part})`} /></span>}
+            <div class="cx-acts">
+              {stage.no && <button class="cx-btn" type="button" data-next>{stage.no}</button>}
+              {stage.yes && <button class="cx-btn cx-btn--yes" type="button" data-next>{stage.yes}</button>}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .thread {
+    display: grid;
+    grid-template-columns: minmax(0, 60fr) minmax(0, 40fr);
+    overflow: clip;
+  }
+
+  .thread__mine {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(72px, 14svh, 140px) 88px 0 var(--edge);
+  }
+
+  /* The real screen, cut by the left edge and the floor. */
+  .thread__shot {
+    display: block;
+    width: calc(100% + var(--edge) - 40px);
+    max-width: none;
+    height: 0;
+    min-height: 460px;
+    flex: 1;
+    margin: var(--s-12) 0 0 calc(var(--edge) * -1);
+    border-radius: 0 20px 0 0;
+    box-shadow: 0 0 0 1px var(--line);
+    object-fit: cover;
+    object-position: 100% 0;
+  }
+
+  :global(:root[data-theme="dark"]) .thread__shot {
+    filter: brightness(0.82);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) .thread__shot {
+      filter: brightness(0.82);
+    }
+  }
+
+  /* It stands on the line. */
+  .thread .thread__card {
+    z-index: 1;
+    grid-area: 1 / 1 / 2 / 3;
+    align-self: end;
+    justify-self: start;
+    width: 384px;
+    margin: 0 0 56px calc(60vw - 250px);
+    padding: 20px;
+    border-radius: 26px;
+    background: var(--c-card);
+    box-shadow:
+      var(--c-float),
+      0 24px 60px rgb(0 0 0 / 0.22);
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  .thread__theirs {
+    grid-area: 1 / 2;
+    padding: clamp(72px, 14svh, 140px) var(--edge) 320px 48px;
+  }
+
+  .thread__rail button {
+    display: grid;
+    gap: 2px;
+    width: 100%;
+    padding: 12px 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: none;
+    color: var(--faint);
+    cursor: pointer;
+    font: inherit;
+    text-align: left;
+  }
+
+  .thread__rail b {
+    font-size: var(--t-lg);
+    font-weight: var(--w-medium);
+    letter-spacing: -0.02em;
+    line-height: 1.4;
+  }
+
+  .thread__rail .thread__tool {
+    font-family: var(--mono);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+
+  .thread__rail span {
+    font-size: var(--t-sm);
+    line-height: 1.5;
+  }
+
+  .thread__rail button[aria-pressed="true"] {
+    border-bottom-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .thread__rail button[aria-pressed="true"] span {
+    color: var(--muted);
+  }
+
+  @media (hover: hover) {
+    .thread__rail button:hover {
+      color: var(--ink);
+    }
+  }
+
+  .thread__top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .thread__top b {
+    display: block;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 22px;
+  }
+
+  .thread__body {
+    display: grid;
+    margin-top: 16px;
+  }
+
+  .thread__stage {
+    display: flex;
+    flex-direction: column;
+    grid-area: 1 / 1;
+    min-height: 116px;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(6px);
+    transition:
+      opacity 100ms,
+      visibility 0s 100ms;
+  }
+
+  .thread__stage[data-on] {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 260ms var(--c-out),
+      transform 360ms var(--c-out);
+  }
+
+  .thread__stage .cx-acts {
+    margin-top: auto;
+  }
+
+  .thread__stage .cx-btn {
+    cursor: pointer;
+  }
+
+  .thread__status {
+    font-weight: 600;
+  }
+
+  .thread__status[data-tone="need"] {
+    color: var(--c-need);
+  }
+
+  .thread__status[data-tone="done"] {
+    color: var(--c-good);
+  }
+
+  .thread__diff {
+    margin-left: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .thread__diff i {
+    color: var(--c-good);
+    font-style: normal;
+  }
+
+  .thread__diff i + i {
+    color: var(--c-bad);
+  }
+
+  .thread__part {
+    display: block;
+    height: 4px;
+    margin-top: 14px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--c-bubble);
+  }
+
+  .thread__part i {
+    display: block;
+    height: 100%;
+    background: var(--c-pink);
+    transform-origin: 0 0;
+  }
+
+  .thread button:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 899px) {
+    .thread {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .thread__mine {
+      grid-area: 1 / 1;
+      padding: var(--s-16) var(--edge) 0;
+    }
+
+    .thread__shot {
+      width: calc(100% + var(--edge) * 2);
+      min-height: 300px;
+      border-radius: 0;
+      object-position: 100% 40%;
+    }
+
+    .thread .thread__card {
+      grid-area: 2 / 1;
+      justify-self: stretch;
+      width: auto;
+      margin: -72px var(--edge) 0;
+      background: linear-gradient(var(--c-card), var(--c-card));
+    }
+
+    .thread__theirs {
+      grid-area: 2 / 1 / 4 / 2;
+      padding: 200px var(--edge) var(--s-12);
+    }
+  }
+</style>
+
+<script>
+  import { faceOf, type FaceName } from "./faces";
+
+  const FACES: FaceName[] = ["need", "working", "need", "thinking", "need", "finished"];
+  const root = document.querySelector<HTMLElement>("[data-thread]")!;
+  const stages = [...root.querySelectorAll<HTMLElement>("[data-stage]")];
+  const rail = [...root.querySelectorAll<HTMLElement>("[data-to]")];
+  const face = faceOf(root.querySelector<HTMLElement>(".face")!);
+  let at = 0;
+  let own = true;
+
+  const show = (index: number) => {
+    at = index;
+    stages.forEach((stage, i) => stage.toggleAttribute("data-on", i === index));
+    rail.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+    face.show(FACES[index]!);
+  };
+  root.addEventListener("click", (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLElement>("[data-to], [data-next]");
+    if (!button) return;
+    own = false;
+    show(button.dataset.to ? Number(button.dataset.to) : button.textContent === "Stop" || button.textContent === "Not now" ? 0 : Math.min(at + 1, stages.length - 1));
+  });
+  // It moves on by itself until someone touches it, and rests on Merged.
+  window.setInterval(() => {
+    if (own && root.classList.contains("is-playing") && !root.matches(":focus-within")) at < stages.length - 1 ? show(at + 1) : (own = false);
+  }, 2400);
+</script>

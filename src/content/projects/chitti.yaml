@@ -8,7 +8,7 @@ description: A team of AI bots that lives on my Mac mini and works for me
 platforms: Web and Android, self-hosted on a Mac
 summary: >-
   Chitti is my own version of Grok Bot. It's a team of bots that run on my Mac mini and do real work for me, like
-  school, email and my servers. Each bot has its own chat, memory and Chrome, and it asks me before it pays or submits
+  school, email and my servers. Each bot has its own chat, memory and Chrome, and it asks me before it pays for
   anything. I use it from the web app on my laptop and from my Android phone, where it's my default assistant.
 links:
   - label: Run your own
@@ -16,7 +16,7 @@ links:
 clipCaption: Made for a post on X, from the Android assistant's real design and a made-up course.
 clipShape: square
 numbers:
-  - value: "44"
+  - value: "60"
     label: Releases since October 24
 previews:
   - src: ./chitti/01-today.webp
@@ -39,7 +39,7 @@ previews:
   - src: ./chitti/04-approve.webp
     alt: An approval card from the infra bot asking to pay $12.20 to renew kausthubh.dev with a Visa ending 4242
     title: Approvals
-    caption: Paying, sending and submitting always wait for my tap. On Android it also wants my fingerprint.
+    caption: Paying always waits for my tap. On Android it also wants my fingerprint.
   - src: ./chitti/05-phone-inbox.webp
     alt: The inbox bot on a phone asking which of three newsletters to unsubscribe from, with answers A to E
     title: Questions
@@ -53,11 +53,11 @@ features:
   - title: The assistant on my phone
     body: Chitti replaces the default Android assistant. I call it up from any app, talk to a bot, and it can read the screen, add a deadline to my calendar, set an alarm or send a text.
   - title: Asks before it acts
-    body: Payments, emails and submissions show up as cards in the chat and as phone notifications. Nothing goes out until I approve that exact request.
+    body: Payments, emails and submissions show up as cards in the chat and as phone notifications. Paying always waits for my yes.
 story:
-  - I wanted Grok Bot, but on my own machine, on the Claude and ChatGPT plans I already pay for, with my logins kept at home. So Chitti runs on the Mac mini, and the laptop and phone are just windows into it.
+  - I wanted Grok Bot, but on my own machine, on the Claude and ChatGPT plans I already pay for, with the chats, the memory and the browsers on a machine I own. So Chitti runs on the Mac mini, and the laptop and phone are just windows into it.
   - It's named after the robot in Enthiran. The bot I lean on most is cto, which holds my hosting, DNS and analytics accounts. My coding agents ask it for those things instead of asking me.
-  - Next up is running the bots as their own macOS user, so a bot can't touch Chitti's own data.
+  - The first version of its memory was too big and asked me to approve what it remembered. Now each bot keeps a short list and searches old chats for the rest.
 stack:
   - name: Bun
     icon: siBun
@@ -83,6 +83,6 @@ architecture:
   - title: One event log, every device
     body: The server follows T3 Code's design. Commands append events to SQLite, and every client replays and subscribes, so the laptop and the phone always show the same state.
   - title: Leases on the screen
-    body: A bot holds a lease on its Chrome or a Mac app while it works. Taking over pauses only that bot, and when I give it back, the bot hears what I changed.
+    body: A bot holds a lease on its Chrome or a Mac app while it works. Taking over takes only the screen, and when I give it back, the bot hears what I changed.
   - title: Approvals check what they approved
-    body: An approval stores a digest of the exact request. Before the final click, Chrome checks the tab, the form values and the button again, and any change needs a fresh approval.
+    body: An approved email or account change stores a digest of the exact request, and any change to it needs a fresh approval. On a website I approve the action, with a picture of the tab on the card.
