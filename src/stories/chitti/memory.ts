@@ -33,7 +33,6 @@ function holdsSecret(text: string): boolean {
   );
 }
 
-const codeValue = /\d{4,}|[:=]\s*\S/;
 
 function sensitiveText(text: string) {
   return holdsSecret(text) || /\b(?:my|your|the)\s+(?:code|token|secret)\s+(?:is|was)\b/i.test(text);
@@ -91,7 +90,7 @@ export function refusal(text: string): string | null {
 export type Entry = { id: string; text: string; at: number; source: "he said" | "my work" };
 
 const DAY = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
-const memoryLine = (entry: Entry) => `- [${entry.id}] ${entry.text} (${DAY.format(entry.at)}, ${entry.source})`;
+export const memoryLine = (entry: Entry) => `- [${entry.id}] ${entry.text} (${DAY.format(entry.at)}, ${entry.source})`;
 
 /** 1,500 tokens at 2.5 characters each. */
 export const CAP = 1_500 * 2.5;

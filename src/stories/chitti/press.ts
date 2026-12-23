@@ -167,7 +167,7 @@ export function startPress(stage: HTMLElement) {
 
     const count = report.filter(Boolean).length;
     const mood: [FaceName, string] = done
-      ? ["finished", "Read the order page. Done."]
+      ? ["finished", "Checked. Done."]
       : refused
         ? ["resting", "Not buying it"]
         : approved

@@ -1,5 +1,7 @@
 ---
-// Tell a bot something and see whether it's allowed to keep it.
+// Tell a bot something and see whether it's allowed to keep it. What I say is on my
+// side. The filter, the list and the space it has left are on theirs, and the line
+// between the two fills up with it.
 const tries = [
   { text: "I like window seats on flights." },
   { text: "I switched to aisle seats on flights.", replaces: "seat" },
@@ -10,84 +12,131 @@ const tries = [
 ];
 ---
 
-<div class="mem" data-memory>
-  <div class="mem__say">
-    <form data-form>
-      <label for="mem-text">Tell research something to remember</label>
-      <div class="mem__field">
-        <input id="mem-text" name="text" type="text" maxlength="400" autocomplete="off" placeholder="My desk chair is grey" />
-        <button type="submit">Remember</button>
-      </div>
-    </form>
-    <p class="mem__or">Or try one of these</p>
+<section class="ch-sides mem" data-memory>
+  <div class="mem__say ch-mine cx">
+    <h2 class="ch-h">Try to get something into its memory</h2>
+    <p class="ch-p">For a while each bot carried up to 20,000 tokens of facts, and a second model tidied them every night. Now it keeps a short list and searches old chats for the rest.</p>
+    <p class="ch-p">A filter decides what gets on the list. These are its real rules.</p>
     <div class="mem__tries">
       {tries.map((one) => <button type="button" data-try={one.text} data-replaces={one.replaces}>{one.text}</button>)}
     </div>
-    <p class="mem__reply" data-reply role="status"></p>
+    <form data-form>
+      <label for="mem-text">Tell research something to remember</label>
+      <input id="mem-text" name="text" type="text" maxlength="400" autocomplete="off" placeholder="My desk chair is grey" />
+      <button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+    </form>
   </div>
 
-  <div class="mem__book">
-    <p class="mem__head"><b>What it knows</b> <span data-count></span></p>
-    <span class="mem__meter" aria-hidden="true"><i data-meter></i></span>
-    <ul data-list></ul>
+  <div class="mem__book ch-theirs">
+    <span class="mem__gauge" aria-hidden="true"></span>
+    <p class="mem__count"><b data-count>0</b> of 1,500 tokens</p>
+    <div class="mem__turn" role="status">
+      <pre class="ch-code" data-call>remember</pre>
+      <p data-reply>One short sentence at a time.</p>
+    </div>
+    <ul class="ch-code" data-list></ul>
     <p class="mem__foot">
       <button type="button" data-fill>Add a month of its own notes</button>
       <button type="button" data-reset hidden>Start over</button>
     </p>
   </div>
-</div>
+</section>
 
 <style>
   .mem {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: var(--s-12) var(--s-16);
+    --mine: 42fr;
+    --theirs: 58fr;
+    min-height: min(100svh, 960px);
   }
 
-  .mem label,
-  .mem__or {
-    display: block;
-    color: var(--muted);
-    font-size: var(--t-sm);
-  }
-
-  .mem__field {
+  .mem__say {
     display: flex;
-    gap: var(--s-2);
-    margin-top: var(--s-2);
+    flex-direction: column;
+    padding-right: 48px;
+    font-size: 16px;
+    line-height: 22px;
   }
 
-  .mem input {
-    flex: 1;
-    min-width: 0;
-    height: 48px;
-    padding: 0 var(--s-4);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--r-md);
-    background: var(--bg);
-    color: var(--ink);
-    font: inherit;
-  }
-
-  .mem input::placeholder {
-    color: var(--faint);
+  .mem__say :is(.ch-h, .ch-p) {
+    font-family: "Sora", sans-serif;
   }
 
   .mem button {
     border: 0;
     background: none;
-    color: var(--ink);
+    color: inherit;
     cursor: pointer;
     font: inherit;
   }
 
-  .mem__field button {
-    height: 48px;
-    padding: 0 var(--s-4);
-    border-radius: var(--r-md);
-    background: var(--ink);
-    color: var(--bg);
-    font-weight: var(--w-medium);
+  /* Things I might say, as the bubbles they'd be. */
+  .mem__tries {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: var(--s-8);
+  }
+
+  .mem .mem__tries button {
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 22px 22px 6px 22px;
+    background: var(--c-bubble);
+    text-align: left;
+    transition: transform 160ms var(--c-out);
+  }
+
+  .mem .mem__tries button[aria-pressed="true"] {
+    background: var(--c-me);
+    color: var(--c-on-me);
+  }
+
+  .mem__tries button:active {
+    transform: scale(0.98);
+  }
+
+  .mem form {
+    position: relative;
+    margin-top: 16px;
+  }
+
+  .mem label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .mem input {
+    width: 100%;
+    height: 52px;
+    padding: 0 60px 0 20px;
+    border: 0;
+    border-radius: 26px;
+    background: var(--c-card);
+    box-shadow: inset 0 0 0 1px var(--c-line2);
+    color: var(--c-ink);
+    font: inherit;
+  }
+
+  .mem input::placeholder {
+    color: var(--c-ink3);
+  }
+
+  .mem form button {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--c-me);
+    color: var(--c-on-me);
   }
 
   .mem :is(button, input):focus-visible {
@@ -95,80 +144,69 @@ const tries = [
     outline-offset: 2px;
   }
 
-  .mem__or {
-    margin-top: var(--s-6);
-  }
+  /* ---- theirs ---- */
 
-  .mem__tries {
-    display: grid;
-    justify-items: start;
-    margin-top: var(--s-1);
-  }
-
-  .mem__tries button {
-    min-height: 44px;
-    padding: var(--s-2) 0;
-    text-align: left;
-    text-decoration: underline;
-    text-decoration-color: var(--line-strong);
-    text-underline-offset: 5px;
-  }
-
-  @media (hover: hover) {
-    .mem__tries button:hover,
-    .mem__foot button:hover {
-      text-decoration-color: var(--ink);
-    }
-  }
-
-  .mem__reply {
-    min-height: 4.8em;
-    margin-top: var(--s-4);
-    padding-left: var(--s-4);
-    border-left: 2px solid var(--ink);
-    font-weight: var(--w-medium);
-    line-height: 1.6;
-  }
-
-  .mem__reply:empty {
-    visibility: hidden;
-  }
-
-  .mem__head {
+  .mem__book {
+    position: relative;
     display: flex;
-    justify-content: space-between;
-    gap: var(--s-4);
+    flex-direction: column;
+    padding-left: 76px;
   }
 
-  .mem__head b {
-    font-weight: var(--w-medium);
-  }
-
-  .mem__head span {
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .mem__meter {
-    display: block;
-    height: 4px;
-    margin-top: var(--s-3);
-    overflow: hidden;
-    border-radius: 2px;
+  /* The space it has. It stands on the line, and fills from the ground up. */
+  .mem__gauge {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 20px;
     background: var(--surface-2);
   }
 
-  .mem__meter i {
-    display: block;
-    height: 100%;
+  .mem__gauge::after {
+    content: "";
+    position: absolute;
+    inset: 0;
     background: var(--ink);
-    transform-origin: 0 0;
-    transition: transform 500ms var(--ease-out);
+    transform: scaleY(var(--used, 0.06));
+    transform-origin: 50% 100%;
+    transition: transform 700ms var(--ease-out);
+  }
+
+  .mem__count {
+    color: var(--muted);
+  }
+
+  .mem__count b {
+    color: var(--ink);
+    font-size: calc(var(--t-hero) * 1.1);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--w-bold);
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+
+  .mem__turn {
+    min-height: 176px;
+    margin-top: var(--s-6);
+  }
+
+  .mem__turn pre {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .mem__turn p {
+    max-width: 38ch;
+    margin-top: var(--s-2);
+    font-size: var(--t-lg);
+    font-weight: var(--w-medium);
+    line-height: 1.4;
+    text-wrap: pretty;
   }
 
   .mem ul {
-    height: 372px;
-    margin: var(--s-2) 0 0;
+    flex: 1 1 260px;
+    height: 260px;
+    margin: var(--s-4) 0 0;
     padding: 0;
     overflow: auto;
     list-style: none;
@@ -176,46 +214,49 @@ const tries = [
   }
 
   .mem ul :global(li) {
-    padding: var(--s-3) 0;
-    border-bottom: 1px solid var(--line);
-    line-height: 1.45;
+    padding: 5px 0;
+    color: var(--muted);
+  }
+
+  .mem ul :global(li[data-mine]) {
+    color: var(--ink);
   }
 
   .mem ul :global(li:last-child) {
     margin-bottom: 40px;
   }
 
-  .mem ul :global(li span) {
-    display: block;
-    color: var(--muted);
-    font-size: var(--t-sm);
-  }
-
   .mem ul :global(li.out) {
-    color: var(--muted);
-    text-decoration: line-through;
-    text-decoration-color: var(--faint);
-  }
-
-  .mem ul :global(li.out span) {
-    text-decoration: none;
+    color: var(--faint);
   }
 
   html[data-motion] .mem ul :global(li.new) {
-    animation: mem-in 420ms var(--ease-out);
+    animation: mem-in 520ms var(--ease-out);
   }
 
   @keyframes mem-in {
     from {
       opacity: 0;
-      transform: translateY(-10px);
+      transform: translateX(-60px);
+    }
+  }
+
+  html[data-motion] .mem[data-no] .mem__turn p {
+    animation: mem-no 320ms var(--ease-out);
+  }
+
+  @keyframes mem-no {
+    from {
+      transform: translateX(-14px);
+    }
+    50% {
+      transform: translateX(5px);
     }
   }
 
   .mem__foot {
     display: flex;
     gap: var(--s-6);
-    margin-top: var(--s-2);
   }
 
   .mem__foot button {
@@ -226,23 +267,36 @@ const tries = [
     text-underline-offset: 5px;
   }
 
-  @media (max-width: 800px) {
-    .mem {
-      grid-template-columns: minmax(0, 1fr);
+  @media (max-width: 899px) {
+    .mem__say {
+      padding-right: var(--edge);
+    }
+
+    .mem__book {
+      padding-left: calc(var(--edge) + 20px);
+      padding-top: var(--s-8);
+    }
+
+    .mem__gauge {
+      width: 12px;
     }
 
     .mem ul {
-      height: 260px;
+      flex: none;
     }
 
-    .mem__reply {
-      min-height: 3.2em;
+    .mem__turn p {
+      scroll-margin-block: 24px;
+    }
+
+    .mem__foot button {
+      font-size: var(--t-sm);
     }
   }
 </style>
 
 <script>
-  import { CAP, charsOf, comparable, dropToFit, refusal, type Entry } from "./memory";
+  import { CAP, charsOf, comparable, dropToFit, memoryLine, refusal, type Entry } from "./memory";
 
   const root = document.querySelector<HTMLElement>("[data-memory]")!;
   const one = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
@@ -268,6 +322,8 @@ const tries = [
     (shop: string, n: number) => `${shop} will only ring the bell after ${3 + (n % 4)} in the afternoon.`,
   ];
 
+  const FIRST_CALL = one("[data-call]").textContent!;
+  const FIRST_REPLY = one("[data-reply]").textContent!;
   let entries = seed();
   let moved: Entry[] = [];
   let latest = "";
@@ -276,23 +332,30 @@ const tries = [
     const item = (entry: Entry, out = false) => {
       const li = document.createElement("li");
       li.className = out ? "out" : entry.id === latest ? "new" : "";
-      li.append(entry.text);
-      const from = document.createElement("span");
-      const days = Math.round((Date.now() - entry.at) / DAY);
-      const when = days ? `${days} ${days === 1 ? "day" : "days"} ago` : "today";
-      from.textContent = out ? "Left the list, still in search" : `${entry.source === "he said" ? "I said it" : "Its own work"}, ${when}`;
-      li.append(from);
+      li.toggleAttribute("data-mine", entry.source === "he said");
+      li.textContent = memoryLine(entry);
+      if (out) {
+        const note = document.createElement("span");
+        note.textContent = "Left the list, still in search. ";
+        li.prepend(note);
+      }
       return li;
     };
     const order = (a: Entry, b: Entry) => b.at - a.at;
     list.replaceChildren(...[...entries].sort(order).map((entry) => item(entry)), ...[...moved].sort(order).slice(0, 12).map((entry) => item(entry, true)));
     const used = charsOf(entries) / CAP;
-    one("[data-meter]").style.transform = `scaleX(${Math.min(1, used)})`;
-    one("[data-count]").textContent = `${Math.round(used * 1500).toLocaleString("en-US")} of 1,500 tokens`;
+    root.style.setProperty("--used", String(Math.min(1, used)));
+    one("[data-count]").textContent = Math.round(used * 1500).toLocaleString("en-US");
     one("[data-reset]").hidden = entries.length === 3 && !moved.length && latest === "";
   };
 
-  const reply = (text: string) => (one("[data-reply]").textContent = text);
+  const reply = (call: string, text: string, no = false) => {
+    one("[data-call]").textContent = call;
+    one("[data-reply]").textContent = text;
+    root.toggleAttribute("data-no", no);
+    // On a phone the answer is under the buttons, so bring just enough of it up.
+    if (call !== FIRST_CALL && innerWidth < 900) one("[data-reply]").scrollIntoView({ block: "nearest", behavior: document.documentElement.hasAttribute("data-motion") ? "smooth" : "instant" });
+  };
   const trim = () => {
     const ids = dropToFit(entries);
     moved.push(...entries.filter((entry) => ids.includes(entry.id)));
@@ -303,9 +366,11 @@ const tries = [
   const remember = (raw: string, replaces?: string) => {
     const text = raw.replace(/\s+/g, " ").trim();
     if (!text) return;
+    const quoted = JSON.stringify(text);
+    const call = `remember({\n  text: ${quoted},\n  source: "he said"\n})`;
     const refused = refusal(text);
-    if (refused) return reply(refused);
-    if (entries.some((entry) => comparable(entry.text) === comparable(text))) return reply("Already in your memory.");
+    if (refused) return reply(call, refused, true);
+    if (entries.some((entry) => comparable(entry.text) === comparable(text))) return reply(call, "Already in your memory.", true);
     const old = replaces && entries.find((entry) => /window seats/i.test(entry.text));
     if (old) {
       moved.push(old);
@@ -314,7 +379,10 @@ const tries = [
     latest = Math.random().toString(16).slice(2, 6);
     entries.push({ id: latest, text, at: Date.now(), source: "he said" });
     const dropped = trim();
-    reply(old ? "Saved. It takes the place of the old answer, which stays in search." : dropped ? "Saved. Its oldest notes moved out to make room; search still finds them." : "Saved. It reads this at the start of its next session.");
+    reply(
+      old ? call.replace("\n})", `,\n  replaces: ["${old.id}"]\n})`) : call,
+      `Saved as [${latest}].${old ? " It takes the old answer's place." : ""}${dropped ? " Your oldest notes moved out to make room; search still finds them." : ""}`,
+    );
     draw();
     list.scrollTop = 0;
   };
@@ -336,17 +404,17 @@ const tries = [
       const text = NOTES[i % NOTES.length]!(SHOPS[Math.floor(i / NOTES.length)]!, i);
       if (entries.some((entry) => entry.text === text)) continue;
       moved = moved.filter((entry) => entry.text !== text);
-      entries.push({ id: `note-${i}`, text, at: ago(30 - i * 0.45), source: "my work" });
+      entries.push({ id: (0x3e07 + i * 743).toString(16), text, at: ago(30 - i * 0.45), source: "my work" });
     }
     const dropped = trim();
-    reply(`It's full, so its ${dropped} oldest notes moved out. The things I said stayed.`);
+    reply("A month of its own notes", `It's full, so its ${dropped} oldest notes moved out. What I said stayed.`);
     draw();
   });
   one("[data-reset]").addEventListener("click", () => {
     entries = seed();
     moved = [];
     latest = "";
-    reply("");
+    reply(FIRST_CALL, FIRST_REPLY);
     draw();
   });
   draw();

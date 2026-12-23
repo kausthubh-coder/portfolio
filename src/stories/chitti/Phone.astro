@@ -132,7 +132,7 @@ const slots = bots.map((_, i) => wheelSlot(i, start, bots.length, 1, start, WIDT
   <p class="hand__note" data-note>Each one is a switch I turned on.</p>
 </div>
 </section>
-<script type="application/json" data-powers set:html={JSON.stringify(POWERS)} />
+<script is:inline type="application/json" data-powers set:html={JSON.stringify(POWERS)} />
 
 <style>
   /* Two grounds, and the phone stands on the line between them. */
