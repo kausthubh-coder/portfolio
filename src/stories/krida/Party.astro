@@ -17,7 +17,7 @@ const people = [
 ];
 ---
 
-<div class="party full" id="party" data-party>
+<section class="party" id="party" data-party>
   <div class="people">
     {
       people.map(({ name, tint }) => (
@@ -47,38 +47,48 @@ const people = [
     }
   </div>
   <div class="bench">
+    <div class="kr-room">
+      <h2>One clock runs the room</h2>
+      <p>If someone's wifi drops for two and a half seconds, everyone waits for them. Cut someone off and watch their deck run out of film. Then the brake drops on the wheel that turns all three.</p>
+      <button type="button" class="kr-key" data-late>Put Bo a second behind</button>
+    </div>
     <Machine
       svg={decks}
       label="Three film decks on one shaft, one deck per person. A flywheel turns all three. When one deck runs out of film, a brake drops on the flywheel and all of them stop."
-      hint="Cut someone's wifi, or press a deck."
+      hint="Press a deck to cut it."
       readout="Everyone's in step"
     />
-    <button type="button" class="kr-key" data-late>Put Bo a second behind</button>
   </div>
-</div>
+</section>
 
 <style>
-  .party {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--s-6);
-    width: min(100% - var(--gutter) * 2, 1240px);
-    margin-inline: auto;
-    scroll-margin-top: var(--s-6);
-  }
-
+  /* Above the machine, whose empty corner reaches up under the buttons. */
   .people {
+    position: relative;
+    z-index: 1;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--s-6);
+    gap: 2px;
   }
 
   .person {
     display: grid;
-    align-content: start;
-    justify-items: start;
-    gap: var(--s-2);
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--s-3);
     min-width: 0;
+  }
+
+  .screen {
+    grid-column: 1 / -1;
+  }
+
+  .state {
+    padding-left: var(--gutter);
+  }
+
+  .person .kr-key {
+    margin-right: var(--gutter);
   }
 
   .screen {
@@ -86,9 +96,7 @@ const people = [
     width: 100%;
     aspect-ratio: 864 / 368;
     overflow: clip;
-    border-radius: 14px;
     background: black;
-    box-shadow: 0 0 0 1px oklch(1 0 0 / 0.1);
   }
 
   .screen video {
@@ -190,13 +198,40 @@ const people = [
 
   .bench {
     display: grid;
-    justify-items: center;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr);
+    align-items: end;
+    padding-inline: var(--gutter);
+  }
+
+  .kr-room {
+    display: grid;
+    justify-items: start;
     gap: var(--s-4);
+    z-index: 1;
+    padding-bottom: var(--s-4);
+  }
+
+  .kr-room h2 {
+    font-size: var(--t-hero);
+    letter-spacing: -0.04em;
+    line-height: 1.02;
+    text-wrap: wrap;
+  }
+
+  .kr-room p {
+    max-width: 34ch;
+    color: var(--muted);
+    font-size: var(--t-md);
+    line-height: 1.55;
+    text-wrap: pretty;
   }
 
   .bench :global(.machine) {
     grid-template-columns: minmax(0, 1fr);
-    width: min(100%, 940px);
+    width: min(100%, 96svh);
+    min-width: 0;
+    justify-self: end;
+    margin-top: calc(var(--s-6) * -1);
   }
 
   .bench :global(.machine__side) {
@@ -216,46 +251,25 @@ const people = [
     transform-origin: 0 0;
   }
 
-  /* On a laptop the players stand beside the machine, so a cut and its brake are on one screen. */
-  @media (min-width: 1000px) {
-    .party {
-      grid-template-columns: 290px minmax(0, 1fr);
-      align-items: center;
-      gap: var(--s-8);
-    }
-
-    .people {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .person {
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: center;
-    }
-
-    .screen {
-      grid-column: 1 / -1;
-    }
-
-    .state {
-      font-size: var(--t-xs);
-    }
-
-    .person .kr-key {
-      min-height: 34px;
-      padding: 0 var(--s-3);
-      font-size: var(--t-xs);
-    }
-  }
-
   @media (max-width: 700px) {
-    .people {
-      gap: var(--s-2);
+    .screen {
+      aspect-ratio: 3 / 4;
     }
 
-    .screen {
-      aspect-ratio: 1;
-      border-radius: 12px;
+    .bench {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-8);
+      margin-top: var(--s-4);
+    }
+
+    .bench :global(.machine) {
+      order: -1;
+      width: 100%;
+      margin-top: 0;
+    }
+
+    .bench :global(.machine__art) {
+      margin-inline: calc(var(--gutter) * -0.75);
     }
 
     .wait {
@@ -273,10 +287,16 @@ const people = [
     }
 
     .person {
-      justify-items: stretch;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-2);
+    }
+
+    .state {
+      padding-inline: var(--s-2);
     }
 
     .person .kr-key {
+      margin-inline: var(--s-1);
       padding: 0 var(--s-1);
       min-height: 44px;
       font-size: var(--t-xs);

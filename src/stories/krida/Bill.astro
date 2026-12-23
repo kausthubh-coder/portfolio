@@ -2,7 +2,7 @@
 // What one rating used to read, dot by dot. Each dot is a title in the history.
 ---
 
-<figure class="bill wide" data-bill>
+<figure class="bill" data-bill>
   <canvas data-dots role="img" aria-label="924 dots, one for each title in a watch history. Rating one film used to read all of them three times. Now it reads one."></canvas>
   <div class="side">
     <div class="switch" role="group" aria-label="Before or after the fix">
@@ -18,9 +18,9 @@
 <style>
   .bill {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 240px;
-    align-items: center;
-    gap: var(--s-12);
+    grid-template-columns: minmax(0, 1fr) 200px;
+    align-items: end;
+    gap: var(--s-8);
   }
 
   canvas {
@@ -32,7 +32,7 @@
   .side {
     display: grid;
     justify-items: start;
-    gap: var(--s-6);
+    gap: var(--s-4);
   }
 
   .switch {

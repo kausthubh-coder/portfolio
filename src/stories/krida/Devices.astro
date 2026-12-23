@@ -1,5 +1,5 @@
 ---
-// The opening: Krida on a laptop and on a phone, both working.
+// Krida on a laptop and on a phone, side by side and both working.
 import { getImage } from "astro:assets";
 import { films } from "./films";
 import KridaApp from "./KridaApp.astro";
@@ -16,57 +16,75 @@ const list = await Promise.all(
 );
 ---
 
-<div class="hero full" data-hero>
-  <KridaApp form="wide" class="hero__wide" />
-  <KridaApp form="phone" class="hero__phone" />
-</div>
+<section class="kr-two" data-hero>
+  <div class="kr-two__say">
+    <h2>Everything hangs off one dock</h2>
+    <p>Search opens out of it, on a laptop and on a phone. Press it. It works.</p>
+  </div>
+  <div class="kr-two__row">
+    <KridaApp form="wide" class="kr-two__wide" />
+    <KridaApp form="phone" class="kr-two__phone" />
+  </div>
+</section>
 
 <style>
-  .hero {
+  .kr-two {
+    /* Both screens stand at one height that fills the row: 1000/630 and 390/800 wide. */
+    --tall: min(82svh, calc((100vw - var(--gutter) * 2 - 24px) / 2.075));
     display: grid;
-    justify-items: center;
-    padding-inline: var(--s-4);
+    gap: clamp(28px, 6svh, 64px);
+    padding: clamp(80px, 16svh, 160px) 0 clamp(80px, 16svh, 160px);
+    overflow: clip;
   }
 
-  .hero :global(.hero__wide) {
-    display: none;
+  .kr-two__say {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--s-4) var(--s-12);
+    padding-inline: var(--gutter);
   }
 
-  .hero :global(.hero__phone) {
-    max-width: 400px;
+  .kr-two__say h2 {
+    max-width: 12ch;
+    font-size: var(--t-hero);
+    letter-spacing: -0.04em;
+    line-height: 1.02;
   }
 
-  @media (min-width: 700px) {
-    .hero {
-      padding-inline: var(--s-6);
-    }
+  .kr-two__say p {
+    max-width: 32ch;
+    color: var(--muted);
+    font-size: var(--t-md);
+    line-height: 1.5;
+  }
 
-    .hero :global(.hero__wide) {
-      display: block;
-    }
+  .kr-two__row {
+    display: flex;
+    align-items: end;
+    justify-content: center;
+    gap: 24px;
+  }
 
-    .hero :global(.hero__phone) {
+  .kr-two :global(.kr-two__wide) {
+    flex: none;
+    width: calc(var(--tall) * 1000 / 630);
+  }
+
+  .kr-two :global(.kr-two__phone) {
+    flex: none;
+    width: calc(var(--tall) * 390 / 800);
+  }
+
+  /* On a phone the laptop would be a thumbnail, so only the phone stays, full width. */
+  @media (max-width: 760px) {
+    .kr-two :global(.kr-two__wide) {
       display: none;
     }
-  }
 
-  /* The phone stands beside the headline, so the dock is on the first screen. */
-  @media (min-width: 1100px) {
-    .hero {
-      position: relative;
-      margin-top: 190px;
-    }
-
-    .hero :global(.hero__wide) {
-      width: min(100%, 1180px);
-    }
-
-    .hero :global(.hero__phone) {
-      position: absolute;
-      display: block;
-      right: max(var(--s-6), (100% - 1180px) / 2);
-      bottom: calc(100% + 40px);
-      width: 276px;
+    .kr-two :global(.kr-two__phone) {
+      width: min(100vw - var(--gutter) * 2, 400px);
     }
   }
 </style>
@@ -267,21 +285,24 @@ const list = await Promise.all(
     });
     for (const type of ["pointerdown", "keydown"]) hero.addEventListener(type, (event) => event.isTrusted && (touched = true), { capture: true });
 
-    /* Until someone touches it, it shows itself once: laptop first, then the phone. */
+    /* Until someone touches them, both open together, again and again. */
     if (kr.still) return;
-    const start = new IntersectionObserver(
-      async ([entry]) => {
-        if (!entry.isIntersecting) return;
-        start.disconnect();
-        await pause(1400);
-        for (const [app, words] of apps.filter(visible).map((app, i) => [app, i ? "drag" : "sp"])) {
-          if (touched) return;
-          await app.play(words);
-          await pause(500);
+    let playing = false;
+    let onscreen = false;
+    kr.seen(
+      hero,
+      async (on) => {
+        onscreen = on;
+        if (!on || playing) return;
+        playing = true;
+        await pause(700);
+        while (onscreen && !touched) {
+          await Promise.all(apps.filter(visible).map((app) => app.play(app.root.dataset.app === "phone" ? "sp" : "drag")));
+          await pause(2600);
         }
+        playing = false;
       },
-      { threshold: 0.45 },
+      0.4,
     );
-    start.observe(hero);
   })();
 </script>

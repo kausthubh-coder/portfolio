@@ -1,9 +1,7 @@
 ---
-// The phone player: a real clip under Krida's own controls. The steps show each
-// gesture, and the same gestures work under your finger.
+// The phone player: a real clip under Krida's own controls. Scrolling lays the
+// phone down and plays each gesture, and the same gestures work under your finger.
 import { getImage } from "astro:assets";
-import Step from "../../components/story/Step.astro";
-import Steps from "../../components/story/Steps.astro";
 import Icon from "./Icon.astro";
 import strip from "./img/strip.jpg";
 import poster from "./img/sintel.jpg";
@@ -13,8 +11,9 @@ const sheet = (await getImage({ src: strip, format: "webp", quality: 70 })).src;
 const still = (await getImage({ src: poster, width: 960, format: "webp" })).src;
 ---
 
-<Steps class="wide player" label="The player on a phone, one gesture at a time">
-  <div slot="stage" class="stage" id="player">
+<section class="kr-lie" id="player" data-scrub="pin" data-lie data-at="3" aria-label="The player on a phone">
+  <div class="kr-lie__hold">
+  <div class="stage">
     <div class="turn" data-turn>
       <div class="phone kr" data-player tabindex="0" role="group" aria-label="Krida's player. Space plays and pauses, the arrow keys move ten seconds.">
         <video data-src={clip} muted loop playsinline preload="none" poster={still} width="864" height="368" aria-label="A scene from Sintel: a girl on a rooftop at sunset waves to a small flying dragon."></video>
@@ -44,48 +43,95 @@ const still = (await getImage({ src: poster, width: 960, format: "webp" })).src;
       </div>
     </div>
   </div>
-  <Step>
-    <h2>The phone player lies down by itself</h2>
-    <p>
-      If your phone is upright with rotation locked, Krida turns the player a quarter turn for you. You tip the phone and the film is already there. The bubbles here are clear lenses, so
-      the film shows through them.
-    </p>
-  </Step>
-  <Step>
-    <h3>Double tap a side to jump</h3>
-    <p>Ten seconds each way, and every extra tap adds ten more. You don't have to wait for the buttons to show up. Try it on the picture.</p>
-  </Step>
-  <Step>
-    <h3>Hold the timeline to see where you're going</h3>
-    <p>A picture of that moment sits over your finger. Krida keeps one for every ten seconds of a film. It shows the nearest one right away and then swaps in the exact frame.</p>
-  </Step>
-  <Step>
-    <h3>The rest of the glass is a control too</h3>
-    <p>
-      Hold anywhere for 2× speed. Drag up the left side for brightness, or the right side for volume. One tap in the middle only shows the controls. It used to also press the pause
-      button that had just appeared under your finger, and in a watch party that paused everyone.
-    </p>
-  </Step>
-</Steps>
+  <div class="kr-lie__says">
+    <div data-tell>
+      <h2>The player lies down by itself</h2>
+      <p>Hold your phone upright with rotation locked and Krida turns the film for you.</p>
+    </div>
+    <div data-tell>
+      <h2>Double tap to jump</h2>
+      <p>Ten seconds a side. Every extra tap adds ten more.</p>
+    </div>
+    <div data-tell>
+      <h2>Hold the timeline to look ahead</h2>
+      <p>The nearest picture shows right away, then the exact frame.</p>
+    </div>
+    <div data-tell>
+      <h2>The rest of the glass works too</h2>
+      <p>Hold for 2× speed. Drag the left side for brightness, the right for volume.</p>
+    </div>
+  </div>
+  </div>
+</section>
 
 <style>
+  .kr-lie {
+    --len: 460svh;
+    /* As wide as the screen, or as tall as the words below leave room for. */
+    --w: min(100vw - var(--gutter) * 2, (100svh - 300px) * 2.164, 1240px);
+  }
+
+  .kr-lie__hold {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: var(--s-8);
+    padding: var(--s-12) var(--gutter);
+    overflow: clip;
+  }
+
   .stage {
     display: grid;
     place-items: center;
-    width: 100%;
-    height: 100%;
     container-type: size;
-    scroll-margin-top: 0;
+  }
+
+  :global(html:not([data-motion])) .stage {
+    height: calc(var(--w) / 2.164 + 48px);
+  }
+
+  .kr-lie__says {
+    display: grid;
+    gap: var(--s-8);
+  }
+
+  .kr-lie__says > div {
+    display: grid;
+    gap: var(--s-3);
+    justify-items: center;
+    text-align: center;
+  }
+
+  .kr-lie__says h2 {
+    font-size: var(--t-hero);
+    letter-spacing: -0.04em;
+    line-height: 1.02;
+  }
+
+  .kr-lie__says p {
+    max-width: 46ch;
+    color: var(--muted);
+    font-size: var(--t-md);
+    line-height: 1.5;
+    text-wrap: balance;
+  }
+
+  :global(html[data-motion]) .kr-lie__says > div {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transition: opacity 260ms var(--ease-out);
+  }
+
+  :global(html[data-motion]) .kr-lie__says > :global(div.is-on) {
+    opacity: 1;
   }
 
   .turn {
-    --w: min(100cqw, 640px);
     width: var(--w);
     transition: transform 900ms cubic-bezier(0.5, 0, 0.1, 1);
   }
 
-  :global(html[data-motion] [data-steps][data-active="0"]) .turn {
-    transform: rotate(90deg) scale(min(1, 0.94 * tan(atan2(100cqh, min(100cqw, 640px)))));
+  :global(html[data-motion]) .kr-lie[data-at="0"] .turn {
+    transform: rotate(90deg) scale(calc(tan(atan2(100cqh, var(--w)))));
   }
 
   .phone {
@@ -412,17 +458,31 @@ const still = (await getImage({ src: poster, width: 960, format: "webp" })).src;
     pointer-events: none;
   }
 
-  :global(.player h3) {
-    font-size: var(--t-lg);
-    font-weight: var(--w-bold);
-    letter-spacing: -0.015em;
-  }
+  @media (max-width: 760px) {
+    .kr-lie {
+      --w: calc(100vw - 20px);
+    }
 
-  :global(.player .st-step p) {
-    margin-top: var(--s-3);
-    color: var(--muted);
-    line-height: 1.7;
-    text-wrap: pretty;
+    .kr-lie__hold {
+      padding: var(--s-8) 10px var(--s-12);
+    }
+
+    .kr-lie__says h2 {
+      font-size: clamp(1.75rem, 8vw, 2.25rem);
+    }
+
+    .kr-lie__says {
+      min-height: 150px;
+    }
+
+    .kr-lie__says {
+      transition: transform 900ms cubic-bezier(0.5, 0, 0.1, 1);
+    }
+
+    /* Flat, it's a third as tall, so its words come up to it. */
+    :global(html[data-motion]) .kr-lie:not([data-at="0"]) .kr-lie__says {
+      transform: translateY(min(0px, 255px - 50svh));
+    }
   }
 
   @media (max-width: 620px) {
@@ -448,7 +508,8 @@ const still = (await getImage({ src: poster, width: 960, format: "webp" })).src;
 <script is:inline>
   (() => {
     const phone = document.querySelector("[data-player]");
-    const steps = phone.closest("[data-steps]");
+    const scene = phone.closest("[data-lie]");
+    const tells = [...scene.querySelectorAll("[data-tell]")];
     const video = phone.querySelector("video");
     const $ = (name) => phone.querySelector(`[data-${name}]`);
     const [touch, track, finger] = [$("touch"), $("track"), $("finger")];
@@ -736,10 +797,19 @@ const still = (await getImage({ src: poster, width: 960, format: "webp" })).src;
       await demos[index]?.(ok);
       if (ok() && index) {
         await pause(2600);
-        if (ok() && Number(steps.dataset.active) === index) start(index);
+        if (ok() && Number(scene.dataset.at) === index) start(index);
       }
     };
-    steps.addEventListener("story:step", (event) => start(event.detail.index));
+    // Upright, then flat, then one stretch of scrolling for each gesture.
+    const reach = (p) => (p < 0.14 ? 0 : p < 0.42 ? 1 : p < 0.7 ? 2 : 3);
+    const go = (index) => {
+      if (Number(scene.dataset.at) === index) return;
+      scene.dataset.at = index;
+      tells.forEach((tell, i) => tell.classList.toggle("is-on", i === index));
+      start(index);
+    };
+    if (!kr.still) go(0);
+    scene.addEventListener("story:progress", (event) => go(reach(event.detail.p)));
     show(18);
   })();
 </script>

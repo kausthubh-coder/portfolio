@@ -31,10 +31,16 @@ const max = 300;
       }
     </tbody>
   </table>
-  <figcaption><i class="key key--plain"></i> Plain controls, frosted <i class="key key--glass"></i> Glass bubbles. <span>Shorter is better.</span></figcaption>
+  <figcaption><span><i class="key key--plain"></i> Plain controls, frosted</span> <span><i class="key key--glass"></i> Glass bubbles.</span> <span>Shorter is better.</span></figcaption>
 </figure>
 
 <style>
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-3);
+  }
+
   figcaption span {
     white-space: nowrap;
   }
@@ -108,7 +114,6 @@ const max = 300;
   }
 
   .key--glass {
-    margin-left: var(--s-3);
     background: var(--ink);
   }
 

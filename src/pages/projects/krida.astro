@@ -1,103 +1,77 @@
 ---
+// Krida as a landing page: the app fills the first screen, then one full scene
+// for each thing it does, and the engineering in small print at the end.
+import Links from "../../components/story/Links.astro";
 import StoryLayout from "../../layouts/StoryLayout.astro";
-import Bill from "../../stories/krida/Bill.astro";
-import Browse from "../../stories/krida/Browse.astro";
-import Cost from "../../stories/krida/Cost.astro";
+import Devices from "../../stories/krida/Devices.astro";
+import Discover from "../../stories/krida/Discover.astro";
 import Engine from "../../stories/krida/Engine.astro";
-import Hero from "../../stories/krida/Hero.astro";
-import Lab from "../../stories/krida/Lab.astro";
+import Notes from "../../stories/krida/Notes.astro";
+import Opening from "../../stories/krida/Opening.astro";
 import Party from "../../stories/krida/Party.astro";
 import Player from "../../stories/krida/Player.astro";
-import Stretch from "../../stories/krida/Stretch.astro";
 ---
 
-<StoryLayout
-  slug="krida"
-  headline="A movie app made of glass bubbles"
-  intro="Krida is where my friends and I pick something and watch it in sync. The whole app hangs off one floating dock. Press the search bubble."
->
+<StoryLayout slug="krida">
   <Engine />
-  <Hero />
-
-  <section class="st-prose">
-    <p>
-      I wanted to watch things with friends without counting down "3, 2, 1, play" over a call. That part is a clock, and I'll get to it. First you have to find something to watch, and
-      I put a lot of my time into making that feel good.
-    </p>
-    <p>
-      Everything you press is a bubble. They come from <strong>Bubli</strong>, a UI kit I wrote for Krida. A bubble is a real shape with springs in it, so it swells when you press it
-      and wobbles when you let go. The dock above runs on the same springs, and it works. Press the round K in it to turn the glass off.
-    </p>
-  </section>
-
-  <section class="st-prose">
-    <h2>Search is one bubble changing shape</h2>
-    <p>
-      The easy way to do this is two pieces, a round button and a wide field, with a fade between them. I didn't want a fade. The button is the field. Scroll to open it slowly.
-    </p>
-  </section>
-  <Stretch />
-  <section class="st-prose after">
-    <p>
-      On a phone there's no room beside the dock, so the dock folds away to nothing and the bubble takes its place. That folding hid a bug from me for a while. The field really was
-      only 10 pixels wide inside its bubble, so everything you typed was invisible.
-    </p>
-  </section>
-
-  <section class="st-prose">
-    <h2>A bubble that isn't moving costs nothing</h2>
-    <p>Each bubble is drawn on the graphics card, and glass is slow if you let it be. I tried letting every bubble drift a little, all the time. That was 180 draws a second to show a page where nothing was happening.</p>
-    <p>So now a bubble only draws while one of its springs is moving. Poke this one and wait for the count to hit zero.</p>
-  </section>
-  <Lab />
-  <section class="st-prose after">
-    <p>I measured it against plain frosted buttons. Over a film the bubbles are cheaper, most likely because frosted glass has to blur every new frame and a bubble at rest does nothing. Running your pointer along the dock is the one place they clearly cost more.</p>
-    <Cost />
-    <p>They're still a beta you turn on in settings. The plain look is the default, so it had to be good on its own.</p>
-  </section>
-
-  <section class="st-prose">
-    <h2>Two taps make a search</h2>
-    <p>Some nights nobody has a title in mind. The browse page starts from a mood instead, and every tile just types into the search field for you. You learn that you could have typed "90s telugu comedy" yourself, and next time you do.</p>
-  </section>
-  <Browse />
-
+  <Opening />
+  <Devices />
+  <Discover />
   <Player />
-
-  <section class="st-prose">
-    <h2>One clock runs the room</h2>
-    <p>A room stores one thing, which is where the film was and at what moment. Every player works out where it should be from that, once a second. Being 0.35 seconds off is fine. Past that, it plays 5% faster or slower until it's back. Past two and a half seconds it jumps.</p>
-    <p>The hard part is a friend with bad wifi. If someone is stuck for two and a half seconds, the whole room stops and waits for them. Cut Ana's wifi and watch the loop of film on Ana's deck. When it pulls tight, the brake comes down on the one wheel that turns all three.</p>
-  </section>
   <Party />
-  <section class="st-prose after">
-    <p>The room waits 20 seconds at most, then goes on without them. Watching alone uses the same clock with one person in the room, so there's only one player to get right.</p>
-  </section>
-
-  <section class="st-prose">
-    <h2>Rating one film read the whole library</h2>
-    <p>Then one day Krida stopped. My database had read 6.95 GB in ten days on a plan that allows 1 GB a month, so the host switched it off. Only a few friends use it.</p>
-    <p>The page kept your history live, which sounds right. But when you rated one film, three queries ran again, and each one read all 924 titles.</p>
-  </section>
-  <Bill />
-  <section class="st-prose after">
-    <p>Now the browser keeps its own copy and asks only for the rows that changed. A rating reads a row or two.</p>
-    <p>Krida is private, for me and a few friends. The bubbles on this page run on the same springs as the ones in the app, so if you pressed a few, you've used the best part.</p>
-    <p class="credit">
-      The films in these pictures are <a class="link" href="https://studio.blender.org/films/" target="_blank" rel="noreferrer">Blender Studio's open films</a>, shared under CC BY. 
-    </p>
+  <Notes />
+  <section class="kr-end">
+    <p class="kr-end__big">I built Krida so my friends and I could stop counting down "3, 2, 1, play" over a call.</p>
+    <div class="kr-end__side">
+      <p>It's private, for me and a few friends, and I'm still building it. It runs on the web, Android, Windows, Mac and Samsung TV. The bubbles come from Bubli, a UI kit I wrote for it.</p>
+      <Links slug="krida" />
+      <p class="kr-end__credit">
+        The films are <a class="link" href="https://studio.blender.org/films/" target="_blank" rel="noreferrer">Blender Studio's open films</a>, shared under CC BY.
+      </p>
+    </div>
   </section>
 </StoryLayout>
 
 <style is:global>
-  /* A picture sits close to the words that lead into it. */
-  .story[data-story="krida"] > section + :is(.wide, .full),
-  .story[data-story="krida"] > .after {
-    margin-top: var(--s-12);
+  .story[data-story="krida"] {
+    --back-ink: oklch(0.95 0.005 60 / 0.85);
+    --t-hero: clamp(2.25rem, 5.2vw, 4.75rem);
+  }
+</style>
+
+<style>
+  .kr-end {
+    display: grid;
+    gap: var(--s-12);
+    padding: clamp(96px, 20svh, 200px) var(--gutter) 0;
   }
 
-  .story[data-story="krida"] .credit {
-    margin-top: var(--s-4);
-    font-size: var(--t-sm);
+  .kr-end__big {
+    max-width: 17ch;
+    font-size: var(--t-hero);
+    font-weight: var(--w-bold);
+    letter-spacing: -0.04em;
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+
+  .kr-end__side {
+    display: grid;
+    gap: var(--s-6);
+    max-width: 42ch;
+    color: var(--muted);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .kr-end__credit {
+    font-size: var(--t-xs);
+  }
+
+  @media (min-width: 900px) {
+    .kr-end {
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+      align-items: end;
+    }
   }
 </style>
