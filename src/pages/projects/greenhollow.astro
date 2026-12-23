@@ -1,0 +1,181 @@
+---
+// Greenhollow's launch page, which turns into a devlog. One held view of the valley sits
+// behind all of it, and a day passes as you scroll: dawn at the top, stars near the end.
+import Links from "../../components/story/Links.astro";
+import Mark from "../../components/story/Mark.astro";
+import StoryLayout from "../../layouts/StoryLayout.astro";
+import { url } from "../../stories/greenhollow/day";
+import Dig from "../../stories/greenhollow/Dig.astro";
+import Governor from "../../stories/greenhollow/Governor.astro";
+import "../../stories/greenhollow/greenhollow.css";
+import walk from "../../stories/greenhollow/img/walk.mp4";
+import Levels from "../../stories/greenhollow/Levels.astro";
+import Peel from "../../stories/greenhollow/Peel.astro";
+import Stars from "../../stories/greenhollow/Stars.astro";
+import World from "../../stories/greenhollow/World.astro";
+
+const poster = await url("walk-poster");
+const things = Array.from({ length: 15 }, (_, i) => i);
+---
+
+<StoryLayout slug="greenhollow">
+  <article class="gh-day">
+    <World><h1 slot="title" class="gh-name">Greenhollow</h1></World>
+
+    <header class="gh-open">
+      <div class="gh-open__top">
+        <Mark slug="greenhollow" size={56} />
+        <p>An open-world farming RPG that runs in a browser tab</p>
+      </div>
+      <div class="gh-open__foot">
+        <Links slug="greenhollow" />
+        <p>In beta, on desktop and phone</p>
+      </div>
+    </header>
+
+    <section class="gh-panel gh-lead">
+      <p class="gh-big">
+        The town gives you a plot of ground nobody wanted. You dig it, water it and farm it. In between you walk into town,
+        talk to people, and try to work out why one door stays shut.
+      </p>
+      <video
+        data-src={walk}
+        poster={poster}
+        muted
+        loop
+        playsinline
+        width="1120"
+        height="700"
+        aria-label="The hero walks through the town green at dusk, past townsfolk, lanterns and a great oak."></video>
+      <div class="gh-text">
+        <p>
+          The best Minecraft farms chain together rules that were never meant to meet. I wanted that in an RPG with a story
+          and its own look, where you work a farm out instead of copying one. And I wanted it to open from a link.
+        </p>
+      </div>
+    </section>
+
+    <section class="gh-gap" data-hours="0.262,0.37">
+      <div class="gh-gap__say">
+        <h2 class="gh-sky-title">Water goes where you dig</h2>
+        <p>It runs ten tiles along flat ground, then it stops. Dropping down a step starts the count again.</p>
+      </div>
+    </section>
+
+    <section class="gh-panel gh-panel--flush">
+      <Dig />
+      <div class="gh-text gh-after">
+        <p>
+          That's the water rule from the game, copied out of its code. In the first quest you dig from a pond to a dry field
+          with it.
+        </p>
+      </div>
+      <div class="gh-quote" data-reveal>
+        <blockquote>&ldquo;how does one fence make a mob farm? &hellip; thats so stupid, we need a better farming system&rdquo;</blockquote>
+        <p>Me, to an agent, after playing my own game</p>
+      </div>
+      <div class="gh-text">
+        <h2>One fence post counted as a farm</h2>
+        <p>
+          My first animal farms checked for a shape. If a stone was already damp and in the shade, one fence post finished the
+          shape, and the game told you well done.
+        </p>
+        <p>
+          So the shapes went. Water, shade and slope now follow the same rules everywhere, and creatures go where they like it.
+          The game finds a farm by counting what comes out of it. Twelve different farms run on those rules in my test lab.
+        </p>
+      </div>
+    </section>
+
+    <Peel />
+
+    <section class="gh-panel gh-short">
+      <p class="gh-big">
+        Keeping the rules apart from the picture is why I could repaint the whole valley without touching how it plays.
+      </p>
+    </section>
+
+    <section class="gh-gap" data-hours="0.62,0.725">
+      <div class="gh-gap__say">
+        <h2 class="gh-sky-title">It has to run on a cheap Chromebook</h2>
+        <p>A Celeron and 4 GB of memory, at 60 frames a second. That's the target.</p>
+      </div>
+    </section>
+
+    <section class="gh-panel gh-panel--flush">
+      <Levels />
+      <div class="gh-text gh-after">
+        <p>
+          This is one corner of town at four levels. Low keeps about a fifth of the grass, swaps houses for their fakes
+          sooner and draws the 3D at three quarters of the size. The text and menus stay sharp at every level.
+        </p>
+      </div>
+      <div class="gh-text">
+        <h2>The game turns itself down</h2>
+        <p>
+          You shouldn't need a settings menu to make a game playable, so it watches its own frame rate. Under 50 for two
+          seconds, it gives something up, picture size first and effects second. Over 58 for four seconds, it takes that back.
+          If the step up was too much, it waits twice as long before the next try.
+        </p>
+        <p>Steam engines had a part for this, called a governor. So does my code.</p>
+      </div>
+      <div class="gh-machine"><Governor /></div>
+      <div class="gh-text">
+        <p>
+          The slow computer in that machine is pretend. The limits and the waits are the real ones. I haven't timed a real
+          Chromebook yet, so 60 is still a target and not a promise.
+        </p>
+      </div>
+    </section>
+
+    <Stars />
+
+    <section class="gh-panel gh-agents">
+      <div class="gh-text">
+        <h2>The agents play it too</h2>
+        <p>
+          The game has a door for them. Through it an agent reads the whole game as plain data, presses keys, jumps across the
+          map and sets the clock. It can play a quest, find the bug and prove the fix. Every picture on this page came
+          through that door, including the one behind it.
+        </p>
+        <p>
+          Reading data isn't the same as seeing, though. So I showed a model one screenshot of the farm and asked it what 15
+          things in it were. Then I redrew what it got wrong and asked a fresh one.
+        </p>
+      </div>
+      <div class="gh-named" data-reveal>
+        {
+          [
+            [8, "Before"],
+            [14, "After"],
+          ].map(([right, label]) => (
+            <div>
+              <p>
+                <strong>{right}</strong> of 15
+              </p>
+              <div aria-hidden="true">
+                {things.map((i) => (
+                  <i class:list={[i < Number(right) && "is-right"]} />
+                ))}
+              </div>
+              <p>{label}</p>
+            </div>
+          ))
+        }
+      </div>
+      <p class="gh-big gh-bill">
+        All of it took 360 messages from me. The agents added 143,532 lines, and at API prices that's $7,029.
+      </p>
+    </section>
+
+    <section class="gh-gap gh-end" data-hours="0.95,1.24">
+      <div class="gh-gap__say">
+        <h2 class="gh-sky-title">The beta stops at the lamp gallery</h2>
+        <p>That's the first half of Act 1. The rest isn't finished. Your save stays in your browser unless you sign in.</p>
+        <a class="gh-play" href="https://game-base.kausthubh2007.workers.dev/" target="_blank" rel="noreferrer">
+          Play the beta <span aria-hidden="true">&nearr;</span>
+        </a>
+      </div>
+    </section>
+  </article>
+</StoryLayout>

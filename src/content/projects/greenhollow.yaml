@@ -58,7 +58,7 @@ features:
     body: Use a keyboard and mouse, or touch on a phone. As a guest, the save stays in that browser. Sign in and it follows you to any device.
 story:
   - Agents built most of it. I started 38 threads, they sent off 487 helpers to design, draw, test and check, and the Built page puts all of it on a timeline.
-  - It's aimed at a cheap Chromebook, not my Mac. Models are baked before they ship, and there are four graphics levels, each with a budget for draw calls and triangles.
+  - It's aimed at a cheap Chromebook, not my Mac. There are four graphics levels, and low and high each have a budget for draw calls and triangles. When the frame rate drops, the game steps down on its own.
   - "Classmates play a separate playtest copy, so new story code can't break the main game. Next is the rest of Act 1: the seed vault, the rootworks and the stag."
 stack:
   - name: Three.js
@@ -87,7 +87,7 @@ architecture:
     body: Every rule lives in a .sim.ts file that never touches Three.js or the page. The same seed plays the same game, so a test can step through it without drawing anything.
   - title: A door for agents
     body: A window.__game object reads the game's state as plain data, and it can teleport, press keys, skip to a quest and set the time. Agents use it to play, find a bug and prove the fix. The shots on this page were taken through it.
-  - title: Baked before it ships
-    body: Models start as code. A bake step cleans them, paints shade into their colours and packs each region into one download, so a slow laptop does none of that work.
+  - title: Far things are stand-ins
+    body: Up close a house is the whole model. Farther off it's a few dozen triangles wearing pictures of itself, and a far tree is a flat picture taken when the game starts. A slow laptop draws far less that way.
   - title: Two games in one deploy
     body: The root path is the main game, and /playtest/ is the story branch. Each is its own build and they share no script, so a broken playtest can't reach the main game.

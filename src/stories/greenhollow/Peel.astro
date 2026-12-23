@@ -1,0 +1,174 @@
+---
+// The noon view taken apart, in the same held shot as the rest of the page. Scrolling wipes
+// each layer over the last one; the buttons go straight to one.
+import { both, TALL } from "./day";
+
+const LAYERS = [
+  { name: "Blocks", file: "peel-blocks", title: "The rules see blocks", text: "Every tile has a height and a kind of ground. That's all digging and water need to know, so tests can play them without drawing anything." },
+  { name: "Land", file: "peel-land", title: "You see painted land", text: "The game lays one smooth painted surface over the blocks. The two always agree, because the second is worked out from the first." },
+  { name: "Trees", file: "peel-green", title: "The trees are code", text: "The game builds each one when it starts, by scattering leaf cards over round blobs. Every card turns to face you, like a dab of paint." },
+  { name: "Town", file: "peel-town", title: "Far houses are fakes", text: "Up close you get the whole building. Farther off it's a few dozen triangles wearing pictures of itself." },
+  { name: "People", file: "500", title: "The people are flat", text: "They're pixel art drawn from the front, back and side, standing up in a 3D world. Even the clouds are flat. There are 18 of them." },
+];
+const layers = await Promise.all(LAYERS.map(async (layer) => ({ ...layer, ...(await both(layer.file)) })));
+---
+
+<section class="gh-peel" data-gh-peel data-scrub="pin" data-hours="0.5,0.5" data-at="4" style="--len: 500svh" aria-label="How the picture is made">
+  <div class="gh-peel__pin">
+    <div class="gh-frame" aria-hidden="true">
+      {
+        layers.map((layer) => (
+          <picture data-layer>
+            <source media={TALL} srcset={layer.tall} />
+            <img src={layer.wide} alt="" width="1760" height="1100" loading="lazy" />
+          </picture>
+        ))
+      }
+    </div>
+    <div class="gh-peel__say">
+      {
+        layers.map((layer, i) => (
+          <div data-say={i}>
+            <h2>{layer.title}</h2>
+            <p>{layer.text}</p>
+          </div>
+        ))
+      }
+    </div>
+    <div class="gh-tabs gh-peel__tabs" role="group" aria-label="Layers of the picture">
+      {layers.map((layer, i) => <button type="button" data-go={i} aria-pressed={i === 4 ? "true" : "false"}>{layer.name}</button>)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .gh-peel {
+    color: oklch(0.16 0 0);
+  }
+
+  .gh-peel__pin {
+    position: sticky;
+    top: 0;
+    height: 100lvh;
+    overflow: clip;
+  }
+
+  [data-layer] {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 calc((1 - var(--k, 1)) * 100%) 0 0);
+  }
+
+  .gh-peel__say {
+    position: absolute;
+    top: 7svh;
+    right: var(--gutter);
+    left: var(--gutter);
+    display: grid;
+    max-width: 1080px;
+    margin-inline: auto;
+  }
+
+  [data-say] {
+    display: grid;
+    grid-area: 1 / 1;
+    grid-template-columns: 1.1fr 1fr;
+    gap: var(--s-8);
+    align-items: start;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 240ms var(--ease-out),
+      visibility 0s 240ms;
+  }
+
+  .gh-peel[data-at="0"] [data-say="0"],
+  .gh-peel[data-at="1"] [data-say="1"],
+  .gh-peel[data-at="2"] [data-say="2"],
+  .gh-peel[data-at="3"] [data-say="3"],
+  .gh-peel[data-at="4"] [data-say="4"] {
+    visibility: visible;
+    opacity: 1;
+    transition-delay: 0s;
+  }
+
+  .gh-peel .gh-peel__say h2 {
+    font-size: clamp(2.25rem, 5vw, 4rem);
+    font-weight: var(--w-bold);
+    letter-spacing: -0.045em;
+    line-height: 1;
+    text-wrap: balance;
+  }
+
+  [data-say] p {
+    max-width: 27em;
+    padding-top: 0.35em;
+    font-size: var(--t-lg);
+    font-weight: 500;
+    line-height: 1.45;
+  }
+
+  .gh-peel__tabs {
+    position: absolute;
+    bottom: calc(100lvh - 100svh + var(--s-6));
+    left: 50%;
+    translate: -50% 0;
+  }
+
+  @media (max-width: 899px) {
+    .gh-peel__say {
+      top: 11svh;
+    }
+
+    [data-say] {
+      grid-template-columns: 1fr;
+      gap: var(--s-3);
+    }
+
+    [data-say] p {
+      font-size: var(--t-md);
+    }
+  }
+</style>
+
+<script>
+  const peel = document.querySelector<HTMLElement>("[data-gh-peel]")!;
+  const layers = [...peel.querySelectorAll<HTMLElement>("[data-layer]")];
+  const buttons = [...peel.querySelectorAll<HTMLButtonElement>("[data-go]")];
+  const still = !document.documentElement.hasAttribute("data-motion");
+  // Each layer gets a share of the scroll: wipe in, then hold still long enough to read.
+  const START = 0.03;
+  const SHARE = (1 - START) / layers.length;
+  const WIPE = 0.5;
+
+  const mark = (at: number) => {
+    if (peel.dataset.at === String(at) && buttons[at].getAttribute("aria-pressed") === "true") return;
+    peel.dataset.at = String(at);
+    buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === at)));
+  };
+  const show = (p: number) => {
+    let at = 0;
+    layers.forEach((layer, i) => {
+      const k = Math.min(1, Math.max(0, (p - START - i * SHARE) / (SHARE * WIPE)));
+      const eased = k * k * (3 - 2 * k);
+      layer.style.setProperty("--k", eased.toFixed(4));
+      if (k > 0.5) at = i;
+    });
+    mark(at);
+  };
+  if (!still) {
+    peel.addEventListener("story:progress", (event) => show((event as CustomEvent).detail.p));
+    show(0);
+  }
+  buttons.forEach((button, i) =>
+    button.addEventListener("click", () => {
+      if (still) {
+        layers.forEach((layer, n) => layer.style.setProperty("--k", n <= i ? "1" : "0"));
+        mark(i);
+        return;
+      }
+      const top = peel.getBoundingClientRect().top + scrollY;
+      scrollTo({ top: top + (peel.offsetHeight - innerHeight) * (START + SHARE * (i + 0.75)), behavior: "smooth" });
+    }),
+  );
+</script>

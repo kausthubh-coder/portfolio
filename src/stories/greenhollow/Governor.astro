@@ -1,0 +1,252 @@
+---
+// The machine: the game's frame-rate governor as the thing it's named after. governor.ts
+// holds the rule and drives both the parts and the readout. The still parts are drawn ahead
+// of time by governor.build.mjs; what turns is drawn here in the same projection.
+import Machine from "../../components/story/Machine.astro";
+import art from "./governor.svg?raw";
+---
+
+<div class="gh-gov" data-gh-gov>
+  <Machine
+    svg={art}
+    label="A ball governor. It spins as fast as the frame rate, and moves a collar along a rail of five picture settings."
+    hint="More houses make the computer work harder, so everything turns slower."
+    readout="3 houses, 57 frames a second. High, drawn at 70% size."
+  />
+  <div class="gh-gov__set">
+    <button type="button" class="gh-quiet" data-less aria-label="Take a house away">Take one away</button>
+    <button type="button" class="gh-solid" data-more aria-label="Add a house">Add a house</button>
+  </div>
+</div>
+
+<style>
+  .gh-gov :global([data-readout]) {
+    min-height: 7.5em;
+    line-height: 1.5;
+  }
+
+  .gh-gov__set {
+    display: flex;
+    justify-content: center;
+    gap: var(--s-2);
+    margin-top: var(--s-4);
+  }
+
+  .gh-gov :global(.gov-rope) {
+    fill: none;
+    stroke: var(--anatomy-mid);
+    stroke-width: 4;
+  }
+
+  .gh-gov :global(.gov-rope-run) {
+    fill: none;
+    stroke: var(--anatomy-top);
+    stroke-width: 2.2;
+    stroke-dasharray: 9 3;
+  }
+
+  .gh-gov :global(.rod) {
+    fill: none;
+    stroke-linecap: round;
+    stroke: var(--anatomy-hi);
+    stroke-width: 4.6;
+  }
+
+  .gh-gov :global(.rod + .rod-in) {
+    fill: none;
+    stroke-linecap: round;
+    stroke: var(--anatomy-top);
+    stroke-width: 3.2;
+  }
+
+  .gh-gov :global(.gov-town path) {
+    stroke: var(--anatomy-mid);
+    stroke-width: 0.7px;
+    stroke-linejoin: round;
+  }
+
+  @media (max-width: 899px) {
+    .gh-gov :global([data-readout]) {
+      min-height: 4.6em;
+    }
+  }
+</style>
+
+<script>
+  import { Governor, HIGH, LOW, rate, STEPS } from "./governor";
+
+  const root = document.querySelector<HTMLElement>("[data-gh-gov]")!;
+  const svg = root.querySelector<SVGSVGElement>("svg[data-model]")!;
+  const m = JSON.parse(svg.dataset.model!) as {
+    origin: number[]; axes: number[][]; view: number[]; gov: number[]; table: number[]; rail: number[];
+    dash: number[]; scale: number[]; crown: number; notches: number[]; arm: number; elbow: number; ball: number;
+  };
+  const readout = root.querySelector<HTMLElement>("[data-readout]")!;
+  const part = (name: string) => svg.querySelector<SVGGElement>(`.gov-${name}`)!;
+  const [collar, plunger, town, back, lever, sleeve, front, pointer] = ["collar", "plunger", "town", "back", "lever", "sleeve", "front", "pointer"].map(part);
+  const belts = [...svg.querySelectorAll<SVGPathElement>(".gov-rope-run")];
+  const still = !document.documentElement.hasAttribute("data-motion");
+
+  type V = [number, number, number];
+  const at = ([x, y, z]: V) => [0, 1].map((n) => m.origin[n] + x * m.axes[0][n] + y * m.axes[1][n] + z * m.axes[2][n]);
+  const line = (points: V[], closed = false) => `M${points.map((p) => at(p).map((n) => n.toFixed(1)).join(" ")).join("L")}${closed ? "Z" : ""}`;
+  const by = (v: V) => `translate(${[0, 1].map((n) => (v[0] * m.axes[0][n] + v[1] * m.axes[1][n] + v[2] * m.axes[2][n]).toFixed(2)).join(" ")})`;
+  const rod = (points: V[]) => `<path class="rod" d="${line(points)}"/><path class="rod-in" d="${line(points)}"/>`;
+  const near = (x: number, y: number) => x * m.view[0] + y * m.view[1];
+
+  // ---- a small town that turns ----
+  const HOUSES = [
+    { r: 24, a: 0.2, w: 17, d: 13, h: 13 },
+    { r: 25, a: 2.3, w: 14, d: 12, h: 17 },
+    { r: 25, a: 4.3, w: 18, d: 13, h: 12 },
+    { r: 26, a: 1.25, w: 12, d: 11, h: 15 },
+    { r: 26, a: 5.3, w: 12, d: 12, h: 19 },
+  ];
+  // Light comes over the viewer's left shoulder: a face turned to it takes the palest grey.
+  const light = [m.view[0] * 0.5 - m.view[1] * 0.86, m.view[1] * 0.5 + m.view[0] * 0.86];
+  function house({ r, a, w, d, h }: (typeof HOUSES)[number], turn: number, grow: number) {
+    const [cx, cy, z0] = m.table;
+    const spin = turn + a;
+    const [c, s] = [Math.cos(spin), Math.sin(spin)];
+    const spot = (u: number, v: number, z: number): V => [cx + (r + u) * c - v * s, cy + (r + u) * s + v * c, z0 + z];
+    const [hw, hd] = [(d / 2) * grow, (w / 2) * grow];
+    const [wall, top] = [h * grow, (h + d * 0.62) * grow];
+    const eave = 1.6 * grow;
+    const faces: { n: number[]; pts: V[]; roof?: boolean }[] = [
+      { n: [0, 1], pts: [spot(-hw, hd, 0), spot(hw, hd, 0), spot(hw, hd, wall), spot(0, hd, top), spot(-hw, hd, wall)] },
+      { n: [0, -1], pts: [spot(-hw, -hd, 0), spot(hw, -hd, 0), spot(hw, -hd, wall), spot(0, -hd, top), spot(-hw, -hd, wall)] },
+      { n: [1, 0], pts: [spot(hw, -hd, 0), spot(hw, hd, 0), spot(hw, hd, wall), spot(hw, -hd, wall)] },
+      { n: [-1, 0], pts: [spot(-hw, -hd, 0), spot(-hw, hd, 0), spot(-hw, hd, wall), spot(-hw, -hd, wall)] },
+      { n: [1, 0], roof: true, pts: [spot(hw + eave, -hd - eave, wall - eave), spot(hw + eave, hd + eave, wall - eave), spot(0, hd + eave, top), spot(0, -hd - eave, top)] },
+      { n: [-1, 0], roof: true, pts: [spot(-hw - eave, -hd - eave, wall - eave), spot(-hw - eave, hd + eave, wall - eave), spot(0, hd + eave, top), spot(0, -hd - eave, top)] },
+    ];
+    const turned = faces.map((face) => {
+      const n = [face.n[0] * c - face.n[1] * s, face.n[0] * s + face.n[1] * c];
+      return { ...face, facing: near(n[0], n[1]), lit: n[0] * light[0] + n[1] * light[1] };
+    });
+    // A roof this steep, seen from this high, always shows both slopes.
+    const seen = [...turned.filter((f) => f.roof && f.facing <= 0), ...turned.filter((f) => !f.roof && f.facing > 0), ...turned.filter((f) => f.roof && f.facing > 0)];
+    let out = "";
+    for (const f of seen) {
+      const shade = Math.max(0, Math.min(3, Math.round(1.4 + f.lit * 1.6)));
+      out += `<path class="iso-shade" data-shade="${f.roof ? Math.max(0, shade - 1) : shade}" d="${line(f.pts, true)}"/>`;
+      if (f.roof || f.n[1]) continue;
+      const u = f.n[0] * hw;
+      out += `<path class="iso-shade" data-shade="0" d="${line([spot(u, -hd * 0.24, 0), spot(u, hd * 0.24, 0), spot(u, hd * 0.24, wall * 0.62), spot(u, -hd * 0.24, wall * 0.62)], true)}"/>`;
+    }
+    return { depth: near(r * c, r * s), out };
+  }
+
+  const lean = (fps: number) => 0.3 + 0.86 * ((fps - 18) / 42);
+  const height = (phi: number) => {
+    const r = 7 + m.elbow * Math.sin(phi);
+    return m.crown - 2 - m.elbow * Math.cos(phi) - Math.sqrt(m.elbow ** 2 - (r - 9) ** 2);
+  };
+
+  const governor = new Governor();
+  let houses = 3;
+  let fps = 57;
+  let turn = 0.5;
+  let run = 0;
+  let notch = 2;
+  let grow: number[] = HOUSES.map((_, i) => (i < houses ? 1 : 0));
+  governor.step = 2;
+
+  function draw() {
+    const phi = lean(fps);
+    const z = height(phi);
+    const [gx, gy] = m.gov;
+    let behind = "";
+    let ahead = "";
+    for (const side of [0, Math.PI]) {
+      const [c, s] = [Math.cos(turn * 1.7 + side), Math.sin(turn * 1.7 + side)];
+      const spot = (r: number, h: number): V => [gx + r * c, gy + r * s, h];
+      const pivot = spot(7, m.crown - 2);
+      const elbow = spot(7 + m.elbow * Math.sin(phi), m.crown - 2 - m.elbow * Math.cos(phi));
+      const ball = spot(7 + m.arm * Math.sin(phi), m.crown - 2 - m.arm * Math.cos(phi));
+      const art = `${rod([spot(9, z), elbow])}${rod([pivot, ball])}<use href="#gov-ball" transform="${by(ball)}"/>`;
+      if (near(c, s) > 0) ahead += art;
+      else behind += art;
+    }
+    back.innerHTML = behind;
+    front.innerHTML = ahead;
+    sleeve.setAttribute("transform", by([0, 0, z]));
+    pointer.innerHTML = rod([[gx - 9, gy + 4, z], [m.scale[0] + 4, m.scale[1] + 2, z]]);
+
+    // The lever carries the sleeve's height over to the dashpot, which takes its time.
+    const wait = governor.wait;
+    const dash = 14 + wait * 9;
+    plunger.setAttribute("transform", by([0, 0, dash - 8]));
+    lever.innerHTML = rod([[gx + 9, gy - 2, z], [m.dash[0], m.dash[1], dash + 25]]);
+    collar.setAttribute("transform", by([0, 0, m.notches[0] + (m.notches[4] - m.notches[0]) * (notch / 4)]));
+
+    town.innerHTML = HOUSES.flatMap((h, i) => (grow[i] > 0.02 ? [house(h, turn, grow[i])] : []))
+      .sort((a, b) => a.depth - b.depth)
+      .map((h) => h.out)
+      .join("");
+    belts.forEach((belt, i) => (belt.style.strokeDashoffset = String((i ? -1 : 1) * (run % 12))));
+  }
+
+  function say() {
+    const step = STEPS[governor.step];
+    let next = "Holding steady.";
+    if (governor.wait < 0) next = `Under ${LOW} for ${governor.below.toFixed(1)} of 2 seconds.`;
+    else if (governor.wait > 0) next = `Over ${HIGH} for ${governor.above.toFixed(1)} of ${4 * governor.patience} seconds.`;
+    else if (fps < LOW) next = "There's nothing left to give up.";
+    const text = `${houses} ${houses === 1 ? "house" : "houses"}, ${Math.round(fps)} frames a second. ${step.name}, drawn at ${Math.round(step.size * 100)}% size. ${next}`;
+    if (readout.textContent !== text) readout.textContent = text;
+  }
+
+  let touched = false;
+  let demo = 0;
+  let age = 0;
+  const PLAN = [4, 5, 2, 1, 3];
+  const set = (n: number) => {
+    houses = Math.max(1, Math.min(HOUSES.length, n));
+    root.querySelector<HTMLButtonElement>("[data-less]")!.disabled = houses === 1;
+    root.querySelector<HTMLButtonElement>("[data-more]")!.disabled = houses === HOUSES.length;
+    if (!still) return;
+    // Without motion, go straight to where it settles.
+    grow = HOUSES.map((_, i) => (i < houses ? 1 : 0));
+    governor.step = 0;
+    while (governor.step < 4 && rate(houses, governor.step) < LOW) governor.step++;
+    fps = rate(houses, governor.step);
+    notch = governor.step;
+    draw();
+    readout.textContent = `${houses} ${houses === 1 ? "house" : "houses"}, ${Math.round(fps)} frames a second. ${STEPS[notch].name}, drawn at ${Math.round(STEPS[notch].size * 100)}% size.`;
+  };
+  root.querySelector("[data-more]")!.addEventListener("click", () => ((touched = true), set(houses + 1)));
+  root.querySelector("[data-less]")!.addEventListener("click", () => ((touched = true), set(houses - 1)));
+
+  draw();
+  if (!still) {
+    let last = 0;
+    let running = false;
+    const tick = (now: number) => {
+      if (!running) return;
+      const dt = Math.min(0.05, Math.max(0, now - last) / 1000);
+      last = now;
+      if (!touched && (age += dt) > 9) {
+        age = 0;
+        set(PLAN[demo++ % PLAN.length]);
+      }
+      fps += (rate(houses, governor.step) - fps) * Math.min(1, dt * 3.2);
+      governor.update(dt, fps);
+      notch += (governor.step - notch) * Math.min(1, dt * 9);
+      grow = grow.map((g, i) => g + ((i < houses ? 1 : 0) - g) * Math.min(1, dt * 8));
+      // Slower than life, so the eye can follow it. The speed still goes with the frame rate.
+      const speed = (fps / 60) ** 1.6;
+      turn += dt * speed * 1.5;
+      run += dt * speed * 34;
+      draw();
+      say();
+      requestAnimationFrame(tick);
+    };
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting === running) return;
+      running = entry.isIntersecting;
+      last = performance.now();
+      if (running) requestAnimationFrame(tick);
+    }).observe(svg);
+  }
+</script>

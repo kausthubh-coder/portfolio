@@ -1,0 +1,628 @@
+---
+// A field you can dig, on the game's own water rule (water.ts), drawn with the game's own
+// ground, wheat and hero. It opens on a ditch that falls short, and the rest is up to you.
+import heroSheet from "./img/hero.png";
+import wheatSheet from "./img/wheat.png";
+import { url } from "./day";
+
+const art = JSON.stringify({ grass: await url("grass"), soil: await url("soil"), hero: heroSheet.src, wheat: wheatSheet.src });
+---
+
+<div class="gh-dig" data-gh-dig data-art={art}>
+  <canvas
+    tabindex="0"
+    role="application"
+    aria-label="A field seen from above, with a pond on high ground and eight wheat plants on low ground. Arrow keys move the marker, and space digs or fills a tile."
+    aria-describedby="gh-dig-said"></canvas>
+  <div class="gh-dig__bar">
+    <p class="gh-dig__said" id="gh-dig-said" data-said aria-live="polite">Four of the eight plants have water.</p>
+    <p class="gh-dig__how">Drag from the pond or a ditch to dig. Tap a ditch to fill it in.</p>
+    <div class="gh-buttons">
+      <button type="button" class="gh-solid" data-clear>Start over</button>
+      <button type="button" class="gh-quiet" data-show>Show me one way</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .gh-dig canvas {
+    display: block;
+    width: 100%;
+    height: var(--h, 74svh);
+    background: oklch(0.8 0.17 130);
+    cursor: crosshair;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .gh-dig canvas:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: -3px;
+  }
+
+  .gh-dig__bar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--s-1) var(--s-8);
+    align-items: center;
+    max-width: 1080px;
+    margin-inline: auto;
+    padding: var(--s-6) var(--gutter) 0;
+  }
+
+  .gh-dig__said {
+    font-size: var(--t-lg);
+    font-weight: var(--w-medium);
+    letter-spacing: -0.015em;
+  }
+
+  .gh-dig__how {
+    grid-row: 2;
+    color: var(--muted);
+  }
+
+  .gh-buttons {
+    grid-row: 1 / 3;
+    grid-column: 2;
+  }
+
+  @media (max-width: 699px) {
+    .gh-dig canvas {
+      height: var(--h, 177.8vw);
+    }
+
+    .gh-dig__bar {
+      grid-template-columns: 1fr;
+    }
+
+    .gh-dig__said {
+      min-height: 3.1em;
+    }
+
+    .gh-buttons {
+      grid-row: auto;
+      grid-column: 1;
+      margin-top: var(--s-3);
+    }
+  }
+</style>
+
+<script>
+  import { flow, neighbours, type Tile, type Water } from "./water";
+
+  const root = document.querySelector<HTMLElement>("[data-gh-dig]")!;
+  const canvas = root.querySelector("canvas")!;
+  const ctx = canvas.getContext("2d")!;
+  const said = root.querySelector<HTMLElement>("[data-said]")!;
+  const still = !document.documentElement.hasAttribute("data-motion");
+
+  // The field, along (u) and across (v). A phone turns it on its side.
+  const LONG = 15;
+  const SHORT = 9;
+  const UPPER = 3; // rows 0 to 3 are one step higher
+  const SHORTFALL = [[3, 2], [3, 3], [3, 4], [3, 5], [3, 6], [4, 6], [5, 6], [6, 6], [7, 6], [8, 6], [9, 6], [10, 6], [11, 6], [12, 6], [13, 6]];
+  const ONE_WAY = [[3, 2], [4, 2], [5, 2], [6, 2], [7, 2], [8, 2], [8, 3], [8, 4], [8, 5], [8, 6], [9, 6], [10, 6], [11, 6], [12, 6], [13, 6]];
+  const NUMBERS = ["None", "One", "Two", "Three", "Four", "Five", "Six", "Seven"];
+
+  let painted = false;
+  let tall = false;
+  let cell = 60;
+  let cols = LONG;
+  let rows = SHORT;
+  let pad = 0;
+  let left = 0;
+  let width = 0;
+  let height = 0;
+  let tiles: Tile[] = [];
+  let state: Water;
+  let fill: number[] = [];
+  let grown: number[] = [];
+  let ground: HTMLCanvasElement | null = null;
+  const dug = new Set<string>();
+
+  const index = (u: number, v: number) => (tall ? (u + pad) * cols + v : v * cols + u + pad);
+  const place = (i: number) => (tall ? [Math.floor(i / cols) - pad, i % cols] : [(i % cols) - pad, Math.floor(i / cols)]);
+  const key = (i: number) => place(i).join();
+  const centre = (i: number) => [left + ((i % cols) + 0.5) * cell, (Math.floor(i / cols) + 0.5) * cell];
+
+  const art = {} as Record<"grass" | "soil" | "hero" | "wheat", HTMLImageElement>;
+  const ready = () =>
+    Promise.all(
+      Object.entries(JSON.parse(root.dataset.art!) as Record<keyof typeof art, string>).map(([name, src]) => {
+        const img = new Image();
+        img.src = src;
+        art[name as keyof typeof art] = img;
+        return img.decode();
+      }),
+    );
+
+  function build() {
+    tiles = Array.from({ length: cols * rows }, (_, i) => {
+      const [u, v] = place(i);
+      const h = v <= UPPER ? 1 : 0;
+      if (u >= 0 && u <= 2 && (v === 1 || v === 2)) return { kind: "spring", h };
+      if (u >= 10 && u <= 13 && (v === 5 || v === 7)) return { kind: "wheat", h };
+      return { kind: dug.has(`${u},${v}`) ? "ditch" : "grass", h };
+    });
+    state = flow(tiles, cols);
+  }
+
+  function layout(first = false) {
+    const box = canvas.clientWidth;
+    if (!box) return;
+    tall = box < 700;
+    width = box;
+    cell = tall ? box / SHORT : Math.min(box / LONG, Math.max(48, (innerHeight * 0.74) / SHORT));
+    pad = tall ? 1 : Math.ceil((box - LONG * cell) / 2 / cell);
+    cols = tall ? SHORT : LONG + pad * 2;
+    rows = tall ? LONG + pad : SHORT;
+    left = tall ? 0 : (box - cols * cell) / 2;
+    height = rows * cell;
+    canvas.style.setProperty("--h", `${height}px`);
+    const dpr = Math.min(2, devicePixelRatio);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    build();
+    fill = tiles.map((_, i) => (state.water[i] ? 1 : 0));
+    grown = tiles.map((tile, i) => (tile.kind === "wheat" && state.damp[i] ? 1 : 0));
+    ground = null;
+    if (first) hero.at = centre(index(4, 1)) as [number, number];
+    else hero.at = [Math.min(hero.at[0], width - cell), Math.min(hero.at[1], height - cell)];
+    hero.to = hero.at;
+    draw(0);
+  }
+
+  // ---- drawing -----------------------------------------------------------
+  function paintGround(dpr: number) {
+    const c = document.createElement("canvas");
+    c.width = canvas.width;
+    c.height = canvas.height;
+    const g = c.getContext("2d")!;
+    g.scale(dpr, dpr);
+    const lay = (img: HTMLImageElement, tile: number) => {
+      const pattern = g.createPattern(img, "repeat")!;
+      pattern.setTransform(new DOMMatrix().scale(cell / tile));
+      return pattern;
+    };
+    g.fillStyle = lay(art.grass, 88);
+    g.fillRect(0, 0, width, height);
+    // The low ground sits in a little shade, below a cut bank of soil.
+    const edge = (UPPER + 1) * cell;
+    const bank = cell * 0.3;
+    g.fillStyle = "rgb(30 70 40 / 0.13)";
+    if (tall) g.fillRect(edge, 0, width - edge, height);
+    else g.fillRect(0, edge, width, height - edge);
+    const soil = lay(art.soil, 100);
+    const strip = (offset: number, size: number, style: string | CanvasPattern) => {
+      g.fillStyle = style;
+      if (tall) g.fillRect(edge + offset, 0, size, height);
+      else g.fillRect(0, edge + offset, width, size);
+    };
+    strip(0, bank, soil);
+    strip(0, bank, "rgb(62 34 14 / 0.38)");
+    const shade = tall ? g.createLinearGradient(edge + bank, 0, edge + bank + cell * 0.4, 0) : g.createLinearGradient(0, edge + bank, 0, edge + bank + cell * 0.4);
+    shade.addColorStop(0, "rgb(20 50 30 / 0.36)");
+    shade.addColorStop(1, "rgb(20 50 30 / 0)");
+    g.fillStyle = shade;
+    if (tall) g.fillRect(edge + bank, 0, cell * 0.4, height);
+    else g.fillRect(0, edge + bank, width, cell * 0.4);
+    // Grass hangs over the lip in tufts.
+    g.fillStyle = "#79b832";
+    g.beginPath();
+    for (let at = 0; at < (tall ? height : width); at += cell * 0.16) {
+      const drop = cell * (0.05 + 0.08 * Math.abs(Math.sin(at * 12.9)));
+      if (tall) g.ellipse(edge, at, drop, cell * 0.11, 0, 0, 7);
+      else g.ellipse(at, edge, cell * 0.11, drop, 0, 0, 7);
+      g.closePath();
+    }
+    g.fill();
+    // Two beds of tilled soil.
+    for (const v of [5, 7]) {
+      const [ax, ay] = centre(index(10, v));
+      const [bx, by] = centre(index(13, v));
+      const r = cell * 0.46;
+      g.beginPath();
+      g.roundRect(ax - r, ay - r, bx - ax + r * 2, by - ay + r * 2, cell * 0.12);
+      g.shadowColor = "rgb(40 60 10 / 0.5)";
+      g.shadowBlur = cell * 0.16 * dpr;
+      g.fillStyle = soil;
+      g.fill();
+      g.shadowBlur = 0;
+    }
+    return c;
+  }
+
+  const links = (i: number, own: (j: number) => boolean) => neighbours(i, cols, tiles.length).filter(own);
+
+  function trench(size: number, style: string, own: (i: number) => boolean) {
+    ctx.strokeStyle = ctx.fillStyle = style;
+    ctx.lineWidth = size;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    tiles.forEach((tile, i) => {
+      if (tile.kind !== "ditch" || !own(i)) return;
+      const [x, y] = centre(i);
+      ctx.moveTo(x, y);
+      ctx.lineTo(x, y);
+      for (const j of links(i, (n) => tiles[n].kind === "spring" || (tiles[n].kind === "ditch" && n > i && own(n)))) {
+        const [a, b] = centre(j);
+        ctx.moveTo(x, y);
+        ctx.lineTo(a, b);
+      }
+    });
+    ctx.stroke();
+  }
+
+  function pond(time: number) {
+    const [ax, ay] = centre(index(0, 1));
+    const [bx, by] = centre(index(2, 2));
+    const shape = (grow: number) => {
+      const r = cell * (0.42 + grow);
+      ctx.beginPath();
+      ctx.roundRect(ax - r, ay - r, bx - ax + r * 2, by - ay + r * 2, cell * (0.52 + grow));
+    };
+    shape(0.09);
+    ctx.fillStyle = "#7a5732";
+    ctx.fill();
+    shape(0);
+    ctx.fillStyle = "#4d97c9";
+    ctx.fill();
+    shape(-0.12);
+    ctx.fillStyle = "#3f86ba";
+    ctx.fill();
+    ctx.strokeStyle = "rgb(255 255 255 / 0.55)";
+    ctx.lineWidth = Math.max(1.5, cell * 0.035);
+    ctx.lineCap = "round";
+    for (let n = 0; n < 4; n++) {
+      const f = (Math.sin(time * 0.7 + n * 1.9) + 1) / 2;
+      const x = ax + (bx - ax) * (0.1 + 0.24 * n);
+      const y = ay + (by - ay) * ((n * 0.37 + 0.2) % 1);
+      ctx.globalAlpha = 0.25 + 0.6 * f;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + cell * (0.18 + 0.16 * f), y);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function stream(time: number) {
+    ctx.lineCap = "round";
+    for (const pass of [0, 1]) {
+      ctx.strokeStyle = pass ? "#58a6d6" : "#3f86ba";
+      ctx.lineWidth = cell * (pass ? 0.3 : 0.42);
+      ctx.beginPath();
+      tiles.forEach((tile, i) => {
+        if (tile.kind !== "ditch" || fill[i] <= 0) return;
+        const [x, y] = centre(i);
+        const back = state.from[i] >= 0 ? state.from[i] : lastFrom[i];
+        if (back === undefined || back < 0) return;
+        const [a, b] = centre(back);
+        ctx.moveTo(a, b);
+        ctx.lineTo(a + (x - a) * fill[i], b + (y - b) * fill[i]);
+      });
+      ctx.stroke();
+    }
+    // Foam where it falls a step, and the count of level tiles since the pond or that fall.
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = `600 ${Math.round(cell * 0.25)}px Sora, "Sora Variable", sans-serif`;
+    tiles.forEach((tile, i) => {
+      if (tile.kind !== "ditch" || !state.water[i] || fill[i] < 0.9) return;
+      const [x, y] = centre(i);
+      if (state.reach[i] > 0) {
+        ctx.fillStyle = "#fff";
+        ctx.fillText(String(state.reach[i]), x, y + cell * 0.015);
+        return;
+      }
+      ctx.strokeStyle = "rgb(255 255 255 / 0.9)";
+      ctx.lineWidth = Math.max(1.5, cell * 0.04);
+      ctx.beginPath();
+      for (let n = -1; n <= 1; n++) {
+        const run = (time * 1.6 + n * 0.31 + 2) % 1;
+        const s = cell * (-0.5 + 0.34 * run);
+        const o = n * cell * 0.11;
+        if (tall) {
+          ctx.moveTo(x + s, y + o);
+          ctx.lineTo(x + s + cell * 0.13, y + o);
+        } else {
+          ctx.moveTo(x + o, y + s);
+          ctx.lineTo(x + o, y + s + cell * 0.13);
+        }
+      }
+      ctx.stroke();
+    });
+  }
+
+  function crops(time: number) {
+    tiles.forEach((tile, i) => {
+      if (tile.kind !== "wheat") return;
+      const [x, y] = centre(i);
+      const wet = grown[i];
+      if (wet > 0) {
+        ctx.fillStyle = `rgb(58 30 12 / ${0.4 * Math.min(1, wet * 2)})`;
+        ctx.beginPath();
+        ctx.roundRect(x - cell * 0.44, y - cell * 0.44, cell * 0.88, cell * 0.88, cell * 0.12);
+        ctx.fill();
+      }
+      const stage = Math.min(3, Math.floor(wet * 3.99));
+      const size = cell * 1.12;
+      const sway = stage > 1 ? Math.sin(time * 1.8 + i) * 0.035 : 0;
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.translate(x, y + cell * 0.4);
+      ctx.transform(1, 0, sway, 1, 0, 0);
+      ctx.drawImage(art.wheat, stage * 32, 0, 32, 32, -size / 2, -size, size, size);
+      ctx.restore();
+    });
+  }
+
+  const hero = { at: [0, 0] as [number, number], to: [0, 0] as [number, number], flip: false, swing: 0 };
+  function person(time: number) {
+    const dx = hero.to[0] - hero.at[0];
+    const dy = hero.to[1] - hero.at[1];
+    const moving = Math.hypot(dx, dy) > 1;
+    let row = 0;
+    let frame = Math.floor(time * 4) % 4;
+    let flip = false;
+    if (moving) {
+      row = Math.abs(dx) >= Math.abs(dy) ? 5 : dy > 0 ? 3 : 4;
+      flip = row === 5 && dx < 0;
+      frame = Math.floor(time * 12) % 6;
+    } else if (hero.swing > 0) {
+      row = 6;
+      flip = hero.flip;
+      frame = Math.floor(time * 9) % 3;
+    }
+    const size = cell * 1.65;
+    ctx.save();
+    ctx.translate(hero.at[0], hero.at[1] + cell * 0.36);
+    ctx.fillStyle = "rgb(20 50 20 / 0.28)";
+    ctx.beginPath();
+    ctx.ellipse(0, 0, cell * 0.28, cell * 0.1, 0, 0, 7);
+    ctx.fill();
+    if (flip) ctx.scale(-1, 1);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(art.hero, frame * 128, row * 128, 128, 128, -size / 2, (-size * 120) / 128, size, size);
+    ctx.restore();
+  }
+
+  let marker = -1;
+  let keys = false;
+  function draw(time: number) {
+    if (!painted || !width) return;
+    const dpr = canvas.width / width;
+    ground ??= paintGround(dpr);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(ground, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    trench(cell * 0.64, "#6d4a29", () => true);
+    trench(cell * 0.5, "#8d6540", () => true);
+    stream(time);
+    pond(time);
+    if (marker >= 0 && tiles[marker]?.kind !== "spring" && tiles[marker]?.kind !== "wheat") {
+      const [x, y] = centre(marker);
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = keys ? 3 : 2;
+      ctx.beginPath();
+      ctx.roundRect(x - cell * 0.44, y - cell * 0.44, cell * 0.88, cell * 0.88, cell * 0.16);
+      ctx.stroke();
+    }
+    const behind = hero.at[1] < centre(index(10, 5))[1];
+    if (behind) person(time);
+    crops(time);
+    if (!behind) person(time);
+  }
+
+  // ---- digging -----------------------------------------------------------
+  let lastFrom: number[] = [];
+  function change() {
+    lastFrom = state.from.map((from, i) => (from >= 0 ? from : (lastFrom[i] ?? -1)));
+    build();
+    const wheat = tiles.flatMap((tile, i) => (tile.kind === "wheat" ? [i] : []));
+    const wet = wheat.filter((i) => state.damp[i]).length;
+    const dry = tiles.some((tile, i) => tile.kind === "ditch" && !state.water[i]);
+    const spent = tiles.some((tile, i) => tile.kind === "ditch" && state.reach[i] === 10);
+    let text = "Eight plants, and none of them has water yet.";
+    if (wet === 8) text = `All eight have water. That took ${dug.size} tiles of digging.`;
+    else if (dry && spent) text = `The water ran ten tiles and stopped. ${wet ? `${NUMBERS[wet]} of the eight plants ${wet === 1 ? "has" : "have"} water.` : "The plants are still dry."}`;
+    else if (wet) text = `${NUMBERS[wet]} of the eight plants ${wet === 1 ? "has" : "have"} water.`;
+    if (said.textContent !== text) said.textContent = text;
+    if (still) {
+      fill = tiles.map((_, i) => (state.water[i] ? 1 : 0));
+      grown = tiles.map((tile, i) => (tile.kind === "wheat" && state.damp[i] ? 1 : 0));
+      draw(0);
+    }
+  }
+
+  function dig(i: number, on: boolean) {
+    const kind = tiles[i]?.kind;
+    if (kind !== (on ? "grass" : "ditch")) return;
+    const [x, y] = centre(i);
+    // Beside the tile, on the side he's already on, but never in the crop.
+    const near = x < hero.at[0] ? [0.85, -0.85] : [-0.85, 0.85];
+    const side = near.find((dx) => {
+      const spot = tiles[i + Math.sign(dx)];
+      return x + dx * cell > 0 && x + dx * cell < width && spot?.kind !== "wheat";
+    });
+    hero.flip = side !== undefined && side > 0;
+    hero.to = side === undefined ? [x, y] : [x + side * cell, y - cell * 0.12];
+    if (still) hero.at = hero.to;
+    hero.swing = 0.7;
+    if (on) dug.add(key(i));
+    else dug.delete(key(i));
+    change();
+  }
+
+  let script: number[][] = [];
+  let wait = 0;
+  function play(path: number[][], clear: boolean) {
+    if (clear) {
+      dug.clear();
+      change();
+    }
+    if (still) {
+      path.forEach(([u, v]) => dug.add(`${u},${v}`));
+      change();
+      return;
+    }
+    script = path.map((step) => [...step]);
+    wait = 0.35;
+  }
+
+  const tileAt = (event: { clientX: number; clientY: number }) => {
+    const rect = canvas.getBoundingClientRect();
+    const x = Math.floor((event.clientX - rect.left - left) / cell);
+    const y = Math.floor((event.clientY - rect.top) / cell);
+    return x < 0 || y < 0 || x >= cols || y >= rows ? -1 : y * cols + x;
+  };
+  const wetOrDug = (i: number) => tiles[i]?.kind === "ditch" || tiles[i]?.kind === "spring";
+  const near = (i: number) => i >= 0 && (wetOrDug(i) || neighbours(i, cols, tiles.length).some(wetOrDug));
+
+  let drag: { from: number; last: number; moved: boolean; digs: boolean } | null = null;
+  // A finger that starts on a ditch digs. Anywhere else it scrolls the page.
+  canvas.addEventListener(
+    "touchstart",
+    (event) => {
+      if (event.touches.length === 1 && near(tileAt(event.touches[0]))) event.preventDefault();
+    },
+    { passive: false },
+  );
+  canvas.addEventListener("pointerdown", (event) => {
+    if (event.button) return;
+    script = [];
+    keys = false;
+    const i = tileAt(event);
+    if (i < 0) return;
+    drag = { from: i, last: i, moved: false, digs: event.pointerType === "mouse" || near(i) };
+    if (drag.digs) canvas.setPointerCapture(event.pointerId);
+    if (event.pointerType === "mouse" && tiles[i].kind === "grass") {
+      dig(i, true);
+      drag.moved = true;
+    }
+  });
+  canvas.addEventListener("pointermove", (event) => {
+    const i = tileAt(event);
+    if (event.pointerType === "mouse") marker = i;
+    if (!drag || i < 0 || i === drag.last) return;
+    drag.moved = true;
+    if (!drag.digs) return;
+    dig(drag.from, true);
+    while (drag.last !== i) {
+      const dx = (i % cols) - (drag.last % cols);
+      const dy = Math.floor(i / cols) - Math.floor(drag.last / cols);
+      drag.last += Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx) : Math.sign(dy) * cols;
+      dig(drag.last, true);
+    }
+  });
+  canvas.addEventListener("pointerup", () => {
+    if (drag && !drag.moved) dig(drag.from, tiles[drag.from].kind === "grass");
+    drag = null;
+  });
+  canvas.addEventListener("pointercancel", () => (drag = null));
+  canvas.addEventListener("pointerleave", () => {
+    if (!keys) marker = -1;
+  });
+  canvas.addEventListener("focus", () => {
+    if (!canvas.matches(":focus-visible")) return;
+    keys = true;
+    marker = marker < 0 ? index(4, 2) : marker;
+    if (still) draw(0);
+  });
+  canvas.addEventListener("blur", () => {
+    keys = false;
+    marker = -1;
+    if (still) draw(0);
+  });
+  canvas.addEventListener("keydown", (event) => {
+    const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+    if (!step && event.key !== " " && event.key !== "Enter") return;
+    event.preventDefault();
+    script = [];
+    keys = true;
+    if (marker < 0) marker = index(4, 2);
+    if (step) {
+      const x = Math.min(cols - 1, Math.max(0, (marker % cols) + step[0]));
+      const y = Math.min(rows - 1, Math.max(0, Math.floor(marker / cols) + step[1]));
+      marker = y * cols + x;
+    } else dig(marker, tiles[marker].kind === "grass");
+    if (still) draw(0);
+  });
+  root.querySelector("[data-clear]")!.addEventListener("click", () => {
+    script = [];
+    dug.clear();
+    change();
+  });
+  root.querySelector("[data-show]")!.addEventListener("click", () => play(ONE_WAY, true));
+
+  // ---- the clock ---------------------------------------------------------
+  let last = 0;
+  let running = false;
+  function tick(now: number) {
+    if (!running) return;
+    const dt = Math.min(0.05, Math.max(0, now - last) / 1000);
+    last = now;
+    if (script.length && (wait -= dt) <= 0) {
+      const [u, v] = script.shift()!;
+      dig(index(u, v), true);
+      wait = 0.13;
+    }
+    tiles.forEach((tile, i) => {
+      if (tile.kind === "ditch") {
+        const back = state.from[i];
+        if (state.water[i]) {
+          if (fill[back] >= 1 || tiles[back].kind === "spring") fill[i] = Math.min(1, fill[i] + dt * 9);
+        } else fill[i] = Math.max(0, fill[i] - dt * 5);
+      } else {
+        fill[i] = tile.kind === "spring" ? 1 : 0;
+      }
+      if (tile.kind === "wheat") {
+        const drinks = state.damp[i] && neighbours(i, cols, tiles.length).some((j) => state.water[j] && fill[j] >= 1);
+        grown[i] = Math.min(1, Math.max(0, grown[i] + dt * (drinks ? 0.6 : -0.8)));
+      }
+    });
+    const dx = hero.to[0] - hero.at[0];
+    const dy = hero.to[1] - hero.at[1];
+    const far = Math.hypot(dx, dy);
+    const stride = dt * cell * Math.max(5, (far / cell) * 4);
+    hero.at = far <= stride ? hero.to : [hero.at[0] + (dx / far) * stride, hero.at[1] + (dy / far) * stride];
+    if (far <= stride) hero.swing = Math.max(0, hero.swing - dt);
+    draw(now / 1000);
+    requestAnimationFrame(tick);
+  }
+
+  // The field can be dug from the start. Its pictures come later, when it's near the screen.
+  if (still) SHORTFALL.forEach(([u, v]) => dug.add(`${u},${v}`));
+  layout(true);
+
+  let begun = false;
+  async function begin() {
+    if (begun) return;
+    begun = true;
+    await Promise.all([ready(), document.fonts.ready]);
+    painted = true;
+    draw(0);
+    let seen = false;
+    new ResizeObserver(() => canvas.clientWidth !== width && layout()).observe(canvas);
+    if (still) return;
+    new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting === running) return;
+        running = entry.isIntersecting;
+        last = performance.now();
+        if (running) requestAnimationFrame(tick);
+      },
+    ).observe(canvas);
+    new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting || seen) return;
+        seen = true;
+        if (!dug.size) play(SHORTFALL, false);
+      },
+      { threshold: 0.45 },
+    ).observe(canvas);
+  }
+  new IntersectionObserver(([entry]) => entry.isIntersecting && begin(), { rootMargin: "800px" }).observe(root);
+</script>
