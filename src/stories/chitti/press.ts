@@ -17,7 +17,6 @@ const BOOMS = 6;
 const near = (a: number, b: number, by = 0.6) => Math.abs(a - b) < by;
 
 export function startPress(stage: HTMLElement) {
-  const steps = stage.closest<HTMLElement>("[data-steps]")!;
   const one = <T extends Element = SVGGElement>(selector: string) => stage.querySelector<T>(selector)!;
   const every = <T extends Element = SVGGElement>(selector: string) => [...stage.querySelectorAll<T>(selector)];
   const root = one(".press");
@@ -46,6 +45,9 @@ export function startPress(stage: HTMLElement) {
   const says = one<HTMLElement>("[data-says]");
   const end = one<HTMLElement>("[data-end]");
   const lines = every<HTMLElement>("[data-show]");
+  const words = every<HTMLElement>("[data-say]");
+  const stops = every<HTMLButtonElement>("[data-stop]");
+  const art = one<HTMLElement>("[data-art]");
   const face = faceOf(one<HTMLElement>(".boss .face"));
 
   /* ---- state ---- */
@@ -128,6 +130,8 @@ export function startPress(stage: HTMLElement) {
 
   function draw({ pressing, all, waiting }: ReturnType<typeof run>) {
     move(parts.tray, at.tray);
+    // On a phone the drawing is wider than the screen, and this follows the tray.
+    art.style.setProperty("--along", ((at.tray - START) / (OUT - START)).toFixed(3));
     move(parts.bar, 0, at.bar);
     parts.bar.style.opacity = String(Math.max(0, 1 - at.bar / 60));
     parts.pieces.forEach((piece, i) => {
@@ -240,9 +244,24 @@ export function startPress(stage: HTMLElement) {
     step = index;
     if (step > 4 || step < 2) kept.fill(false);
     heads.forEach((head, i) => head.setAttribute("aria-pressed", String(kept[i])));
+    words.forEach((word, i) => word.toggleAttribute("data-on", i === index));
+    stops.forEach((stop, i) => stop.setAttribute("aria-pressed", String(i === index)));
     change();
   };
-  steps.addEventListener("story:step", (event) => show((event as CustomEvent<{ index: number }>).detail.index));
+  const final = stops.length - 1;
+  stage.addEventListener("story:progress", (event) => {
+    const { p } = (event as CustomEvent<{ p: number }>).detail;
+    const index = Math.min(final, Math.floor(p * stops.length));
+    if (index !== step) show(index);
+  });
+  // The rail scrolls to a step, so scrolling and pressing can't disagree.
+  stops.forEach((stop, i) =>
+    stop.addEventListener("click", () => {
+      if (still.matches) return show(i);
+      const box = stage.getBoundingClientRect();
+      scrollTo({ top: scrollY + box.top + ((i + 0.5) / stops.length) * (box.height - innerHeight), behavior: "smooth" });
+    }),
+  );
 
   heads.forEach((head, i) =>
     head.addEventListener("click", () => {
@@ -262,5 +281,5 @@ export function startPress(stage: HTMLElement) {
   one("[data-no]").addEventListener("click", () => answer(false));
   one(".ask").addEventListener("click", () => answer(true));
 
-  show(Number(steps.dataset.active ?? 0));
+  show(still.matches ? final : 0);
 }

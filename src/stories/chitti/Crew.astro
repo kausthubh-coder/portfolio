@@ -1,85 +1,33 @@
 ---
-// The bots, standing in line. Tap one to see what it does, remembers and asks about.
+// The staff, edge to edge, standing on the dark side of the page. They look at
+// the pointer. Pick one and it says what it does.
 import Face from "./Face.astro";
 import type { FaceName } from "./faces";
 
-type Bot = {
-  id: string;
-  color: string;
-  blob: number;
-  face: FaceName;
-  job: string;
-  remembers: string;
-  chrome: string;
-  asks: string;
-};
+type Bot = { id: string; color: string; blob: number; face: FaceName; says: string; asks: string };
 
 const bots: Bot[] = [
-  {
-    id: "school",
-    color: "blue",
-    blob: 0,
-    face: "reading",
-    job: "Watches my courses and tells me what's due.",
-    remembers: "Lab reports go in as PDF",
-    chrome: "The course page",
-    asks: "It submits anything",
-  },
-  {
-    id: "inbox",
-    color: "orange",
-    blob: 2,
-    face: "need",
-    job: "Reads my mail and brings me the ones that need an answer.",
-    remembers: "Newsletters can wait until Sunday",
-    chrome: "Nothing right now",
-    asks: "It sends an email",
-  },
-  {
-    id: "research",
-    color: "purple",
-    blob: 1,
-    face: "working",
-    job: "Compares things to buy and gives me one pick.",
-    remembers: "The wall by the window is 52 inches wide",
-    chrome: "Three shops, looking at desks",
-    asks: "It buys something",
-  },
-  {
-    id: "errands",
-    color: "green",
-    blob: 0,
-    face: "finished",
-    job: "Books tables, orders food and keeps my to-dos.",
-    remembers: "No peanuts",
-    chrome: "A table for four",
-    asks: "It pays or books",
-  },
-  {
-    id: "cto",
-    color: "pink",
-    blob: 2,
-    face: "thinking",
-    job: "Runs my coding agents and answers their questions.",
-    remembers: "Small pull requests, one change each",
-    chrome: "A site's analytics",
-    asks: "It merges code",
-  },
-  {
-    id: "infra",
-    color: "teal",
-    blob: 1,
-    face: "resting",
-    job: "Looks after my sites and servers.",
-    remembers: "Renew domains a month early",
-    chrome: "Nothing right now",
-    asks: "It pays a renewal",
-  },
+  { id: "school", color: "blue", blob: 0, face: "reading", says: "I watch his courses and tell him what's due.", asks: "I ask before I hand anything in." },
+  { id: "inbox", color: "orange", blob: 2, face: "need", says: "I read his mail and bring him the ones that need an answer.", asks: "He sees every email before I send it." },
+  { id: "research", color: "purple", blob: 1, face: "working", says: "I compare things to buy and give him one pick.", asks: "I can't pay without his tap." },
+  { id: "errands", color: "green", blob: 0, face: "finished", says: "I book tables, order food and keep his to-dos.", asks: "No peanuts. I remember." },
+  { id: "cto", color: "pink", blob: 2, face: "thinking", says: "I run his coding agents and answer their questions.", asks: "Merging still takes his yes." },
+  { id: "infra", color: "teal", blob: 1, face: "resting", says: "I look after his sites and servers.", asks: "Quiet day so far." },
 ];
 const start = 2;
 ---
 
 <div class="crew" data-crew>
+  <div class="crew__says">
+    {
+      bots.map((bot, i) => (
+        <div class="crew__bubble" role="tabpanel" id={`crew-${bot.id}-panel`} aria-labelledby={`crew-${bot.id}`} data-on={i === start ? "" : undefined} style={`--at: ${i}`}>
+          <p>{bot.says}</p>
+          <p>{bot.asks}</p>
+        </div>
+      ))
+    }
+  </div>
   <div class="crew__line" role="tablist" aria-label="My bots">
     {
       bots.map((bot, i) => (
@@ -91,96 +39,73 @@ const start = 2;
           aria-controls={`crew-${bot.id}-panel`}
           aria-selected={i === start ? "true" : "false"}
           tabindex={i === start ? 0 : -1}
-          style={`--i: ${i}`}
         >
           <Face color={bot.color} blob={bot.blob} face={bot.face} />
-          <span class="crew__name">{bot.id}</span>
+          <span class="crew__name ch-theirs">{bot.id}</span>
         </button>
-      ))
-    }
-  </div>
-  <div class="crew__panels">
-    {
-      bots.map((bot, i) => (
-        <div
-          class="crew__panel"
-          role="tabpanel"
-          id={`crew-${bot.id}-panel`}
-          aria-labelledby={`crew-${bot.id}`}
-          data-on={i === start ? "" : undefined}
-        >
-          <p class="crew__job">{bot.job}</p>
-          <dl>
-            <div>
-              <dt>Remembers</dt>
-              <dd>{bot.remembers}</dd>
-            </div>
-            <div>
-              <dt>Open in its Chrome</dt>
-              <dd>{bot.chrome}</dd>
-            </div>
-            <div>
-              <dt>Asks me before</dt>
-              <dd>{bot.asks}</dd>
-            </div>
-          </dl>
-        </div>
       ))
     }
   </div>
 </div>
 
 <style>
+  .crew {
+    display: grid;
+    align-content: end;
+  }
+
   .crew__line {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
     align-items: end;
-    border-bottom: 1px solid var(--line-strong);
   }
 
   .crew__bot {
-    position: relative;
-    display: flex;
-    flex-direction: column-reverse;
-    align-items: center;
-    gap: var(--s-3);
+    display: grid;
+    justify-items: center;
     padding: 0;
     border: 0;
     background: none;
-    color: var(--muted);
     cursor: pointer;
     font: inherit;
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* The name hangs under the floor, the feet stand on it. */
-  .crew__name {
-    position: absolute;
-    top: calc(100% + var(--s-3));
-    font-size: var(--t-md);
-    line-height: 1.4;
-  }
-
+  /* Wider than its share, so they stand shoulder to shoulder. */
   .crew__bot :global(.face) {
-    width: min(132px, 88%);
+    --wide: min(20.6vw, 38svh);
+    width: var(--wide);
     height: auto;
     aspect-ratio: 1;
-    margin-bottom: -10px;
+    margin-inline: -6vw;
+    margin-bottom: calc(var(--wide) * -0.07);
     transform-origin: 50% 92%;
-    transition: transform 420ms var(--ease-spring);
-  }
-
-  .crew__bot[aria-selected="true"] {
-    color: var(--ink);
-    font-weight: var(--w-medium);
+    transition: transform 460ms var(--ease-spring);
   }
 
   .crew__bot[aria-selected="true"] :global(.face) {
-    transform: scale(1.18);
+    z-index: 1;
+    transform: scale(1.2);
   }
 
   .crew__bot:active :global(.face) {
-    transform: scale(1.1, 1.02);
+    transform: scale(1.12, 1.02);
+  }
+
+  /* The floor is the other side. */
+  .crew__name {
+    z-index: 2;
+    width: 100%;
+    padding: var(--s-4) 0;
+    color: var(--muted);
+    font-size: var(--t-md);
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  .crew__bot[aria-selected="true"] .crew__name {
+    color: var(--ink);
+    font-weight: var(--w-medium);
   }
 
   .crew__bot:focus-visible {
@@ -189,104 +114,115 @@ const start = 2;
 
   .crew__bot:focus-visible .crew__name {
     outline: 2px solid var(--ink);
-    outline-offset: 4px;
-    border-radius: 4px;
+    outline-offset: -8px;
+    border-radius: 14px;
   }
 
-  .crew__panels {
-    display: grid;
-    margin-top: calc(var(--s-16) + var(--s-4));
+  .crew__says {
+    position: relative;
+    height: 104px;
+    margin-bottom: min(4.6vw, 7.4svh);
   }
 
-  .crew__panel {
-    display: grid;
-    grid-area: 1 / 1;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
-    gap: var(--s-6) var(--s-16);
+  .crew__bubble {
+    --w: 320px;
+    --mid: calc((var(--at) + 0.5) * 100% / 6);
+    --left: clamp(var(--gutter), calc(var(--mid) - var(--w) * 0.4), calc(100% - var(--w) - var(--gutter)));
+    position: absolute;
+    bottom: 0;
+    left: var(--left);
+    width: var(--w);
+    padding: 14px 20px;
+    border-radius: 24px;
+    background: var(--c-bubble);
+    font-family: var(--c-font);
+    font-size: 17px;
+    letter-spacing: -0.011em;
+    line-height: 24px;
     visibility: hidden;
     opacity: 0;
+    transform: translateY(14px) scale(0.96);
+    transform-origin: 40% 100%;
     transition:
-      opacity 120ms var(--ease-out),
-      visibility 0s 120ms;
+      opacity 90ms,
+      transform 90ms,
+      visibility 0s 90ms;
   }
 
-  .crew__panel[data-on] {
+  .crew__bubble p + p {
+    color: var(--c-ink2);
+  }
+
+  .crew__bubble::after {
+    content: "";
+    position: absolute;
+    bottom: -14px;
+    left: calc(var(--w) * 0.4 - 9px);
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: inherit;
+  }
+
+  .crew__bubble[style*="--at: 0"]::after {
+    left: 72px;
+  }
+
+  .crew__bubble[style*="--at: 5"]::after {
+    left: auto;
+    right: 84px;
+  }
+
+  .crew__bubble[data-on] {
     visibility: visible;
     opacity: 1;
-    transition: opacity 240ms var(--ease-out);
-  }
-
-  .crew__job {
-    max-width: 24ch;
-    font-size: var(--t-lg);
-    font-weight: var(--w-medium);
-    letter-spacing: -0.015em;
-    line-height: 1.35;
-    text-wrap: balance;
-  }
-
-  .crew dl {
-    display: grid;
-    align-content: start;
-    gap: var(--s-3);
-  }
-
-  .crew dl > div {
-    display: grid;
-    grid-template-columns: 160px minmax(0, 1fr);
-    gap: var(--s-4);
-    line-height: 1.5;
-  }
-
-  .crew dt {
-    color: var(--muted);
-  }
-
-  .crew dd {
-    margin: 0;
+    transform: none;
+    transition:
+      opacity 200ms var(--ease-out),
+      transform 420ms var(--ease-spring);
   }
 
   @media (max-width: 700px) {
     .crew__line {
-      display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      row-gap: 56px;
-      border-bottom: 0;
     }
 
-    .crew__bot::before {
-      content: "";
-      position: absolute;
-      inset: auto 0 0;
-      height: 1px;
-      background: var(--line-strong);
+    .crew__bot:nth-child(n + 4) :global(.face) {
+      margin-top: var(--s-3);
     }
 
     .crew__bot :global(.face) {
-      width: min(88px, 80%);
-      margin-bottom: -6px;
+      --wide: min(37vw, 21svh);
     }
 
-    .crew__panels {
-      margin-top: calc(var(--s-12) + var(--s-4));
+    .crew__bot[aria-selected="true"] :global(.face) {
+      transform: scale(1.12);
     }
 
-    .crew__panel {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--s-4);
-    }
-
-    .crew dl > div {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0;
-    }
-
-    .crew dt {
+    .crew__name {
+      padding: var(--s-2) 0;
       font-size: var(--t-sm);
+    }
+
+    .crew__says {
+      height: 112px;
+      margin-bottom: 34px;
+    }
+
+    .crew__bubble {
+      right: var(--gutter);
+      left: var(--gutter);
+      width: auto;
+      font-size: 16px;
+      line-height: 22px;
+    }
+
+    .crew__bubble[class]::after {
+      right: auto;
+      left: calc((mod(var(--at), 3) + 0.5) * 33.3% - 9px);
     }
   }
 </style>
-
 <script>
   import { faceOf } from "./faces";
 

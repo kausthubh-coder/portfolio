@@ -1,7 +1,10 @@
 ---
-// Chitti as the phone's assistant, over whatever app was open. Slide the wheel to
-// pick a bot. Sizes and motion are the Android app's (AssistantSheet.tsx, wheel.ts).
+// Chitti as the phone's assistant, standing on the line between my side and theirs.
+// Slide the wheel to pick a bot, or ask for one of nine things, and the dark side
+// shows the call it makes. Sizes and motion are the Android app's
+// (AssistantSheet.tsx, wheel.ts), a little larger where there's room.
 import { BLOBS } from "./faces";
+import { POWERS } from "./powers";
 import { cradlePath, wheelSlot } from "./wheel";
 
 const bots = [
@@ -18,9 +21,25 @@ const HEIGHT = 216;
 const slots = bots.map((_, i) => wheelSlot(i, start, bots.length, 1, start, WIDTH, HEIGHT, false));
 ---
 
+<section class="hand" data-hand aria-label="Chitti on my phone">
+<div class="hand__ask ch-mine">
+  <h2 class="ch-h">It took over my phone's assistant</h2>
+  <p class="ch-p">I hold the power button in any app and Chitti comes up over it. Slide a thumb on the face to change bots. It's the real wheel, with the same springs, and the phone ticks for each one that goes past.</p>
+  <p class="hand__try">Then ask for something</p>
+  <div class="hand__list" role="group" aria-label="Things to ask">
+    {POWERS.map((power) => <button type="button" data-ask={power.id} aria-pressed="false">{power.ask}</button>)}
+  </div>
+</div>
+
+<div class="hand__phone"><div class="hand__scale">
 <div class="phone cx" data-phone data-play>
   <div class="page" aria-hidden="true">
-    <p class="page__time">2:09</p>
+    <p class="page__time">2:09
+      <span class="page__icons">
+        <svg class="page__moon" viewBox="0 0 16 16" width="15" height="15"><path d="M13.2 10.1A5.8 5.8 0 0 1 5.9 2.8 5.8 5.8 0 1 0 13.2 10.1Z" fill="currentColor" /></svg>
+        <svg viewBox="0 0 22 12" width="22" height="12"><rect x="0.6" y="0.6" width="18" height="10.8" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" /><rect x="2.2" y="2.2" width="12" height="7.6" rx="1.6" fill="currentColor" /><path d="M20.2 4v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
+      </span>
+    </p>
     <p class="page__crumb">Assignments</p>
     <p class="page__title">Lab report 3</p>
     <dl>
@@ -29,6 +48,11 @@ const slots = bots.map((_, i) => wheelSlot(i, start, bots.length, 1, start, WIDT
       <div><dt>Turn in</dt><dd>One PDF</dd></div>
     </dl>
     <p class="page__text">Write up the pendulum experiment. Include your table, one graph with error bars and a short answer to each question.</p>
+  </div>
+
+  <div class="toast" data-toast role="status">
+    <span class="toast__face"><svg viewBox="0 0 24 24"><path d={BLOBS[0]} fill="var(--c)" /><g fill="#fff"><ellipse cx="8.8" cy="11" rx="2.6" ry="3.1" /><ellipse cx="15.2" cy="11" rx="2.6" ry="3.1" /></g><circle cx="9.6" cy="11.4" r="1.4" /><circle cx="16" cy="11.4" r="1.4" /></svg></span>
+    <p><b data-toast-title></b><span data-toast-line></span></p>
   </div>
 
   <div class="sheet" data-sheet data-open>
@@ -98,14 +122,260 @@ const slots = bots.map((_, i) => wheelSlot(i, start, bots.length, 1, start, WIDT
     </div>
   </div>
 </div>
+</div></div>
+
+<div class="hand__call ch-theirs" data-call aria-live="polite">
+  <p class="hand__tool" data-tool>phone_*</p>
+  <pre class="ch-code" data-input>{POWERS.map((power) => power.tool.replace("phone_", "")).join("\n")}</pre>
+  <p class="hand__back">What comes back</p>
+  <pre class="ch-code" data-back>Nothing yet. Ask for something and watch this side.</pre>
+  <p class="hand__note" data-note>Each one is a switch I turned on.</p>
+</div>
+</section>
+<script type="application/json" data-powers set:html={JSON.stringify(POWERS)} />
 
 <style>
+  /* Two grounds, and the phone stands on the line between them. */
+  .hand {
+    --k: 1;
+    --w: calc(376px * var(--k));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    min-height: 100svh;
+    overflow: clip;
+  }
+
+  .hand > * {
+    min-width: 0;
+  }
+
+  .hand__ask,
+  .hand__call {
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: var(--s-8);
+  }
+
+  .hand__ask {
+    grid-column: 1;
+    padding-inline: var(--edge) calc(var(--w) * 0.5 + 44px);
+  }
+
+  .hand__call {
+    grid-column: 2;
+    padding-inline: calc(var(--w) * 0.5 + 44px) var(--edge);
+  }
+
+  .hand__phone {
+    grid-area: 1 / 1 / 2 / 3;
+    z-index: 1;
+    justify-self: center;
+    align-self: center;
+    width: var(--w);
+    height: calc(660px * var(--k));
+  }
+
+  .hand__scale {
+    width: 376px;
+    transform: scale(var(--k));
+    transform-origin: 0 0;
+  }
+
+  @media (min-width: 1200px) and (min-height: 760px) {
+    .hand {
+      --k: 1.12;
+    }
+  }
+
+  @media (min-width: 1400px) and (min-height: 860px) {
+    .hand {
+      --k: 1.25;
+    }
+  }
+
+  .hand .ch-h {
+    font-size: calc(var(--t-hero) * 0.66);
+  }
+
+  .hand__try {
+    margin-top: var(--s-6);
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+
+  .hand__list {
+    display: grid;
+    justify-items: start;
+    margin: var(--s-1) 0 0 -14px;
+  }
+
+  .hand__list button {
+    min-height: 38px;
+    padding: 6px 14px;
+    border: 0;
+    border-radius: 19px;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+    font: inherit;
+    font-weight: var(--w-medium);
+    line-height: 1.35;
+    text-align: left;
+    transition: transform 160ms var(--c-out);
+  }
+
+  .hand__list button:active {
+    transform: scale(0.98);
+  }
+
+  .hand__list button[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  .hand__list button:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) {
+    .hand__list button:not([aria-pressed="true"]):hover {
+      background: var(--surface-2);
+    }
+  }
+
+  .hand__tool {
+    font-family: var(--mono);
+    font-size: var(--t-lg);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .hand__call pre {
+    margin: var(--s-3) 0 0;
+    color: var(--muted);
+    font-size: var(--t-md);
+  }
+
+  .hand__call pre[data-input] {
+    min-height: 10.2em;
+  }
+
+  .hand__back {
+    margin-top: var(--s-6);
+    font-weight: var(--w-medium);
+  }
+
+  .hand__call pre[data-back] {
+    min-height: 6.8em;
+    color: var(--ink);
+  }
+
+  .hand__note {
+    min-height: 4.8em;
+    margin-top: var(--s-6);
+    color: var(--muted);
+    font-size: var(--t-sm);
+    line-height: 1.6;
+  }
+
+  html[data-motion] .hand__call.is-new > * {
+    animation: hand-in 420ms var(--ease-out) backwards;
+  }
+
+  html[data-motion] .hand__call.is-new > :is(.hand__back, [data-back], .hand__note) {
+    animation-delay: 700ms;
+  }
+
+  @keyframes hand-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  /* What the phone itself shows: a banner from the bot. */
+  .toast {
+    position: absolute;
+    top: 44px;
+    right: 12px;
+    left: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 24px;
+    background: var(--c-card);
+    box-shadow: 0 8px 28px rgb(0 0 0 / 0.24);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-24px) scale(0.96);
+    transition:
+      opacity 140ms,
+      transform 140ms,
+      visibility 0s 140ms;
+  }
+
+  .toast[data-on] {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 200ms var(--c-out),
+      transform 460ms var(--ease-spring);
+  }
+
+  .toast__face {
+    flex: none;
+    width: 38px;
+    height: 38px;
+  }
+
+  .toast b,
+  .toast p span {
+    display: block;
+  }
+
+  .toast b {
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .toast p span {
+    color: var(--c-ink2);
+    font-size: 14px;
+    line-height: 19px;
+  }
+
+  .page__icons {
+    float: right;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 21px;
+  }
+
+  .page__moon {
+    opacity: 0;
+    transform: scale(0.4);
+    transition:
+      opacity 200ms,
+      transform 420ms var(--ease-spring);
+  }
+
+  .phone[data-quiet] .page__moon {
+    opacity: 1;
+    transform: none;
+  }
+
   .phone {
     position: relative;
     display: flex;
     flex-direction: column;
     width: min(376px, 100%);
-    height: 640px;
+    height: 660px;
     margin-inline: auto;
     overflow: hidden;
     border-radius: 44px;
@@ -420,18 +690,80 @@ const slots = bots.map((_, i) => wheelSlot(i, start, bots.length, 1, start, WIDT
     outline-offset: -1px;
   }
 
+  /* On a phone, this is the phone: no frame, edge to edge, the wheel at its real size. */
   @media (max-width: 899px) {
-    .phone {
-      height: 500px;
+    .hand {
+      --w: 100%;
+      grid-template-columns: minmax(0, 1fr);
+      min-height: 0;
+    }
+
+    .hand > * {
+      grid-column: 1;
+    }
+
+    .hand__ask {
+      grid-row: 1;
+      padding: var(--s-16) var(--gutter) var(--s-4);
+    }
+
+    .hand__list {
+      display: flex;
+      gap: 8px;
+      margin: var(--s-2) calc(var(--gutter) * -1) 0;
+      padding: 2px var(--gutter);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .hand__list button {
+      flex: none;
+      min-height: 44px;
+      border-radius: 22px;
+      background: var(--surface-2);
+      white-space: nowrap;
+    }
+
+    .hand__phone {
+      grid-row: 2;
+      grid-column: 1;
+      justify-self: stretch;
+      width: auto;
+      height: auto;
+    }
+
+    .hand__scale {
+      width: auto;
+    }
+
+    .phone.phone {
+      width: 100%;
+      height: min(560px, 76svh);
+      border-radius: 0;
+      box-shadow: none;
     }
 
     .page__text {
       display: none;
     }
+
+    .hand__call {
+      grid-row: 3;
+      padding: var(--s-8) var(--gutter) var(--s-12);
+    }
+
+    .hand__call pre[data-input] {
+      min-height: 8.5em;
+    }
+
+    .hand__note {
+      min-height: 3.2em;
+    }
   }
 </style>
 
 <script>
+  import type { Power } from "./powers";
   import { cradlePath, createWheel, wheelSlot } from "./wheel";
 
   const phone = document.querySelector<HTMLElement>("[data-phone]")!;
@@ -454,19 +786,47 @@ const slots = bots.map((_, i) => wheelSlot(i, start, bots.length, 1, start, WIDT
   let timers: number[] = [];
   let touched = false;
 
+  const powers: Power[] = JSON.parse(document.querySelector("[data-powers]")!.textContent!);
+  const asks = [...document.querySelectorAll<HTMLButtonElement>("[data-ask]")];
+  const call = document.querySelector<HTMLElement>("[data-call]")!;
+  const toast = one("[data-toast]");
+  let asked: Power | null = null;
+  const into = (name: string, text: string) => (call.querySelector(`[data-${name}]`)!.textContent = text);
+
   const say = (index: number) => {
     timers.forEach(clearTimeout);
     timers = [];
-    const { id, you, bot, chip } = slots[index]!.dataset;
+    const power = asked;
+    asked = null;
+    const { id, you, bot, chip } = power ? { id: slots[index]!.dataset.id, you: power.ask, bot: power.says, chip: undefined } : slots[index]!.dataset;
+    toast.removeAttribute("data-on");
+    asks.forEach((ask) => ask.setAttribute("aria-pressed", String(ask.dataset.ask === power?.id)));
     const lines = Object.values(talk);
     lines.forEach((line) => line.classList.remove("on"));
-    talk.pill.textContent = `Sharing this page with ${id}`;
+    talk.pill.textContent = power ? `Asking ${id}` : `Sharing this page with ${id}`;
     talk.you.textContent = you!;
     talk.bot.textContent = bot!;
     talk.chip.textContent = chip ?? "";
     bar.textContent = "Listening";
     wave.dataset.voice = "idle";
     const later = (ms: number, run: () => void) => timers.push(window.setTimeout(run, calm.matches ? 0 : ms));
+    if (power) {
+      const input = Object.entries(power.input).map(([key, value]) => `  ${key}: ${JSON.stringify(value)}`);
+      call.classList.remove("is-new");
+      void call.offsetWidth;
+      call.classList.add("is-new");
+      into("tool", power.tool);
+      into("input", `{\n${input.join(",\n")}\n}`);
+      into("back", power.back);
+      into("note", power.note);
+      later(1900, () => {
+        one("[data-toast-title]").textContent = power.shows.title;
+        one("[data-toast-line]").textContent = power.shows.line;
+        toast.style.setProperty("--c", slots[index]!.style.getPropertyValue("--c"));
+        toast.setAttribute("data-on", "");
+        phone.toggleAttribute("data-quiet", power.id === "focus");
+      });
+    }
     later(200, () => talk.pill.classList.add("on"));
     later(500, () => {
       talk.you.classList.add("on");
@@ -524,9 +884,11 @@ const slots = bots.map((_, i) => wheelSlot(i, start, bots.length, 1, start, WIDT
     wheel.paint();
   }).observe(sheet);
 
+  // The phone can be drawn larger than life, so a pointer is measured in its own pixels.
+  const scale = () => sheet.getBoundingClientRect().width / width;
   const slotAt = (event: PointerEvent) => {
     const box = sheet.getBoundingClientRect();
-    const [x, y] = [event.clientX - box.left, event.clientY - box.top];
+    const [x, y] = [(event.clientX - box.left) / scale(), (event.clientY - box.top) / scale()];
     return slots.findIndex((slot) => {
       if (Number(slot.style.opacity) < 0.3) return false;
       const at = slot.style.transform.match(/-?[\d.]+/g)!.map(Number);
@@ -539,9 +901,9 @@ const slots = bots.map((_, i) => wheelSlot(i, start, bots.length, 1, start, WIDT
       touched = true;
       timers.forEach(clearTimeout);
       element.setPointerCapture(event.pointerId);
-      wheel.start(event.clientX, fromFace);
+      wheel.start(event.clientX / scale(), fromFace);
     });
-    element.addEventListener("pointermove", (event) => wheel.move(event.clientX));
+    element.addEventListener("pointermove", (event) => wheel.move(event.clientX / scale()));
     element.addEventListener("pointerup", (event) => wheel.release(slotAt(event)));
     element.addEventListener("pointercancel", () => wheel.cancel());
   };
@@ -560,6 +922,14 @@ const slots = bots.map((_, i) => wheelSlot(i, start, bots.length, 1, start, WIDT
     else wheel.open();
   });
 
+  asks.forEach((ask) =>
+    ask.addEventListener("click", () => {
+      touched = true;
+      asked = powers.find((power) => power.id === ask.dataset.ask)!;
+      wheel.close();
+    }),
+  );
+
   talk.chip.addEventListener("click", () => {
     const added = talk.chip.textContent === "Undo";
     talk.bot.textContent = added ? "Friday at 11:59 PM." : "It's in your calendar.";
@@ -572,7 +942,7 @@ const slots = bots.map((_, i) => wheelSlot(i, start, bots.length, 1, start, WIDT
       ([entry]) => {
         if (!entry!.isIntersecting) return;
         seen.disconnect();
-        timers.push(window.setTimeout(() => touched || wheel.nudge(2), 500), window.setTimeout(() => touched || wheel.nudge(-2), 1500));
+        timers.push(window.setTimeout(() => touched || wheel.nudge(2), 500), window.setTimeout(() => touched || wheel.nudge(-2), 1500), window.setTimeout(() => touched || document.hidden || asks[2]!.click(), 4200));
       },
       { threshold: 0.6 },
     );

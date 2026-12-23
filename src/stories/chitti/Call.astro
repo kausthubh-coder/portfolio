@@ -1,86 +1,96 @@
 ---
-// A phone call with a bot, with the work it started running beside it. Time goes
-// down the page. The result is ready early and waits for a gap in the talk.
+// A phone call and the work it starts, on one clock that runs down the page. The
+// talk is on my side and the job on theirs. The result is ready early, waits for a
+// gap, then crosses the line. Rules: calls/floor.logic.ts, calls/callMachine.logic.ts.
 import Face from "./Face.astro";
 ---
 
-<div class="call cx" role="group" aria-label="A call with the research bot. The work runs on the Mac while we talk.">
-  <div class="call__pill" data-play aria-hidden="true">
-    <Face color="purple" blob={1} face="speaking" size={44} />
+<section class="call cx" aria-label="A call with the research bot. The work runs on the Mac while we talk.">
+  <div class="call__bar ch-mine" data-play>
+    <Face color="purple" blob={1} face="speaking" size={52} />
     <p><b>research</b><span>0:21</span></p>
-    <span class="call__wave">{[3, 6, 9, 5, 10, 7, 4, 8, 5, 3].map((h, i) => <i style={`--h: ${h / 10}; --i: ${i}`} />)}</span>
-    <span class="call__end">
-      <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 9c-3.2 0-6.2.7-8.6 2-.7.4-1.1 1.1-1.1 1.9v2.2c0 .7.6 1.2 1.3 1.1l3-.5c.6-.1 1-.6 1-1.2v-1.6c1.4-.4 2.9-.6 4.4-.6s3 .2 4.4.6v1.6c0 .6.4 1.1 1 1.2l3 .5c.7.1 1.3-.4 1.3-1.1v-2.2c0-.8-.4-1.5-1.1-1.9C18.2 9.7 15.2 9 12 9z" fill="currentColor"></path></svg>
+    <span class="call__wave" aria-hidden="true">{[3, 6, 9, 5, 10, 7, 4, 8, 5, 3, 6, 9].map((h, i) => <i style={`--h: ${h / 10}; --i: ${i}`} />)}</span>
+    <span class="call__end" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 9c-3.2 0-6.2.7-8.6 2-.7.4-1.1 1.1-1.1 1.9v2.2c0 .7.6 1.2 1.3 1.1l3-.5c.6-.1 1-.6 1-1.2v-1.6c1.4-.4 2.9-.6 4.4-.6s3 .2 4.4.6v1.6c0 .6.4 1.1 1 1.2l3 .5c.7.1 1.3-.4 1.3-1.1v-2.2c0-.8-.4-1.5-1.1-1.9C18.2 9.7 15.2 9 12 9z" fill="currentColor"></path></svg>
     </span>
   </div>
+  <header class="call__head">
+    <h2 class="ch-h">I can call them, and they can call me</h2>
+    <p class="ch-p">Android treats it as a normal phone call, so it keeps going with the screen locked.</p>
+  </header>
+  <p class="ch-p call__about">The voice never does the work. It hands my words to the manager and keeps talking. If I hang up, the work goes on.</p>
 
-  <div class="call__rows">
-    <p class="cx-msg cx-msg--me" data-reveal style="grid-row: 1">I need a lamp for the new desk. Something cheap, with warm light.</p>
-    <p class="cx-msg" data-reveal style="grid-row: 2">Looking now. Is there a shelf above it?</p>
-    <p class="cx-msg cx-msg--me" data-reveal style="grid-row: 3">Yes, about two feet up. When does the desk come?</p>
-    <p class="cx-msg" data-reveal style="grid-row: 4">Thursday, before noon.</p>
-    <p class="cx-msg call__result" data-reveal style="grid-row: 5">I found one. It's 18 inches tall, so it fits under the shelf, and it costs $24.</p>
-    <p class="cx-msg cx-msg--me" data-reveal style="grid-row: 6">Good. Get it.</p>
-    <p class="cx-msg" data-reveal style="grid-row: 7">The card is on your phone. For money I need your tap.</p>
+  <p class="cx-msg cx-msg--me" data-reveal style="--row: 3">I need a lamp for the new desk. Something cheap, with warm light.</p>
+  <p class="cx-msg" data-reveal style="--row: 4">Looking now. Is there a shelf above it?</p>
+  <p class="cx-msg cx-msg--me" data-reveal style="--row: 5">Yes, about two feet up. When does the desk come?</p>
+  <p class="cx-msg" data-reveal style="--row: 6">Thursday, before noon.</p>
+  <p class="cx-msg call__result" data-reveal style="--row: 7">I found one. It's 18 inches tall, so it fits under the shelf, and it costs $24.</p>
+  <p class="cx-msg cx-msg--me" data-reveal style="--row: 8">Good. Get it.</p>
+  <p class="cx-msg" data-reveal style="--row: 9">The card is on your phone. For money I need your tap.</p>
 
-    <div class="job" data-reveal>
-      <span class="job__bar"></span>
-      <p>On the Mac: comparing lamps</p>
-    </div>
-    <div class="job job--wait" data-reveal>
-      <span class="job__bar"></span>
-      <p>Ready, waiting for a gap</p>
-    </div>
-  </div>
-</div>
+  <div class="job" style="--from: 3; --to: 6" data-reveal><i></i><p><b>Comparing lamps</b><span>The manager got my exact words. It works while we talk.</span></p></div>
+  <div class="job job--wait" style="--from: 6; --to: 8" data-reveal><i></i><p><b>Ready, but I'm talking</b><span>It waits for half a second of quiet. After ten seconds it speaks up anyway.</span></p></div>
+  <div class="job job--card" style="--from: 8; --to: 10" data-reveal><i></i><p><b>One card, waiting</b><span>A spoken yes doesn't pay for anything.</span></p></div>
+</section>
 
 <style>
+  /* One grid for both sides, so a row is the same moment on each. */
   .call {
-    max-width: 640px;
-    margin-inline: auto;
+    --lane: minmax(0, 1fr);
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--lane) var(--lane);
+    grid-template-rows: auto auto;
+    row-gap: 16px;
+    padding-bottom: clamp(56px, 10svh, 110px);
+    background: linear-gradient(90deg, var(--bg) 50%, var(--theirs-bg) 50%);
+    font-size: 18px;
+    line-height: 25px;
   }
 
-  .call__pill {
+  .call__bar {
+    position: sticky;
+    z-index: 2;
+    top: 16px;
     display: flex;
+    grid-column: 1 / -1;
+    grid-row: 1;
     align-items: center;
-    gap: 14px;
-    width: min(400px, 100%);
-    margin-inline: auto;
-    padding: 12px;
-    border-radius: 34px;
-    background: oklch(18% 0 0);
+    gap: 16px;
+    width: min(460px, 100% - var(--gutter) * 2);
+    margin: clamp(48px, 9svh, 96px) auto 0;
+    padding: 14px;
+    border-radius: 44px;
+    background: oklch(27% 0 0);
+    box-shadow: 0 12px 40px rgb(0 0 0 / 0.35);
     color: #fff;
   }
 
-  :global(:root[data-theme="dark"]) .call__pill {
-    background: oklch(26% 0 0);
-  }
-
-  .call__pill p {
+  .call__bar p {
     flex: 1;
   }
 
-  .call__pill b {
+  .call__bar b {
     display: block;
     font-weight: 600;
   }
 
-  .call__pill p span {
-    color: oklch(75% 0 0);
-    font-size: 13px;
+  .call__bar p span {
+    color: oklch(78% 0 0);
+    font-size: 14px;
     font-variant-numeric: tabular-nums;
   }
 
   .call__wave {
     display: flex;
     align-items: center;
-    gap: 3px;
-    height: 28px;
+    gap: 4px;
+    height: 32px;
   }
 
   .call__wave i {
     width: 3px;
-    height: 28px;
+    height: 32px;
     border-radius: 2px;
     background: #fff;
     transform: scaleY(var(--h));
@@ -100,95 +110,167 @@ import Face from "./Face.astro";
   .call__end {
     display: grid;
     place-items: center;
-    width: 44px;
-    height: 44px;
+    width: 52px;
+    height: 52px;
     border-radius: 50%;
     background: oklch(58% 0.21 27);
   }
 
-  /* Talk on the left, work on the right, on the same clock. */
-  .call__rows {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 190px;
-    gap: 10px 32px;
-    margin-top: 32px;
+  .call__head,
+  .call__about {
+    grid-row: 2;
+    margin-block: clamp(40px, 8svh, 80px) var(--s-8);
+    font-family: "Sora", sans-serif;
+    letter-spacing: 0;
   }
 
-  .call__rows .cx-msg {
+  .call__head {
     grid-column: 1;
-    justify-self: start;
-    margin: 0;
+    padding-inline: var(--edge) 44px;
   }
 
-  .call__rows .cx-msg--me {
+  .call__about {
+    grid-column: 2;
+    align-self: end;
+    margin-inline: 88px var(--edge);
+    color: oklch(0.72 0 0);
+  }
+
+  .call .cx-msg {
+    grid-column: 1;
+    grid-row: var(--row);
+    align-self: center;
+    justify-self: start;
+    max-width: min(420px, 78%);
+    margin-inline: var(--edge) 44px;
+    padding: 12px 18px;
+    border-radius: 24px 24px 24px 7px;
+  }
+
+  .call .cx-msg--me {
     justify-self: end;
+    border-radius: 24px 24px 7px 24px;
   }
 
   .job {
     display: grid;
     grid-column: 2;
-    grid-row: 2 / 4;
-    grid-template-columns: 6px minmax(0, 1fr);
-    gap: 12px;
-    color: var(--c-ink2);
-    font-size: 14px;
-    line-height: 19px;
+    grid-row: var(--from) / var(--to);
+    grid-template-columns: 8px minmax(0, 1fr);
+    gap: 36px;
+    margin-inline: 44px var(--edge);
+    color: oklch(0.95 0 0);
   }
 
-  .job__bar {
-    border-radius: 3px;
-    background: var(--c-purple);
-    transform-origin: 0 0;
+  .job i {
+    border-radius: 4px;
+    background: oklch(72% 0.11 305);
   }
 
-  .job--wait {
-    grid-row: 4 / 6;
-    margin-bottom: 24px;
+  .job--wait i {
+    background: repeating-linear-gradient(oklch(72% 0.11 305) 0 6px, transparent 6px 14px);
   }
 
-  .job--wait .job__bar {
-    background: repeating-linear-gradient(var(--c-purple) 0 5px, transparent 5px 11px);
+  .job--card i {
+    background: oklch(0.42 0 0);
   }
 
-  .call__rows .call__result {
+  .job b,
+  .job span {
+    display: block;
+  }
+
+  .job b {
+    font-weight: 600;
+  }
+
+  .job span {
+    max-width: 36ch;
+    margin-top: 2px;
+    color: oklch(0.72 0 0);
+    font-size: 16px;
+    line-height: 23px;
+  }
+
+  /* The one thing that crosses the line. */
+  .call .call__result {
     position: relative;
-    width: 100%;
+    justify-self: stretch;
     max-width: none;
-    box-shadow: 0 0 0 2px var(--c-purple);
+    margin-right: 0;
+    border-radius: 24px 0 0 7px;
+    background: var(--c-purple);
+    color: #fff;
   }
 
-  /* The dashed line turns the corner into the message it became. */
+  :global(:root[data-theme="dark"]) .call .call__result {
+    color: #17140f;
+  }
+
   .call__result::after {
     content: "";
     position: absolute;
-    top: 50%;
-    left: calc(100% + 2px);
-    width: 30px;
-    border-top: 2px dashed var(--c-purple);
+    inset: 0 auto 0 100%;
+    width: 52px;
+    border-radius: 0 12px 12px 0;
+    background: inherit;
   }
 
-  @media (max-width: 620px) {
-    .call__rows {
-      grid-template-columns: minmax(0, 1fr) 84px;
-      gap: 10px 20px;
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) .call .call__result {
+      color: #17140f;
+    }
+  }
+
+  @media (max-width: 899px) {
+    .call {
+      --lane: 64fr;
+      grid-template-columns: minmax(0, 66fr) minmax(0, 34fr);
+      row-gap: 12px;
+      background: linear-gradient(90deg, var(--bg) 66%, var(--theirs-bg) 66%);
+      font-size: 15px;
+      line-height: 21px;
     }
 
-    .call__rows .cx-msg {
-      max-width: 100%;
-      font-size: 14px;
-      line-height: 19px;
+    .call__head {
+      padding-inline: var(--gutter) 12px;
+      margin-top: var(--s-8);
+    }
+
+    .call__about {
+      margin: var(--s-8) 12px;
+      align-self: end;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .call .cx-msg {
+      max-width: none;
+      margin-inline: var(--gutter) 12px;
+      padding: 10px 14px;
     }
 
     .job {
-      grid-template-columns: 5px minmax(0, 1fr);
+      grid-template-columns: 6px minmax(0, 1fr);
       gap: 8px;
+      margin-inline: 10px 8px;
+      font-size: 13px;
+      line-height: 17px;
+    }
+
+    .job span {
+      margin-top: 4px;
       font-size: 12px;
       line-height: 16px;
     }
 
+    .call .call__result {
+      margin-right: 0;
+    }
+
     .call__result::after {
-      left: calc(100% + 2px);
-      width: 18px;
+      width: 16px;
+      border-radius: 0 6px 6px 0;
     }
   }
 </style>

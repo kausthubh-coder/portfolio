@@ -1,43 +1,20 @@
 ---
-// One request, followed from the phone to the finished order. The press line
-// (press.svg) is the machine behind the chat, and press.ts is the rules it obeys:
-// one tray for one message, three heads at once, nothing leaves until all three
-// are up, and a barrier that only my yes opens.
-import Steps from "../../components/story/Steps.astro";
-import Step from "../../components/story/Step.astro";
+// One request, from my phone to a finished order. The dark screen is the Mac, and
+// the press line (press.svg) is what happens there. The light corner is my phone.
+// press.ts holds the rules: one tray for one message, three heads at once, nothing
+// leaves until all three are up, and a barrier that only my yes opens.
 import "../../styles/iso.css";
 import Face from "./Face.astro";
 import press from "./press.svg?raw";
 
 const steps = [
-  {
-    title: "I text one bot",
-    text: "Each bot has its own thread, like a contact. This one goes to research, and the other five never see it. My message is the bar on the tray.",
-  },
-  {
-    title: "A manager reads it",
-    text: "Every message arrives with two things plugged in: the bot's job and its short memory. It already knows how wide my wall is, so it doesn't ask.",
-  },
-  {
-    title: "It splits up the work",
-    text: "The manager cuts the job into parts that don't depend on each other. It does one shop itself and hands two to helpers, each with a written brief. All three work at once, in separate tabs of the bot's own Chrome.",
-  },
-  {
-    title: "I change my mind halfway",
-    text: "I add one detail. The bot answers with a thumbs up and passes it on, and the helpers carry on from where they were.",
-  },
-  {
-    title: "Early reports wait",
-    text: "The tray can't leave until every head is up. A finished report waits for the last one, for two minutes at most, so I get one answer instead of three. Tap a helper to keep it busy and see.",
-  },
-  {
-    title: "It stops at the money",
-    text: "Paying always waits for my tap. No setting turns this off, and on my phone it wants my fingerprint too. Go on, press Pay.",
-  },
-  {
-    title: "It checks before it says done",
-    text: "The manager reads the order page after it pays. Then the card closes, on my laptop and my phone at the same moment.",
-  },
+  { name: "Text", title: "I text one bot", text: "It goes to research, and the other five never see it. My message is the bar on the tray." },
+  { name: "Read", title: "A manager reads it", text: "Its job and its short memory are plugged in first. It already knows how wide my wall is, so it doesn't ask." },
+  { name: "Split", title: "It cuts the job in three", text: "It takes one shop and gives two to helpers, each with a written brief. They work at once, in tabs of the bot's own Chrome." },
+  { name: "Change", title: "I change my mind halfway", text: "The bot gives my message a thumbs up and passes it on. The helpers carry on from where they were." },
+  { name: "Wait", title: "Early reports wait", text: "The tray waits for every head, for two minutes at most, so I get one answer instead of three. Tap a helper to keep it busy." },
+  { name: "Pay", title: "It stops at the money", text: "No setting turns this off. On my phone it wants my fingerprint too. Go on, press Pay." },
+  { name: "Check", title: "It checks before it says done", text: "The manager reads the order page. Then the card closes on my laptop and my phone together." },
 ];
 
 const parts = [
@@ -47,19 +24,19 @@ const parts = [
 ];
 ---
 
-<Steps class="team" label="One request, from my phone to a finished order">
-  <div slot="stage" class="stage cx" data-team>
-    <div class="boss">
-      <Face color="purple" blob={1} face="resting" />
-      <p>
-        <b>research</b>
-        <span data-says>Waiting for work</span>
-      </p>
+<section class="line ch-theirs" data-team data-scrub="pin" style="--len: 820svh" aria-label="One request, from my phone to a finished order">
+  <div class="line__screen">
+    <div class="iso line__art" data-art set:html={press} />
+
+    <div class="line__top">
+      <h2 class="ch-h">One text, three jobs at once</h2>
+      <div class="boss cx">
+        <Face color="purple" blob={1} face="resting" />
+        <p><b>research</b><span data-says>Waiting for work</span></p>
+      </div>
     </div>
 
-    <div class="iso art" set:html={press} />
-
-    <div class="chat">
+    <div class="chat ch-mine cx">
       <p class="cx-msg cx-msg--me" data-show="ask">Find me a desk under $300 that gets here before Saturday. It has to fit my wall.</p>
       <p class="cx-msg cx-msg--me" data-show="more">Black if they have it<span class="tap" role="img" aria-label="Thumbs up from research">👍</span></p>
       <p class="cx-msg" data-show="reply">Deskhub, in black. It's 48 inches, so it fits the wall, and it gets here Thursday.</p>
@@ -72,92 +49,115 @@ const parts = [
         </div>
         <p class="pay__end" data-end></p>
       </div>
+      <p class="chat__box" aria-hidden="true">Message research</p>
     </div>
 
-    <div class="parts">
-      {
-        parts.map((part, i) => (
-          <button type="button" class="part" data-part={i} aria-pressed="false" disabled>
-            <b>{part.who}</b>
-            <span>{part.shop}</span>
-            <span class="part__now" data-now data-fact={part.fact} data-verdict={part.verdict}>
-              Not started
-            </span>
-          </button>
-        ))
-      }
+    <div class="line__foot">
+      <div class="parts">
+        {
+          parts.map((part, i) => (
+            <button type="button" class="part" data-part={i} aria-pressed="false" disabled>
+              <b>{part.who}</b>
+              <span>{part.shop}</span>
+              <span class="part__now" data-now data-fact={part.fact} data-verdict={part.verdict}>
+                Not started
+              </span>
+            </button>
+          ))
+        }
+      </div>
+      <div class="say">
+        {
+          steps.map((step, i) => (
+            <div data-say data-on={i === 0 ? "" : undefined}>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+            </div>
+          ))
+        }
+      </div>
+      <div class="rail" role="group" aria-label="Steps">
+        {steps.map((step, i) => <button type="button" data-stop aria-pressed={i === 0 ? "true" : "false"}>{step.name}</button>)}
+      </div>
     </div>
   </div>
-
-  {
-    steps.map((step) => (
-      <Step>
-        <h3 class="team__title">{step.title}</h3>
-        <p class="team__text">{step.text}</p>
-      </Step>
-    ))
-  }
-</Steps>
+</section>
 
 <style>
-  .team__title {
-    font-size: var(--t-lg);
-    font-weight: var(--w-bold);
-    letter-spacing: -0.02em;
-    line-height: 1.25;
-  }
-
-  .team__text {
-    margin-top: var(--s-2);
-    color: var(--muted);
-    line-height: 1.65;
-    text-wrap: pretty;
-  }
-
-  /* The drawing runs corner to corner, so the chat and the readout sit in the
-     two corners it leaves empty. */
-  .stage {
+  .line__screen {
     position: relative;
-    height: min(640px, 92svh);
+    min-height: max(100svh, 640px);
+    overflow: clip;
   }
 
-  .art {
+  /* The machine fills the screen, corner to corner. The words use the two
+     corners it leaves empty. */
+  .line__art {
+    --anatomy-weight: 1.15px;
+    --anatomy-face: oklch(0.33 0 0);
+    --anatomy-top: oklch(0.32 0 0);
+    --anatomy-shade-0: oklch(0.19 0 0);
+    --anatomy-shade-1: oklch(0.215 0 0);
+    --anatomy-shade-2: oklch(0.24 0 0);
+    --anatomy-shade-3: oklch(0.27 0 0);
+    --anatomy-lit-top: oklch(0.56 0 0);
+    --anatomy-lit-shade: oklch(0.42 0 0);
+    --anatomy-hi: oklch(0.96 0 0);
+    --anatomy-mid: oklch(0.74 0 0);
+    --anatomy-lo: oklch(0.58 0 0);
+    --anatomy-faint: oklch(0.42 0 0);
+    --anatomy-halo-opacity: 0.8;
     position: absolute;
-    inset: auto 0 0;
-    --anatomy-weight: 0.8px;
+    inset: 0;
+    display: grid;
+    align-items: center;
+    justify-items: center;
   }
 
-  .art :global(.band) {
+  .line__art :global(svg) {
+    width: min(100vw, 163svh);
+    margin-top: 6svh;
+  }
+
+  .line__art :global(.band) {
     fill: none;
     stroke: var(--anatomy-hi);
-    stroke-width: 4.2;
+    stroke-width: 6;
   }
 
-  .art :global(.stamp) {
+  .line__art :global(.stamp) {
     opacity: 0;
     transition: opacity 200ms;
   }
 
-  .art :global(.stamped .stamp) {
+  .line__art :global(.stamped .stamp) {
     opacity: 1;
   }
 
-  .art :global(.ask) {
+  .line__art :global(.ask) {
     cursor: pointer;
   }
 
-  .boss {
+  .line__top {
     position: absolute;
-    top: 20px;
-    left: 0;
+    top: clamp(20px, 4.5svh, 48px);
+    left: var(--edge);
+  }
+
+  .line__top h2 {
+    white-space: nowrap;
+  }
+
+  .boss {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 10px;
+    margin-top: 14px;
   }
 
   .boss :global(.face) {
-    width: 64px;
-    height: 64px;
+    width: 48px;
+    height: 48px;
   }
 
   .boss b {
@@ -175,17 +175,28 @@ const parts = [
 
   .chat {
     position: absolute;
-    top: 20px;
+    top: 0;
     right: 0;
     display: flex;
     flex-direction: column;
     gap: 8px;
-    width: 268px;
-    font-size: 14px;
-    line-height: 19px;
+    width: min(380px, 30vw);
+    min-height: 424px;
+    padding: 24px;
+    border-radius: 0 0 0 32px;
+    font-size: 16px;
+    line-height: 22px;
   }
 
-  .chat > * {
+  .chat__box {
+    margin-top: auto;
+    padding: 10px 16px;
+    border-radius: 21px;
+    box-shadow: inset 0 0 0 1px var(--c-line2);
+    color: var(--c-ink3);
+  }
+
+  .chat > [data-show] {
     visibility: hidden;
     opacity: 0;
     transform: translateY(12px) scale(0.97);
@@ -240,17 +251,14 @@ const parts = [
 
   .pay {
     display: grid;
-    padding: 12px 14px;
-  }
-
-  .pay .cx-title {
-    font-size: 16px;
+    padding: 14px 16px;
+    box-shadow: var(--c-float);
   }
 
   .pay__acts,
   .pay__end {
     grid-area: 3 / 1;
-    margin-top: 10px;
+    margin-top: 12px;
   }
 
   .pay__acts {
@@ -270,170 +278,230 @@ const parts = [
     font-weight: 600;
   }
 
-  .stage:is([data-paid], [data-refused]) .pay__acts {
+  .line:is([data-paid], [data-refused]) .pay__acts {
     visibility: hidden;
   }
 
-  .stage:is([data-paid], [data-refused]) .pay__end {
+  .line:is([data-paid], [data-refused]) .pay__end {
     visibility: visible;
   }
 
-  .stage[data-paid] .pay__end {
+  .line[data-paid] .pay__end {
     color: var(--c-good);
   }
 
-  .stage button:focus-visible {
-    outline: 2px solid var(--c-ink);
+  .line button:focus-visible {
+    outline: 2px solid var(--ink);
     outline-offset: 3px;
   }
 
-  /* ---- what each head is doing ---- */
+  /* ---- what each head is doing, and where we are ---- */
 
-  .parts {
+  .line__foot {
     position: absolute;
-    bottom: 0;
-    left: 0;
+    bottom: clamp(12px, 2.6svh, 28px);
+    left: var(--edge);
     display: grid;
-    grid-template-columns: repeat(3, 104px);
-    gap: 4px;
+    gap: 10px;
+    width: min(580px, 46vw);
   }
 
-  .stage .part {
+  .line :is(.part, .rail button) {
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+  }
+
+  .parts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    width: min(420px, 100%);
+    margin-left: -12px;
+  }
+
+  .line .part {
     display: grid;
     align-content: start;
-    min-height: 88px;
-    margin-left: -10px;
-    padding: 8px 4px 8px 10px;
-    border-radius: 10px;
-    font-size: 13px;
-    line-height: 17px;
+    min-height: 72px;
+    padding: 6px 4px 6px 12px;
+    border-radius: 12px;
+    font-size: 15px;
+    line-height: 20px;
     text-align: left;
   }
 
   .part b {
-    font-weight: 600;
+    font-weight: var(--w-medium);
   }
 
   .part span {
-    color: var(--c-ink2);
+    color: var(--muted);
   }
 
   .part:not(:disabled) {
+    background: var(--surface);
     cursor: pointer;
   }
 
   .part[aria-pressed="true"] {
-    background: var(--c-bubble);
+    background: var(--surface-2);
   }
 
-  .stage[data-picked] .part:not([data-part="1"]) {
-    opacity: 0.55;
+  .line[data-picked] .part:not([data-part="1"]) {
+    opacity: 0.6;
   }
 
-  .stage[data-picked] .part[data-part="1"] .part__now {
+  .line[data-picked] .part[data-part="1"] .part__now {
     color: var(--c-good);
-    font-weight: 600;
+    font-weight: var(--w-medium);
+  }
+
+  .say {
+    display: grid;
+  }
+
+  .say > div {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 120ms,
+      visibility 0s 120ms;
+  }
+
+  .say > div[data-on] {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 320ms var(--ease-out);
+  }
+
+  .say h3 {
+    font-size: var(--t-lg);
+    font-weight: var(--w-bold);
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  .say p {
+    margin-top: 6px;
+    color: var(--muted);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .rail {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .line .rail button[data-stop] {
+    position: relative;
+    min-height: 44px;
+    padding: 12px 0 0;
+    color: var(--faint);
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 18px;
+    text-align: left;
+  }
+
+  .rail button::before {
+    content: "";
+    position: absolute;
+    inset: 4px 0 auto;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--line-strong);
+  }
+
+  .line .rail button[data-stop][aria-pressed="true"] {
+    color: var(--ink);
+  }
+
+  .rail button[aria-pressed="true"]::before {
+    background: var(--ink);
   }
 
   @media (hover: hover) {
-    .part:not(:disabled):hover {
-      background: var(--c-bubble);
-    }
-  }
-
-  @media (min-width: 900px) {
-    :global(.story > .team) {
-      grid-column: full;
-      grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
-      width: min(1220px, 100% - var(--gutter) * 2);
-      margin-inline: auto;
-      gap: var(--s-12);
+    .line .rail button[data-stop]:hover {
+      color: var(--ink);
     }
   }
 
   @media (min-width: 900px) and (max-width: 1140px) {
     .chat {
-      width: 220px;
+      font-size: 14px;
+      line-height: 19px;
     }
 
-    .parts {
-      grid-template-columns: repeat(3, 88px);
+    .line .part {
+      font-size: 13px;
+      line-height: 18px;
     }
   }
 
-  /* ---- a phone: status, machine, three heads, and only the newest message ---- */
+  /* ---- a phone: my side on top, theirs below, and the camera follows the tray ---- */
 
   @media (max-width: 899px) {
-    .stage {
+    .line__screen {
       display: grid;
-      grid-template-rows: auto minmax(0, 1fr) minmax(62px, auto) auto;
-      gap: 4px;
-      height: 100%;
-      padding-block: 10px;
-      border-bottom: 1px solid var(--line);
-      font-size: 13px;
-      line-height: 17px;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      min-height: 100svh;
     }
 
-    .boss,
-    .chat,
-    .parts,
-    .art {
-      position: static;
+    .line__screen > * {
+      grid-column: 1;
+      min-width: 0;
+    }
+
+    .line__top {
+      position: relative;
+      z-index: 1;
+      left: 0;
+      grid-row: 2;
+      align-self: start;
+      top: 0;
+      padding: 14px var(--gutter) 0;
+    }
+
+    .line__top h2 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
     }
 
     .boss {
       gap: 10px;
+      margin: 0;
     }
 
     .boss :global(.face) {
-      width: 36px;
-      height: 36px;
-    }
-
-    .boss b {
-      font-size: 14px;
-      line-height: 17px;
-    }
-
-    .art {
-      --anatomy-weight: 0.6px;
-      display: grid;
-      place-items: center;
-      min-height: 0;
-    }
-
-    .art :global(svg) {
-      width: 100%;
-      height: 100%;
-    }
-
-    .art :global(.band) {
-      stroke-width: 2;
-    }
-
-    .parts {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .stage .part {
-      min-height: 44px;
-      margin: 0;
-      padding: 2px 6px;
-      font-size: 12px;
-      line-height: 15px;
-    }
-
-    .part > span:not(.part__now) {
-      display: none;
+      width: 40px;
+      height: 40px;
     }
 
     .chat {
+      position: relative;
+      z-index: 1;
+      grid-row: 1;
       display: grid;
       align-items: center;
       width: auto;
-      font-size: 13px;
-      line-height: 17px;
+      min-height: 124px;
+      padding: 14px var(--gutter);
+      border-radius: 0 0 24px 24px;
+      font-size: 15px;
+      line-height: 20px;
+    }
+
+    .chat__box {
+      display: none;
     }
 
     .chat > * {
@@ -450,31 +518,59 @@ const parts = [
     }
 
     .pay {
-      grid-template-columns: minmax(0, 1fr) auto;
-      column-gap: 10px;
-      align-items: center;
-      padding: 9px 12px;
-    }
-
-    .pay .cx-title {
-      font-size: 14px;
-      line-height: 18px;
+      padding: 12px 14px;
     }
 
     .pay__acts,
     .pay__end {
-      grid-area: 1 / 2 / 3 / 3;
-      justify-self: end;
+      margin-top: 8px;
+    }
+
+    .line__art {
+      position: relative;
+      inset: auto;
+      grid-row: 2;
+      align-items: end;
+      justify-items: start;
+      min-height: 0;
+      --anatomy-weight: 0.9px;
+    }
+
+    .line__art :global(svg) {
+      width: max(720px, 78svh);
+      max-width: none;
       margin: 0;
+      transform: translateX(calc((100vw - 100%) * (0.08 + var(--along, 0) * 0.86)));
     }
 
-    .pay__end {
-      max-width: 16ch;
+    .line__foot {
+      position: relative;
+      bottom: 0;
+      left: 0;
+      grid-row: 3;
+      gap: 10px;
+      width: auto;
+      padding: 4px var(--gutter) 10px;
     }
 
-    .stage .pay__acts .cx-btn {
-      padding-inline: 12px;
+    .line .part {
+      min-height: 62px;
+      padding-block: 8px;
       font-size: 13px;
+      line-height: 17px;
+    }
+
+    .part > span:not(.part__now) {
+      display: none;
+    }
+
+    .rail {
+      grid-template-columns: repeat(7, auto);
+      gap: 6px;
+    }
+
+    .say p {
+      font-size: var(--t-sm);
     }
   }
 </style>

@@ -1,171 +1,132 @@
 ---
-import Shot from "../../components/story/Shot.astro";
+import Links from "../../components/story/Links.astro";
+import Mark from "../../components/story/Mark.astro";
 import StoryLayout from "../../layouts/StoryLayout.astro";
 import Call from "../../stories/chitti/Call.astro";
 import Crew from "../../stories/chitti/Crew.astro";
-import Digest from "../../stories/chitti/Digest.astro";
-import Memory from "../../stories/chitti/Memory.astro";
 import Phone from "../../stories/chitti/Phone.astro";
-import States from "../../stories/chitti/States.astro";
-import TakeOver from "../../stories/chitti/TakeOver.astro";
 import Team from "../../stories/chitti/Team.astro";
-import Thread from "../../stories/chitti/Thread.astro";
-import thread from "../../stories/chitti/thread.webp";
+import Tools from "../../stories/chitti/Tools.astro";
 import "../../stories/chitti/chitti.css";
 ---
 
-<StoryLayout
-  slug="chitti"
-  headline="My Mac mini has a staff"
-  intro="It's a team of AI bots. Each one has a job, its own chat, its own memory and its own Chrome. I text them like coworkers, and they ask me before they pay for anything."
->
-  <div class="wide hero"><Crew /></div>
+<StoryLayout slug="chitti">
+  <header class="ch-open">
+    <div class="ch-open__top">
+      <Mark slug="chitti" size={44} />
+      <p><b>Chitti</b> <span>Live on the web and Android, self-hosted on a Mac</span></p>
+      <Links slug="chitti" />
+    </div>
+    <h1>My Mac mini has&nbsp;a&nbsp;staff</h1>
+    <Crew />
+  </header>
 
-  <section class="st-prose">
-    <h2>I wanted Grok Bot on my own computer</h2>
-    <p>
-      I already pay for Claude and ChatGPT, and I wanted the chats, the memory and the browsers on a machine I own. So I
-      built my own. Chitti lives on a Mac mini that never sleeps. My laptop and my phone are windows into it.
-    </p>
-    <p>It's named after the robot in the Tamil film Enthiran. That one gets out of hand. Mine has to ask first.</p>
+  <section class="ch-sides ch-intro">
+    <div class="ch-mine">
+      <h2 class="ch-h">What I see</h2>
+      <p class="ch-big">Six contacts. I text them, I call them, and one of them is always behind my phone's power button.</p>
+      <p class="ch-p">I wanted Grok Bot, but on a computer I own. So I built my own and named it after the robot in the Tamil film Enthiran. That one gets out of hand. Mine has to ask first.</p>
+    </div>
+    <div class="ch-theirs">
+      <h2 class="ch-h">What happens behind&nbsp;it</h2>
+      <p class="ch-big">A Mac that never sleeps. Each bot has a manager, helpers, a short memory and its own Chrome.</p>
+      <p class="ch-p">Claude usually manages and GPT usually helps, on plans I already pay for. This page is split the same way. My side is light, theirs is dark.</p>
+    </div>
   </section>
 
-  <section class="st-prose">
-    <h2>One text, three jobs at once</h2>
-    <p>
-      A bot looks like one contact, but there's a small team behind it. Here's one message going through. I made up the
-      request and the shops. The machine follows the same rules as the code.
-    </p>
-  </section>
   <Team />
-  <section class="st-prose after">
-    <p>
-      The manager is usually Claude and the helpers are usually GPT. When one plan is 90% used, new work moves to the
-      other plan if that one has more room left.
-    </p>
-  </section>
-
-  <div class="wide side">
-    <section class="st-prose">
-      <h2>It took over my phone's assistant</h2>
-      <p>
-        I hold the power button in any app and Chitti comes up over it. Put a thumb on the face and slide, and the wheel
-        turns to another bot. The phone ticks for each one that goes past. This is the real wheel, with the same springs.
-      </p>
-      <p>
-        It can read the screen it came up over, so "When is this due?" works. It can also set alarms, use my calendar and
-        contacts, send texts and turn on Do Not Disturb. Each of those is a switch I turned on.
-      </p>
-      <p class="keys">With a keyboard, focus the face and use the arrow keys.</p>
-    </section>
-    <Phone />
-  </div>
-
-  <section class="st-prose">
-    <h2>I can call them, and they can call me</h2>
-    <p>
-      Android treats it as a normal phone call, so it keeps going with the screen locked. The voice never does the work.
-      It hands the job to the bot's manager and keeps talking. A result waits for half a second of quiet, and after ten
-      seconds it speaks up anyway. If I hang up, the work goes on.
-    </p>
-  </section>
-  <div class="wide close"><Call /></div>
-
-  <section class="st-prose">
-    <h2>I gave it a big memory, then took most of it away</h2>
-    <p>
-      For a while each bot carried up to 20,000 tokens of facts, with a second model taking notes and tidying them every
-      night. It asked me to approve what it remembered, which was one more job for me. Now a bot keeps a short list, 1,500
-      tokens at most, and searches old chats for the rest.
-    </p>
-    <p>A filter decides what gets on the list. These are its real rules, so try to get something past it.</p>
-  </section>
-  <div class="wide close"><Memory /></div>
-
-  <section class="st-prose">
-    <h2>My yes covers one exact email</h2>
-    <p>
-      When I approve an email, Chitti stores a fingerprint of it. Right before it goes out, it takes the fingerprint
-      again. One changed letter and nothing is sent.
-    </p>
-  </section>
-  <div class="wide close"><Digest /></div>
-  <section class="st-prose after">
-    <p>
-      I tried the same thing on websites and it kept breaking. A captcha badge loaded late, or an old error message went
-      away, and the page no longer matched what I'd approved. So on a website I now approve the action, and the card shows
-      a picture of the tab. Some boxes are only for people. For those I take the mouse.
-    </p>
-  </section>
-  <div class="close"><TakeOver /></div>
-
-  <section class="st-prose">
-    <h2>One of them runs my coding agents</h2>
-    <p>
-      I write code with agents in T3 Code, and cto runs them for me. It starts a thread, checks on it every ten seconds
-      and brings me one card that changes as the work does. The merge is tied to one commit, and it won't merge while a
-      check is failing. The agents can ask cto things too, so they don't have to ask me.
-    </p>
-  </section>
-  <div class="close"><Thread /></div>
-  <div class="close" data-reveal>
-    <Shot
-      src={thread}
-      alt="Chitti showing a finished coding thread: a dark mode toggle in settings, with five files changed"
-      caption="I can open the thread in Chitti and read what the agent did. This one is test data."
-    />
-  </div>
-
-  <section class="st-prose">
-    <h2>It once sent the same email twice</h2>
-    <p>
-      It was a test. My next message interrupted the bot in the middle of a send, and it tried again. Now a step that has
-      started finishes before the bot reads what I wrote.
-    </p>
-    <p>
-      I stopped trusting myself to think of every order things can happen in. So I described a bot as a set of rules and
-      had a model checker walk through all of them. It found nine bugs.
-    </p>
-  </section>
-  <div class="wide close"><States /></div>
-  <section class="st-prose after">
-    <p>All nine are fixed. The code is public, so you can hire your own staff.</p>
-  </section>
+  <Phone />
+  <Tools />
+  <Call />
 </StoryLayout>
 
 <style>
-  .hero.wide {
-    margin-top: var(--s-12);
-  }
-
-  .close.close {
-    margin-top: var(--s-12);
-  }
-
-  .after.after {
-    margin-top: var(--s-12);
-  }
-
-  .side {
+  .ch-open {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: var(--s-12) var(--s-16);
-    align-items: center;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    min-height: 100svh;
+    overflow: clip;
   }
 
-  .keys.keys {
+  .ch-open__top {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    padding: var(--s-6) var(--gutter) 0 calc(var(--gutter) + 160px);
+  }
+
+  .ch-open__top p {
+    flex: 1;
     font-size: var(--t-sm);
   }
 
+  .ch-open__top b {
+    font-weight: var(--w-bold);
+  }
+
+  .ch-open__top span {
+    margin-left: var(--s-2);
+    color: var(--muted);
+  }
+
+  .ch-open h1 {
+    margin-top: clamp(16px, 4svh, 56px);
+    padding-inline: var(--gutter);
+    font-size: min(8.3vw, 18svh);
+    font-weight: var(--w-bold);
+    letter-spacing: -0.055em;
+    line-height: 0.98;
+  }
+
+  .ch-intro > * {
+    min-height: 78svh;
+  }
+
+  .ch-big {
+    max-width: 24ch;
+    margin-top: auto;
+    font-size: var(--t-h2);
+    font-weight: var(--w-medium);
+    letter-spacing: -0.03em;
+    line-height: 1.25;
+    text-wrap: pretty;
+  }
+
+  .ch-intro > * {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-6);
+  }
+
+  .ch-intro .ch-h {
+    color: var(--muted);
+  }
+
   @media (max-width: 899px) {
-    .side {
-      grid-template-columns: minmax(0, 1fr);
+    .ch-intro > * {
+      min-height: 0;
+    }
+
+    .ch-big {
+      margin-top: var(--s-4);
     }
   }
 
-  @media (hover: none) {
-    .keys {
-      display: none;
+  @media (max-width: 700px) {
+    .ch-open__top {
+      flex-wrap: wrap;
+      padding: var(--s-16) var(--gutter) 0;
+    }
+
+    .ch-open__top span {
+      display: block;
+      margin: 0;
+      font-size: var(--t-xs);
+    }
+
+    .ch-open h1 {
+      margin-top: var(--s-6);
+      font-size: calc(var(--t-hero) * 1.42);
     }
   }
 </style>

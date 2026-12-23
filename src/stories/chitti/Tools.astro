@@ -1,0 +1,328 @@
+---
+// Seven of the tools a bot has, by their real names. Open one: my side shows what I
+// see, theirs shows the call. Press the button on my side and the answer lands.
+// Names, inputs and rules: apps/server/src (logins, handoff, approvals, search, chat).
+import Face from "./Face.astro";
+
+type Tool = {
+  name: string;
+  does: string;
+  color: string;
+  blob: number;
+  bot: string;
+  card: { title: string; line: string; secret?: string };
+  me?: string;
+  act: string;
+  done: string;
+  call: string;
+  back: string;
+  why: string;
+};
+
+const tools: Tool[] = [
+  {
+    name: "sign_in", does: "Types a password it never sees", bot: "school", color: "blue", blob: 0,
+    card: { title: "Password for the library", line: "To renew two books", secret: "••••••••••" },
+    act: "Enter", done: "Signed in",
+    call: 'sign_in({\n  site: "library.example.com",\n  fields: { password: "r12", submit: "r14" },\n  ask_him: { account: "sam@example.com" }\n})',
+    back: "The page now shows: My loans, 2 due.",
+    why: "The bot points at the field. Chitti types a saved login into it, or I type in a private box. The password never enters the chat.",
+  },
+  {
+    name: "fill_card", does: "Fills in a card number it never sees", bot: "research", color: "purple", blob: 1,
+    card: { title: "Which card for Deskhub?", line: "The desk, $249.00", secret: "Visa ending 4242" },
+    act: "Use this one", done: "Filled in",
+    call: 'fill_card({\n  site: "deskhub.example.com",\n  reason: "The desk, $249.00",\n  fields: { number: "r7", expiry: "r8", code: "r9" }\n})',
+    back: "Filled. No button was pressed.",
+    why: "I pick the card every time. Filling the form buys nothing. Paying is a second card.",
+  },
+  {
+    name: "ask_bot", does: "Asks a teammate", bot: "errands", color: "green", blob: 0,
+    me: "Book dinner after my last class on Friday", card: { title: "Asked school", line: "When does his last class end on Friday?" },
+    act: "See the answer", done: "school: It ends at 4:15.",
+    call: 'ask_bot({\n  bot: "school",\n  task: "When does his last class end on Friday?"\n})',
+    back: "It ends at 4:15.",
+    why: "Bots don't share accounts. One that needs another's facts has to ask, and asking gives it no permission to act.",
+  },
+  {
+    name: "change_rule", does: "Changes what it may do alone", bot: "errands", color: "green", blob: 0,
+    me: "You can reserve tables without asking me", card: { title: "Let errands reserve without asking?", line: "On book.example.com" },
+    act: "Save", done: "Saved",
+    call: 'change_rule({\n  his_words: "You can reserve tables without asking me",\n  change: { do: "save", rule: "does submit" }\n})',
+    back: "Saved. He wrote those words himself.",
+    why: "The server looks for my exact words in my own messages, so a web page can't talk a bot into this. A stricter rule saves at once. A looser one waits for my tap.",
+  },
+  {
+    name: "search", does: "Finds anything said before", bot: "research", color: "purple", blob: 1,
+    me: "What was that lamp I liked?", card: { title: "Looking through old chats", line: "And its own files" },
+    act: "See the answer", done: "The 18-inch one from Lampwork, $24.",
+    call: 'search({\n  query: "lamp he liked"\n})',
+    back: "He said: Good. Get it. (about Lampwork, 18 in, $24)",
+    why: "This is why its memory can stay so short.",
+  },
+  {
+    name: "react", does: "Says OK without a message", bot: "cto", color: "pink", blob: 2,
+    me: "Use the same toggle as the other settings", card: { title: "Got it", line: "No new message, no buzz" },
+    act: "Send it", done: "👍",
+    call: 'react({\n  message: "1a2b3c4d",\n  emoji: "👍"\n})',
+    back: "Sent.",
+    why: "A coworker wouldn't write three sentences to say OK. The bot can also read my reactions.",
+  },
+  {
+    name: "call_me", does: "Rings my phone", bot: "research", color: "purple", blob: 1,
+    card: { title: "research is calling", line: "The desk sells out tonight and I need your yes. Got a sec?" },
+    act: "Answer", done: "On the call",
+    call: 'call_me({\n  reason: "The desk sells out tonight and I need your yes. Got a sec?"\n})',
+    back: "He picked up.",
+    why: "Only when talking beats texting. If I miss it, it texts.",
+  },
+];
+---
+
+<section class="kit ch-theirs">
+  <h2 class="ch-h">Tools, by name</h2>
+  <div class="kit__list" data-kit>
+    {
+      tools.map((tool, i) => (
+        <details name="chitti-tools" open={i === 0}>
+          <summary>
+            <span class="kit__name">{tool.name}</span>
+            <span class="kit__does">{tool.does}</span>
+          </summary>
+          <div class="kit__open">
+            <div class="kit__mine ch-mine cx">
+              {tool.me && <p class="cx-msg cx-msg--me">{tool.me}</p>}
+              <div class="cx-card kit__card">
+                <Face color={tool.color} blob={tool.blob} face="need" size={44} />
+                <div>
+                  <p class="cx-title">{tool.card.title}</p>
+                  <p class="cx-body">{tool.card.line}</p>
+                  {tool.card.secret && <p class="kit__secret">{tool.card.secret}</p>}
+                </div>
+                <div class="kit__act">
+                  <button class="cx-btn cx-btn--yes" type="button" data-act>{tool.act}</button>
+                  <p data-done role="status" data-text={tool.done}></p>
+                </div>
+              </div>
+            </div>
+            <div class="kit__theirs">
+              <pre class="ch-code">{tool.call}</pre>
+              <pre class="ch-code kit__back">{tool.back}</pre>
+              <p>{tool.why}</p>
+            </div>
+          </div>
+        </details>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .kit {
+    padding-block: clamp(72px, 14svh, 140px) clamp(56px, 10svh, 110px);
+  }
+
+  .kit > h2 {
+    padding-inline: var(--edge);
+  }
+
+  .kit__list {
+    margin-top: var(--s-8);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .kit details {
+    border-top: 1px solid var(--line);
+  }
+
+  .kit summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: baseline;
+    padding: 14px var(--edge);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .kit summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .kit__name {
+    color: var(--faint);
+    font-family: var(--mono);
+    font-size: var(--t-xl);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1.3;
+  }
+
+  .kit__does {
+    padding-left: 44px;
+    color: var(--muted);
+    font-size: var(--t-lg);
+    letter-spacing: -0.01em;
+  }
+
+  .kit [open] .kit__name {
+    color: var(--ink);
+  }
+
+  @media (hover: hover) {
+    .kit summary:hover :is(.kit__name, .kit__does) {
+      color: var(--ink);
+    }
+  }
+
+  .kit summary:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: -4px;
+    border-radius: 12px;
+  }
+
+  .kit__open {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .kit__mine {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    min-height: 320px;
+    padding: 36px 44px 36px var(--edge);
+    border-radius: 0 28px 28px 0;
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  .kit__card {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 4px 14px;
+    max-width: 420px;
+    padding: 18px;
+    border-radius: 22px;
+    box-shadow: var(--c-float);
+  }
+
+  .kit__secret {
+    margin-top: 12px;
+    padding: 9px 14px;
+    border-radius: 12px;
+    background: var(--c-bubble);
+  }
+
+  .kit__act {
+    display: grid;
+    grid-column: 1 / -1;
+    justify-items: end;
+    align-items: center;
+    min-height: 34px;
+    margin-top: 12px;
+  }
+
+  .kit__act > * {
+    grid-area: 1 / 1;
+  }
+
+  .kit__act button {
+    cursor: pointer;
+  }
+
+  .kit__act p {
+    color: var(--c-good);
+    font-weight: 600;
+  }
+
+  .kit details[data-ran] .kit__act button {
+    visibility: hidden;
+  }
+
+  .kit__theirs {
+    align-self: center;
+    padding: 36px var(--edge) 40px 44px;
+  }
+
+  .kit__theirs pre {
+    margin: 0;
+  }
+
+  .kit__back {
+    min-height: 1.7em;
+    margin-top: var(--s-4) !important;
+    opacity: 0.35;
+    transition: opacity 400ms 250ms;
+  }
+
+  .kit details[data-ran] .kit__back {
+    opacity: 1;
+  }
+
+  .kit__theirs p {
+    max-width: 48ch;
+    margin-top: var(--s-6);
+    color: var(--muted);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  html[data-motion] .kit details[open] .kit__open {
+    animation: kit-in 380ms var(--ease-out);
+  }
+
+  @keyframes kit-in {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+  }
+
+  @media (max-width: 899px) {
+    .kit summary {
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: 12px;
+    }
+
+    .kit__name {
+      font-size: var(--t-h2);
+    }
+
+    .kit__does {
+      padding: 0;
+      font-size: var(--t-md);
+    }
+
+    .kit__open {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .kit__mine {
+      min-height: 0;
+      padding: 24px var(--gutter);
+      border-radius: 0;
+    }
+
+    .kit__theirs {
+      padding: 24px var(--gutter) 32px;
+    }
+  }
+</style>
+
+<script>
+  const kit = document.querySelector<HTMLElement>("[data-kit]")!;
+  kit.querySelectorAll("details").forEach((tool) => {
+    const done = tool.querySelector<HTMLElement>("[data-done]")!;
+    tool.querySelector("[data-act]")!.addEventListener("click", () => {
+      tool.setAttribute("data-ran", "");
+      done.textContent = done.dataset.text!;
+    });
+    // Opened again, it can be run again.
+    tool.addEventListener("toggle", () => {
+      if (tool.open) return;
+      tool.removeAttribute("data-ran");
+      done.textContent = "";
+    });
+  });
+</script>
