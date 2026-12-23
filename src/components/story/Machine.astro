@@ -1,0 +1,83 @@
+---
+// An isometric machine that works the way an idea does. The drawing is an SVG
+// string built ahead of time (see "Machines" in src/stories/README.md):
+//
+//   import queue from "../../stories/chitti/queue.svg?raw";
+//   <Machine svg={queue} label="..." hint="Drag the lever" readout="3 waiting" caption="..." />
+//
+// The hint and the live readout sit beside the drawing, under it on a phone.
+// Update the readout through [data-readout]. It is .is-playing while on screen.
+import "../../styles/iso.css";
+
+type Props = {
+  svg: string;
+  /** What the machine is and shows, for someone who can't see it. */
+  label: string;
+  hint?: string;
+  readout?: string;
+  caption?: string;
+  class?: string;
+};
+const { svg, label, hint, readout, caption, class: className } = Astro.props;
+---
+
+<figure class:list={["machine", className]} data-play>
+  <div class="iso machine__art" role="group" aria-label={label} set:html={svg} />
+  {
+    (hint || readout) && (
+      <div class="machine__side">
+        {hint && <p>{hint}</p>}
+        {readout && (
+          <p class="machine__readout" data-readout>
+            {readout}
+          </p>
+        )}
+      </div>
+    )
+  }
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .machine {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 180px;
+    gap: 0 var(--s-8);
+    align-items: end;
+  }
+
+  .machine__art:only-child,
+  .machine__art:has(+ figcaption) {
+    grid-column: 1 / -1;
+  }
+
+  .machine__side {
+    display: grid;
+    gap: var(--s-2);
+    padding-bottom: var(--s-12);
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+
+  .machine__readout {
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .machine figcaption {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: 899px) {
+    .machine {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .machine__side {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      padding: var(--s-4) 0 0;
+    }
+  }
+</style>
