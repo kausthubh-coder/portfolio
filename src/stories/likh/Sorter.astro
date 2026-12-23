@@ -574,7 +574,8 @@ import sorter from "./sorter.svg?raw";
     on(build, () => setBuild(!m.heavy));
     modes.forEach((button) => on(button, () => setMode(button.dataset.modePick)));
 
-    new IntersectionObserver(([entry]) => {
+    new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1];
       seen = entry.isIntersecting;
       if (!seen) return;
       if (auto && !playing) {

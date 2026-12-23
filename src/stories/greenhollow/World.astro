@@ -82,8 +82,15 @@ const front = await both("front");
     font-size: var(--t-md);
     font-weight: var(--w-medium);
     font-variant-numeric: tabular-nums;
+    transition: opacity 200ms var(--ease-out);
   }
 
+  /* On a phone the sky's words are as wide as the screen, so the clock lets them by. */
+  @media (max-width: 899px) {
+    .gh-world[data-words] .gh-clock {
+      opacity: 0;
+    }
+  }
 </style>
 
 <script>
@@ -98,10 +105,17 @@ const front = await both("front");
   // Where on the page each hour falls, measured once and again whenever the page changes height.
   const skies = [...day.querySelectorAll<HTMLElement>(".gh-gap, .gh-peel, .gh-stars")];
   let tops: number[] = [];
+  const words = [...day.querySelectorAll<HTMLElement>(".gh-gap")];
+  let leaving: [from: number, to: number][] = [];
   let marks: [y: number, time: number][] = [];
   const measure = () => {
     const h = innerHeight;
     tops = skies.map((section) => section.getBoundingClientRect().top + scrollY - h * 0.2);
+    // From when a sky's words start moving up until they're off the screen.
+    leaving = words.map((section) => {
+      const end = section.getBoundingClientRect().bottom + scrollY;
+      return [end - (section.firstElementChild as HTMLElement).offsetHeight + 16, end];
+    });
     marks = [...day.querySelectorAll<HTMLElement>("[data-hours]")].flatMap((section) => {
       const [from, to] = section.dataset.hours!.split(",").map(Number);
       const top = section.getBoundingClientRect().top + scrollY;
@@ -148,6 +162,8 @@ const front = await both("front");
     world.toggleAttribute("data-day", still ? y > innerHeight * 0.6 : sink >= 1);
 
     skies.forEach((section, i) => section.toggleAttribute("data-up", y > tops[i]));
+
+    world.toggleAttribute("data-words", leaving.some(([from, to]) => y > from && y < to));
 
     const time = timeAt(y);
     let at = 0;

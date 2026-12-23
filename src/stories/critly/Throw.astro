@@ -141,7 +141,8 @@
     // One throw on its own, the first time it's properly on screen, so you see what it does.
     if (!still) {
       const watch = new IntersectionObserver(
-        ([entry]) => {
+        (entries) => {
+          const entry = entries[entries.length - 1];
           if (!entry.isIntersecting) return;
           watch.disconnect();
           setTimeout(() => {

@@ -505,7 +505,8 @@ import inter from "./inter.woff2?url";
         if (host.offsetWidth !== width || host.offsetHeight !== height) self.fit();
       }).observe(host);
       new IntersectionObserver(
-        ([entry]) => {
+        (entries) => {
+          const entry = entries[entries.length - 1];
           near = entry.isIntersecting;
           if (near) self.fit();
         },
@@ -516,12 +517,13 @@ import inter from "./inter.woff2?url";
     };
 
     /** Tells `change` when an element comes on screen and leaves it. */
-    const seen = (element, change, threshold = 0.35) => new IntersectionObserver(([entry]) => change(entry.isIntersecting), { threshold }).observe(element);
+    const seen = (element, change, threshold = 0.35) => new IntersectionObserver((entries) => change(entries[entries.length - 1].isIntersecting), { threshold }).observe(element);
 
     /** Runs `init` the first time an element comes near the screen. */
     const soon = (element, init) => {
       const watch = new IntersectionObserver(
-        ([entry]) => {
+        (entries) => {
+          const entry = entries[entries.length - 1];
           if (!entry.isIntersecting) return;
           watch.disconnect();
           init(element);

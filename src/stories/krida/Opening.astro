@@ -469,7 +469,8 @@ const still = (await getImage({ src: poster, width: 1600, format: "webp", qualit
       });
 
     new ResizeObserver(measure).observe(root);
-    new IntersectionObserver(([entry]) => {
+    new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1];
       onscreen = entry.isIntersecting;
       if (!onscreen) video.pause();
       else if (!mine) video.play().catch(() => {});

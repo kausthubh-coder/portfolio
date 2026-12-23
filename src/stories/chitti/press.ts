@@ -235,7 +235,8 @@ export function startPress(stage: HTMLElement) {
       frame = requestAnimationFrame(tick);
     }
   };
-  new IntersectionObserver(([entry]) => {
+  new IntersectionObserver((entries) => {
+    const entry = entries[entries.length - 1];
     visible = entry!.isIntersecting;
     change();
   }).observe(stage);

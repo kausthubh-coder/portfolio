@@ -385,7 +385,8 @@ export function startMap(root: HTMLElement) {
     if (ready) show(steps.length - 1, one("[data-title]").textContent!);
   }).observe(over);
   const near = new IntersectionObserver(
-    ([entry]) => {
+    (entries) => {
+      const entry = entries[entries.length - 1];
       if (!entry!.isIntersecting) return;
       near.disconnect();
       if (!columns.length) measure();

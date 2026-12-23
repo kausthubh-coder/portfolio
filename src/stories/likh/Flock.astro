@@ -130,7 +130,8 @@
       if (!frame) draw(played ? DURATION : 0);
     }).observe(canvas);
     new IntersectionObserver(
-      ([entry]) => {
+      (entries) => {
+        const entry = entries[entries.length - 1];
         if (!entry.isIntersecting || played) return;
         played = true;
         play();

@@ -242,7 +242,8 @@ import art from "./governor.svg?raw";
       say();
       requestAnimationFrame(tick);
     };
-    new IntersectionObserver(([entry]) => {
+    new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1];
       if (entry.isIntersecting === running) return;
       running = entry.isIntersecting;
       last = performance.now();

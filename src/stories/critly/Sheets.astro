@@ -41,7 +41,8 @@ const actions = ["Copy link", "Send by email", "Invite people"];
     // It changes its mind once by itself, so you see the jump before you're asked to cause it.
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const watch = new IntersectionObserver(
-      ([entry]) => {
+      (entries) => {
+        const entry = entries[entries.length - 1];
         if (!entry.isIntersecting) return;
         watch.disconnect();
         for (const wait of [700, 980]) setTimeout(() => touched || flip(), wait);

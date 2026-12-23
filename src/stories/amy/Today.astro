@@ -1039,7 +1039,8 @@ const dock = [
     for (const line of script.slice(1)) statuses.delete(normalize(line));
     explain(script[0], answer(script[0], yours));
     const seen = new IntersectionObserver(
-      ([entry]) => {
+      (entries) => {
+        const entry = entries[entries.length - 1];
         if (!entry.isIntersecting) return;
         seen.disconnect();
         if (autoplay) timer = window.setTimeout(() => type(1, 1), 1200);

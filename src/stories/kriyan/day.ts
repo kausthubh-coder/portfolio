@@ -569,7 +569,8 @@ export function mountDay(figure: HTMLElement) {
   squeeze();
   if (calm) return;
   const show = new IntersectionObserver(
-    ([entry]) => {
+    (entries) => {
+      const entry = entries[entries.length - 1];
       if (!entry!.isIntersecting) return;
       show.disconnect();
       window.setTimeout(demo, 900);

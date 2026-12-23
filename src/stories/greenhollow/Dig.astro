@@ -608,7 +608,8 @@ const art = JSON.stringify({ grass: await url("grass"), soil: await url("soil"),
     new ResizeObserver(() => canvas.clientWidth !== width && layout()).observe(canvas);
     if (still) return;
     new IntersectionObserver(
-      ([entry]) => {
+      (entries) => {
+        const entry = entries[entries.length - 1];
         if (entry.isIntersecting === running) return;
         running = entry.isIntersecting;
         last = performance.now();
@@ -616,7 +617,8 @@ const art = JSON.stringify({ grass: await url("grass"), soil: await url("soil"),
       },
     ).observe(canvas);
     new IntersectionObserver(
-      ([entry]) => {
+      (entries) => {
+        const entry = entries[entries.length - 1];
         if (!entry.isIntersecting || seen) return;
         seen = true;
         if (!dug.size) play(SHORTFALL, false);
@@ -624,5 +626,5 @@ const art = JSON.stringify({ grass: await url("grass"), soil: await url("soil"),
       { threshold: 0.45 },
     ).observe(canvas);
   }
-  new IntersectionObserver(([entry]) => entry.isIntersecting && begin(), { rootMargin: "800px" }).observe(root);
+  new IntersectionObserver((entries) => entries[entries.length - 1].isIntersecting && begin(), { rootMargin: "800px" }).observe(root);
 </script>

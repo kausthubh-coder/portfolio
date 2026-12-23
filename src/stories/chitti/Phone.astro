@@ -939,7 +939,8 @@ const slots = bots.map((_, i) => wheelSlot(i, start, bots.length, 1, start, WIDT
   // It turns by itself once, so it's clear that it turns.
   if (!calm.matches) {
     const seen = new IntersectionObserver(
-      ([entry]) => {
+      (entries) => {
+        const entry = entries[entries.length - 1];
         if (!entry!.isIntersecting) return;
         seen.disconnect();
         timers.push(window.setTimeout(() => touched || wheel.nudge(2), 500), window.setTimeout(() => touched || wheel.nudge(-2), 1500), window.setTimeout(() => touched || document.hidden || asks[2]!.click(), 4200));
