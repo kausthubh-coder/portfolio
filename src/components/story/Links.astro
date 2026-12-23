@@ -1,0 +1,23 @@
+---
+// The project's links from its yaml: the first is the button, the rest are text.
+import { getProjects } from "../../lib/projects";
+
+type Props = { slug: string; class?: string };
+const { slug, class: className } = Astro.props;
+const project = (await getProjects()).find((entry) => entry.slug === slug);
+if (!project) throw new Error(`Links: no src/content/projects/${slug}.yaml`);
+const [primary, ...secondary] = project.links;
+---
+
+<div class:list={["st-links", className]}>
+  <a class="button" href={primary.href} target="_blank" rel="noreferrer">
+    {primary.label} <span aria-hidden="true">&nearr;</span>
+  </a>
+  {
+    secondary.map((link) => (
+      <a class="link" href={link.href} target="_blank" rel="noreferrer">
+        {link.label}
+      </a>
+    ))
+  }
+</div>
