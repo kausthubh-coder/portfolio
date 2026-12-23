@@ -80,8 +80,8 @@ const apk = project.links.find((link) => link.label === "Android APK")!.href;
     <Desk caption="Accept lets the waiting blocks down into the day. Not now puts them in the tray, which is Recently deleted, where they stay for 30 days.">
       <h2>A suggestion never rings</h2>
       <p>
-        Everything Claude proposes carries Claude's name, and that name is the gate. Accepting takes the name off and sets
-        the reminders. Until then your phone has nothing to ring about.
+        Everything Claude proposes has Claude's name on it, and Kriyan sets no reminder while the name is there. Accepting
+        takes the name off and sets them.
       </p>
     </Desk>
   </section>
@@ -303,6 +303,21 @@ const apk = project.links.find((link) => link.label === "Android APK")!.href;
     gap: var(--s-4);
   }
 
+  /* The links are 21px tall on their own; this makes them 45px to hit. */
+  .kriyan-open__app :global(.link) {
+    position: relative;
+  }
+
+  .kriyan-open__app :global(.link)::after {
+    position: absolute;
+    inset: -12px -6px;
+    content: "";
+  }
+
+  .kriyan-open__app :global(.button) {
+    min-height: 44px;
+  }
+
   .kriyan-open__what {
     margin-bottom: var(--s-3);
     color: var(--muted);
@@ -319,13 +334,35 @@ const apk = project.links.find((link) => link.label === "Android APK")!.href;
 
   .kriyan-part {
     grid-column: 1;
-    min-height: 170svh;
-    padding: 24svh var(--edge) 30svh;
+    min-height: 180svh;
+    padding: 32svh var(--edge) 30svh;
   }
 
   .kriyan-part__text {
     position: sticky;
     top: 16svh;
+    transition: opacity 280ms var(--ease-out);
+  }
+
+  /* Words show while the window is showing what they're about. */
+  .kriyan-run.is-live:not([data-at="1"]) .kriyan-part--add .kriyan-part__text,
+  .kriyan-run.is-live:not([data-at="2"]) .kriyan-part--plan .kriyan-part__text,
+  .kriyan-run.is-live:not([data-at="3"]) .kriyan-part--week .kriyan-part__text {
+    opacity: 0;
+  }
+
+  @media (min-width: 900px) {
+    .kriyan-open {
+      transition: opacity 280ms var(--ease-out);
+    }
+
+    .kriyan-run.is-live:not([data-at="0"]) .kriyan-open {
+      opacity: 0;
+    }
+  }
+
+  :global(html:not([data-motion])) :is(.kriyan-part__text, .kriyan-open, .kriyan-beats p) {
+    transition: none;
   }
 
   .kriyan-part--add .kriyan-part__text {
@@ -345,7 +382,7 @@ const apk = project.links.find((link) => link.label === "Android APK")!.href;
 
   .kriyan-part--week {
     min-height: 400svh;
-    padding-block: 0 24px;
+    padding-block: 0;
   }
 
   .kriyan-part--week .kriyan-part__text {
@@ -353,7 +390,9 @@ const apk = project.links.find((link) => link.label === "Android APK")!.href;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: var(--s-16);
-    height: 188px;
+    align-content: start;
+    /* As tall as the window's stage, so the two leave together. */
+    height: 100svh;
     padding-top: 64px;
   }
 
@@ -540,11 +579,8 @@ const apk = project.links.find((link) => link.label === "Android APK")!.href;
       padding: 0 var(--gutter);
     }
 
-    /* The text starts far enough down to stay behind the window until the window makes room. */
     .kriyan-part--add {
       grid-row: 3;
-      min-height: 215svh;
-      padding-top: 45svh;
     }
 
     .kriyan-part--week {
@@ -565,8 +601,14 @@ const apk = project.links.find((link) => link.label === "Android APK")!.href;
       gap: var(--s-3);
       width: auto;
       height: auto;
-      margin: 0;
+      /* In place at the top by the time the window makes room, which is at 0.55 in run.ts. */
+      margin: -56svh 0 0;
       padding-top: var(--s-8);
+    }
+
+    .kriyan-part--week .kriyan-part__text {
+      align-content: start;
+      height: 100svh;
     }
 
     .kriyan-beats {

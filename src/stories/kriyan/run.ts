@@ -14,11 +14,12 @@ export function mountRun(run: HTMLElement) {
   const update = () => {
     frame = 0;
     const height = innerHeight;
-    // On a phone the text comes out from behind the window, so the window changes a little later.
-    const line = height * (innerWidth < 900 ? 0.55 : 0.62);
+    const phone = innerWidth < 900;
     let next = 0;
     parts.forEach((part, i) => {
-      if (part.getBoundingClientRect().top <= line) next = i;
+      // On a wide screen the window crosses to where the list was, so it waits for the list to leave.
+      const line = phone ? 0.55 : i === 1 ? 0.4 : 0.62;
+      if (part.getBoundingClientRect().top <= height * line) next = i;
     });
     const box = week.getBoundingClientRect();
     let p = Math.min(1, Math.max(0, -box.top / Math.max(1, box.height - height)));
