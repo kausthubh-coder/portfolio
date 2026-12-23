@@ -22,8 +22,8 @@ links:
 numbers:
   - value: "100"
     label: Design concepts, each with a demo
-  - value: "869"
-    label: Installs of the CLI from npm in the last year
+  - value: "1,024"
+    label: Downloads of the CLI from npm in the last year
   - value: "15"
     label: Rules the lint runs by default
 previews:
