@@ -8,7 +8,7 @@ import Machine from "../../components/story/Machine.astro";
 import sorter from "./sorter.svg?raw";
 ---
 
-<div class="rig" data-rig>
+<div class="lk-rig" data-rig>
   <div class="top">
     <div class="modes" role="group" aria-label="How Likh hears the shortcut">
       <button type="button" data-mode-pick="hook" aria-pressed="true">Keyboard hook</button>
@@ -17,47 +17,61 @@ import sorter from "./sorter.svg?raw";
     <button class="build" type="button" role="switch" aria-checked="false" data-build><i></i>Heavy build running</button>
   </div>
 
-  <Machine
-    svg={sorter}
-    label="A coin sorter for key presses"
-    hint="Press its keys, or drop the weight on the arm"
-    readout="Likh is asleep"
-  />
+  <Machine svg={sorter} label="A coin sorter for key presses" />
 
   <div class="bottom">
     <div class="presses">
       <button class="press" type="button" data-press="cut">Press Ctrl + Space</button>
       <button class="press plain" type="button" data-press="key">Press a letter</button>
     </div>
-    <p data-say>
-      Every key press is a disc, and every disc stops at Likh's arm. The dial is how long Windows will wait.
-    </p>
+    <div class="tell">
+      <p class="state" data-readout>Likh is asleep</p>
+      <p data-say>
+        Every key press is a disc, and every disc stops at Likh's arm. The dial is how long Windows will wait.
+      </p>
+    </div>
   </div>
 </div>
 
 <style>
-  .rig {
-    display: grid;
-    gap: var(--s-4);
+  /* The drawing takes the whole width, and the controls sit in its empty corners. */
+  .lk-rig {
+    position: relative;
+    padding: var(--s-8) var(--gutter) var(--s-12);
+    background: var(--surface);
+  }
+
+  .lk-rig :global(.machine) {
+    display: block;
+    width: min(100%, 150svh, 1180px);
+    margin: calc(var(--s-12) * -1) auto calc(var(--s-8) * -1);
   }
 
   .top,
   .bottom {
+    position: relative;
+    z-index: 1;
     display: flex;
-    align-items: center;
+    justify-content: space-between;
     gap: var(--s-4);
   }
 
   .top {
-    justify-content: space-between;
+    align-items: center;
   }
 
   .bottom {
-    align-items: start;
-    gap: var(--s-8);
+    align-items: end;
+    gap: var(--lk-lane);
+    pointer-events: none;
   }
 
-  button {
+  .bottom > * {
+    pointer-events: auto;
+  }
+
+  .top button,
+  .bottom button {
     border: 0;
     font: inherit;
     font-size: var(--t-sm);
@@ -90,7 +104,7 @@ import sorter from "./sorter.svg?raw";
     align-items: center;
     gap: var(--s-2);
     min-height: 44px;
-    padding: 0 var(--s-2);
+    padding: 0;
     background: none;
     color: var(--ink);
   }
@@ -130,7 +144,7 @@ import sorter from "./sorter.svg?raw";
     gap: var(--s-2);
   }
 
-  .press {
+  .bottom .press {
     min-height: 48px;
     padding: 0 var(--s-6);
     border-radius: 999px;
@@ -140,7 +154,7 @@ import sorter from "./sorter.svg?raw";
     transition: transform 100ms var(--ease-out);
   }
 
-  .press.plain {
+  .bottom .press.plain {
     background: var(--surface-2);
     color: var(--ink);
   }
@@ -149,23 +163,33 @@ import sorter from "./sorter.svg?raw";
     transform: scale(0.97);
   }
 
-  .bottom p {
-    min-height: 3em;
-    max-width: 48ch;
-    color: var(--muted);
+  .tell {
+    width: min(100%, 400px);
+    min-height: 6.4em;
     font-size: var(--t-sm);
-    line-height: 1.5;
+    line-height: 1.55;
     text-wrap: pretty;
+  }
+
+  .tell [data-say] {
+    color: var(--muted);
+  }
+
+  .state {
+    margin-bottom: var(--s-1);
+    font-size: var(--t-lg);
+    font-weight: var(--w-medium);
+    letter-spacing: -0.01em;
   }
 
   /* The parts of the drawing that act. The one colour is the shortcut itself:
      its key, its disc, and Likh's pins when it gets there. */
-  .rig :global(.lk-key),
-  .rig :global(.lk-weight) {
+  .lk-rig :global(.lk-key),
+  .lk-rig :global(.lk-weight) {
     cursor: pointer;
   }
 
-  .rig :global(:is(.lk-key-cut, .lk-disc-cut, .lk-pin[data-on]) .iso-solid) {
+  .lk-rig :global(:is(.lk-key-cut, .lk-disc-cut, .lk-pin[data-on]) .iso-solid) {
     --anatomy-top: var(--lk-accent);
     --anatomy-paper: var(--lk-accent);
     --anatomy-shade-0: color-mix(in oklch, var(--lk-accent), black 20%);
@@ -174,11 +198,11 @@ import sorter from "./sorter.svg?raw";
     --anatomy-shade-3: color-mix(in oklch, var(--lk-accent), black 2%);
   }
 
-  .rig :global(:is(.lk-key-cut, .lk-disc-cut) .iso-line) {
+  .lk-rig :global(:is(.lk-key-cut, .lk-disc-cut) .iso-line) {
     stroke: oklch(0.36 0.06 45);
   }
 
-  .rig :global(.lk-mark path) {
+  .lk-rig :global(.lk-mark path) {
     display: none;
     fill: none;
     stroke-linecap: round;
@@ -186,24 +210,33 @@ import sorter from "./sorter.svg?raw";
     stroke-width: 1.5;
   }
 
-  .rig :global(.lk-ink) {
+  .lk-rig :global(.lk-ink) {
     stroke: var(--anatomy-hi);
   }
 
-  .rig :global(.lk-space) {
+  .lk-rig :global(.lk-space) {
     stroke: color-mix(in oklch, var(--lk-accent), light-dark(black, white) 12%);
   }
 
-  .rig :global(.lk-mark[data-is="key"] .lk-ink),
-  .rig :global(.lk-mark[data-is="cut"] .lk-space) {
+  .lk-rig :global(.lk-mark[data-is="key"] .lk-ink),
+  .lk-rig :global(.lk-mark[data-is="cut"] .lk-space) {
     display: block;
   }
 
-  .rig :global(.lk-spent) {
+  .lk-rig :global(.lk-spent) {
     fill: color-mix(in oklch, var(--anatomy-hi), transparent 82%);
   }
 
   @media (max-width: 899px) {
+    .lk-rig {
+      padding-block: var(--s-6) var(--s-12);
+    }
+
+    .lk-rig :global(.machine) {
+      width: calc(100% + var(--gutter) * 2);
+      margin: var(--s-6) calc(var(--gutter) * -1);
+    }
+
     .top {
       flex-wrap: wrap;
       gap: var(--s-2) var(--s-4);
@@ -211,26 +244,25 @@ import sorter from "./sorter.svg?raw";
 
     .bottom {
       display: grid;
-      gap: var(--s-4);
+      justify-content: stretch;
+      gap: var(--s-6);
     }
 
-    .bottom p {
-      min-height: 4.5em;
+    .tell {
+      width: auto;
+      min-height: 7.6em;
+      max-width: 60ch;
+      order: -1;
     }
   }
 
   @media (max-width: 620px) {
-    /* The drawing takes the page's side margins too. */
-    .rig :global(.machine__art) {
-      margin-inline: calc(var(--s-4) * -1);
-    }
-
     .presses {
       display: grid;
       grid-template-columns: 1.4fr 1fr;
     }
 
-    .press {
+    .bottom .press {
       padding: 0 var(--s-3);
     }
   }
@@ -282,6 +314,9 @@ import sorter from "./sorter.svg?raw";
     const waiting = [];
     const tell = (text) => (say.textContent = text);
 
+    // The page's pill hears it too.
+    const heardIt = () => root.dispatchEvent(new CustomEvent("likh:heard", { bubbles: true }));
+
     const clear = () => {
       disc = null;
       Object.values(discs).forEach((el) => el.setAttribute("visibility", "hidden"));
@@ -312,6 +347,7 @@ import sorter from "./sorter.svg?raw";
         tell("Likh is too busy to look yet, but the disc is already in its cup.");
       } else {
         m.listen = 1.9;
+        heardIt();
         tell(m.mode === "hook" ? "That's the shortcut, so Likh opens the trapdoor and keeps it. Your document never sees it." : "The shortcut drops through the gap. Nobody had to wait for Likh.");
       }
       if (next) {
@@ -381,6 +417,7 @@ import sorter from "./sorter.svg?raw";
 
       if (m.late > 0 && (m.late -= dt) <= 0) {
         m.listen = 1.9;
+        heardIt();
         tell("A little late, and that's all. The key was already out of your document's way.");
       }
       if (m.listen > 0) m.listen -= dt;

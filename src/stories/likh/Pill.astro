@@ -1,0 +1,287 @@
+---
+// The page's one pill, at its real size, where Windows puts it: bottom centre,
+// 24 px up. It shows what the part you're reading is about, from
+//
+//   data-pill="thinking"          the state, "awake" for listening to nobody yet
+//   data-pill-at="0.6 0.6"        shows from when its top passes the first line
+//                                 until its bottom passes the second (share of the screen)
+//
+// and hides in between, like the app. Ctrl + Space works anywhere on the page,
+// by the app's own rules (app/src/dictation/mod.rs): under 300 ms goes
+// hands-free, 1 s of quiet starts the countdown, 5 s of it ends, 10 s with no
+// voice gives up, Esc drops it. The page has no microphone, so only parts that
+// bring their own line (likh.page.target) hear anything.
+---
+
+<div class="lk-dock" data-dock>
+  <canvas aria-hidden="true"></canvas>
+  <div class="grab" data-grab aria-hidden="true" hidden></div>
+</div>
+<p class="lk-sr" data-dock-says aria-live="polite"></p>
+
+<style>
+  .lk-dock {
+    position: fixed;
+    z-index: 5;
+    bottom: env(safe-area-inset-bottom);
+    left: 50%;
+    width: min(400px, 100vw);
+    height: 112px;
+    pointer-events: none;
+    transform: translateX(-50%);
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .grab {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    width: 100px;
+    height: 44px;
+    cursor: pointer;
+    pointer-events: auto;
+    touch-action: none;
+    transform: translateX(-50%);
+    -webkit-touch-callout: none;
+  }
+
+  .grab[hidden] {
+    display: none;
+  }
+
+  .lk-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+</style>
+
+<script is:inline>
+  likh.page = (() => {
+    const dock = document.querySelector("[data-dock]");
+    const grab = dock.querySelector("[data-grab]");
+    const says = document.querySelector("[data-dock-says]");
+    const TAP = 0.3;
+    const LONG = 5;
+    const GIVE_UP = 10;
+    const now = () => performance.now() / 1000;
+
+    // Someone talking, for when a part just needs the bars to move.
+    const chatter = likh.speech("Can we move the demo to Thursday? I still have to fix the shortcut, and then I'll send it.");
+    let chatterFrom = now();
+    let take = null;
+    const loudness = () => {
+      if (take) return take.voice ? take.voice.loudness(now() - take.from) : 0;
+      if (scene === "awake") return 0;
+      const t = now() - chatterFrom;
+      if (t > chatter.length + 0.6) chatterFrom = now();
+      return chatter.loudness(t);
+    };
+    const pill = likh.pill(dock.querySelector("canvas"), {
+      crop: [Math.min(400, document.documentElement.clientWidth), 112],
+      keep: true,
+      voice: loudness,
+    });
+
+    let phase = "idle";
+    let scene = "";
+    let timers = [];
+    let frame = 0;
+    const later = (seconds, run) => timers.push(setTimeout(run, seconds * 1000));
+    const clear = () => {
+      timers.forEach(clearTimeout);
+      timers = [];
+    };
+    const LEVELS = [0.95, 0.6, 0.85, 0.4];
+    const EXTRA = {
+      listening: () => ({ levels: likh.still() ? LEVELS : undefined }),
+      handsfree: () => ({ levels: likh.still() ? LEVELS : undefined }),
+      quiet: () => ({ left: 4, after: LONG }),
+      note: () => ({ text: "No voice heard" }),
+      problem: () => ({ text: "Can't reach ChatGPT. Check your connection and try again.", fix: "Retry" }),
+      warning: () => ({ seconds: 55 }),
+    };
+    let ticking = 0;
+    const put = (name, more) => {
+      clearInterval(ticking);
+      grab.hidden = !name || name === "hidden" || name === "done";
+      pill.show(name === "awake" ? "listening" : name || "hidden", more ?? EXTRA[name]?.());
+      if (likh.still() || take) return;
+      if (name === "quiet") ticking = setInterval(() => pill.show("quiet", EXTRA.quiet()), 4600);
+      if (name === "warning") {
+        let seconds = 55;
+        ticking = setInterval(() => pill.show("warning", { seconds: (seconds = seconds > 1 ? seconds - 1 : 59) }), 1000);
+      }
+    };
+    const rest = () => {
+      phase = "idle";
+      take = null;
+      put(scene);
+    };
+    const setScene = (name) => {
+      if (name === scene) return;
+      scene = name;
+      if (phase === "idle") {
+        clear();
+        put(name);
+      }
+    };
+
+    // One dictation. A job is { line, start, heard(n), land(text), empty, cancel, free, quiet }.
+    const begin = (job) => {
+      clear();
+      take = { ...job, voice: job.line ? likh.speech(job.line) : null, from: now(), quieted: false };
+      phase = "hold";
+      put("listening");
+      take.start?.(take.voice);
+      frame ||= requestAnimationFrame(follow);
+    };
+    const follow = () => {
+      frame = 0;
+      if (!take || (phase !== "hold" && phase !== "free")) return;
+      const t = now() - take.from;
+      if (take.voice) take.heard?.(take.voice.said(t));
+      if (phase === "free") {
+        if (!take.voice && t >= GIVE_UP) return finish();
+        const over = take.voice ? t - take.voice.length : 0;
+        if (over >= LONG) return finish();
+        if (over >= 1 && !take.quieted) {
+          take.quieted = true;
+          put("quiet", { left: LONG - over, after: LONG });
+          take.quiet?.();
+        }
+      }
+      frame = requestAnimationFrame(follow);
+    };
+    // `whole` is for a part that read its line out at its own speed.
+    const finish = (whole) => {
+      if (!take || phase === "busy") return;
+      phase = "busy";
+      const { voice } = take;
+      const text = whole ? whole : voice ? voice.words.slice(0, voice.said(now() - take.from)).map(({ word }) => word).join(" ") : "";
+      if (!text) {
+        put("note");
+        take.empty?.();
+        if (!take.empty) says.textContent = "No voice heard";
+        later(2.4, () => {
+          says.textContent = "";
+          rest();
+        });
+        return;
+      }
+      put("thinking");
+      take.think?.();
+      later(0.9, () => {
+        put("done");
+        take.land?.(text);
+        later(take.hold ?? 0.6, rest);
+      });
+    };
+    const cancel = () => {
+      if (phase !== "hold" && phase !== "free") return;
+      phase = "busy";
+      put("cancelled");
+      take.cancel?.();
+      later(0.8, rest);
+    };
+    // Stop whatever is going on, without a word.
+    const drop = () => {
+      clear();
+      if (phase !== "idle") rest();
+    };
+
+    const page = { target: null, begin, finish, drop, setScene, onTake: [] };
+    const press = () => {
+      if (phase === "free") return finish();
+      page.onTake.forEach((run) => run());
+      if (phase === "idle") begin(page.target?.() ?? {});
+    };
+    const release = () => {
+      if (phase !== "hold") return;
+      if (now() - take.from >= TAP) return finish();
+      phase = "free";
+      put("handsfree");
+      take.free?.();
+    };
+    page.press = press;
+    page.release = release;
+
+    // A pointer on the pill, or on any [data-hold] button, is the shortcut.
+    page.holds = (element) => {
+      element.addEventListener("pointerdown", (event) => {
+        if (event.button) return;
+        element.setPointerCapture(event.pointerId);
+        press();
+      });
+      for (const name of ["pointerup", "pointercancel"]) element.addEventListener(name, () => release());
+      element.addEventListener("contextmenu", (event) => event.preventDefault());
+    };
+    page.holds(grab);
+
+    let keyed = false;
+    const isKey = ({ code, ctrlKey, target }) =>
+      (code === "Space" && ctrlKey) || (["Space", "Enter"].includes(code) && target.closest?.("[data-hold]"));
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") return cancel();
+      if (!isKey(event)) return;
+      event.preventDefault();
+      if (keyed || event.repeat) return;
+      keyed = true;
+      press();
+    });
+    document.addEventListener("keyup", (event) => {
+      if (!keyed || !["Space", "Enter", "ControlLeft", "ControlRight"].includes(event.code)) return;
+      event.preventDefault();
+      keyed = false;
+      release();
+    });
+    window.addEventListener("blur", () => {
+      if (!keyed) return;
+      keyed = false;
+      release();
+    });
+
+    // The machine further down: when its Likh hears the shortcut, so does this one.
+    document.addEventListener("likh:heard", () => {
+      if (phase !== "idle" || likh.still()) return;
+      put("listening");
+      clear();
+      later(1.9, () => put(scene));
+    });
+
+    // What you're reading decides the state.
+    document.addEventListener("DOMContentLoaded", () => {
+      const parts = [...document.querySelectorAll("[data-pill]")].map((element) => {
+        const [from, to] = (element.dataset.pillAt ?? "0.62 0.62").split(" ").map(Number);
+        return { element, from, to };
+      });
+      let asked = 0;
+      let last = null;
+      const look = () => {
+        asked = 0;
+        const height = window.innerHeight;
+        const part = parts.find(({ element, from, to }) => {
+          const rect = element.getBoundingClientRect();
+          return rect.top <= from * height && rect.bottom > to * height;
+        });
+        if (part === last) return;
+        last?.element.dispatchEvent(new CustomEvent("likh:out"));
+        last = part;
+        setScene(part?.element.dataset.pill ?? "");
+        part?.element.dispatchEvent(new CustomEvent("likh:in"));
+      };
+      const ask = () => (asked ||= requestAnimationFrame(look));
+      window.addEventListener("scroll", ask, { passive: true });
+      window.addEventListener("resize", ask);
+      look();
+    });
+    return page;
+  })();
+</script>

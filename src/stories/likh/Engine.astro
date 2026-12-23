@@ -1,7 +1,7 @@
 ---
 // Likh's pill, ported from its own drawing code so every picture of it on this
 // page moves the way the app does. Sizes, colours, springs and timings are
-// app/src/pill/mod.rs, shared/spring.rs, shared/theme.rs and sounds/mod.rs at
+// app/src/pill/mod.rs, shared/spring.rs and shared/theme.rs at
 // v0.1.0-alpha.14. The app paints with tiny-skia on the CPU; this paints the
 // same shapes on a canvas.
 //
@@ -359,39 +359,6 @@
       return { show, level, get name() { return state.name; } };
     }
 
-    // The app's three cues: sines with a 4 ms attack and a cubed fade.
-    const CUES = {
-      start: [
-        [660, 660, 0, 0.045, 0.06],
-        [880, 880, 0.045, 0.045, 0.06],
-      ],
-      stop: [[1200, 1200, 0, 0.016, 0.05]],
-      error: [[440, 330, 0, 0.16, 0.07]],
-    };
-    let audio;
-    const play = (cue) => {
-      audio ??= new AudioContext();
-      const rate = audio.sampleRate;
-      const tones = CUES[cue];
-      const seconds = Math.max(...tones.map(([, , at, length]) => at + length));
-      const buffer = audio.createBuffer(1, Math.ceil(seconds * rate), rate);
-      const out = buffer.getChannelData(0);
-      for (const [from, to, at, length, gain] of tones) {
-        let phase = 0;
-        for (let i = 0; i < length * rate; i++) {
-          const t = i / rate;
-          const p = t / length;
-          phase += (2 * Math.PI * from * (to / from) ** p) / rate;
-          const slot = Math.floor(at * rate) + i;
-          if (slot < out.length) out[slot] += gain * Math.min(1, t / 0.004) * (1 - p) ** 3 * Math.sin(phase);
-        }
-      }
-      const source = audio.createBufferSource();
-      source.buffer = buffer;
-      source.connect(audio.destination);
-      source.start();
-    };
-
     // A made-up voice reading a line: when each word starts, and how loud the
     // mic would be at any moment. Loudness rises and falls once a syllable.
     const speech = (line) => {
@@ -418,7 +385,7 @@
       };
     };
 
-    return { pill, play, speech, spring, still, colors: C, textWidth };
+    return { pill, speech, spring, still, colors: C, textWidth };
   })();
 </script>
 
@@ -449,5 +416,10 @@
     --lk-on-accent: #26160f;
     --lk-ui: "Geist Likh", sans-serif;
     --lk-mono: "Geist Mono Likh", monospace;
+    /* The one oversized step, for the title and the numbers the pill is measured against. */
+    --lk-giant: calc(var(--t-hero) * 1.65);
+    /* Desktop pages leave this much free down the middle, where the pill floats. */
+    --lk-lane: 112px;
+    --gutter: clamp(var(--s-4), 5vw, var(--s-16));
   }
 </style>

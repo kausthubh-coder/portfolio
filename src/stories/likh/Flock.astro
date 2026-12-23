@@ -3,7 +3,7 @@
 // app/src/onboarding/flock.rs, where every position is a pure function of time.
 ---
 
-<figure class="flock" data-flock-root>
+<figure class="lk-flock">
   <button type="button" data-flock aria-label="likh, spelled in dots. Play it again"><canvas aria-hidden="true"></canvas></button>
   <figcaption>The end of Likh's setup, redrawn from its code. Press it to play it again.</figcaption>
 </figure>
@@ -12,18 +12,32 @@
   button {
     display: block;
     width: 100%;
-    height: clamp(260px, 46svh, 400px);
+    height: min(78svh, 720px);
     padding: 0;
     border: 0;
-    border-radius: var(--r-lg);
     background: var(--lk-bg);
     cursor: pointer;
+  }
+
+  .lk-flock figcaption {
+    padding-inline: var(--gutter);
+  }
+
+  button:focus-visible {
+    outline-offset: -4px;
+    outline-color: var(--lk-text);
   }
 
   canvas {
     display: block;
     width: 100%;
     height: 100%;
+  }
+
+  @media (max-width: 620px) {
+    button {
+      height: 56svh;
+    }
   }
 </style>
 
@@ -64,7 +78,7 @@
       canvas.width = w * ratio;
       canvas.height = h * ratio;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      const pitch = Math.min((w * 0.8) / 14, h / 8, 36);
+      const pitch = Math.min((w * 0.8) / 14, h / 8, 64);
       slots = WORD.flatMap((line, row) => [...line].flatMap((cell, col) => (cell === "X" ? [[(col - 6.5) * pitch, (row - 2) * pitch]] : [])));
       radius = pitch * 0.36;
     };

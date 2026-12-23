@@ -1,0 +1,50 @@
+---
+// Real code from Likh, in Likh's own code face. `mark` picks out line numbers.
+type Props = { code: string; mark?: number[]; label: string };
+const { code, mark = [], label } = Astro.props;
+---
+
+<figure class="lk-code">
+  <pre tabindex="0" aria-label={label}><code>{code.split("\n").map((line, i) => <span class:list={[mark.includes(i + 1) && "on"]}>{line + "\n"}</span>)}</code></pre>
+  <figcaption><slot /></figcaption>
+</figure>
+
+<style>
+  .lk-code {
+    min-width: 0;
+  }
+
+  pre {
+    margin: 0;
+    overflow-x: auto;
+    font-family: var(--lk-mono);
+    font-size: var(--t-xs);
+    line-height: 1.75;
+  }
+
+  .lk-code code {
+    display: block;
+    width: max-content;
+    min-width: 100%;
+    padding: 0;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+  }
+
+  span {
+    display: block;
+    white-space: pre;
+  }
+
+  @media (min-width: 1200px) {
+    pre {
+      font-size: var(--t-sm);
+    }
+  }
+
+  .on {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+</style>

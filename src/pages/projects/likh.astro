@@ -1,229 +1,228 @@
 ---
+import Links from "../../components/story/Links.astro";
 import Shot from "../../components/story/Shot.astro";
-import Step from "../../components/story/Step.astro";
-import Steps from "../../components/story/Steps.astro";
 import StoryLayout from "../../layouts/StoryLayout.astro";
+import Code from "../../stories/likh/Code.astro";
 import Commands from "../../stories/likh/Commands.astro";
-import Demo from "../../stories/likh/Demo.astro";
+import Dictation from "../../stories/likh/Dictation.astro";
 import Engine from "../../stories/likh/Engine.astro";
+import Faces from "../../stories/likh/Faces.astro";
 import Flock from "../../stories/likh/Flock.astro";
 import Memory from "../../stories/likh/Memory.astro";
-import Path from "../../stories/likh/Path.astro";
+import Open from "../../stories/likh/Open.astro";
+import Pill from "../../stories/likh/Pill.astro";
 import Sorter from "../../stories/likh/Sorter.astro";
-import States from "../../stories/likh/States.astro";
+import Spread from "../../stories/likh/Spread.astro";
 import dictionary from "../../stories/likh/dictionary.png";
-import transcription from "../../stories/likh/transcription.png";
+
+// app/src/hotkey/windows.rs in the Likh repo, at 32dd262 and at 73b7221.
+const hook = `extern "system" fn hook(
+  code: i32, wparam: WPARAM, lparam: LPARAM,
+) -> LRESULT {
+  if code >= 0 {
+    let event = unsafe {
+      &*(lparam.0 as *const KBDLLHOOKSTRUCT)
+    };
+    let injected =
+      event.flags.0 & LLKHF_INJECTED.0 != 0;
+    if !injected && react(
+      event.vkCode,
+      matches!(
+        wparam.0 as u32,
+        WM_KEYDOWN | WM_SYSKEYDOWN
+      ),
+    ) {
+      return LRESULT(1);
+    }
+  }
+  unsafe {
+    CallNextHookEx(None, code, wparam, lparam)
+  }
+}`;
+const hotkey = `WM_HOTKEY if
+  msg.wParam.0 == SHORTCUT as usize && !held =>
+{
+  held = true;
+  let _ = dictation.send(Input::Hold);
+  timer = unsafe {
+    SetTimer(None, 0, POLL_MS, None)
+  };
+}
+WM_TIMER if held && !still_held(binding) => {
+  held = false;
+  let _ = unsafe { KillTimer(None, timer) };
+  let _ = dictation.send(Input::Release);
+}`;
 ---
 
-<StoryLayout
-  slug="likh"
-  headline="A 76-pixel pill that types what I say"
-  intro="Likh is dictation for Windows. Hold Ctrl + Space, talk, let go, and the words land wherever you're typing. The rest of the time it waits in the tray, using 12 MB of memory and no CPU."
->
+<StoryLayout slug="likh">
   <Engine />
+  <Pill />
+  <Open />
 
-  <div class="wide first"><Demo /></div>
-
-  <section class="st-prose" data-reveal>
-    <h2>I didn't want another subscription</h2>
-    <p>
-      I looked at Wispr Flow and didn't want to pay for one more app every month. The open-source route had its own cost.
-      I measured one of them, Handy, at about 140 MB while it did nothing, and its speech models are another 0.5 to 1.6 GB.
+  <Spread class="lk-lead">
+    <p class="lk-big">
+      The rest of the time Likh waits in the tray, using 12 MB of memory and no CPU. This is how it got that small, and
+      what broke on the way.
     </p>
-    <p>
-      I already pay for ChatGPT, and the Codex app can already take dictation on that plan. So I wrote a small native app
-      in Rust around that. The name is the Sanskrit root for <em>write</em>.
-    </p>
-  </section>
+    <Fragment slot="right">
+      <p>
+        I looked at Wispr Flow and didn't want to pay for one more app every month. The open-source route had its own cost.
+        I measured one of them, Handy, at about 140 MB while it did nothing, and its speech models are another 0.5 to 1.6 GB.
+      </p>
+      <p>
+        I already pay for ChatGPT, and the Codex app can already take dictation on that plan. So I wrote a small native app
+        in Rust around that. The name is the Sanskrit root for <em>write</em>.
+      </p>
+    </Fragment>
+  </Spread>
 
-  <section class="st-prose" data-reveal>
-    <h2>What happens between the key and the text</h2>
-    <p>Five things, and you only see the pill.</p>
-  </section>
-
-  <Steps class="wide path-steps" label="One dictation, from key press to pasted text">
-    <Path slot="stage" />
-    <Step>
-      <div class="st-prose">
-        <h3>Windows wakes it up</h3>
-        <p>
-          Likh asks Windows for Ctrl + Space by name and goes to sleep. When the keys go down, Windows tells it. The app
-          you're typing in never sees them.
-        </p>
-      </div>
-    </Step>
-    <Step>
-      <div class="st-prose">
-        <h3>The bars follow your voice</h3>
-        <p>
-          The newest level sits in the middle and older ones move outwards, so even a loud voice has a shape.
-        </p>
-        <p>
-          Opening the microphone takes 300 to 600 ms. An early version waited for that before it looked at the key, so every
-          quick tap was timed as a hold and thrown away. Now the time comes from the key itself.
-        </p>
-      </div>
-    </Step>
-    <Step>
-      <div class="st-prose">
-        <h3>Silence isn't sent</h3>
-        <p>
-          A small voice detector listens along. If nobody spoke, nothing gets uploaded. Before I added that, silence often
-          came back as a made-up sentence, and Likh pasted it.
-        </p>
-      </div>
-    </Step>
-    <Step>
-      <div class="st-prose">
-        <h3>ChatGPT writes it down</h3>
-        <p>
-          The recording goes up with the sign-in Codex already saved on your computer, and plain text comes back. In my
-          prototype, 7 seconds of talking took about 0.9 seconds.
-        </p>
-      </div>
-    </Step>
-    <Step>
-      <div class="st-prose">
-        <h3>It borrows your clipboard</h3>
-        <p>
-          Likh puts your words on the clipboard, presses Ctrl + V, gives the app 250 ms to read them, and puts back what you
-          had copied. That only works for text so far. A copied image is lost.
-        </p>
-      </div>
-    </Step>
-  </Steps>
-
+  <Dictation />
   <Memory />
 
-  <section class="st-prose" data-reveal>
+  <Spread>
     <p>
-      Likh's window library normally draws with the GPU. I opened the first setup window, left it alone and measured it.
-      The default renderer held 313 MB and used 1.1 seconds of CPU time every 30 seconds. Drawing the same window on the CPU
-      took 7 MB and no measurable CPU time, and the two look identical. Taking the GPU code out also shrank the app from
-      11.4 MB to 5.1 MB.
+      Likh's window library normally draws with the GPU. I opened the first setup window, left it alone and measured it. The
+      default renderer held 313 MB and used 1.1 seconds of CPU time every 30 seconds. Drawing the same window on the CPU
+      took 7 MB and no measurable CPU time, and the two look identical.
     </p>
-    <p>
-      The glass had to go with it. I'd planned a pill that bent the screen behind it, and that means capturing the screen
-      on every frame and running a shader. You see the pill for a few seconds at a time. It wasn't worth 300 MB.
+    <p>Taking the GPU code out also shrank the app from 11.4 MB to 5.1 MB.</p>
+    <p class="lk-note">
+      Each square was 1 MB that only Likh uses, measured with nobody touching the app. The 12 MB at the top also counts what
+      it shares with other apps.
     </p>
-  </section>
+    <Fragment slot="right">
+      <h2>The glass had to go with it</h2>
+      <p>
+        I'd planned a pill that bent the screen behind it, and that means capturing the screen on every frame and running a
+        shader. You see the pill for a few seconds at a time. It wasn't worth 300 MB.
+      </p>
+      <p>
+        So the pill is solid, and nearly black. That shows up over a white page and over a dark editor, so it never has to
+        change colour. It's one shape on one quick spring, and it says everything itself, errors included.
+      </p>
+    </Fragment>
+  </Spread>
 
-  <section class="st-prose" data-reveal>
-    <h2>So the pill is solid, and nearly black</h2>
-    <p>
-      Near black shows up over a white page and over a dark editor, so the pill never has to change colour. It's one shape
-      on one quick spring, and it says everything itself, errors included.
-    </p>
-  </section>
+  <Faces />
 
-  <div class="wide close" data-reveal><States /></div>
-
-  <section class="st-prose" data-reveal>
-    <h2>The shortcut kept dying</h2>
+  <Spread>
+    <h2 class="lk-title">The shortcut kept dying</h2>
     <p>
       Likh has to hear one key press while another app is in front. My first version used a keyboard hook, which means every
-      key on the computer stops at your code before it goes anywhere. Answer slowly and Windows removes the hook without
-      telling you. That happened whenever my computer was busy with a big build. Likh went deaf, and Ctrl + Space started
-      typing spaces.
-    </p>
-  </section>
-
-  <div class="wide close" data-reveal><Sorter /></div>
-
-  <section class="st-prose" data-reveal>
-    <p>
-      A system hotkey can't time out. The catch is that Windows says when the keys go down and never when they come up. So
-      Likh checks them every 15 ms, but only while you're holding them. Idle, nothing runs.
+      key on the computer stops at your code before it goes anywhere.
     </p>
     <p>
-      Then I wanted Caps Lock as the shortcut, and no hotkey can stop it turning on capitals. So the hook is back for that
-      one key. It's only installed while Caps Lock is picked, and it does as little as it can. Shift + Caps Lock still gives
-      you capitals.
+      Answer slowly and Windows removes the hook without telling you. That happened whenever my computer was busy with a big
+      build. Likh went deaf, and Ctrl + Space started typing spaces.
     </p>
-  </section>
+    <Fragment slot="right">
+      <Code code={hook} mark={[10, 11, 12, 13, 14, 15, 16]} label="The keyboard hook, in Rust">
+        The hook that died, without its comments. Until the marked lines answer, no app gets the key.
+      </Code>
+    </Fragment>
+  </Spread>
 
-  <section class="st-prose" data-reveal>
-    <h2>Say "new bullet" and you get one</h2>
+  <Sorter />
+
+  <Spread>
+    <Code code={hotkey} mark={[1, 2, 10]} label="The system hotkey, in Rust">
+      What replaced it, also without comments. <a
+        href="https://github.com/kausthubh-coder/likh/blob/main/app/src/hotkey/windows.rs"
+        target="_blank"
+        rel="noreferrer">The file as it is now</a>.
+    </Code>
+    <Fragment slot="right">
+      <p>
+        A system hotkey can't time out. The catch is that Windows says when the keys go down and never when they come up. So
+        Likh checks them every 15 ms, but only while you're holding them. Idle, nothing runs.
+      </p>
+      <p class="lk-note">
+        Then I wanted Caps Lock as the shortcut, and no hotkey can stop it turning on capitals. So the hook is back for that
+        one key. It's only installed while Caps Lock is picked, and it does as little as it can. Shift + Caps Lock still gives
+        you capitals.
+      </p>
+    </Fragment>
+  </Spread>
+
+  <div class="lk-rule"></div>
+  <Commands />
+  <div class="lk-rule"></div>
+
+  <Spread>
+    <h2 class="lk-title">It runs on the plan I already had</h2>
     <p>
-      The transcriber adds its own full stops and capitals, so Likh finds the phrase and removes the punctuation around it.
-      "Scratch that" on its own undoes the last paste.
+      Likh uploads audio to the same place the Codex app does, with the same saved sign-in. A free Groq key works too. It
+      isn't an official API. OpenAI can change it any day, and then Likh ships an update or stops working. I took that risk
+      on purpose.
     </p>
-  </section>
-
-  <div class="wide close" data-reveal><Commands /></div>
-
-  <section class="st-prose" data-reveal>
-    <h2>It runs on the plan I already had</h2>
-    <p>
-      Likh uploads audio to the same place the Codex app does, with the same saved sign-in. It never refreshes that sign-in,
-      because two apps refreshing it would sign you out of Codex. A free Groq key works too.
+    <p class="lk-note">
+      It never refreshes that sign-in, because two apps refreshing it would sign you out of Codex.
     </p>
-    <p>
-      It isn't an official API. OpenAI can change it any day, and then Likh ships an update or stops working. I took that
-      risk on purpose.
-    </p>
-    <p>
-      It also got my own project names wrong. Critly came back as "currently" and Kriyan as "Korean". I added them to
-      ChatGPT's dictation dictionary and nothing changed. So Likh keeps its own list, and a second, quick ChatGPT call puts a
-      name in only where the sentence is about it. "I'm currently learning Korean" stays as you said it.
-    </p>
-  </section>
+    <Fragment slot="right">
+      <Shot
+        src={dictionary}
+        alt="Likh's Dictionary settings with Critly, Kriyan, Studi, Priya and likh as saved words, and Fix misheard names turned on"
+        sizes="(max-width: 900px) 100vw, 520px"
+      />
+      <p>
+        It also got my own project names wrong. Critly came back as "currently" and Kriyan as "Korean". I added them to
+        ChatGPT's dictation dictionary and nothing changed. So Likh keeps its own list, and a second, quick ChatGPT call puts
+        a name in only where the sentence is about it. "I'm currently learning Korean" stays as you said it.
+      </p>
+    </Fragment>
+  </Spread>
 
-  <div class="wide close shots" data-reveal>
-    <Shot
-      src={transcription}
-      alt="Likh's Transcription settings: ChatGPT connected through Codex is picked, with a free Groq key as the other option, then Clean up and Language"
-      caption="Pick who transcribes. Your audio goes there and nowhere else."
-      sizes="(max-width: 700px) 100vw, 528px"
-    />
-    <Shot
-      src={dictionary}
-      alt="Likh's Dictionary settings with Critly, Kriyan, Studi, Priya and likh as saved words, and Fix misheard names turned on"
-      caption="The names it used to get wrong."
-      sizes="(max-width: 700px) 100vw, 528px"
-    />
-  </div>
+  <Flock />
 
-  <section class="st-prose" data-reveal>
-    <h2>What's next</h2>
-    <p>
-      An offline model, so it works without the internet. The Mac version runs but it's an alpha, and you can't click the
-      pill's buttons there yet. The Windows installer isn't signed either, so Windows asks before it runs.
-    </p>
-  </section>
-
-  <div class="wide close" data-reveal><Flock /></div>
+  <Spread class="lk-end">
+    <h2 class="lk-title">Next, it works offline</h2>
+    <Links slug="likh" />
+    <Fragment slot="right">
+      <p>
+        I'm adding a model that runs on your computer, so it works without the internet. The Mac version runs but it's an
+        alpha, and you can't click the pill's buttons there yet. The Windows installer isn't signed either, so Windows asks
+        before it runs.
+      </p>
+    </Fragment>
+  </Spread>
 </StoryLayout>
 
 <style>
-  .first {
-    margin-top: var(--s-12);
+  .lk-big {
+    color: var(--ink) !important;
+    font-size: var(--t-h2) !important;
+    letter-spacing: -0.02em;
+    line-height: 1.3 !important;
   }
 
-  .story > .close {
-    margin-top: var(--s-8);
+  .lk-title {
+    margin-bottom: var(--s-4);
+    font-size: var(--t-hero) !important;
+    letter-spacing: -0.035em !important;
+    line-height: 1.04 !important;
   }
 
-  .shots {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--s-6);
+  .lk-note {
+    max-width: 400px;
+    margin-top: var(--s-4);
+    font-size: var(--t-sm) !important;
+    line-height: 1.6 !important;
   }
 
-  @media (max-width: 899px) {
-    /* Closer to the line that introduces it: the stage brings its own space. */
-    .story > :global(.path-steps) {
-      margin-top: var(--s-6);
-    }
+  .lk-rule {
+    height: 1px;
+    margin-inline: var(--gutter);
+    background: var(--line);
   }
 
-  @media (max-width: 620px) {
-    .story > .close {
-      margin-top: var(--s-6);
-    }
+  figcaption a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 
-    .shots {
-      grid-template-columns: minmax(0, 1fr);
-    }
+  .story > :global(.site-foot) {
+    margin-top: 0;
+    padding-inline: var(--gutter);
   }
 </style>
