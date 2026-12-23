@@ -1,0 +1,140 @@
+---
+// Class photo day. All ten faces from the app (inky.ts), and when each one shows
+// (DeskScreen.tsx, ChatWorkspace.tsx, OnboardingScreen.tsx, StudiApp.tsx).
+import Inky from "./Inky.astro";
+import type { InkyState } from "./inky";
+
+const rows: { state: InkyState; line: string }[][] = [
+  [
+    { state: "sleep", line: "The app's still opening. Give him a second." },
+    { state: "thinking", line: "You asked him something in the chat." },
+    { state: "steering", line: "He's got the pointer. That's him on the page." },
+    { state: "done", line: "He's been through every class. Your week is ready." },
+  ],
+  [
+    { state: "scanning", line: "He's reading your classes to see what's due." },
+    { state: "hello", line: "The first thing you see when you set up the app." },
+    { state: "needs", line: "A login or a code stopped him. He needs you." },
+  ],
+  [
+    { state: "waiting", line: "He's finished, and it's waiting for you to look." },
+    { state: "idle", line: "Nothing to do." },
+    { state: "working", line: "Pencil out. He's on your homework." },
+  ],
+];
+---
+
+<div class="ph" data-photo data-play>
+  <div class="ph-frame">
+    {
+      rows.map((row, r) => (
+        <div class="ph-row" style={`--r:${r}`}>
+          {row.map(({ state, line }) => (
+            <button type="button" data-line={line} aria-pressed={state === "hello" ? "true" : "false"} aria-label={line}>
+              <Inky state={state} />
+            </button>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+  <p class="ph-line" data-out aria-live="polite">The first thing you see when you set up the app.</p>
+</div>
+
+<style>
+  .ph {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: var(--s-6);
+  }
+
+  .ph-frame {
+    --studi-edge: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, 860px);
+    padding: 5% 4% 3%;
+    border: 14px solid #fffdf8;
+    border-radius: 4px;
+    background:
+      radial-gradient(60% 50% at 24% 22%, #ffffff66, transparent),
+      radial-gradient(50% 60% at 78% 34%, #ffffff4d, transparent),
+      linear-gradient(#cfe0ee 0 72%, #d9c6a4 72% 100%);
+    box-shadow: 0 1px 2px oklch(0 0 0 / 0.2), 0 24px 50px -20px oklch(0 0 0 / 0.4);
+    rotate: -1deg;
+  }
+
+  .ph-row {
+    display: flex;
+    justify-content: center;
+    z-index: var(--r);
+  }
+
+  .ph-row + .ph-row {
+    margin-top: -5%;
+  }
+
+  .ph-row button {
+    width: 23%;
+    aspect-ratio: 1;
+    margin-inline: -0.6%;
+    padding: 0;
+    border: 0;
+    border-radius: 40%;
+    background: none;
+    cursor: pointer;
+    transition: scale 260ms var(--ease-spring), translate 260ms var(--ease-spring);
+    transform-origin: 50% 90%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .ph-row button[aria-pressed="true"] {
+    z-index: 5;
+    scale: 1.16;
+    translate: 0 -4%;
+  }
+
+  .ph-row button:focus-visible {
+    outline: 3px solid var(--studi-ink);
+    outline-offset: -4px;
+  }
+
+  .ph-row :global(.studi-inky) {
+    width: 100%;
+  }
+
+  .ph-line {
+    min-height: 2.8em;
+    max-width: 24ch;
+    font-size: clamp(1.25rem, 2.6vw, 2rem);
+    font-weight: var(--w-medium);
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  @media (max-width: 899px) {
+    .ph-frame {
+      padding: 8% 0 4%;
+      border-width: 9px;
+    }
+
+    .ph-row button {
+      width: 26%;
+      margin-inline: -0.8%;
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-photo]")!;
+  const out = root.querySelector<HTMLElement>("[data-out]")!;
+  const faces = [...root.querySelectorAll<HTMLButtonElement>("[data-line]")];
+  for (const one of faces)
+    one.addEventListener("click", () => {
+      faces.forEach((other) => other.setAttribute("aria-pressed", String(other === one)));
+      out.textContent = one.dataset.line!;
+    });
+</script>

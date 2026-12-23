@@ -43,7 +43,8 @@ export function face(inky: HTMLElement, state: InkyState) {
 
 /** Slides the pointer's tip to a spot on `target`, given as fractions of its box. Returns how long it takes. */
 export function pointAt(pointer: HTMLElement, target: Element, [fx, fy]: [number, number] = [0.5, 0.5], speed = 1) {
-  const frame = (pointer.offsetParent ?? document.body).getBoundingClientRect();
+  // The pointer is an svg, so it has no offsetParent. Its parent is always the positioned stage.
+  const frame = pointer.parentElement!.getBoundingClientRect();
   const box = target.getBoundingClientRect();
   const x = box.left - frame.left + box.width * fx;
   const y = box.top - frame.top + box.height * fy;

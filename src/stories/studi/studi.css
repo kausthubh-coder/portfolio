@@ -83,6 +83,18 @@
   }
 }
 
+/* His outline is nearly the dark page's colour, so there he gets a pale edge, like a
+   sticker. Places with their own light background turn it off. */
+:root[data-theme="dark"] .studi-inky {
+  filter: var(--studi-edge, drop-shadow(1px 1px 0 #cfc8bb) drop-shadow(-1px -1px 0 #cfc8bb));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .studi-inky {
+    filter: var(--studi-edge, drop-shadow(1px 1px 0 #cfc8bb) drop-shadow(-1px -1px 0 #cfc8bb));
+  }
+}
+
 .studi-press:focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 3px;

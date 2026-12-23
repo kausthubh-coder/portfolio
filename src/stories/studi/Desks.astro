@@ -1,0 +1,185 @@
+---
+// Fifteen mocks of the place Inky works, in a pile you can go through. They're the
+// screens in the app's design folder, re-rendered with made-up classes and homework.
+import type { ImageMetadata } from "astro";
+import Shot from "../../components/story/Shot.astro";
+
+const files = import.meta.glob<{ default: ImageMetadata }>("./desks/*.webp", { eager: true });
+const src = (name: string) => files[`./desks/${name}.webp`].default;
+// Where each one lands, in hundredths of the pile's width, and how far it's turned.
+const pile = [
+  { name: "blotter", x: 2, y: 3, w: 13, turn: -5, alt: "Inky's note on lined paper, taped to a blotter" },
+  { name: "week", x: 73, y: 1, w: 28, turn: 4, alt: "A planner page with the week drawn on it and Inky above" },
+  { name: "peek", x: 15, y: 0, w: 27, turn: 2, alt: "A planner beside a sheet of lined paper where Inky offers to start" },
+  { name: "seat", x: 62, y: 2, w: 12, turn: -3, alt: "Inky sitting across a desk from you behind a small laptop" },
+  { name: "empty", x: -1, y: 38, w: 27, turn: 3, alt: "An empty desk with a pencil and a note that says pick one" },
+  { name: "peek-live", x: 76, y: 39, w: 26, turn: -4, alt: "A quiet week with a thin panel for one assignment" },
+  { name: "needs", x: 70, y: 21, w: 27, turn: -2, alt: "Inky asking for a sign-in code, with the school page dimmed" },
+  { name: "tray", x: 24, y: 33, w: 13, turn: -6, alt: "Homework in a wooden drawer with Inky peeking over the edge" },
+  { name: "review", x: 5, y: 20, w: 28, turn: -3, alt: "Finished work taped to the desk beside a sticky note that says your turn" },
+  { name: "window", x: 86, y: 17, w: 13, turn: 5, alt: "The school page in a window frame with Inky on the sill" },
+  { name: "simple", x: 63, y: 34, w: 12, turn: 4, alt: "The school page in a narrow side panel" },
+  { name: "slip", x: 14, y: 36, w: 13, turn: 6, alt: "Homework torn from a notebook and held on a clipboard" },
+  { name: "room", x: 36, y: 1, w: 30, turn: -2, alt: "A classroom at night with the homework pinned to a chalkboard" },
+  { name: "working", x: 40, y: 36, w: 28, turn: 2, alt: "The school page in the middle with the week down the side" },
+  { name: "open", x: 32, y: 18, w: 36, turn: -1, alt: "The plain one: homework details on top, the school page in the middle and a chat with Inky" },
+];
+---
+
+<div class="dk" data-pile data-reveal tabindex="-1">
+  {
+    pile.map(({ name, x, y, w, turn, alt }, i) => (
+      <div class:list={["dk-card", src(name).width < src(name).height && "dk-card--tall"]} style={`--x:${x};--y:${y};--w:${w};--turn:${turn}deg;--n:${i}`}>
+        <Shot src={src(name)} alt={alt} sizes="(max-width: 899px) 80vw, 34vw" />
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .dk {
+    position: relative;
+    width: min(100%, 1720px);
+    height: calc(min(100vw, 1720px) * 0.6);
+    margin-inline: auto;
+    outline: none;
+    overflow-x: clip;
+  }
+
+  .dk-card {
+    --u: calc(min(100vw, 1720px) / 100);
+    position: absolute;
+    top: calc(var(--y) * var(--u));
+    left: calc(var(--x) * var(--u));
+    width: calc(var(--w) * var(--u));
+    rotate: var(--turn);
+    translate: var(--dx, 0px) var(--dy, 0px);
+    cursor: grab;
+  }
+
+  .dk-card :global(.shot) {
+    display: block;
+    width: 100%;
+    border-radius: 10px;
+    box-shadow: 0 1px 2px oklch(0 0 0 / 0.2), 0 10px 26px -8px oklch(0 0 0 / 0.34);
+    cursor: inherit;
+    transition: scale 180ms var(--ease-out);
+  }
+
+  .dk-card :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+
+  .dk-card[data-held] {
+    cursor: grabbing;
+  }
+
+  .dk-card[data-held] :global(.shot) {
+    scale: 1.04;
+  }
+
+  .dk-card:focus-within {
+    z-index: 99;
+  }
+
+  /* They're dealt onto the desk one at a time, and the pile itself never fades. */
+  html[data-motion] .dk[data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+
+  html[data-motion] .dk .dk-card {
+    transition:
+      opacity 200ms,
+      transform 700ms var(--ease-out);
+    transition-delay: calc(var(--n) * 55ms);
+  }
+
+  html[data-motion] .dk:not(.is-in) .dk-card {
+    opacity: 0;
+    transform: translateY(46vh) rotate(14deg);
+  }
+
+  /* On a phone it's a row you swipe, starting with the one that stayed. */
+  @media (max-width: 899px) {
+    .dk {
+      display: flex;
+      gap: var(--s-4);
+      align-items: center;
+      width: 100%;
+      height: auto;
+      padding: var(--s-8) var(--gutter);
+      overflow-x: auto;
+      overflow-y: clip;
+      scroll-padding-inline: var(--gutter);
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+
+    .dk-card {
+      position: static;
+      flex: none;
+      order: calc(20 - var(--n));
+      width: 82vw;
+      rotate: calc(var(--turn) / 3);
+      scroll-snap-align: center;
+    }
+
+    .dk-card--tall {
+      width: 50vw;
+    }
+
+    html[data-motion] .dk:not(.is-in) .dk-card {
+      transform: translateX(30vw);
+    }
+  }
+</style>
+
+<script>
+  // Drag with a mouse to go through the pile. A click still opens the picture, and a
+  // finger on a wide screen scrolls the page as usual.
+  const cards = [...document.querySelectorAll<HTMLElement>("[data-pile] .dk-card")];
+  const wide = matchMedia("(min-width: 900px)");
+  let top = cards.length;
+  for (const card of cards) {
+    let from: { x: number; y: number; dx: number; dy: number } | null = null;
+    let moved = false;
+    let [dx, dy] = [0, 0];
+    card.addEventListener("dragstart", (event) => event.preventDefault());
+    card.addEventListener("pointerdown", (event) => {
+      if (!wide.matches || event.pointerType === "touch" || event.button) return;
+      from = { x: event.clientX, y: event.clientY, dx, dy };
+      moved = false;
+    });
+    window.addEventListener("pointermove", (event) => {
+      if (!from) return;
+      const [x, y] = [event.clientX - from.x, event.clientY - from.y];
+      if (!moved && Math.hypot(x, y) < 5) return;
+      if (!moved) card.style.zIndex = String(++top);
+      moved = true;
+      card.toggleAttribute("data-held", true);
+      [dx, dy] = [from.dx + x, from.dy + y];
+      card.style.setProperty("--dx", `${dx}px`);
+      card.style.setProperty("--dy", `${dy}px`);
+    });
+    for (const end of ["pointerup", "pointercancel"])
+      window.addEventListener(end, () => {
+        from = null;
+        card.removeAttribute("data-held");
+      });
+    card.addEventListener(
+      "click",
+      (event) => {
+        if (!moved) return;
+        moved = false;
+        event.stopPropagation();
+        event.preventDefault();
+      },
+      true,
+    );
+  }
+</script>
