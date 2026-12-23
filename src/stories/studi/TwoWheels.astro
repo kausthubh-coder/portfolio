@@ -1,0 +1,457 @@
+---
+// The machine: one page, two steering wheels. It follows the app's own loop
+// (desktop/electron/browser/controller.ts and work-ownership.ts): Inky reads the page,
+// does one thing, and everything he read stops counting. A takeover ends his turn and
+// clears his cards, so he can't act again until he has read the page again.
+// The drawing comes from two-wheels.build.mjs.
+import Machine from "../../components/story/Machine.astro";
+import Inky from "./Inky.astro";
+import art from "./two-wheels.svg?raw";
+---
+
+<div class="tw" data-wheels>
+  <div class="tw-art">
+    <Machine
+      svg={art}
+      label="A bench with two steering wheels, one for Inky and one for you, and a single pointer on a single page. Only one wheel can be connected at a time."
+    />
+    <Inky state="steering" class="tw-inky" />
+  </div>
+  <div class="tw-side">
+    <p class="tw-read" data-readout aria-live="polite">Inky has the page. He's read it and has 4 cards.</p>
+    <button type="button" class="tw-take" data-swap>Take the wheel</button>
+    <label class="tw-steer" data-steer-wrap>
+      <span>Steer</span>
+      <input type="range" min="0" max="100" step="0.5" value="0" data-steer aria-label="Turn your wheel" />
+    </label>
+  </div>
+</div>
+
+<style>
+  .tw {
+    position: relative;
+    max-width: calc((100svh - 24px) * 760 / 560);
+    min-width: min(100%, 860px);
+    margin-inline: auto;
+  }
+
+  .tw-art {
+    position: relative;
+  }
+
+  .tw :global(.tw-inky) {
+    position: absolute;
+    bottom: 7%;
+    left: -1%;
+    width: 19%;
+    aspect-ratio: 1;
+  }
+
+  /* The drawing leaves its top left corner empty. The controls live there. */
+  .tw-side {
+    position: absolute;
+    top: 3%;
+    left: 0;
+    display: grid;
+    justify-items: start;
+    gap: var(--s-4);
+    width: 31%;
+  }
+
+  .tw-read {
+    min-height: 4.5em;
+    font-size: var(--t-lg);
+    line-height: 1.5;
+    text-wrap: balance;
+  }
+
+  .tw-take {
+    min-width: 168px;
+    min-height: 48px;
+    padding: 0 var(--s-6);
+    border: 0;
+    border-radius: 99px;
+    background: var(--ink);
+    color: var(--bg);
+    font-weight: var(--w-medium);
+    cursor: pointer;
+    transition: transform 120ms var(--ease-out);
+  }
+
+  .tw-take:active {
+    transform: scale(0.97);
+  }
+
+  .tw-take:focus-visible,
+  .tw-steer input:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  .tw-steer {
+    display: flex;
+    gap: var(--s-3);
+    align-items: center;
+    width: 100%;
+    max-width: 240px;
+    min-height: 48px;
+    color: var(--muted);
+    font-size: var(--t-sm);
+    transition: opacity 200ms;
+  }
+
+  .tw-steer input {
+    width: 100%;
+    height: 44px;
+    accent-color: var(--ink);
+  }
+
+  .tw:not([data-driver="you"]) .tw-steer {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  .tw[data-driver="you"] :global(.machine__art) {
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+
+  /* ---- parts the script draws ---- */
+  .tw :global(.tw-paper) {
+    fill: var(--anatomy-top);
+  }
+
+  .tw :global(.tw-ink path) {
+    fill: none;
+    stroke: var(--anatomy-hi);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .tw :global(.tw-ink path[data-by="you"]) {
+    stroke-width: 3;
+  }
+
+  .tw :global(.tw-rod) {
+    stroke: var(--anatomy-hi);
+    stroke-linecap: butt;
+    stroke-width: 5.6;
+  }
+
+  .tw :global(.tw-rod-in) {
+    stroke: var(--anatomy-shade-3);
+    stroke-width: 4.2;
+  }
+
+  .tw :global(.tw-knob ellipse) {
+    fill: var(--anatomy-hi);
+  }
+
+  @media (max-width: 899px) {
+    .tw {
+      max-width: none;
+    }
+
+    .tw-side {
+      position: static;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      width: auto;
+      margin-top: var(--s-4);
+    }
+
+    .tw-read {
+      grid-column: 1 / -1;
+    }
+
+    .tw-art {
+      margin-inline: calc(var(--gutter) * -1 + 4px);
+    }
+
+    .tw-read {
+      min-height: 3em;
+      font-size: 1.0625rem;
+    }
+  }
+</style>
+
+<script>
+  import { face, stage, still, type Wait } from "./play";
+  type Vec = [number, number];
+  type Wheel = { o: Vec; u: Vec; v: Vec };
+
+  const root = document.querySelector<HTMLElement>("[data-wheels]")!;
+  const svg = root.querySelector<SVGSVGElement>("svg[data-model]")!;
+  const figure = root.querySelector<HTMLElement>(".machine")!;
+  const art = root.querySelector<HTMLElement>(".machine__art")!;
+  const inky = root.querySelector<HTMLElement>(".tw-inky")!;
+  const readout = root.querySelector<HTMLElement>("[data-readout]")!;
+  const swap = root.querySelector<HTMLButtonElement>("[data-swap]")!;
+  const steer = root.querySelector<HTMLInputElement>("[data-steer]")!;
+  const all = (name: string) => [...svg.querySelectorAll<SVGGElement>(`.${name}`)];
+  const M = JSON.parse(svg.dataset.model!) as {
+    axes: [Vec, Vec, Vec];
+    origin: Vec;
+    face: number;
+    rows: number[];
+    box: { x0: number; x1: number; h: number };
+    drop: number;
+    throw: number;
+    rim: number;
+    axle: { y: number; z: number };
+    drum: number;
+    wheels: { inky: Wheel; you: Wheel };
+  };
+
+  // ---- the model ----
+  let driver: "inky" | "you" = "inky";
+  let cards = 4; // what Inky knows about the page
+  let row = 0; // the box being filled
+  const written: { by: "inky" | "you"; to: number }[] = []; // how far along each box the ink goes, 0 to 1
+  const pose = { x: 0, row: 0, fork: 1, card: [1, 1, 1, 1], inky: 0, you: 0 };
+
+  // ---- where the parts are ----
+  const by = (x: number, y: number, z: number): Vec => [
+    x * M.axes[0][0] + y * M.axes[1][0] + z * M.axes[2][0],
+    x * M.axes[0][1] + y * M.axes[1][1] + z * M.axes[2][1],
+  ];
+  const at = (x: number, y: number, z: number): Vec => {
+    const [a, b] = by(x, y, z);
+    return [a + M.origin[0], b + M.origin[1]];
+  };
+  const move = (el: Element, x: number, y: number, z: number) => el.setAttribute("transform", `translate(${by(x, y, z).map((n) => n.toFixed(2)).join(" ")})`);
+  const [beam] = all("tw-beam");
+  const [head] = all("tw-head");
+  const forks = all("tw-fork");
+  const slots = all("tw-card");
+  const [ink] = all("tw-ink");
+  const [mark] = all("tw-mark");
+  const spokes = Object.fromEntries(all("tw-spokes").map((el) => [el.dataset.side, el])) as Record<"inky" | "you", SVGGElement>;
+  const knobs = Object.fromEntries(all("tw-knob").map((el) => [el.dataset.side, el])) as Record<"inky" | "you", SVGGElement>;
+  const span = M.box.x1 - M.box.x0 - 12;
+  const along = (t: number) => M.box.x0 + 6 + t * span;
+  const rowZ = (r: number) => {
+    const i = Math.min(M.rows.length - 1, Math.max(0, Math.floor(r)));
+    const next = Math.min(M.rows.length - 1, i + 1);
+    return M.rows[i] + (M.rows[next] - M.rows[i]) * (r - i);
+  };
+  // Handwriting: his is quick and even, yours is bigger.
+  const script = (t: number, r: number, mine: boolean) => {
+    const s = t * (mine ? 34 : 62) + r * 5;
+    return mine ? 3.4 * Math.sin(s) * (0.7 + 0.3 * Math.sin(s * 0.37)) : 2.3 * Math.sin(s) * (0.55 + 0.45 * Math.sin(s * 0.23 + r));
+  };
+
+  function draw() {
+    const x = along(pose.x);
+    move(beam, x, 0, 0);
+    move(head, 0, 0, rowZ(pose.row));
+    forks.forEach((el) => move(el, pose.fork * M.throw, 0, 0));
+    slots.forEach((el, i) => move(el, 0, 0, (pose.card[i] - 1) * M.drop));
+    while (ink.children.length < written.length) ink.append(document.createElementNS("http://www.w3.org/2000/svg", "path"));
+    while (ink.children.length > written.length) ink.lastChild!.remove();
+    written.forEach((line, r) => {
+      const steps = Math.ceil(line.to * 90);
+      let d = "";
+      for (let i = 0; i <= steps; i++) {
+        const t = Math.min(line.to, i / 90);
+        const [a, b] = at(along(t), M.face, M.rows[r] + script(t, r, line.by === "you"));
+        d += `${i ? "L" : "M"}${a.toFixed(1)} ${b.toFixed(1)}`;
+      }
+      const path = ink.children[r] as SVGPathElement;
+      path.setAttribute("d", d);
+      path.dataset.by = line.by;
+    });
+    for (const side of ["inky", "you"] as const) {
+      const { o, u, v } = M.wheels[side];
+      const spot = (r: number, a: number): Vec => [o[0] + r * (Math.cos(a) * u[0] + Math.sin(a) * v[0]), o[1] + r * (Math.cos(a) * u[1] + Math.sin(a) * v[1])];
+      const turn = pose[side];
+      const bars = [0, 1, 2].map((i) => {
+        const a = turn + (i * Math.PI * 2) / 3;
+        const [from, to] = [spot(3, a), spot(M.rim - 4, a)];
+        return `M${from.map((n) => n.toFixed(1)).join(" ")}L${to.map((n) => n.toFixed(1)).join(" ")}`;
+      }).join("");
+      spokes[side].innerHTML = `<path class="tw-rod" d="${bars}"/><path class="tw-rod-in" d="${bars}"/>`;
+      const [kx, ky] = spot(M.rim - 2.8, turn);
+      knobs[side].innerHTML = `<ellipse cx="${kx.toFixed(1)}" cy="${ky.toFixed(1)}" rx="3" ry="2.6"/>`;
+    }
+    // One scratch on the drum, so you can see it turn. It hides on the far side.
+    const a = pose.x * 14;
+    const [my, mz] = [Math.cos(a), Math.sin(a)];
+    const facing = my * 0.8 + mz * 0.45;
+    const [p, q] = [-7, 7].map((dx) => at(dx, M.axle.y + M.drum * my, M.axle.z + M.drum * mz));
+    mark.innerHTML = facing > 0.1 ? `<path class="iso-line" data-tone="hi" d="M${p.join(" ")}L${q.join(" ")}"/>` : "";
+  }
+
+  const say = (text: string) => {
+    if (readout.textContent !== text) readout.textContent = text;
+  };
+
+  // ---- time ----
+  const show = stage(figure);
+  const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+  async function tween(wait: Wait, ms: number, step: (t: number) => void) {
+    let spent = 0;
+    while (spent < ms && !still) {
+      const from = performance.now();
+      await wait(12);
+      spent += Math.min(performance.now() - from, 60);
+      step(ease(Math.min(1, spent / ms)));
+      draw();
+    }
+    step(1);
+    draw();
+  }
+  const glide = (wait: Wait, ms: number, to: Partial<{ x: number; row: number; fork: number }>) => {
+    const from = { ...pose };
+    return tween(wait, ms, (t) => {
+      for (const key of Object.keys(to) as ("x" | "row" | "fork")[]) pose[key] = from[key] + (to[key]! - from[key]) * t;
+      if (driver === "inky" && "x" in to) pose.inky = pose.x * 7;
+    });
+  };
+  const forget = (wait: Wait) => {
+    cards = 0;
+    const from = [...pose.card];
+    return tween(wait, 240, (t) => (pose.card = from.map((c) => c * (1 - t))));
+  };
+
+  async function read(wait: Wait) {
+    face(inky, "scanning");
+    say("Inky has the page. He's reading it.");
+    await glide(wait, 420, { x: 0.02, row: 0 });
+    for (let i = 0; i < 4; i++) {
+      await glide(wait, 190, { x: i % 2 ? 0.05 : 0.5, row: i });
+      cards = i + 1;
+      const from = pose.card[i];
+      await tween(wait, 130, (t) => (pose.card[i] = from + (1 - from) * t));
+    }
+  }
+
+  async function write(wait: Wait) {
+    const start = written[row]?.to ?? 0;
+    await glide(wait, 380, { x: start, row });
+    face(inky, "working");
+    say(`Inky has the page, and ${cards} cards. He's writing in box ${row + 1}.`);
+    written[row] ??= { by: "inky", to: start };
+    const line = written[row];
+    const from = pose.x;
+    await tween(wait, 1900 * (1 - from), (t) => {
+      pose.x = from + (1 - from) * t;
+      pose.inky = pose.x * 7;
+      line.to = Math.max(line.to, pose.x);
+    });
+    row++;
+    say("That changed the page, so his cards are out of date.");
+    face(inky, "thinking");
+    await forget(wait);
+    await wait(700);
+  }
+
+  async function clear(wait: Wait) {
+    face(inky, "done");
+    say("All four boxes are filled in. He stops there.");
+    await wait(3400);
+    written.length = 0;
+    row = 0;
+    await glide(wait, 500, { x: 0, row: 0 });
+  }
+
+  const inkyDrives = (first: "read" | "write") =>
+    show.play(async (wait) => {
+      let fresh = first === "write";
+      for (;;) {
+        if (row > 3) {
+          await clear(wait);
+          fresh = false;
+        }
+        if (!fresh) await read(wait);
+        fresh = false;
+        await write(wait);
+      }
+    });
+
+  // ---- you ----
+  function take() {
+    driver = "you";
+    root.dataset.driver = "you";
+    swap.textContent = "Give it back";
+    face(inky, "waiting");
+    say("You have the page. Inky stopped mid-word and lost his cards.");
+    show.play(async (wait) => {
+      if (row > 3) {
+        written.length = 0;
+        row = 0;
+      }
+      await Promise.all([forget(wait), glide(wait, 420, { fork: -1 })]);
+      // Your box is the next one with room.
+      await glide(wait, 320, { x: written[row]?.to ?? 0, row });
+      steer.value = String(pose.x * 100);
+    });
+  }
+  function giveBack() {
+    driver = "inky";
+    root.dataset.driver = "inky";
+    swap.textContent = "Take the wheel";
+    say("Inky has the page again. He has no cards, so he reads first.");
+    face(inky, "scanning");
+    if (written[row] && written[row].to > 0.9) row++;
+    show.play(async (wait) => {
+      await glide(wait, 420, { fork: 1 });
+      await wait(700);
+      if (still) return void (await read(wait));
+      inkyDrives("read");
+    });
+  }
+  swap.addEventListener("click", () => (driver === "inky" ? take() : giveBack()));
+
+  function steerTo(t: number) {
+    if (driver !== "you" || row > 3) return;
+    show.drop();
+    pose.fork = -1;
+    pose.card = [0, 0, 0, 0];
+    cards = 0;
+    pose.row = row;
+    const next = Math.min(1, Math.max(0, t));
+    pose.you += (next - pose.x) * 7;
+    pose.x = next;
+    written[row] ??= { by: "you", to: next };
+    if (next > written[row].to) written[row] = { by: "you", to: next };
+    say("Your wheel moves the pointer. Inky's turns nothing.");
+    draw();
+    if (next >= 1 && row < 3) {
+      row++;
+      show.play(async (wait) => {
+        await wait(260);
+        await glide(wait, 380, { x: 0, row });
+        steer.value = "0";
+      });
+    }
+  }
+  steer.addEventListener("input", () => steerTo(Number(steer.value) / 100));
+
+  let grab: { x: number; from: number } | null = null;
+  art.addEventListener("pointerdown", (event) => {
+    if (driver !== "you" || !event.isPrimary) return;
+    grab = { x: event.clientX, from: pose.x };
+    art.setPointerCapture(event.pointerId);
+  });
+  art.addEventListener("pointermove", (event) => {
+    if (!grab) return;
+    const t = grab.from + (event.clientX - grab.x) / (art.offsetWidth * 0.5);
+    steer.value = String(Math.min(1, Math.max(0, t)) * 100);
+    const was = row;
+    steerTo(t);
+    if (row !== was) grab = null;
+  });
+  for (const end of ["pointerup", "pointercancel"]) art.addEventListener(end, () => (grab = null));
+
+  // ---- at rest: one box done, and he's on the second ----
+  written.push({ by: "inky", to: 1 }, { by: "inky", to: 0.44 });
+  row = 1;
+  pose.x = 0.44;
+  pose.row = 1;
+  root.dataset.driver = "inky";
+  draw();
+  if (!still) inkyDrives("write");
+</script>

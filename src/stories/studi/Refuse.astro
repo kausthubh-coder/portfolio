@@ -22,7 +22,7 @@ const labels = ["Save draft", "Next question", "Turn in", "Finish attempt"];
     </div>
     <label>
       <span>Or write your own</span>
-      <input data-own maxlength="24" autocomplete="off" spellcheck="false" placeholder="Hand it over" />
+      <input data-own maxlength="24" autocomplete="off" spellcheck="false" placeholder="Give up" />
     </label>
   </div>
 </div>
@@ -36,8 +36,9 @@ const labels = ["Save draft", "Next question", "Turn in", "Finish attempt"];
   .rf-stage {
     position: relative;
     display: grid;
-    place-items: center;
-    min-height: 420px;
+    align-content: start;
+    justify-items: center;
+    min-height: 400px;
   }
 
   .rf-big {
@@ -80,17 +81,17 @@ const labels = ["Save draft", "Next question", "Turn in", "Finish attempt"];
     width: 44px;
   }
 
-  html:not([data-motion]) .rf :global(.studi-pointer) {
-    display: none;
+  .rf :global(.studi-pointer:not([data-x])) {
+    opacity: 0;
   }
 
   .rf-inky {
     position: absolute;
     right: 3%;
     bottom: 0;
-    display: grid;
-    justify-items: end;
+    display: flex;
     gap: var(--s-3);
+    align-items: center;
     pointer-events: none;
   }
 
@@ -156,9 +157,7 @@ const labels = ["Save draft", "Next question", "Turn in", "Finish attempt"];
 
   @media (max-width: 899px) {
     .rf-stage {
-      min-height: 330px;
-      align-items: start;
-      padding-top: var(--s-4);
+      min-height: 232px;
     }
 
     .rf-inky {
@@ -205,6 +204,7 @@ const labels = ["Save draft", "Next question", "Turn in", "Finish attempt"];
       return say(refused ? "Not that one. That's yours." : "That's fine. I'd press it.");
     }
     show.play(async (wait) => {
+      if (!pointer.dataset.x) await wait(pointAt(pointer, inky, [0.7, 0.6], 99) + 60);
       face(inky, "steering");
       say("Let me read it.");
       await wait(pointAt(pointer, big, [0.8, 0.66]) + 520);
@@ -253,7 +253,6 @@ const labels = ["Save draft", "Next question", "Turn in", "Finish attempt"];
 
   // Until someone tries it, he goes through the labels himself.
   if (!still) {
-    pointAt(pointer, one("[data-stage]"), [0.7, 0.95], 99);
     let i = 0;
     const next = () => {
       if (touched) return;

@@ -3,9 +3,13 @@
 // the idea is something you can grab before it's something you read.
 import StoryLayout from "../../layouts/StoryLayout.astro";
 import Homework from "../../stories/studi/Homework.astro";
+import Refuse from "../../stories/studi/Refuse.astro";
+import TwoWheels from "../../stories/studi/TwoWheels.astro";
 import "../../stories/studi/studi.css";
 ---
 
 <StoryLayout slug="studi">
   <Homework />
+  <section class="wide" style="padding-block:96px"><Refuse /></section>
+  <section class="wide" style="padding-block:96px"><TwoWheels /></section>
 </StoryLayout>
