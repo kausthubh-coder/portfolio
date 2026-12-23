@@ -1,0 +1,480 @@
+---
+// The machine: a diner's pie case as Amy's storage (src/storage/localDataStore.ts).
+// A window is a month's row, the menu is the index that lists the months, and pulling
+// the plug is the app dying mid-save. The model below drives the parts and the readout.
+// The drawing comes from pie-case.build.mjs.
+import Machine from "../../components/story/Machine.astro";
+import art from "./pie-case.svg?raw";
+---
+
+<div class="diary wide" data-diary data-order="last">
+  <Machine
+    svg={art}
+    label="A diner's pie case. Each window holds one month of the diary, and the menu on top lists the months."
+    hint="Each window is a month. The menu is the index."
+    readout="3 months saved, 3 in the index."
+  />
+  <div class="controls">
+    <div class="order" role="group" aria-label="What gets written last">
+      <button type="button" data-order-is="last" aria-pressed="true">Index last</button>
+      <button type="button" data-order-is="first" aria-pressed="false">Index first</button>
+    </div>
+    <button type="button" class="pull" data-pull>Pull the plug</button>
+    <p>Index last is how Amy saves. Try the other order to see why.</p>
+  </div>
+</div>
+
+<style>
+  .diary {
+    margin-block: calc(var(--s-8) * -1) 0;
+  }
+
+  .diary :global([data-readout]) {
+    min-height: 6em;
+    line-height: 1.5;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    align-items: center;
+  }
+
+  .controls p {
+    flex: 1 1 240px;
+    margin-left: var(--s-3);
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+
+  .order {
+    display: flex;
+    padding: 3px;
+    border-radius: 99px;
+    background: var(--line);
+  }
+
+  .controls button {
+    min-height: 44px;
+    padding: 0 var(--s-4);
+    border: 0;
+    border-radius: 99px;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-size: var(--t-sm);
+    font-weight: var(--w-medium);
+    cursor: pointer;
+  }
+
+  .order [aria-pressed="true"] {
+    background: var(--bg);
+    color: var(--ink);
+  }
+
+  .controls .pull {
+    min-width: 148px;
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  .controls button:active {
+    transform: scale(0.97);
+  }
+
+  .controls button:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  /* ---- the parts, at rest: three months saved ---- */
+  .diary :global(.load),
+  .diary:not([data-live]) :global(.row-3),
+  .diary:not([data-live]) :global(.strip-3) {
+    visibility: hidden;
+  }
+
+  .diary :global(.load.on) {
+    visibility: visible;
+  }
+
+  .diary[data-live] :global(.row),
+  .diary[data-live] :global(.strip) {
+    visibility: hidden;
+  }
+
+  .diary[data-live] :global(.row.on),
+  .diary[data-live] :global(.strip.on) {
+    visibility: visible;
+  }
+
+  .diary :global(.cord) {
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  .diary :global(.cord-out) {
+    stroke: var(--anatomy-mid);
+    stroke-width: 3.4;
+  }
+
+  .diary :global(.cord-in) {
+    stroke: var(--anatomy-shade-2);
+    stroke-width: 2;
+  }
+
+  .diary :global(svg) {
+    transition: opacity 240ms var(--ease-out);
+  }
+
+  .diary[data-off] :global(svg) {
+    opacity: 0.6;
+  }
+
+  .diary :global(.plug) {
+    cursor: pointer;
+  }
+
+  /* A lamp is filled when its month opened. */
+  .diary :global(.lamp.on) {
+    --anatomy-face: var(--ink);
+    --anatomy-top: var(--ink);
+    --anatomy-paper: var(--ink);
+    --anatomy-shade-0: var(--ink);
+    --anatomy-shade-1: var(--ink);
+    --anatomy-shade-2: var(--ink);
+    --anatomy-shade-3: var(--ink);
+  }
+
+  .diary :global(.is-playing .lamp.missing) {
+    animation: amy-missing 700ms steps(2, jump-none) infinite;
+  }
+
+  .diary :global(.lamp.missing .iso-edge),
+  .diary :global(.lamp.missing .iso-line) {
+    stroke-width: 2;
+  }
+
+  @keyframes amy-missing {
+    to {
+      opacity: 0.15;
+    }
+  }
+
+  @media (max-width: 899px) {
+    .diary {
+      margin-top: 0;
+    }
+
+    /* The drawing is wide and the screen isn't, so let it use the gutters. */
+    .diary :global(.machine__art) {
+      margin-inline: calc(var(--gutter, var(--s-6)) * -1 + 4px);
+    }
+
+    .diary :global(.machine__side) {
+      display: grid;
+      justify-content: start;
+    }
+
+    .diary :global([data-readout]) {
+      min-height: 3em;
+    }
+
+    .controls {
+      margin-top: var(--s-2);
+    }
+
+    .controls p {
+      flex-basis: 100%;
+      margin-left: 0;
+    }
+  }
+</style>
+
+<script>
+  type Order = "last" | "first";
+  type Vec = [number, number];
+
+  const root = document.querySelector<HTMLElement>("[data-diary]")!;
+  const svg = root.querySelector<SVGSVGElement>("svg[data-model]")!;
+  const figure = root.querySelector<HTMLElement>(".machine")!;
+  const readout = root.querySelector<HTMLElement>("[data-readout]")!;
+  const pull = root.querySelector<HTMLButtonElement>("[data-pull]")!;
+  const orders = [...root.querySelectorAll<HTMLButtonElement>("[data-order-is]")];
+  const part = (name: string) => svg.querySelector<SVGGElement>(`.${name}`)!;
+  const still = !document.documentElement.hasAttribute("data-motion");
+  const drawing = JSON.parse(svg.dataset.model!) as {
+    axes: [Vec, Vec, Vec];
+    origin: Vec;
+    cols: number[];
+    home: number;
+    reach: number;
+    lift: number;
+    cord: { from: [number, number, number]; to: [number, number, number] };
+  };
+  const { axes, origin, cols, home, reach, lift, cord } = drawing;
+  const MONTHS = ["July", "August", "September", "October"];
+  const OUT = 15; // how far the plug comes out
+
+  // ---- the model: what's on disk, and whether the app is running ----
+  const rows = new Set<number>();
+  const index = new Set<number>();
+  let order: Order = "last";
+  let power = true;
+  let opened: number[] = []; // months the last start could read
+  let missing: number[] = []; // months the index lists with no row behind them
+  let saving = -1; // the month being saved
+  let cutOff = false; // the app died before that save finished
+
+  // ---- where the parts are ----
+  const pose = { arm: home, push: 0, carrying: -1, head: cols[2], plug: 0, drop: [1, 1, 1, 1] };
+
+  const by = (x: number, y: number, z: number): Vec => [
+    x * axes[0][0] + y * axes[1][0] + z * axes[2][0],
+    x * axes[0][1] + y * axes[1][1] + z * axes[2][1],
+  ];
+  const move = (el: Element, x: number, y: number, z: number) => el.setAttribute("transform", `translate(${by(x, y, z).map((n) => n.toFixed(2)).join(" ")})`);
+  const point = (x: number, y: number, z: number) => by(x, y, z).map((n, i) => (n + origin[i]).toFixed(1)).join(" ");
+  const parts = {
+    carriage: part("carriage"),
+    way: part("way"),
+    peel: part("peel"),
+    head: part("head"),
+    plug: part("plug"),
+    hold: svg.querySelector("[data-hold]")!,
+    cords: [...svg.querySelectorAll(".cord")],
+    loads: MONTHS.map((_, i) => part(`load-${i}`)),
+    rows: MONTHS.map((_, i) => part(`row-${i}`)),
+    strips: MONTHS.map((_, i) => part(`strip-${i}`)),
+    lamps: MONTHS.map((_, i) => part(`lamp-${i}`)),
+  };
+
+  function draw() {
+    root.toggleAttribute("data-off", !power);
+    move(parts.carriage, pose.arm, 0, 0);
+    move(parts.peel, pose.arm, -pose.push * reach, 0);
+    // While the peel is inside an opening, that opening hides what's behind its frame.
+    const col = cols.indexOf(pose.arm);
+    if (pose.push > 0) parts.way.setAttribute("clip-path", `url(#amy-way-${col < 0 ? "k" : col})`);
+    else parts.way.removeAttribute("clip-path");
+    move(parts.head, pose.head, 0, 0);
+    move(parts.plug, 0, pose.plug * OUT, 0);
+    move(parts.hold, 0, -pose.plug * OUT, 0);
+    const [x, y, z] = cord.from;
+    const back = y + pose.plug * OUT;
+    const d = `M${point(x, back, z)}C${point(x, back + 13, 0)} ${point(x - 17, back + 4, 0)} ${point(...cord.to)}`;
+    parts.cords.forEach((path) => path.setAttribute("d", d));
+    MONTHS.forEach((_, i) => {
+      parts.loads[i].classList.toggle("on", pose.carrying === i);
+      parts.rows[i].classList.toggle("on", rows.has(i));
+      parts.strips[i].classList.toggle("on", index.has(i) || pose.drop[i] < 1);
+      move(parts.strips[i], cols[i], 0, (1 - pose.drop[i]) * lift);
+      parts.lamps[i].classList.toggle("on", opened.includes(i));
+      parts.lamps[i].classList.toggle("missing", missing.includes(i));
+    });
+  }
+
+  function say(text: string) {
+    if (readout.textContent !== text) readout.textContent = text;
+  }
+
+  // ---- time: one clock that only runs on screen, and stops dead when a run is dropped ----
+  const DROPPED = Symbol();
+  let run = 0;
+  const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+
+  function tween(id: number, ms: number, step: (t: number) => void = () => {}) {
+    return new Promise<void>((resolve, reject) => {
+      if (id !== run) return reject(DROPPED);
+      if (still) {
+        step(1);
+        draw();
+        return resolve();
+      }
+      let spent = 0;
+      let last = 0;
+      const tick = (now: number) => {
+        if (id !== run) return reject(DROPPED);
+        if (last && figure.classList.contains("is-playing")) spent += Math.min(now - last, 50);
+        last = now;
+        const t = Math.min(1, spent / ms);
+        step(ease(t));
+        draw();
+        if (t < 1) wait();
+        else resolve();
+      };
+      // Off screen, look back in now and then instead of on every frame.
+      const wait = () => (figure.classList.contains("is-playing") ? requestAnimationFrame(tick) : setTimeout(() => ((last = 0), requestAnimationFrame(tick)), 400));
+      wait();
+    });
+  }
+  const glide = (id: number, ms: number, key: "arm" | "push" | "head" | "plug", to: number) => {
+    const from = pose[key];
+    return tween(id, ms, (t) => (pose[key] = t === 1 ? to : from + (to - from) * t));
+  };
+
+  // ---- a save, in the order the code does it ----
+  async function writeRow(id: number, i: number) {
+    say(`Writing ${MONTHS[i]}'s row.`);
+    await glide(id, 420, "push", 1);
+    pose.carrying = i;
+    await glide(id, 420, "push", 0);
+    await glide(id, 500 + i * 130, "arm", cols[i]);
+    await glide(id, 480, "push", 1);
+    pose.carrying = -1;
+    rows.add(i);
+    say(`${MONTHS[i]}'s row is written.`);
+    await glide(id, 380, "push", 0);
+  }
+
+  async function writeIndex(id: number, i: number) {
+    say(`Adding ${MONTHS[i]} to the index.`);
+    await glide(id, 520, "head", cols[i]);
+    pose.drop[i] = 0;
+    await tween(id, 360, (t) => (pose.drop[i] = t));
+    index.add(i);
+  }
+
+  async function save(id: number, i: number, cutInTheMiddle: boolean) {
+    saving = i;
+    const steps = order === "last" ? [writeRow, writeIndex] : [writeIndex, writeRow];
+    await steps[0](id, i);
+    if (cutInTheMiddle) {
+      await tween(id, 500);
+      await cut();
+      return false;
+    }
+    if (order === "last") await Promise.all([glide(id, 700, "arm", home), steps[1](id, i)]);
+    else {
+      await steps[1](id, i);
+      await glide(id, 700, "arm", home);
+    }
+    saving = -1;
+    say(`${MONTHS[i]} is saved.`);
+    await tween(id, 700);
+    return true;
+  }
+
+  // ---- the plug ----
+  async function cut() {
+    const id = ++run;
+    power = false;
+    cutOff = saving >= 0 && !(rows.has(saving) && index.has(saving));
+    saving = -1;
+    opened = [];
+    missing = [];
+    pull.textContent = "Plug it back in";
+    // A strip halfway down never made it.
+    pose.drop = pose.drop.map((d, i) => (index.has(i) ? 1 : d));
+    const adrift = MONTHS.findIndex((_, i) => rows.has(i) !== index.has(i));
+    say(
+      adrift < 0
+        ? "The app died. Everything on disk is still in step."
+        : rows.has(adrift)
+          ? `The app died. ${MONTHS[adrift]} has a row, but the index doesn't know yet.`
+          : `The app died. The index lists ${MONTHS[adrift]}, but its row was never written.`,
+    );
+    await glide(id, 320, "plug", 1);
+    return id;
+  }
+
+  /** Start the app again: go through the index and open the row behind each month. */
+  async function start() {
+    const id = ++run;
+    await glide(id, 320, "plug", 0);
+    power = true;
+    pull.textContent = "Pull the plug";
+    // What the arm was holding was only in memory.
+    pose.carrying = -1;
+    pose.drop = [1, 1, 1, 1];
+    pose.push = 0;
+    draw();
+    say("Opening the diary. The index says which rows to read.");
+    void glide(id, 700, "arm", home).catch(() => {});
+    for (const i of [...index].sort()) {
+      await tween(id, 380);
+      if (rows.has(i)) opened = [...opened, i];
+      else missing = [...missing, i];
+      draw();
+    }
+    const count = opened.length === 2 ? "Both months in the index open." : `All ${opened.length} months in the index open.`;
+    if (missing.length) say(`The index lists ${MONTHS[missing[0]]}, but there's no row. The diary won't open.`);
+    else say(cutOff ? `${count} Only the save that was cut off is gone.` : count);
+    return id;
+  }
+
+  // ---- the loop it plays: two saves, and the app dies in the middle of the second ----
+  function reset() {
+    rows.clear();
+    index.clear();
+    [0, 1].forEach((i) => (rows.add(i), index.add(i)));
+    power = true;
+    saving = -1;
+    opened = [];
+    missing = [];
+    Object.assign(pose, { arm: home, push: 0, carrying: -1, plug: 0, drop: [1, 1, 1, 1] });
+    pull.textContent = "Pull the plug";
+    draw();
+  }
+
+  const quietly = (work: Promise<unknown>) =>
+    work.catch((reason) => {
+      if (reason !== DROPPED) throw reason;
+    });
+
+  async function play(crash: boolean) {
+    const id = ++run;
+    reset();
+    say("2 months saved, 2 in the index.");
+    await tween(id, 900);
+    await save(id, 2, false);
+    if (!(await save(id, 3, crash))) {
+      await tween(run, 2600);
+      const next = await start();
+      await tween(next, 4200);
+    } else await tween(id, 1800);
+    await play(crash);
+  }
+
+  /** After someone plugs it back in: show the result, then carry on. */
+  async function recover() {
+    const id = await start();
+    if (still) return;
+    await tween(id, 5000);
+    await play(false);
+  }
+
+  /** With reduced motion there's no loop, so pulling the plug goes straight to the bad moment. */
+  async function cutStill() {
+    const id = ++run;
+    reset();
+    await save(id, 2, false);
+    await save(id, 3, true);
+  }
+
+  function toggle() {
+    readout.setAttribute("aria-live", "polite");
+    if (!power) quietly(recover());
+    else quietly(still ? cutStill() : cut());
+  }
+
+  pull.addEventListener("click", toggle);
+  parts.plug.addEventListener("click", toggle);
+  orders.forEach((button) =>
+    button.addEventListener("click", () => {
+      order = button.dataset.orderIs as Order;
+      readout.setAttribute("aria-live", "polite");
+      orders.forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
+      quietly(still ? cutStill() : play(true));
+    }),
+  );
+
+  root.dataset.live = "";
+  reset();
+  if (still) {
+    rows.add(2);
+    index.add(2);
+    draw();
+  } else quietly(play(true));
+</script>

@@ -1,0 +1,106 @@
+---
+import StoryLayout from "../../layouts/StoryLayout.astro";
+import Days from "../../stories/amy/Days.astro";
+import Diary from "../../stories/amy/Diary.astro";
+import Guess from "../../stories/amy/Guess.astro";
+import Sure from "../../stories/amy/Sure.astro";
+import Today from "../../stories/amy/Today.astro";
+import Ways from "../../stories/amy/Ways.astro";
+---
+
+<StoryLayout
+  slug="amy"
+  headline="Write down what you ate, like a list"
+  intro="Amy is a calorie tracker for Android. You type one food per line and the calories show up next to it. There's no account and no ads, and your diary is stored on your phone."
+>
+  <Today />
+
+  <section class="st-prose" data-reveal>
+    <h2>I wanted to write it down, not fill in a form</h2>
+    <p>
+      In most calorie apps, one coffee is a small job. You search, tap a result, fix the serving, confirm, and close an
+      offer for the paid plan. Then you do it again for the toast.
+    </p>
+    <p>
+      There's an iPhone app, also called Amy, where you just type into a note. I wanted that on Android, so I built one
+      and made it open source.
+    </p>
+  </section>
+
+  <Days />
+
+  <section class="st-prose" data-reveal>
+    <h2>It used to make numbers up</h2>
+    <p>
+      Up to version 1.0.10, if you had no AI key or the request failed, Amy filled in a number anyway. Most things were
+      520. Anything with "chick" in it was 1,150, so chickpeas were too. It looked exactly like a real estimate.
+    </p>
+  </section>
+
+  <Guess />
+
+  <section class="st-prose" data-reveal>
+    <p>
+      I deleted that function. Now a line with no answer stays empty until you fill it in. If a request fails
+      you get <strong>Retry</strong>, and if it fails again you get <strong>+ cal</strong>. A gap in the diary is easy to fix. A
+      wrong number you never notice isn't.
+    </p>
+  </section>
+
+  <section class="st-prose" data-reveal>
+    <h2>A ~ means check this one</h2>
+    <p>
+      The model has to say how sure it is and what it assumed. "Big mac" is a known thing. "Some pasta" could be anything,
+      so it turns orange and gets a ~. Tap it to see the assumption and put your own number in.
+    </p>
+  </section>
+
+  <Sure />
+
+  <section class="st-prose" data-reveal>
+    <p>
+      Amy also does the sum itself. If the protein, carbs and fat add up to a lot more than the calories the model gave,
+      it raises the number and lowers how sure it is.
+    </p>
+  </section>
+
+  <section class="st-prose" data-reveal>
+    <h2>Early versions could wipe your diary</h2>
+    <p>
+      Everything used to sit in one row of storage. If Amy couldn't read that row, it opened an empty diary and saved it
+      over yours. Android also stops reading a row at about 2 MB, so a long enough diary would have got there by itself.
+    </p>
+    <p>
+      Now each month has its own row, and a small index lists the months. The index is always written last. It's how a
+      diner works: the pie goes in the case before it goes on the menu.
+    </p>
+  </section>
+
+  <Diary />
+
+  <section class="st-prose" data-reveal>
+    <p>
+      If a row is damaged some other way, Amy stops and tells you. You can try again, copy your raw data out, or start
+      fresh. Starting fresh moves the old rows aside and checks the copy before it clears anything.
+    </p>
+  </section>
+
+  <section class="st-prose" data-reveal>
+    <h2>When typing is too slow</h2>
+    <p>Some food comes with a barcode, and sometimes you just want to say it out loud and put the phone away.</p>
+  </section>
+
+  <Ways />
+
+  <section class="st-prose" data-reveal>
+    <h2>Next is IzzyOnDroid</h2>
+    <p>
+      Amy is on GitHub as an APK today. I want it on IzzyOnDroid, so you can install and update it from an F-Droid app.
+      Getting ready for that took the download from 98 MB to 25 MB, mostly by building only for 64-bit ARM phones.
+    </p>
+    <p>
+      The latest release rebuilt a lot, and the camera, dictation and widgets need more testing on real phones. If
+      something breaks on yours, <a href="https://github.com/kausthubh-coder/amy/issues">open an issue</a>.
+    </p>
+  </section>
+</StoryLayout>

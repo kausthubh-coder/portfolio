@@ -1,0 +1,53 @@
+---
+// Three real screens for the moments when typing isn't the quickest way in.
+import Shot from "../../components/story/Shot.astro";
+import widgets from "../../content/projects/amy/06-widgets.webp";
+import barcode from "../../content/projects/amy/05-barcode.webp";
+import week from "../../content/projects/amy/04-week.webp";
+---
+
+<div class="ways wide" role="group" aria-label="Three screens from Amy" tabindex="0" data-reveal>
+  <Shot phone src={widgets} alt="Android home screen with Amy's two widgets showing today's lines and calories" caption="Two widgets open straight into typing, dictation or the camera." />
+  <Shot phone src={barcode} alt="Barcode result for an energy bar with servings and a log button" caption="Barcodes look up Open Food Facts. You don't need a key for that." />
+  <Shot phone src={week} alt="Stats for a week with a calorie bar for each day and protein below" caption="Everything you logged adds up into a week." />
+</div>
+
+<style>
+  .ways {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 300px));
+    gap: var(--s-12);
+    justify-content: space-between;
+  }
+
+  .ways :global(figure:nth-child(2)) {
+    margin-top: var(--s-16);
+  }
+
+  .ways:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 8px;
+  }
+
+  @media (max-width: 899px) {
+    .ways {
+      grid-template-columns: repeat(3, min(68vw, 300px));
+      gap: var(--s-6);
+      justify-content: start;
+      margin-inline: calc(var(--gutter, var(--s-6)) * -1);
+      padding-inline: var(--gutter, var(--s-6));
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--gutter, var(--s-6));
+      scrollbar-width: none;
+    }
+
+    .ways :global(figure) {
+      scroll-snap-align: start;
+    }
+
+    .ways :global(figure:nth-child(2)) {
+      margin-top: 0;
+    }
+  }
+</style>

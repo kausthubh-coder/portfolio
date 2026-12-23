@@ -1,0 +1,176 @@
+---
+// The same lines in 1.0.10 and today. The old column runs the old function.
+import "./amy.css";
+import { madeUp } from "./foods";
+
+const lines = ["black coffee", "an apple", "chickpeas", "eggplant"];
+const total = lines.reduce((sum, line) => sum + madeUp(line), 0);
+const show = (cal: number) => cal.toLocaleString("en-US");
+---
+
+<figure class="guess wide" data-guess data-reveal>
+  <div class="amy sheet">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">No key, no estimate</th>
+          <th scope="col">1.0.10</th>
+          <th scope="col">Now</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          lines.map((line, i) => (
+            <tr style={`--i: ${i}`}>
+              <th scope="row">{line}</th>
+              <td class="old">{show(madeUp(line))} cal</td>
+              <td><span class="amy-chip">+ cal</span></td>
+            </tr>
+          ))
+        }
+        <tr class="yours">
+          <th scope="row"><input data-line type="text" value="glass of water" aria-label="Try your own line" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" /></th>
+          <td class="old" data-old aria-live="polite">520 cal</td>
+          <td><span class="amy-chip">+ cal</span></td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row">🔥 Today</th>
+          <td data-total>{show(total + 520)} cal</td>
+          <td>0 cal</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  <figcaption>
+    The middle column runs the function I deleted. Type your own line at the bottom to see what it would have logged.
+  </figcaption>
+</figure>
+
+<style>
+  .sheet {
+    padding: 28px 40px 32px;
+    border-radius: 36px;
+    background: var(--amy-bg);
+    box-shadow:
+      0 0 0 1px light-dark(transparent, oklch(1 0 0 / 0.14)),
+      var(--shadow);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 24px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th,
+  td {
+    height: 56px;
+    padding: 0;
+    font-weight: 500;
+    text-align: right;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  th:first-child {
+    width: 46%;
+    text-align: left;
+  }
+
+  thead th {
+    height: 44px;
+    color: var(--amy-muted);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  td {
+    font-weight: 700;
+  }
+
+  .old {
+    color: var(--amy-dim);
+  }
+
+  .yours input {
+    width: calc(100% - 12px);
+    height: 48px;
+    margin-left: -14px;
+    padding: 0 14px;
+    border: 1px solid var(--amy-track);
+    border-radius: 16px;
+    background: var(--amy-panel2);
+    color: var(--amy-ink);
+    font: 500 24px/1 Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+
+  .yours input:focus-visible {
+    outline: 2px solid var(--amy-ink);
+    outline-offset: 2px;
+  }
+
+  tfoot tr > * {
+    height: 64px;
+    border-top: 1px solid var(--amy-line);
+    font-weight: 800;
+  }
+
+  tbody tr:last-child > * {
+    height: 72px;
+  }
+
+  tfoot td:last-child {
+    color: var(--amy-green);
+  }
+
+  @media (max-width: 699px) {
+    .sheet {
+      padding: 16px 16px 18px;
+      border-radius: 28px;
+    }
+
+    table,
+    .yours input {
+      font-size: 17px;
+    }
+
+    th,
+    td {
+      height: 48px;
+    }
+
+    thead th {
+      font-size: 12px;
+    }
+
+    th:first-child {
+      width: 42%;
+    }
+
+    .yours input {
+      width: calc(100% - 4px);
+      height: 44px;
+      margin-left: -10px;
+      padding: 0 10px;
+    }
+  }
+</style>
+
+<script>
+  import { madeUp } from "./foods";
+
+  const root = document.querySelector<HTMLElement>("[data-guess]")!;
+  const input = root.querySelector<HTMLInputElement>("[data-line]")!;
+  const show = (cal: number) => `${cal.toLocaleString("en-US")} cal`;
+  const rest = ["black coffee", "an apple", "chickpeas", "eggplant"].reduce((sum, line) => sum + madeUp(line), 0);
+  input.addEventListener("input", () => {
+    // It ignored anything shorter than four letters.
+    const line = input.value.trim();
+    const cal = line.length < 4 ? 0 : madeUp(line);
+    root.querySelector("[data-old]")!.textContent = cal ? show(cal) : "";
+    root.querySelector("[data-total]")!.textContent = show(rest + cal);
+  });
+</script>

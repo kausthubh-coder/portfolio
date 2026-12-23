@@ -1,0 +1,1003 @@
+---
+// Amy's today screen, rebuilt from src/screens/TodayScreen.tsx at its real sizes, with
+// a small built-in food list where the model would be. It types a few lines on its own
+// until someone takes over. Everything it knows is in foods.ts; nothing leaves the page.
+import { Image } from "astro:assets";
+import logo from "../../content/projects/amy/logo.png";
+import "./amy.css";
+
+// The finished state, so the picture is complete before (or without) script.
+const lines = [
+  { text: "oatmeal with banana", cal: "260 cal" },
+  { text: "turkey sandwich", cal: "360 cal" },
+  { text: "latte 190 cal", cal: "190 cal" },
+  { text: "some pasta", cal: "~300 cal", low: true },
+];
+const tries = ["2 bananas", "pad thai", "big dinner 1,200 cal", "black coffee", "call mom"];
+const icons = {
+  mic: '<path d="M12 19v3M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>',
+  camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',
+  plus: '<path d="M5 12h14M12 5v14"/>',
+  barcode: '<path d="M3 5v14M8 5v14M12 5v14M17 5v14M21 5v14"/>',
+  gear: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+};
+const flame = "M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z";
+const dock = [
+  { icon: icons.mic, color: "var(--amy-blue)", label: "Dictation", says: "In the app, this is dictation." },
+  { icon: icons.camera, color: "var(--amy-pink)", label: "Photo", says: "In the app, this takes a food photo." },
+  { icon: icons.plus, color: "var(--amy-orange)", label: "Saved meals", says: "In the app, this opens saved meals." },
+  { icon: icons.barcode, color: "var(--amy-ink)", label: "Barcode", says: "In the app, this scans a barcode." },
+];
+---
+
+<div class="today wide" data-today>
+  <div class="phone amy" data-play>
+    <div class="screen">
+      <div class="bar" aria-hidden="true">
+        <span>9:41</span>
+        <svg width="40" height="16" viewBox="0 0 40 16" fill="currentColor"><path d="M10 14.5 1 4.2a13 13 0 0 1 18 0z" /><path d="M29 3h2V1.6h4V3h2v11.6h-8z" /></svg>
+      </div>
+
+      <div class="top" aria-hidden="true">
+        <Image src={logo} alt="" width={84} height={84} class="top__logo" />
+        <span class="pill top__day">Today</span>
+        <span class="top__right">
+          <span class="pill top__streak">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="var(--amy-orange)" stroke="var(--amy-orange)" stroke-width="2.2" stroke-linejoin="round"><path d={flame} /></svg>24
+          </span>
+          <span class="pill top__gear">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" set:html={icons.gear} />
+          </span>
+        </span>
+      </div>
+
+      <div class="log">
+        <div class="note">
+          <textarea
+            data-note
+            aria-label="Food log. One food per line, then Enter."
+            placeholder={"Start logging your meals…\nOne food per line, then Enter."}
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            enterkeyhint="enter"
+          >{lines.map((line) => line.text).join("\n") + "\n"}</textarea>
+          <div class="measure" data-measure aria-hidden="true"></div>
+        </div>
+        <div class="rail">
+          <div data-rail>
+            {lines.map((line) => <div class="slot"><span class:list={["cal", line.low && "cal--low"]}>{line.cal}</span></div>)}
+          </div>
+        </div>
+      </div>
+
+      <p class="toast" data-toast role="status"></p>
+
+      <div class="dock">
+        <span class="pill dock__total"><span aria-hidden="true">🔥</span><span data-total>1,110</span><span class="unseen"> calories today</span></span>
+        {
+          dock.map((item) => (
+            <button class="pill dock__button" type="button" aria-label={item.label} data-says={item.says} style={`color: ${item.color}`}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={item.icon} />
+            </button>
+          ))
+        }
+      </div>
+      <span class="home" aria-hidden="true"></span>
+
+      <div class="shade" data-shade hidden></div>
+      <form class="sheet" data-sheet inert aria-label="Edit food" novalidate>
+        <span class="sheet__handle" aria-hidden="true"></span>
+        <div class="sheet__head">
+          <p class="sheet__title" data-sheet-title>Edit Food</p>
+          <button class="sheet__close" type="button" data-close aria-label="Close">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+          </button>
+        </div>
+        <div class="slip" data-status>
+          <p class="slip__row"><i data-dot></i><b data-sure></b><span data-source></span></p>
+          <p class="slip__text" data-assumed></p>
+        </div>
+        <div class="slip">
+          <label class="slip__label"><span data-food>Food</span>
+            <input data-cal type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="amy-sheet-error" />
+          </label>
+          <p class="slip__error" id="amy-sheet-error" data-error role="alert"></p>
+        </div>
+        <button class="sheet__save" type="submit" data-save>Save</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="tries" role="group" aria-label="Lines to try">
+      <p>Type in the phone, or add one of these.</p>
+      <div>
+        {tries.map((line) => <button type="button" data-try={line}>{line}</button>)}
+      </div>
+    </div>
+    <div class="why" data-why aria-live="polite">
+      <p class="why__line" data-why-line>some pasta</p>
+      <p class="why__what" data-why-what>A shaky estimate</p>
+      <p class="why__how" data-why-how>Assumed 1 cup of spaghetti with marinara. "Some" could be anything, so the number gets a ~ and turns orange.</p>
+    </div>
+    <p class="side__note">
+      This is the real screen, rebuilt for this page. The demo knows 30 foods, with the calories I test Amy's estimates
+      against. Nothing you type leaves the page.
+    </p>
+  </div>
+</div>
+
+<style>
+  .today {
+    display: grid;
+    grid-template-columns: 400px minmax(0, 1fr);
+    gap: var(--s-16);
+    align-items: center;
+    justify-content: center;
+  }
+
+  .phone {
+    padding: 8px;
+    border-radius: 52px;
+    background: #000;
+    box-shadow:
+      0 0 0 1px light-dark(oklch(0 0 0 / 0.2), oklch(1 0 0 / 0.2)),
+      var(--shadow);
+  }
+
+  .screen {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 720px;
+    overflow: hidden;
+    border-radius: 44px;
+    background: var(--amy-bg);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 28px 0;
+    font-size: 14px;
+    line-height: 16px;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 48px;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    border-radius: 999px;
+    background: rgb(32 32 34 / 0.72);
+    font-weight: 800;
+  }
+
+  .top {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 20px 14px 22px;
+  }
+
+  .top :global(.top__logo) {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+  }
+
+  .top__day {
+    position: absolute;
+    left: 50%;
+    width: 86px;
+    font-size: 16px;
+    transform: translateX(-50%);
+  }
+
+  .top__right {
+    display: flex;
+    gap: 6px;
+  }
+
+  .top__streak {
+    padding: 0 11px 0 12px;
+    font-size: 17px;
+  }
+
+  .top__gear {
+    width: 48px;
+  }
+
+  .log {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 104px;
+    gap: 10px;
+    flex: 1;
+    min-height: 0;
+    padding: 0 18px;
+    overflow: hidden;
+  }
+
+  .note {
+    position: relative;
+    min-width: 0;
+  }
+
+  .note textarea,
+  .measure {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font: 500 24px/32px Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+    letter-spacing: 0;
+    overflow-wrap: break-word;
+    white-space: pre-wrap;
+  }
+
+  .note textarea {
+    display: block;
+    height: 100%;
+    background: none;
+    color: var(--amy-ink);
+    caret-color: var(--amy-purple);
+    outline: none;
+    resize: none;
+    scrollbar-width: none;
+  }
+
+  .note textarea::placeholder {
+    color: var(--amy-dim);
+    opacity: 1;
+  }
+
+  .phone:has(textarea:focus-visible) {
+    box-shadow:
+      0 0 0 3px var(--ink),
+      var(--shadow);
+  }
+
+  .measure {
+    position: absolute;
+    inset: 0 0 auto;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .rail {
+    overflow: hidden;
+    margin-inline: -20px -6px;
+    padding-inline: 20px 6px;
+  }
+
+  [data-rail] :global(.slot),
+  .slot {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+    min-height: 32px;
+  }
+
+  [data-rail] :global(.cal),
+  .cal {
+    color: var(--amy-dim);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 32px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  [data-rail] :global(.cal--low),
+  .cal--low {
+    color: var(--amy-orange);
+  }
+
+  [data-rail] :global(button) {
+    position: relative;
+    display: grid;
+    place-items: center end;
+    min-height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    outline-offset: 2px;
+  }
+
+  [data-rail] :global(button:focus-visible),
+  .screen button:focus-visible,
+  .screen input:focus-visible {
+    outline: 2px solid var(--amy-ink);
+  }
+
+  [data-rail] :global(.enter) {
+    color: var(--amy-dim);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 32px;
+  }
+
+  [data-rail] :global(.lands) {
+    animation: lands 260ms var(--ease-out);
+  }
+
+  @keyframes lands {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+
+  .dock {
+    display: flex;
+    gap: 4px;
+    padding: 12px 14px 34px;
+  }
+
+  .dock .pill {
+    height: 48px;
+  }
+
+  .dock__total {
+    flex: 1;
+    gap: 6px;
+    font-size: 19px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dock__button {
+    width: 48px;
+    padding: 0;
+    cursor: pointer;
+    transition: transform 100ms ease-out;
+  }
+
+  .dock__button:active {
+    transform: scale(0.94);
+  }
+
+  .unseen {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .home {
+    position: absolute;
+    bottom: 9px;
+    left: 50%;
+    width: 104px;
+    height: 4px;
+    border-radius: 99px;
+    background: #fff;
+    transform: translateX(-50%);
+  }
+
+  .toast {
+    position: absolute;
+    z-index: 3;
+    right: 16px;
+    bottom: 106px;
+    left: 16px;
+    width: fit-content;
+    margin: 0 auto;
+    padding: 12px 16px;
+    border: 1px solid var(--amy-green);
+    border-radius: 18px;
+    background: rgb(28 28 30 / 0.97);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 19px;
+    transition:
+      opacity 160ms ease-out,
+      transform 160ms ease-out;
+  }
+
+  .toast[data-kind="info"] {
+    border-color: var(--amy-blue);
+  }
+
+  .toast:not([data-show]) {
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+  }
+
+  .shade {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    background: rgb(0 0 0 / 0.55);
+  }
+
+  .sheet {
+    position: absolute;
+    z-index: 5;
+    inset: auto 0 0;
+    display: grid;
+    gap: 14px;
+    padding: 10px 20px 36px;
+    border-radius: 34px 34px 0 0;
+    background: var(--amy-bg2);
+    transition: transform 320ms var(--ease-out);
+  }
+
+  .sheet[inert] {
+    visibility: hidden;
+    transform: translateY(100%);
+    transition:
+      transform 200ms ease-in,
+      visibility 0s 200ms;
+  }
+
+  .sheet__handle {
+    width: 76px;
+    height: 6px;
+    margin: 0 auto;
+    border-radius: 99px;
+    background: var(--amy-line);
+  }
+
+  .sheet__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .sheet__title {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  .sheet__close {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border: 1px solid var(--amy-line);
+    border-radius: 99px;
+    background: var(--amy-panel2);
+    color: var(--amy-ink);
+    cursor: pointer;
+  }
+
+  .slip {
+    display: grid;
+    gap: 8px;
+    padding: 14px 16px;
+    border: 1px solid var(--amy-line);
+    border-radius: 22px;
+    background: var(--amy-panel);
+  }
+
+  .slip[hidden] {
+    display: none;
+  }
+
+  .slip__row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+  }
+
+  .slip__row i {
+    width: 10px;
+    height: 10px;
+    flex: none;
+    border-radius: 99px;
+    background: var(--amy-green);
+  }
+
+  .slip__row b {
+    flex: 1;
+    font-weight: 800;
+  }
+
+  .slip__row span {
+    color: var(--amy-muted);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .slip__text {
+    color: var(--amy-muted);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+  }
+
+  .slip__text:empty,
+  .slip__error:empty {
+    display: none;
+  }
+
+  .slip__label {
+    display: grid;
+    gap: 8px;
+    color: var(--amy-muted);
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  .slip__label input {
+    width: 100%;
+    min-height: 54px;
+    padding: 0 14px;
+    border: 1px solid var(--amy-track);
+    border-radius: 17px;
+    background: var(--amy-panel2);
+    color: var(--amy-ink);
+    font: 700 17px/1 Roboto, system-ui, sans-serif;
+  }
+
+  .slip__error {
+    color: var(--amy-pink-text);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .sheet__save {
+    min-height: 56px;
+    border: 0;
+    border-radius: 99px;
+    background: var(--amy-purple-button);
+    color: var(--amy-ink);
+    font: 800 16px/1 Roboto, system-ui, sans-serif;
+    cursor: pointer;
+  }
+
+  /* ---- beside the phone: what Amy just did ---- */
+
+  .side {
+    display: grid;
+    gap: var(--s-12);
+    max-width: 420px;
+  }
+
+  .tries p {
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+
+  .tries div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin-top: var(--s-3);
+  }
+
+  .tries button {
+    min-height: 44px;
+    padding: 0 var(--s-3);
+    border: 1px solid var(--line-strong);
+    border-radius: 99px;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--t-sm);
+    cursor: pointer;
+    transition: transform 100ms ease-out;
+  }
+
+  @media (hover: hover) {
+    .tries button:hover {
+      background: var(--surface);
+    }
+  }
+
+  .tries button:active {
+    transform: scale(0.97);
+  }
+
+  .why {
+    display: grid;
+    align-content: start;
+    gap: var(--s-2);
+    min-height: 200px;
+  }
+
+  .why__line {
+    font-size: var(--t-xl);
+    font-weight: var(--w-bold);
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  .why__what {
+    margin-top: var(--s-2);
+    font-weight: var(--w-medium);
+  }
+
+  .why__how,
+  .side__note {
+    color: var(--muted);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .side__note {
+    font-size: var(--t-xs);
+  }
+
+  /* Room for it, the phone stands beside the headline: both are the first thing you
+     see. The wrapper steps aside so its two halves sit on the page's own grid. */
+  @media (min-width: 1100px) {
+    :global(.story[data-story="amy"] > .st-head) {
+      grid-row: 2;
+      max-width: 600px;
+    }
+
+    :global(.story[data-story="amy"] > .back-link) {
+      grid-row: 1;
+    }
+
+    .today {
+      display: contents;
+    }
+
+    .phone {
+      grid-column: wide;
+      grid-row: 1 / span 3;
+      place-self: start end;
+      width: 400px;
+    }
+
+    .side {
+      grid-column: wide;
+      grid-row: 3;
+      place-self: start;
+      gap: var(--s-8);
+      width: 616px;
+      max-width: none;
+      margin-top: var(--s-8);
+    }
+
+    .why {
+      min-height: 150px;
+    }
+
+    .why__line {
+      font-size: var(--t-lg);
+    }
+
+    .why__how,
+    .side__note {
+      max-width: 480px;
+    }
+  }
+
+  @media (max-width: 899px) {
+    .today {
+      grid-template-columns: minmax(0, 400px);
+      gap: var(--s-6);
+    }
+
+    .screen {
+      height: 560px;
+    }
+
+    /* A phone this narrow has no room for a centred day beside the streak. */
+    .top__day {
+      position: static;
+      margin: 0 6px 0 auto;
+      transform: none;
+    }
+
+    .side {
+      gap: var(--s-6);
+      max-width: none;
+    }
+
+    .why {
+      min-height: 168px;
+    }
+
+    .why__line {
+      font-size: var(--t-lg);
+    }
+  }
+
+  @media (max-width: 374px) {
+    .log {
+      padding: 0 14px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toast,
+    .sheet,
+    .sheet[inert] {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { answer, loggable, normalize, typedNumber, type Answer } from "./foods";
+
+  type Row = { text: string; norm: string; done: boolean };
+  type Status = { busy: true } | (Answer & { busy?: false });
+
+  const root = document.querySelector<HTMLElement>("[data-today]")!;
+  const $ = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-${name}]`)!;
+  const note = $<HTMLTextAreaElement>("note");
+  const measure = $("measure");
+  const rail = $("rail");
+  const toast = $("toast");
+  const sheet = $<HTMLFormElement>("sheet");
+  const calInput = $<HTMLInputElement>("cal");
+  const still = !document.documentElement.hasAttribute("data-motion");
+
+  const yours = new Map<string, number>();
+  const statuses = new Map<string, Status>();
+  let commitLast = false;
+  let editing: { norm: string; text: string } | null = null;
+  let toastTimer = 0;
+  let autoplay = !still;
+
+  const number = (value: number) => value.toLocaleString("en-US");
+  const rows = (): Row[] => {
+    const lines = note.value.split("\n");
+    return lines.map((text, i) => ({ text, norm: normalize(text), done: commitLast || i < lines.length - 1 }));
+  };
+
+  function say(message: string, kind: "success" | "info" = "success") {
+    toast.textContent = message;
+    toast.dataset.kind = kind;
+    toast.dataset.show = "";
+    clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => delete toast.dataset.show, 3200);
+  }
+
+  /** The panel beside the phone: what Amy did with the last line, and why. */
+  function explain(text: string, status: Answer) {
+    let what = "";
+    let how = "";
+    if (status.kind === "yours") {
+      what = "Your number";
+      how =
+        status.times === 1
+          ? `You set ${number(status.per)} for "${status.name}", so that's what it is. Amy doesn't ask the model about foods you've corrected.`
+          : `You set ${number(status.per)} for "${status.name}". Amy takes off the plural and does ${status.times} × ${number(status.per)}. No model needed.`;
+    } else if (status.kind === "typed") {
+      what = "You typed the number";
+      how = "The calories are already in the line, so there's nothing to look up. It logs at once, with or without a connection.";
+    } else if (status.kind === "not-food") {
+      what = "Probably not food";
+      how = "It stays in the note and logs nothing. In the app you can tap the chip if Amy got it wrong.";
+    } else if (status.kind === "unknown") {
+      what = "Amy won't guess";
+      how = "The demo has no number for this, so it does what Amy does without an AI key. Tap + cal, put one in, and it will know next time.";
+    } else if (status.sure < 0.6) {
+      what = "A shaky estimate";
+      how = `${status.assumed} That's vague enough that the number gets a ~ and turns orange.`;
+    } else {
+      what = status.sure >= 0.8 ? "A confident estimate" : "An estimate";
+      how = `${status.assumed} Tap the number if that's not what you had.`;
+    }
+    $("why-line").textContent = text.trim();
+    $("why-what").textContent = what;
+    $("why-how").textContent = how;
+  }
+
+  function resolve(row: Row) {
+    const found = answer(row.text, yours);
+    const settle = () => {
+      statuses.set(row.norm, found);
+      explain(row.text, found);
+      render(row.norm);
+    };
+    // Your own numbers land at once. The model takes a moment, so the demo does too.
+    if (found.kind !== "estimate") return settle();
+    statuses.set(row.norm, { busy: true });
+    setTimeout(settle, still ? 0 : 650);
+  }
+
+  function chip(label: string, name: string, className = "") {
+    return `<button type="button" aria-label="${name}"><span class="amy-chip ${className}">${label}</span></button>`;
+  }
+
+  function slot(row: Row, last: boolean, landed?: string) {
+    const status = row.done ? statuses.get(row.norm) : undefined;
+    const safe = row.text.trim().replace(/[<>"&]/g, "");
+    if (!status) return last && loggable(row.text) && document.activeElement === note ? '<span class="enter">↵ to log</span>' : "";
+    if (status.busy) return '<span class="amy-chip amy-chip--busy">Estimating…</span>';
+    if (status.kind === "unknown") return chip("+ cal", `Add calories for ${safe}`);
+    if (status.kind === "not-food") return '<span class="amy-chip amy-chip--quiet">Not food?</span>';
+    const low = status.kind === "estimate" && status.sure < 0.6;
+    const lands = landed === row.norm ? " lands" : "";
+    return `<button type="button" aria-label="Edit ${safe}, ${status.cal} calories${low ? ", low confidence" : ""}"><span class="cal${low ? " cal--low" : ""}${lands}">${low ? "~" : ""}${number(status.cal)} cal</span></button>`;
+  }
+
+  function render(landed?: string) {
+    const list = rows();
+    for (const row of list) {
+      if (row.done && loggable(row.text) && !statuses.has(row.norm)) resolve(row);
+    }
+    // Lines wrap, so the rail takes each row's height from a hidden copy of the note,
+    // the same way the app does.
+    measure.replaceChildren(
+      ...list.map((row) => {
+        const line = document.createElement("div");
+        line.textContent = row.text || " ";
+        return line;
+      }),
+    );
+    const heights = [...measure.children].map((line) => line.getBoundingClientRect().height);
+    const focused = rail.contains(document.activeElement) ? [...rail.children].findIndex((item) => item.contains(document.activeElement)) : -1;
+    rail.innerHTML = list.map((row, i) => `<div class="slot" style="height:${heights[i]}px">${slot(row, i === list.length - 1, landed)}</div>`).join("");
+    if (focused >= 0) rail.children[focused]?.querySelector("button")?.focus();
+    const total = list.reduce((sum, row) => {
+      const status = row.done ? statuses.get(row.norm) : undefined;
+      return sum + (status && "cal" in status ? status.cal : 0);
+    }, 0);
+    $("total").textContent = number(total);
+    follow();
+  }
+  const follow = () => {
+    rail.style.transform = `translateY(${-note.scrollTop}px)`;
+  };
+
+  function add(line: string) {
+    const text = note.value.replace(/\s+$/, "");
+    note.value = `${text ? `${text}\n` : ""}${line}\n`;
+    commitLast = false;
+    const status = statuses.get(normalize(line));
+    if (status && !status.busy) explain(line, status);
+    render();
+    note.scrollTop = note.scrollHeight;
+    follow();
+  }
+
+  // ---- the edit sheet ----
+  function open(row: Row) {
+    const status = statuses.get(row.norm);
+    if (!status || status.busy) return;
+    const adding = status.kind === "unknown";
+    editing = { norm: row.norm, text: row.text.trim() };
+    $("sheet-title").textContent = adding ? "Add calories" : "Edit Food";
+    $("save").textContent = adding ? "Log it" : "Save";
+    $("food").textContent = `Calories for ${row.text.trim()}`;
+    $("error").textContent = "";
+    $("status").hidden = false;
+    const estimate = status.kind === "estimate" ? status : null;
+    const sure = estimate?.sure ?? 1;
+    $("dot").style.background = adding ? "var(--amy-track)" : sure < 0.6 ? "var(--amy-orange)" : sure < 0.8 ? "var(--amy-yellow)" : "";
+    $("sure").textContent = adding
+      ? "No number yet"
+      : !estimate
+        ? status.kind === "yours" ? "Your numbers" : "Entered by you"
+        : sure < 0.6 ? "Low confidence, worth a check" : sure < 0.8 ? "Medium confidence" : "High confidence";
+    $("source").textContent = estimate ? "Demo estimate" : status.kind === "typed" ? "Typed calories" : "";
+    $("assumed").textContent = adding ? "Amy will not guess. Enter what you know." : (estimate?.assumed ?? "");
+    calInput.value = "cal" in status ? String(status.cal) : "";
+    sheet.inert = false;
+    $("shade").hidden = false;
+    calInput.focus({ preventScroll: true });
+    calInput.select();
+  }
+
+  function close() {
+    if (!editing) return;
+    const index = rows().findIndex((row) => row.norm === editing!.norm);
+    editing = null;
+    sheet.inert = true;
+    $("shade").hidden = true;
+    rail.children[index]?.querySelector("button")?.focus({ preventScroll: true });
+  }
+
+  sheet.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!editing) return;
+    const cal = typedNumber(calInput.value);
+    if (cal === undefined || cal < 0 || cal > 9999) {
+      $("error").textContent = "Enter the calories for this food.";
+      return;
+    }
+    const { norm, text } = editing;
+    const adding = (statuses.get(norm) as Answer).kind === "unknown";
+    yours.set(norm, Math.round(cal));
+    // Anything else in today's note that this answers ("2 lattes") is worked out again.
+    for (const [key, status] of statuses) if (!status.busy && (key === norm || status.kind === "unknown" || status.kind === "yours")) statuses.delete(key);
+    render(norm);
+    explain(text, statuses.get(norm) as Answer);
+    close();
+    say(adding ? `Logged ${number(Math.round(cal))} cal. Amy will remember "${text}".` : `Saved. Amy will reuse this for "${text}".`);
+  });
+  $("close").addEventListener("click", close);
+  $("shade").addEventListener("click", close);
+  sheet.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") close();
+  });
+
+  rail.addEventListener("click", (event) => {
+    const button = (event.target as HTMLElement).closest("button");
+    if (!button) return;
+    takeOver();
+    open(rows()[[...rail.children].findIndex((item) => item.contains(button))]);
+  });
+
+  root.querySelectorAll<HTMLElement>("[data-says]").forEach((button) => button.addEventListener("click", () => say(button.dataset.says!, "info")));
+  root.querySelectorAll<HTMLElement>("[data-try]").forEach((button) =>
+    button.addEventListener("click", () => {
+      takeOver();
+      add(button.dataset.try!);
+    }),
+  );
+
+  // ---- typing ----
+  note.addEventListener("input", () => {
+    commitLast = false;
+    render();
+  });
+  note.addEventListener("scroll", follow, { passive: true });
+  note.addEventListener("focus", () => {
+    takeOver();
+    render();
+  });
+  // Leaving the note finishes the line being typed, so it's never silently unlogged.
+  note.addEventListener("blur", () => {
+    if (note.value.trim()) commitLast = true;
+    render();
+  });
+  new ResizeObserver(() => render()).observe(note);
+
+  // ---- on its own, until you touch it ----
+  const script = note.value.trim().split("\n");
+  let timer = 0;
+  let started = false;
+  function takeOver() {
+    if (!autoplay) return;
+    autoplay = false;
+    clearTimeout(timer);
+    // Leave whole lines behind, not half a word.
+    if (started) note.value = script.join("\n") + "\n";
+    render();
+  }
+  function type(line: number, letter: number) {
+    if (!autoplay) return;
+    if (line >= script.length) {
+      autoplay = false;
+      return;
+    }
+    const text = script[line];
+    note.value = [...script.slice(0, line), text.slice(0, letter)].join("\n") + (letter > text.length ? "\n" : "");
+    render();
+    if (letter > text.length) timer = window.setTimeout(() => type(line + 1, 1), 1500);
+    else timer = window.setTimeout(() => type(line, letter + 1), letter === text.length ? 420 : 55 + (letter % 3) * 22);
+  }
+
+  // What's already in the note is already logged.
+  for (const line of script) statuses.set(normalize(line), answer(line, yours));
+  if (autoplay) {
+    started = true;
+    note.value = `${script[0]}\n`;
+    for (const line of script.slice(1)) statuses.delete(normalize(line));
+    explain(script[0], answer(script[0], yours));
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        seen.disconnect();
+        if (autoplay) timer = window.setTimeout(() => type(1, 1), 1200);
+      },
+      { threshold: 0.45 },
+    );
+    seen.observe(root.querySelector(".phone")!);
+  } else explain(script[script.length - 1], answer(script[script.length - 1], yours));
+  render();
+</script>
