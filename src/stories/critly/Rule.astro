@@ -1,0 +1,71 @@
+---
+// One entry of the reference: the rule, its number, something to touch, and what the check says now.
+import Switch from "./Switch.astro";
+
+type Props = { id: string; title: string; rule: string; number: string; off: string; wide?: boolean };
+const { id, title, rule, number, off, wide = false } = Astro.props;
+---
+
+<section id={id} class:list={["critly-rule", wide && "critly-rule--wide"]} data-entry>
+  <div class="critly-rule__text">
+    <h2>{title}</h2>
+    <p class="critly-rule__id"><b>{rule}</b><span>{number}</span></p>
+    <div class="st-prose"><slot /></div>
+  </div>
+  <div class="critly-rule__show">
+    <slot name="show" />
+    <div class="critly-rule__try">
+      <Switch id={id} label={off} />
+      <p data-finding={rule}>Nothing found on this page.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .critly-rule {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--s-8) var(--s-12);
+  }
+
+  .critly-rule--wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .critly-rule__id {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-4);
+    margin-block: var(--s-3) var(--s-4);
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+
+  .critly-rule__id b {
+    color: var(--ink);
+    font-weight: var(--w-medium);
+  }
+
+  .critly-rule__show {
+    display: grid;
+    align-content: start;
+    gap: var(--s-4);
+    min-width: 0;
+  }
+
+  .critly-rule__try p {
+    max-width: 480px;
+    min-height: 3lh;
+    /* Not --muted, or breaking contrast would fade the reason why. */
+    color: color-mix(in oklch, var(--ink) 78%, var(--bg));
+    font-size: var(--t-sm);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 1099px) {
+    .critly-rule {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

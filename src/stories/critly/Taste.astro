@@ -11,7 +11,7 @@ const [before, after] = [states[4].taste, states[5].taste];
 const at = (r: number[]) => `--x:${r[0]};--y:${r[1]};--w0:${r[2]};--h0:${r[3]}`;
 ---
 
-<Steps class="wide taste" label="The taste pass on a page with zero lint errors">
+<Steps class="taste" label="The taste pass on a page with zero lint errors">
   <div slot="stage" class="taste__window" aria-hidden="true" inert>
     <div class="taste__page taste__page--before"><Paper fix={4} /></div>
     {
@@ -198,6 +198,11 @@ const at = (r: number[]) => `--x:${r[0]};--y:${r[1]};--w0:${r[2]};--h0:${r[3]}`;
     :global(.st-steps.taste) {
       grid-template-columns: minmax(0, 1fr);
       gap: 0;
+    }
+
+    /* Below the contents bar. */
+    :global(.taste .st-steps__stage) {
+      top: 53px;
     }
   }
 
