@@ -1,0 +1,147 @@
+---
+import { bannerHtml, planHtml, startPlan } from "./plan.ts";
+import "./kriyan.css";
+---
+
+<div class="kr kr-frame plan" data-plan-demo data-reveal>
+  <div class="plan__banner" data-banner aria-live="polite" set:html={bannerHtml(3)} />
+  <ol data-plan aria-label="Saturday, with Claude's blocks" set:html={planHtml(startPlan())} />
+  <div class="plan__card" role="dialog" aria-label="A suggested block" data-card hidden></div>
+</div>
+
+<script>
+  import { mountPlan } from "./plan.ts";
+  document.querySelectorAll<HTMLElement>("[data-plan-demo]").forEach(mountPlan);
+</script>
+
+<style is:global>
+  .plan {
+    align-self: start;
+    /* Room for all three, so taking one off doesn't move the page. */
+    min-height: 620px;
+    padding: 16px 16px 24px 8px;
+  }
+
+  .plan__banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 60px;
+    margin: 0 0 12px 8px;
+    padding: 8px 8px 8px 16px;
+    border-radius: 18px;
+    background: var(--kr-parse-fill);
+    color: var(--kr-parse);
+    font-weight: 600;
+  }
+
+  .plan__say,
+  .plan__do {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .plan__do {
+    flex: none;
+    gap: 4px;
+  }
+
+  .kr .plan__do button {
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 14px;
+  }
+
+  .kr .plan__do .is-yes {
+    padding: 0 16px;
+    background: var(--kr-ink);
+    color: var(--kr-on-ink);
+  }
+
+  .plan .is-proposed {
+    cursor: pointer;
+  }
+
+  .plan .kr-block {
+    transition: background-color 260ms;
+  }
+
+  .is-asking > :not(.plan__card) {
+    opacity: 0.35;
+  }
+
+  .plan__card {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    padding: 24px;
+    border-radius: 32px;
+    background: var(--kr-overlay);
+    box-shadow: 0 0 0 1px var(--kr-line), 0 24px 64px oklch(0% 0 0 / 0.28);
+  }
+
+  .plan__card[hidden] {
+    display: none;
+  }
+
+  .plan__by {
+    color: var(--kr-parse);
+    font-weight: 500;
+  }
+
+  .plan__card h3 {
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 36px;
+    letter-spacing: -0.7px;
+  }
+
+  .plan__when {
+    color: var(--kr-ink3);
+    font-size: 20px;
+    line-height: 28px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .plan__tiles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 24px;
+  }
+
+  .kr .plan__tiles button {
+    display: grid;
+    gap: 6px;
+    place-content: center;
+    justify-items: center;
+    min-height: 80px;
+    border-radius: 18px;
+    background: var(--kr-sunken);
+    font-weight: 600;
+  }
+
+  .kr .plan__tiles .is-yes {
+    background: var(--kr-ink);
+    color: var(--kr-on-ink);
+  }
+
+  @media (max-width: 480px) {
+    /* The line under the title says it already, and the title needs the room. */
+    .plan .kr-pill {
+      display: none;
+    }
+
+    .plan__banner {
+      flex-wrap: wrap;
+      padding: 12px 8px 4px 16px;
+    }
+
+    .plan__do {
+      margin-left: auto;
+    }
+  }
+</style>

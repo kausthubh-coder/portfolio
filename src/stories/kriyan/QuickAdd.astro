@@ -1,0 +1,253 @@
+---
+// One sentence, read by Kriyan's own parser, shown in the app, the terminal and an agent's call.
+import { EXAMPLES, still } from "./quick.ts";
+import "./kriyan.css";
+
+const first = still();
+const names = ["A lab report", "A class", "Rent", "A deadline", "A habit that waits"];
+---
+
+<figure class="qa" data-quick data-reveal>
+  <div class="kr kr-frame qa__sheet">
+    <div class="qa__field">
+      <div class="qa__mirror" aria-hidden="true" data-mirror set:html={first.mirror} />
+      <textarea rows="1" aria-label="Type a task" placeholder="Type a task" spellcheck="false" autocomplete="off" autocapitalize="off" enterkeyhint="done">{first.text}</textarea>
+    </div>
+    <div class="qa__chips" data-chips set:html={first.chips} />
+    <div class="qa__foot">
+      <p data-said aria-live="polite"></p>
+      <button type="button" class="qa__add" data-add>Add</button>
+    </div>
+  </div>
+  <div class="qa__also">
+    <pre class="qa__term"><code data-cli><b>$</b> kriyan add "{first.text}"</code>
+<code data-out>{first.out}</code></pre>
+    <pre class="qa__call"><code><b>add_task</b> <span data-mcp>{`{ "text": "${first.text}" }`}</span></code></pre>
+  </div>
+  <figcaption>
+    <span>Type over it, or try</span>
+    {EXAMPLES.slice(1).map((_, i) => <button type="button" class="link" data-example={i + 1}>{names[i + 1].toLowerCase()}</button>)}
+  </figcaption>
+</figure>
+
+<script>
+  import { mountQuick } from "./quick.ts";
+  document.querySelectorAll<HTMLElement>("[data-quick]").forEach(mountQuick);
+</script>
+
+<style is:global>
+  .qa {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    gap: var(--s-4);
+  }
+
+  .qa__sheet {
+    display: flex;
+    flex-direction: column;
+    min-height: 340px;
+    padding: 32px;
+  }
+
+  .qa__field {
+    position: relative;
+    display: grid;
+  }
+
+  /* The sentence is drawn underneath with its words coloured; the field on top is only a caret. */
+  .qa__mirror,
+  .qa__field textarea {
+    grid-area: 1 / 1;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font: 700 28px/36px "Inter Kriyan", system-ui, sans-serif;
+    letter-spacing: -0.7px;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+
+  .qa__field textarea {
+    overflow: hidden;
+    background: none;
+    color: transparent;
+    caret-color: var(--kr-parse);
+    resize: none;
+  }
+
+  .qa__field textarea::placeholder {
+    color: var(--kr-ink3);
+  }
+
+  .qa__field textarea:focus-visible {
+    outline: 0;
+  }
+
+  .qa__sheet:has(textarea:focus-visible) {
+    box-shadow: 0 0 0 2px var(--kr-parse), var(--shadow);
+  }
+
+  .qa__field textarea::selection {
+    background: var(--kr-parse-fill);
+    color: transparent;
+  }
+
+  .qa__mirror mark {
+    background: none;
+    color: var(--kr-parse);
+  }
+
+  .qa__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 24px 0;
+  }
+
+  .kr .qa__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 20px;
+    background: var(--kr-parse-fill);
+    color: var(--kr-parse);
+    font-weight: 500;
+  }
+
+  .qa__chip i {
+    width: 10px;
+    height: 10px;
+    border-radius: 5px;
+    background: var(--dot);
+  }
+
+  @media (hover: hover) {
+    .qa__chip:hover {
+      text-decoration: line-through;
+    }
+  }
+
+  .qa__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: auto;
+  }
+
+  .qa__foot p {
+    overflow: hidden;
+    color: var(--kr-ink2);
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .kr .qa__add {
+    flex: none;
+    min-width: 120px;
+    min-height: 52px;
+    border-radius: 18px;
+    background: var(--kr-ink);
+    color: var(--kr-on-ink);
+    font-size: 16px;
+    font-weight: 600;
+    text-align: center;
+    transition: transform 160ms var(--kr-ease);
+  }
+
+  .kr .qa__add:active {
+    transform: scale(0.97);
+  }
+
+  .kr .qa__add:disabled {
+    background: var(--kr-sunken);
+    color: var(--kr-ink3);
+    cursor: default;
+  }
+
+  .qa__also {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: var(--s-4);
+    min-width: 0;
+  }
+
+  /* A terminal is dark in both themes. */
+  .qa__also pre {
+    margin: 0;
+    padding: 20px 24px;
+    border-radius: 18px;
+    background: oklch(0.2 0 0);
+    color: oklch(0.9 0 0);
+    font: 13px/22px ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+
+  .qa__also code {
+    font: inherit;
+  }
+
+  .qa__also b {
+    color: oklch(0.68 0 0);
+    font-weight: 400;
+  }
+
+  .qa__also .qa__call b {
+    color: oklch(1 0 0);
+    font-weight: 600;
+  }
+
+  .qa__call {
+    min-height: 84px;
+  }
+
+  .qa figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    gap: 0 var(--s-4);
+    align-items: baseline;
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+
+  .qa figcaption button {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  @media (max-width: 899px) {
+    .qa {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .qa__sheet {
+      min-height: 372px;
+      padding: 24px;
+    }
+
+    .qa__chips {
+      margin: 16px 0;
+    }
+
+    .qa__mirror,
+    .qa__field textarea {
+      font-size: 24px;
+      line-height: 32px;
+    }
+
+    /* Held at its tallest, so the page under it stays put while the sentence types itself. */
+    .qa__term {
+      min-height: 218px;
+    }
+  }
+</style>

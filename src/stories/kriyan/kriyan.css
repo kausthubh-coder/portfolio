@@ -1,0 +1,272 @@
+/* Kriyan's own look, from its packages/core/src/tokens.ts, for the pieces of the app
+   rebuilt on this page. Everything sits under .kr, so none of it reaches the page's greys. */
+
+@font-face {
+  font-family: "Inter Kriyan";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./inter.woff2") format("woff2");
+}
+
+.kr {
+  --kr-bg: light-dark(#fff, oklch(0% 0 0));
+  --kr-overlay: light-dark(#fff, oklch(23% 0.005 286));
+  --kr-sunken: light-dark(oklch(96.5% 0.002 286), oklch(21.5% 0.005 286));
+  --kr-ink: light-dark(oklch(17% 0.004 286), oklch(96.5% 0.003 286));
+  --kr-ink2: light-dark(oklch(36% 0.008 286), oklch(86% 0.006 286));
+  --kr-ink3: light-dark(oklch(51% 0.008 286), oklch(72% 0.008 286));
+  --kr-on-ink: light-dark(#fff, oklch(15% 0.004 286));
+  --kr-line: light-dark(oklch(0% 0 0 / 0.09), oklch(100% 0 0 / 0.08));
+  --kr-line-strong: light-dark(oklch(0% 0 0 / 0.16), oklch(100% 0 0 / 0.15));
+  --kr-hover: light-dark(oklch(0% 0 0 / 0.04), oklch(100% 0 0 / 0.05));
+  --kr-now: light-dark(oklch(55% 0.19 29), oklch(68% 0.19 27));
+  --kr-now-fill: light-dark(oklch(55% 0.19 29 / 0.08), oklch(68% 0.19 27 / 0.16));
+  --kr-parse: light-dark(oklch(53% 0.18 255), oklch(72% 0.14 250));
+  --kr-parse-fill: light-dark(oklch(53% 0.18 255 / 0.1), oklch(72% 0.14 250 / 0.16));
+  --kr-head: light-dark(oklch(13% 0.003 286), oklch(19% 0.004 286));
+  --kr-ease: cubic-bezier(0.23, 1, 0.32, 1);
+
+  position: relative;
+  color: var(--kr-ink);
+  background: var(--kr-bg);
+  font-family: "Inter Kriyan", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+}
+
+/* A space's colour: the checkbox's edge and the block's tint. */
+.kr [data-color] {
+  --dot: light-dark(oklch(58% 0.17 var(--h)), oklch(64% 0.17 var(--h)));
+  --tint: light-dark(oklch(95.5% 0.03 var(--h)), oklch(25% 0.03 var(--h)));
+}
+.kr [data-color="blue"] { --h: 245; }
+.kr [data-color="green"] { --h: 150; }
+.kr [data-color="orange"] { --h: 62; }
+.kr [data-color="purple"] { --h: 305; }
+.kr [data-color="teal"] { --h: 195; }
+.kr [data-color="pink"] { --h: 345; }
+
+.kr button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kr :focus-visible {
+  outline: 2px solid var(--kr-ink);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.kr-icon {
+  flex: none;
+}
+
+/* The window a piece of the app sits in. */
+.kr-frame {
+  border-radius: 24px;
+  box-shadow: 0 0 0 1px var(--kr-line), var(--shadow);
+}
+
+/* ---- the day ------------------------------------------------------------- */
+
+.kr-row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+}
+
+.kr-hour {
+  padding: 12px 12px 0 0;
+  color: var(--kr-ink3);
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.kr-block {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 4px 0;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: var(--tint);
+}
+
+.kr-block__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.kr-block__head > .kr-icon {
+  color: var(--dot);
+}
+
+.kr .kr-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+  letter-spacing: -0.16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kr-meta {
+  margin-top: 2px;
+  color: var(--kr-ink2);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.kr-box {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--dot);
+  border-radius: 6px;
+  color: transparent;
+}
+
+.kr button.kr-box {
+  border: 2px solid var(--dot);
+  color: transparent;
+}
+
+.kr-box::after {
+  position: absolute;
+  inset: -14px;
+  content: "";
+}
+
+.kr button.kr-box[aria-checked="true"] {
+  background: var(--dot);
+  color: #fff;
+}
+
+.kr-block.is-done {
+  opacity: 0.6;
+}
+
+.kr-block.is-done .kr-title {
+  text-decoration: line-through;
+}
+
+.kr-block.is-proposed {
+  background: transparent;
+  outline: 2px dashed var(--kr-parse);
+  outline-offset: -2px;
+}
+
+.kr-block.is-proposed .kr-icon {
+  color: var(--kr-parse);
+}
+
+.kr-pill {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--kr-parse-fill);
+  color: var(--kr-parse);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.kr-gap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  margin: 4px 0;
+  padding: 0 16px;
+  border-radius: 12px;
+  outline: 1.5px dashed var(--kr-line-strong);
+  outline-offset: -1.5px;
+  color: var(--kr-ink3);
+  font-variant-numeric: tabular-nums;
+}
+
+.kr .kr-gap {
+  margin: 4px 0;
+  padding: 0 16px;
+  color: var(--kr-ink3);
+}
+
+.kr-gap b {
+  color: var(--kr-ink2);
+  font-weight: 600;
+}
+
+.kr-gap i {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 12px;
+  background: var(--kr-sunken);
+  color: var(--kr-ink2);
+}
+
+.kr .kr-gap.is-now,
+.kr .kr-gap.is-now b {
+  outline-color: var(--kr-now);
+  color: var(--kr-now);
+}
+
+.kr .kr-gap.is-open,
+.kr .kr-gap.is-open b {
+  outline-color: var(--kr-parse);
+  color: var(--kr-parse);
+}
+
+.kr-gap.is-open i {
+  background: var(--kr-parse-fill);
+  color: var(--kr-parse);
+}
+
+.kr .kr-gap.is-over {
+  background: var(--kr-parse-fill);
+  outline-color: var(--kr-parse);
+  color: var(--kr-parse);
+  font-weight: 600;
+}
+
+.kr-gap:focus-visible {
+  outline: 2px solid var(--kr-ink);
+  border-radius: 12px;
+}
+
+.kr-thin {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 16px;
+  color: var(--kr-ink2);
+}
+
+@media (hover: hover) {
+  .kr-gap:hover {
+    background: var(--kr-hover);
+  }
+}

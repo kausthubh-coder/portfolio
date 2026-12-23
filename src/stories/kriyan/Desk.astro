@@ -1,0 +1,210 @@
+---
+// The mechanism behind a suggestion, as a machine. Everything it shows is a function of two
+// numbers: where the lever is, and what time the cart has reached. Drawn by desk.build.mjs.
+import Machine from "../../components/story/Machine.astro";
+import svg from "./desk.svg?raw";
+
+type Props = { caption: string };
+---
+
+<div class="desk" data-desk>
+  <Machine
+    svg={svg}
+    label="A planner made of wooden blocks, with a lever and a bell"
+    hint="Pull the lever, or roll the cart along the hours."
+    readout="3 waiting, 2 on the plan"
+  />
+  <div class="desk__say" role="group" aria-label="The lever">
+    <button type="button" data-lever="-1" aria-pressed="false">Not now</button>
+    <button type="button" data-lever="0" aria-pressed="true">Waiting</button>
+    <button type="button" data-lever="1" aria-pressed="false">Accept</button>
+  </div>
+  <p class="desk__note">{Astro.props.caption}</p>
+</div>
+
+<script>
+  import { mountDesk } from "./desk.ts";
+  document.querySelectorAll<HTMLElement>("[data-desk]").forEach(mountDesk);
+</script>
+
+<style is:global>
+  .desk {
+    /* Kriyan's blue, the one colour in the drawing: a block that's still only a suggestion. */
+    --wait: light-dark(oklch(53% 0.18 255), oklch(72% 0.14 250));
+    position: relative;
+  }
+
+  .desk .iso-svg {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .desk .b[data-in] {
+    visibility: hidden;
+  }
+
+  .desk .b[data-in].is-here {
+    visibility: visible;
+  }
+
+  .desk .b[data-in="shelf"]:first-of-type,
+  .desk:not(.is-live) .b[data-in="shelf"] {
+    visibility: visible;
+  }
+
+  .desk .b.is-waiting .iso-edge {
+    stroke: var(--wait);
+    stroke-width: 1.4px;
+  }
+
+  .desk:not(.is-live) .b[data-in="shelf"] .iso-edge {
+    stroke: var(--wait);
+    stroke-width: 1.4px;
+  }
+
+  .desk .b[data-in="tray"] {
+    opacity: 0.55;
+  }
+
+  .desk .lever path {
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  .desk .lever .lever-hit {
+    stroke: transparent;
+    stroke-width: 44px;
+  }
+
+  .desk .lever .arm-edge {
+    stroke: var(--anatomy-hi);
+    stroke-width: 7px;
+  }
+
+  .desk .lever .arm {
+    stroke: var(--anatomy-top);
+    stroke-width: 5.4px;
+  }
+
+  .desk .lever .knob-at path {
+    stroke-linecap: butt;
+  }
+
+  .desk .lever .knob-at .iso-fill {
+    fill: var(--anatomy-paper);
+  }
+
+  .desk .lever .knob-at .iso-shade[data-shade="0"] {
+    fill: var(--anatomy-shade-0);
+  }
+  .desk .lever .knob-at .iso-shade[data-shade="1"] {
+    fill: var(--anatomy-shade-1);
+  }
+  .desk .lever .knob-at .iso-shade[data-shade="2"] {
+    fill: var(--anatomy-shade-2);
+  }
+  .desk .lever .knob-at .iso-shade[data-shade="3"] {
+    fill: var(--anatomy-shade-3);
+  }
+
+  .desk .lever,
+  .desk .cart {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .desk.is-pulling,
+  .desk.is-pulling * {
+    cursor: grabbing;
+  }
+
+  .desk .waves {
+    opacity: 0;
+  }
+
+  .desk .bell {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+
+  @keyframes desk-ring {
+    20% { transform: rotate(9deg); }
+    45% { transform: rotate(-7deg); }
+    70% { transform: rotate(4deg); }
+  }
+
+  @keyframes desk-waves {
+    0% { opacity: 0; }
+    25% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  html[data-motion] .desk .is-ringing .bell {
+    animation: desk-ring 420ms ease-out;
+  }
+
+  .desk .is-ringing .waves {
+    animation: desk-waves 700ms ease-out;
+  }
+
+  .desk .machine__readout {
+    min-height: 4.5em;
+    white-space: pre-line;
+  }
+
+  .desk__say {
+    display: inline-flex;
+    gap: 2px;
+    margin-top: var(--s-6);
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--surface-2);
+  }
+
+  .desk__note {
+    max-width: 70ch;
+    margin-top: var(--s-4);
+    color: var(--muted);
+    font-size: var(--t-sm);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .desk__say button {
+    min-height: 44px;
+    padding: 0 var(--s-4);
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--muted);
+    font-size: var(--t-sm);
+    font-weight: var(--w-medium);
+    cursor: pointer;
+    transition: background-color 160ms, color 160ms;
+  }
+
+  .desk__say button[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  @media (max-width: 899px) {
+    /* The object fills the phone's width; the empty paper around it goes. */
+    .desk .machine__art {
+      margin-inline: calc(var(--s-4) * -1);
+    }
+
+    .desk .machine__side {
+      display: grid;
+    }
+
+    .desk__say {
+      display: flex;
+    }
+
+    .desk__say button {
+      flex: 1;
+      padding: 0;
+    }
+  }
+</style>

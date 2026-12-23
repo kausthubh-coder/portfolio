@@ -1,0 +1,96 @@
+---
+import StoryLayout from "../../layouts/StoryLayout.astro";
+import Day from "../../stories/kriyan/Day.astro";
+import Plan from "../../stories/kriyan/Plan.astro";
+import Desk from "../../stories/kriyan/Desk.astro";
+import QuickAdd from "../../stories/kriyan/QuickAdd.astro";
+---
+
+<StoryLayout
+  slug="kriyan"
+  headline="A list never tells you the day is full"
+  intro="Kriyan is a planner where the things you have to do go onto the day itself. Drag one onto a free stretch, or let Claude suggest a plan and keep the parts you like."
+>
+  <div class="wide"><Day /></div>
+
+  <section class="st-prose">
+    <h2>I wanted a planner that's mostly a timeline</h2>
+    <p>
+      A to-do list takes everything you give it. It never mentions that the lab report needs an hour and a half and the
+      longest gap you have left is an hour. On a day you can see that before you promise it.
+    </p>
+    <p>
+      Most calendars ask how long everything takes, and a made-up answer gives you a made-up day. In Kriyan the length is
+      optional and the app never fills one in for you. That has a cost. A task without a length counts as zero minutes, so
+      a day can look lighter than it is.
+    </p>
+  </section>
+
+  <section class="wide">
+    <div class="st-prose k-lead">
+      <h2>One sentence is the whole form</h2>
+      <p>
+        There are no pickers to open. You type what you'd say, and the words Kriyan understood turn blue. This is its real
+        parser, running on this page.
+      </p>
+    </div>
+    <QuickAdd />
+  </section>
+
+  <section class="wide k-plan">
+    <div class="st-prose">
+      <h2>Claude plans my week, and I say yes or no</h2>
+      <p>
+        I already talk to Claude all day, so I didn't want one more AI inside one more app. Kriyan has none of its own.
+        Claude connects to it, reads the week, and sends back blocks.
+      </p>
+      <p>They arrive dashed. Nothing is on my plan until I say yes, one block at a time or all at once.</p>
+    </div>
+    <Plan />
+  </section>
+
+  <section class="wide">
+    <div class="st-prose k-lead">
+      <h2>A suggestion never rings</h2>
+      <p>
+        A block Claude proposes is a real task in the database from the start, with a day, a time and a length. It also
+        carries the name of whoever proposed it, and that name is the gate. Accepting takes the name off and sets the
+        reminders. Until then your phone has nothing to ring about.
+      </p>
+    </div>
+    <Desk caption="Forward lets the waiting blocks down into the day. Back puts them in the tray, which is Recently deleted, where they stay for 30 days. The bell only reaches what's in the day." />
+    <div class="st-prose k-after">
+      <p>
+        If I ask Claude to move one thing, it moves it, and the change is listed with an undo. A whole plan has to wait.
+        There's a switch that lets agents skip the waiting. It's off, and only I can turn it on. One of the tests is an
+        agent trying to.
+      </p>
+    </div>
+  </section>
+</StoryLayout>
+
+<style>
+  .k-lead {
+    max-width: var(--measure);
+    margin-bottom: var(--s-8);
+  }
+
+  .k-after {
+    max-width: var(--measure);
+    margin-top: var(--s-8);
+  }
+
+  .k-plan {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
+    gap: var(--s-16);
+    align-items: center;
+  }
+
+  @media (max-width: 899px) {
+    .k-plan {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-8);
+    }
+  }
+</style>
