@@ -4,6 +4,8 @@ import Day from "../../stories/kriyan/Day.astro";
 import Plan from "../../stories/kriyan/Plan.astro";
 import Desk from "../../stories/kriyan/Desk.astro";
 import QuickAdd from "../../stories/kriyan/QuickAdd.astro";
+import Versions from "../../stories/kriyan/Versions.astro";
+import Week from "../../stories/kriyan/Week.astro";
 ---
 
 <StoryLayout
@@ -67,9 +69,46 @@ import QuickAdd from "../../stories/kriyan/QuickAdd.astro";
       </p>
     </div>
   </section>
+
+  <section class="wide"><Week /></section>
+
+  <section class="st-prose k-close">
+    <p>
+      Kriyan doesn't turn the day red for this. It says how far past your usual you are and leaves the choice to you. Red
+      means one thing in the whole app, and that's now.
+    </p>
+  </section>
+
+  <section class="wide">
+    <div class="st-prose k-lead"><h2>It took three first screens</h2></div>
+    <Versions />
+  </section>
+
+  <section class="st-prose">
+    <h2>The inbox that stopped at 500</h2>
+    <p>
+      This bug only shows up if you keep using the app. The inbox asked the database for its first 500 tasks, then threw
+      away the finished ones. Finish 500 tasks and that first page is all old work. New ones still saved, and never showed
+      up. Now the index itself skips whatever is done or deleted, so a full history costs nothing.
+    </p>
+    <p>
+      Under all of it is one TypeScript package with the rules for dates, repeats and that quick-add sentence. The web and
+      Android apps are one Expo codebase, and Convex keeps them in sync. The command line and Claude go through the same
+      API, so nothing gets its own version of what "every month on the 1st" means.
+    </p>
+    <p>
+      <a class="link" href="https://github.com/kausthubh-coder/kriyan" target="_blank" rel="noreferrer">The code is on GitHub</a>, under MIT.
+      Kriyan is Sanskrit for action.
+    </p>
+  </section>
 </StoryLayout>
 
 <style>
+  /* The end of the week's thought, so it sits close under it. */
+  .story > .k-close {
+    margin-top: var(--s-8);
+  }
+
   .k-lead {
     max-width: var(--measure);
     margin-bottom: var(--s-8);

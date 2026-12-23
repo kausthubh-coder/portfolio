@@ -1,0 +1,394 @@
+---
+// The same week twice: as a calendar, then with every day's blocks stacked up. All of it is
+// CSS on --p, so scrolling back plays it backwards and with reduced motion it rests at the end.
+import { formatSpan, type SpaceColor } from "./core/today.ts";
+import "./kriyan.css";
+
+type Block = [title: string, start: number, hours: number, color: SpaceColor];
+const DAYS: { name: string; blocks: Block[] }[] = [
+  { name: "Mon", blocks: [["Calculus II", 9, 1.5, "purple"], ["Gym", 13, 1, "orange"], ["Kriyan", 15, 1.5, "blue"]] },
+  { name: "Tue", blocks: [["Physics", 9, 1.5, "teal"], ["Kriyan", 11, 2, "blue"], ["Problem set 5", 16, 1.5, "purple"]] },
+  { name: "Wed", blocks: [["Calculus II", 9, 1.5, "purple"], ["Physics lab", 11, 2, "teal"], ["Kriyan", 14, 2, "blue"], ["Reading", 18, 1.25, "teal"]] },
+  { name: "Thu", blocks: [["Physics", 8.5, 1.5, "teal"], ["Essay draft", 10.5, 2, "pink"], ["Client call", 13, 1.5, "blue"], ["Group project", 18.5, 2, "pink"], ["Lab report", 15.25, 2.25, "teal"]] },
+  { name: "Fri", blocks: [["Calculus II", 9, 1.5, "purple"], ["Call home", 14, 0.75, "orange"]] },
+  { name: "Sat", blocks: [["Kriyan", 11, 3, "blue"], ["Run", 17, 1, "orange"]] },
+  { name: "Sun", blocks: [["Plan the week", 19, 0.5, "orange"]] },
+];
+const USUAL = 7;
+const FROM = 8;
+const HOURS = 14;
+const total = (blocks: Block[]) => blocks.reduce((sum, [, , hours]) => sum + hours, 0);
+const span = (hours: number) => formatSpan(hours * 60);
+const thursday = total(DAYS[3].blocks);
+const mover = DAYS[3].blocks.at(-1)!;
+const friday = total(DAYS[4].blocks);
+// The last block on Thursday's stack starts exactly at the line, so it is what's too much.
+if (thursday - mover[2] !== USUAL) throw new Error("Week: the lab report should be the whole overflow");
+---
+
+<div class="week" data-scrub="pin" data-week data-beat="0" style="--len: 340svh">
+  <div class="week__stage">
+    <div class="week__text">
+      <h2>Thursday looks fine until you add it up</h2>
+      <div class="week__beats">
+        <p>As a calendar, every day of this made-up week has white space in it.</p>
+        <p>
+          Stacked up, Thursday is {span(thursday)}. The line is your usual, {USUAL} hours unless you change it, and Kriyan
+          says you're {span(thursday - USUAL)} past it.
+        </p>
+        <p>Move the lab report to Friday and both days fit.</p>
+      </div>
+    </div>
+    <div class="kr kr-frame week__frame" role="img" aria-label={`A week in Kriyan. Thursday holds ${span(thursday)}, ${span(thursday - USUAL)} past a usual day of ${USUAL} hours, until the lab report moves to Friday.`}>
+      <div class="week__heads">
+        {
+          DAYS.map(({ name, blocks }, i) => (
+            <div class:list={["week__head", i === 3 && "is-thu", i === 4 && "is-fri"]} style={`--full: ${Math.min(1, total(blocks) / USUAL)}`}>
+              <b>{name}</b>
+              <span>
+                <i>{span(total(blocks))}</i>
+                {i === 3 && <i class="after">{span(USUAL)}</i>}
+                {i === 4 && <i class="after">{span(friday + mover[2])}</i>}
+              </span>
+            </div>
+          ))
+        }
+      </div>
+      <div class="week__grid" style={`--hours: ${HOURS}`}>
+        <div class="week__hours">
+          {Array.from({ length: HOURS / 2 }, (_, i) => <span style={`--at: ${i * 2}`}>{String(FROM + i * 2).padStart(2, "0")}:00</span>)}
+        </div>
+        <div class="week__line" style={`--at: ${HOURS - USUAL}`}><span>your usual</span></div>
+        {
+          DAYS.map(({ blocks }, d) => {
+            let base = 0;
+            return (
+              <div class="week__day">
+                {blocks.map(([title, start, hours, color], i) => {
+                  const under = base;
+                  base += hours;
+                  const moves = d === 3 && i === blocks.length - 1;
+                  return (
+                    <div
+                      class:list={["week__block", moves && "is-mover"]}
+                      data-color={color}
+                      style={`--cal: ${start - FROM}; --base: ${under}; --long: ${hours}; --d: ${d}; ${moves ? `--land: ${friday}` : ""}`}
+                    >
+                      <span>{title}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  for (const week of document.querySelectorAll<HTMLElement>("[data-week]"))
+    week.addEventListener("story:progress", (event) => {
+      const { p } = (event as CustomEvent<{ p: number }>).detail;
+      const beat = p < 0.28 ? "0" : p < 0.7 ? "1" : "2";
+      if (week.dataset.beat !== beat) week.dataset.beat = beat;
+    });
+</script>
+
+<style>
+  .week {
+    /* 0 to 1 while the blocks fall into stacks, then again while one of them moves. */
+    --stack: clamp(0, (var(--p) - 0.24) / 0.26, 1);
+    --hop: clamp(0, (var(--p) - 0.68) / 0.2, 1);
+  }
+
+  .week__stage {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: var(--s-6);
+    padding-block: var(--s-12) var(--s-8);
+  }
+
+  .week__text {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: var(--s-8);
+    align-items: start;
+  }
+
+  .week__beats {
+    display: grid;
+    gap: var(--s-3);
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  :global(html[data-motion]) .week__beats p {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transition: opacity 260ms var(--ease-out);
+  }
+
+  :global(html[data-motion] [data-beat="0"]) .week__beats p:nth-child(1),
+  :global(html[data-motion] [data-beat="1"]) .week__beats p:nth-child(2),
+  :global(html[data-motion] [data-beat="2"]) .week__beats p:nth-child(3) {
+    opacity: 1;
+  }
+
+  .week__frame {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 420px;
+    padding: 20px 20px 20px 12px;
+  }
+
+  .week__heads,
+  .week__grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    column-gap: 8px;
+    padding-left: 52px;
+  }
+
+  .week__head {
+    position: relative;
+    padding: 0 0 10px 2px;
+    border-bottom: 1px solid var(--kr-line);
+  }
+
+  /* The load under the day's name: a full line is a usual day. */
+  .week__head::after {
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--kr-ink3);
+    content: "";
+    transform: scaleX(var(--full));
+    transform-origin: 0 50%;
+  }
+
+  .week__head.is-fri::after {
+    transform: scaleX(calc(var(--full) + var(--hop) * 0.32));
+  }
+
+  .week__head b {
+    display: block;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .week__head span {
+    display: grid;
+    color: var(--kr-ink3);
+    font-size: 12px;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+    opacity: var(--stack);
+  }
+
+  .week__head i {
+    grid-area: 1 / 1;
+    font-style: normal;
+  }
+
+  .week__head.is-thu i,
+  .week__head .after {
+    color: var(--kr-ink);
+    font-weight: 600;
+  }
+
+  .week__head .after {
+    opacity: clamp(0, var(--hop) * 5 - 2.4, 1);
+  }
+
+  .week__head i:has(+ .after) {
+    opacity: clamp(0, 2.4 - var(--hop) * 5, 1);
+  }
+
+  .week__grid {
+    position: relative;
+    container-type: size;
+  }
+
+  .week__hours {
+    display: contents;
+  }
+
+  .week__hours span,
+  .week__line {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    transform: translateY(calc(var(--at) / var(--hours) * 100cqh));
+  }
+
+  .week__hours span {
+    border-top: 1px solid var(--kr-line);
+    margin-left: 52px;
+    color: var(--kr-ink3);
+    font-size: 12px;
+    line-height: 16px;
+    text-indent: -48px;
+    font-variant-numeric: tabular-nums;
+    opacity: calc(1 - var(--stack));
+  }
+
+  .week__hours span:first-child {
+    border-color: transparent;
+  }
+
+  .week__line {
+    z-index: 2;
+    margin-left: 52px;
+    border-top: 1.5px dashed var(--kr-ink);
+    opacity: var(--stack);
+  }
+
+  .week__line span {
+    position: absolute;
+    top: -9px;
+    left: -52px;
+    width: 44px;
+    color: var(--kr-ink);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 14px;
+  }
+
+  .week__day {
+    position: relative;
+  }
+
+  .week__block {
+    --y0: calc(var(--cal) / var(--hours) * 100cqh);
+    --y1: calc((var(--hours) - var(--base) - var(--long)) / var(--hours) * 100cqh);
+    /* Each day settles a little after the one before it. */
+    --t: clamp(0, var(--stack) * 1.6 - var(--d) * 0.1, 1);
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: calc(var(--long) / var(--hours) * 100cqh - 3px);
+    overflow: hidden;
+    border-radius: 8px;
+    background: linear-gradient(90deg, var(--dot) 3px, var(--tint) 3px);
+    transform: translateY(calc(var(--y0) + (var(--y1) - var(--y0)) * var(--t)));
+  }
+
+  .week__block.is-mover {
+    --y2: calc((var(--hours) - var(--land) - var(--long)) / var(--hours) * 100cqh);
+    z-index: 3;
+    transform: translate(
+      calc((100% + 8px) * var(--hop)),
+      calc(var(--y0) + (var(--y1) - var(--y0)) * var(--t) + (var(--y2) - var(--y1)) * var(--hop) * var(--hop) - 9cqh * var(--hop) * (1 - var(--hop)) * 4)
+    );
+  }
+
+  .week__block span {
+    display: block;
+    overflow: hidden;
+    padding: 6px 8px 0 12px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* What's over the line, until it moves. */
+  .week__block.is-mover::after {
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--kr-ink);
+    border-radius: 8px;
+    content: "";
+    opacity: var(--stack);
+  }
+
+  :global(html:not([data-motion])) .week__frame {
+    height: 560px;
+  }
+
+  @media (max-width: 899px) {
+    .week__stage {
+      gap: var(--s-4);
+      padding-block: var(--s-8) var(--s-4);
+    }
+
+    .week__text {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-3);
+    }
+
+    .week__beats {
+      font-size: var(--t-sm);
+      line-height: 1.6;
+    }
+
+    .week__frame {
+      min-height: 0;
+      margin-inline: calc(var(--s-3) * -1);
+      padding: 16px 10px 14px 6px;
+    }
+
+    .week__heads,
+    .week__grid {
+      column-gap: 4px;
+      padding-left: 34px;
+    }
+
+    .week__head b {
+      font-size: 13px;
+    }
+
+    .week__head span {
+      font-size: 10px;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+    }
+
+    .week__hours span,
+    .week__line {
+      margin-left: 34px;
+    }
+
+    .week__hours span {
+      font-size: 10px;
+      text-indent: -30px;
+    }
+
+    .week__line span {
+      left: -34px;
+      width: 32px;
+      font-size: 10px;
+      line-height: 11px;
+    }
+
+    .week__block {
+      border-radius: 5px;
+    }
+
+    /* Forty pixels can't hold a title, so only the one that moves keeps its name. */
+    .week__block span {
+      padding: 5px 2px 0 6px;
+      font-size: 10px;
+      line-height: 12px;
+      white-space: normal;
+    }
+
+    .week__block:not(.is-mover) span {
+      display: none;
+    }
+
+    .week__block.is-mover {
+      transform: translate(
+        calc((100% + 4px) * var(--hop)),
+        calc(var(--y0) + (var(--y1) - var(--y0)) * var(--t) + (var(--y2) - var(--y1)) * var(--hop) * var(--hop) - 9cqh * var(--hop) * (1 - var(--hop)) * 4)
+      );
+    }
+  }
+</style>
