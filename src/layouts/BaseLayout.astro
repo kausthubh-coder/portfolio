@@ -24,6 +24,9 @@ const shareImage = new URL(site.shareImage, site.url).href;
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    {/* Here and not in global.css: a story's own stylesheet can arrive first, and Chrome
+        cancels the transition if it sees any styles without this rule in them. */}
+    <style is:inline>@view-transition { navigation: auto; }</style>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#fdfdfd" media="(prefers-color-scheme: light)" />

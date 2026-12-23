@@ -20,7 +20,7 @@ import Links from "../../components/story/Links.astro";
 
 ## Pick a genre
 
-Kausthubh rejected the old layout: a small logo and name, a headline, a line of text, buttons, then sections in a column. Passing `headline` still draws it. Don't.
+Kausthubh rejected the old layout: a small logo and name, a headline, a line of text, buttons, then sections in a column. Don't bring it back.
 
 Decide what the page is, then lay it out the way the best of that kind are laid out:
 
@@ -93,6 +93,7 @@ Motion explains something: a state change, an order, a cause. Text can fade in; 
 - `data-active`, `is-in` and `is-playing` can land on elements your scoped styles don't own. Write `:global([data-active="1"]) .thing { ... }`.
 - With reduced motion there's no `data-motion` on `<html>`, `--p` stays 1 and nothing gets `.is-playing`. So the resting CSS of every visual must be its finished, readable state, and a pinned section collapses to its normal height.
 - Don't put `overflow: hidden` on an ancestor of a stage or a pinned child; it stops them sticking. Use `overflow: clip`.
+- An `IntersectionObserver` can hand you "left" and "arrived" in one batch. Read the last entry, not `([entry])`, or a fast jump leaves the picture asleep.
 - No new dependencies. Page script is inline, in the component that needs it, starts when it's near the screen and stops when it isn't.
 
 ## Before it's done

@@ -7,12 +7,14 @@
   initial-value: 1;
 }
 
-/* Three widths from one grid. A child sits in the text column unless it asks
-   for more: .wide for a figure, .full to run edge to edge. */
+/* Three widths from one grid. A child runs edge to edge with no spacing until
+   it asks for .wide or .text. The way back floats over whatever the page starts
+   with (pages with a dark opening set --back-ink on .story). */
 .story {
   --gutter: var(--s-6);
   --t-hero: clamp(2.25rem, 6vw, 4rem);
   --t-h2: clamp(1.5rem, 3vw, 2rem);
+  position: relative;
   display: grid;
   grid-template-columns:
     [full-start] minmax(var(--gutter), 1fr)
@@ -21,61 +23,38 @@
     minmax(0, 220px) [wide-end]
     minmax(var(--gutter), 1fr) [full-end];
   align-content: start;
-  padding-block: var(--s-12) var(--s-16);
+  padding-block: 0 var(--s-8);
 }
 
 .story > * {
-  grid-column: text;
+  grid-column: full;
   min-width: 0;
 }
 
 .story > .wide,
-.story > .st-head,
-.story > .pd-more,
 .story > .site-foot {
   grid-column: wide;
-}
-
-.story > .full {
-  grid-column: full;
-}
-
-.story > .back-link {
-  grid-column: wide;
-  justify-self: start;
-}
-
-/* A page that draws its own opening. Children run edge to edge with no spacing
-   until they ask for .text or .wide, and the way back floats over whatever the
-   page starts with (pages with a dark opening set --back-ink on .story). */
-.story.story--free {
-  position: relative;
-  padding-block: 0 var(--s-8);
-}
-
-.story--free > * {
-  grid-column: full;
 }
 
 .story > .text {
   grid-column: text;
 }
 
-.story--free > .back-link {
+.story > .back-link {
   position: absolute;
-  z-index: 2;
-  grid-column: full;
+  z-index: 5;
+  justify-self: start;
   top: var(--s-6);
   left: var(--gutter);
   min-height: 44px;
   color: var(--back-ink, var(--muted));
 }
 
-.story--free > .site-foot {
+.story > .site-foot {
   margin-top: var(--s-24);
 }
 
-.story--free > .site-foot .back-link {
+.story > .site-foot .back-link {
   min-height: 44px;
 }
 
@@ -103,16 +82,6 @@
 
 /* ---- opening ------------------------------------------------------------ */
 
-.st-head {
-  margin-top: var(--s-12);
-}
-
-.st-head__who {
-  display: flex;
-  align-items: center;
-  gap: var(--s-3);
-}
-
 .st-mark {
   width: var(--size);
   height: var(--size);
@@ -128,44 +97,8 @@
   font-size: var(--t-sm);
 }
 
-.st-head .st-links {
-  margin-top: var(--s-6);
-}
-
-.st-head__name {
-  font-weight: var(--w-bold);
-  line-height: 1.2;
-}
-
-.st-head .pd-meta {
-  margin-top: var(--s-1);
-}
-
-.st-head h1 {
-  max-width: 18ch;
-  margin-top: var(--s-8);
-  font-size: var(--t-hero);
-  font-weight: var(--w-bold);
-  letter-spacing: -0.035em;
-  line-height: 1.04;
-  text-wrap: balance;
-}
-
-.st-head__intro {
-  max-width: 54ch;
-  margin-top: var(--s-6);
-  color: var(--muted);
-  font-size: var(--t-lg);
-  line-height: 1.5;
-  text-wrap: pretty;
-}
-
 /* ---- text ---------------------------------------------------------------
    Works on direct children and inside anything marked .st-prose. */
-
-:where(.story:not(.story--free)) > :is(section, .wide, .full) {
-  margin-top: var(--s-24);
-}
 
 .story h2 {
   font-size: var(--t-h2);
@@ -173,12 +106,6 @@
   letter-spacing: -0.025em;
   line-height: 1.15;
   text-wrap: balance;
-}
-
-.story .pd-more h2 {
-  font-size: var(--t-sm);
-  font-weight: var(--w-medium);
-  letter-spacing: 0;
 }
 
 .st-prose {
@@ -345,19 +272,5 @@ html[data-motion] [data-scrub="pin"] > :first-child {
 @media (max-width: 620px) {
   .story {
     --gutter: var(--s-4);
-    padding-block: var(--s-8) var(--s-12);
-  }
-
-  :where(.story:not(.story--free)) > :is(section, .wide, .full) {
-    margin-top: var(--s-16);
-  }
-
-  .st-head {
-    margin-top: var(--s-8);
-  }
-
-  .st-head__intro {
-    font-size: var(--t-md);
-    line-height: 1.6;
   }
 }

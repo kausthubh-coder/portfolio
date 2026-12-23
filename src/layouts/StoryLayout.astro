@@ -2,33 +2,24 @@
 // A project's own page. The frame is only the way back, one line at the bottom,
 // the lightbox and the scroll behaviour. The page draws everything else, from the
 // first pixel. See src/stories/README.md.
-//
-// Passing headline and intro draws the old shared header. It's on its way out:
-// it goes when the last page stops using it.
 import Lightbox from "../components/Lightbox.astro";
-import MoreProjects from "../components/MoreProjects.astro";
-import Links from "../components/story/Links.astro";
-import Mark from "../components/story/Mark.astro";
 import Runtime from "../components/story/Runtime.astro";
 import ThemeToggle from "../components/ThemeToggle.astro";
 import { site } from "../data/site";
-import { getProjects, statusLabel } from "../lib/projects";
+import { getProjects } from "../lib/projects";
 import "../styles/story.css";
 import BaseLayout from "./BaseLayout.astro";
 
 type Props = {
   slug: string;
-  headline?: string;
-  intro?: string;
 };
 
-const { slug, headline, intro } = Astro.props;
+const { slug } = Astro.props;
 const projects = await getProjects();
 const index = projects.findIndex((project) => project.slug === slug);
 const project = projects[index];
 if (!project) throw new Error(`StoryLayout: no src/content/projects/${slug}.yaml`);
 const next = projects[(index + 1) % projects.length];
-const free = !headline;
 ---
 
 <BaseLayout title={`${project.name}: ${project.description} | ${site.name}`} description={project.summary}>
@@ -36,46 +27,17 @@ const free = !headline;
     // Before the story parses, so nothing that fades in is painted first.
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.setAttribute("data-motion", "");
   </script>
-  <main class:list={["story", free && "story--free"]} data-story={slug}>
+  <main class="story" data-story={slug}>
     <a class="back-link" href="/" data-astro-prefetch="hover"><span aria-hidden="true">&larr;</span> Back home</a>
-
-    {
-      headline && (
-        <header class="st-head">
-          <div class="st-head__who">
-            <Mark slug={slug} />
-            <div>
-              <p class="st-head__name">{project.name}</p>
-              <p class="pd-meta">
-                <span class="status" data-status={project.status}>
-                  {statusLabel(project.status)}
-                </span>
-                <span>{project.platforms}</span>
-                {project.license && <span>{project.license}</span>}
-              </p>
-            </div>
-          </div>
-          <h1>{headline}</h1>
-          <p class="st-head__intro">{intro}</p>
-          <Links slug={slug} />
-        </header>
-      )
-    }
 
     <slot />
 
-    {!free && <MoreProjects projects={[...projects.slice(index + 1), ...projects.slice(0, index)]} />}
-
     <footer class="site-foot">
       <a class="back-link" href="/"><span aria-hidden="true">&larr;</span> Back home</a>
-      {
-        free && (
-          <a class="st-next" href={`/projects/${next.slug}/`}>
-            <img src={next.logoSrc} alt="" width="24" height="24" />
-            Next, {next.name}
-          </a>
-        )
-      }
+      <a class="st-next" href={`/projects/${next.slug}/`}>
+        <img src={next.logoSrc} alt="" width="24" height="24" />
+        Next, {next.name}
+      </a>
       <ThemeToggle />
     </footer>
   </main>

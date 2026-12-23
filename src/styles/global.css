@@ -74,11 +74,8 @@
   }
 }
 
-/* ---- page transitions --------------------------------------------------- */
-
-@view-transition {
-  navigation: auto;
-}
+/* ---- page transitions ---------------------------------------------------
+   @view-transition itself is inline at the top of BaseLayout's head. */
 
 /* Home is captured in blocks rather than as one plane, so its content can
    arrive in reading order around the logo instead of all at once. */
