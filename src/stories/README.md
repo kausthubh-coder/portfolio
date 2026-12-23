@@ -20,7 +20,7 @@ import Shot from "../../components/story/Shot.astro";
 ## What makes a good one
 
 - **One idea leads.** Before designing, write down the single most interesting thing about the project. It gets the opening picture right under the headline and the biggest moment on the page.
-- **Show the thing working.** The best visuals are pieces of the real product, rebuilt in HTML, SVG or canvas from its own source (its tokens, sizes, springs, icons), so they move and can be touched. Then real screenshots and clips. Then diagrams that explain a mechanism. A picture that could sit on another project's page doesn't belong.
+- **Show the thing working.** The best visuals are pieces of the real product, rebuilt in HTML, SVG or canvas from its own source (its tokens, sizes, springs, icons), so they move and can be touched. Then real screenshots and clips. Then a machine that explains a mechanism (below). A picture that could sit on another project's page doesn't belong.
 - **Each section has one job and its own form.** A held picture with steps, a live demo, a before and after, a full-width screen, a chart of real numbers, plain text. Don't repeat one layout down the page, and don't fall back on grids of cards with icons.
 - **Pace it.** Big moments need quiet text around them. Aim for 5 to 8 sections and 600 to 1,200 words. Cut a section before you pad one.
 - **Tell what happened.** Why it exists, a decision and what it cost, something that broke or surprised him, what's next. Take these from the repo's docs, commits, issues and design notes. If you can't find a reason, leave it out.
@@ -34,6 +34,21 @@ import Shot from "../../components/story/Shot.astro";
 - **No dates or timelines** for the project. No private data in a picture: use made-up names, courses, mail and events. No keys, hostnames, IPs or account ids.
 - **Both themes, both sizes.** A picture of a dark product stays dark on the light page. At 390px, redesign a visual for the width instead of shrinking it. Hover is never the only way to something.
 - **Images** go through `Shot` or `astro:assets`, so they're sized and compressed. Clips are muted MP4 (H.264, under 2 MB), written as `<video data-src muted loop playsinline poster width height aria-label>`.
+
+## Machines
+
+Kausthubh loves the figures at [Anatomy](https://skills.wheresryan.sh/anatomy). A message queue is a marble run. An LRU cache is a bookcase with four places on top. Look at the page and its collection before you draw anything.
+
+Each story gets one machine for its hardest idea: the mechanism nobody can see in a screenshot. The product's own UI still leads the page, and the machine explains what's behind it. A second one is fine when a second idea needs it.
+
+- **The object is the explanation.** Invent a real thing whose working is the idea, and say in one sentence what moves and what that means. Boxes, arrows, stacked plates and floating labels don't count. Don't copy one of Anatomy's figures or reuse its object for the same idea.
+- **Truth first.** Write the real behaviour as a small model, and let it drive both the parts and the readout, so they can't disagree.
+- **Many small real parts.** 40 to 80: feet, plate, screws, posts, rails, knobs. It should read as one object at a glance and still have something to find up close. One part is `lit`, the one to watch. No words in the drawing.
+- **It answers.** Dragging, pressing or a key does something, and it plays quietly on its own until then. Scroll can drive it too, with `--p` or `Steps`.
+
+How to build one: write `src/stories/<slug>/<name>.build.mjs`, which imports `scripts/anatomy/iso-kit.mjs` (and `lathe`, `tube`, `audit` when you need them) and writes `<name>.svg` beside it with `figureSvg`. Commit both. Import the file with `?raw` and show it with `components/story/Machine.astro`, which puts it on the site's greys in both themes. Give moving parts their own `<g class>` and move them with `transform`, from the numbers `translateAlong` gives you. The page never loads the kit. Keep an SVG under about 150 KB.
+
+The method, the parts vocabulary and the painter's order rules are worth reading first. Clone `https://github.com/wheresryan22/anatomy` at `1482e84` into your scratch folder and read `SKILL.md`, `references/craft.md`, `references/kit.md` and `examples/dial-indicator/`. Take its method, not its page or card style. Don't install it or run its publish script.
 
 ## Layout
 
