@@ -45,6 +45,58 @@
   justify-self: start;
 }
 
+/* A page that draws its own opening. Children run edge to edge with no spacing
+   until they ask for .text or .wide, and the way back floats over whatever the
+   page starts with (pages with a dark opening set --back-ink on .story). */
+.story.story--free {
+  position: relative;
+  padding-block: 0 var(--s-8);
+}
+
+.story--free > * {
+  grid-column: full;
+}
+
+.story > .text {
+  grid-column: text;
+}
+
+.story--free > .back-link {
+  position: absolute;
+  z-index: 2;
+  grid-column: full;
+  top: var(--s-6);
+  left: var(--gutter);
+  min-height: 40px;
+  color: var(--back-ink, var(--muted));
+}
+
+.story--free > .site-foot {
+  margin-top: var(--s-24);
+}
+
+.st-next {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 40px;
+  color: var(--muted);
+  font-size: var(--t-sm);
+}
+
+.st-next img {
+  border-radius: 6px;
+  filter: grayscale(1);
+}
+
+.st-next:is(:hover, :focus-visible) {
+  color: var(--ink);
+}
+
+.st-next:is(:hover, :focus-visible) img {
+  filter: none;
+}
+
 /* ---- opening ------------------------------------------------------------ */
 
 .st-head {
@@ -57,11 +109,23 @@
   gap: var(--s-3);
 }
 
-.st-head__logo {
-  width: 48px;
-  height: 48px;
+.st-mark {
+  width: var(--size);
+  height: var(--size);
   flex: none;
-  border-radius: 11px;
+  border-radius: 23%;
+}
+
+.st-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3) var(--s-6);
+  font-size: var(--t-sm);
+}
+
+.st-head .st-links {
+  margin-top: var(--s-6);
 }
 
 .st-head__name {
@@ -95,9 +159,7 @@
 /* ---- text ---------------------------------------------------------------
    Works on direct children and inside anything marked .st-prose. */
 
-.story > section,
-.story > .wide,
-.story > .full {
+:where(.story:not(.story--free)) > :is(section, .wide, .full) {
   margin-top: var(--s-24);
 }
 
@@ -266,9 +328,7 @@ html[data-motion] [data-scrub="pin"] > :first-child {
     padding-block: var(--s-8) var(--s-12);
   }
 
-  .story > section,
-  .story > .wide,
-  .story > .full {
+  :where(.story:not(.story--free)) > :is(section, .wide, .full) {
     margin-top: var(--s-16);
   }
 
