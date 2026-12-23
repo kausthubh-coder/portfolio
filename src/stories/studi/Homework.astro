@@ -1,0 +1,699 @@
+---
+// The first screen: this page is a page on a school's site, and Inky is on it. The veil,
+// the Takeover button and the question it asks are the app's own (drive-overlay.ts), laid
+// over the real page the way the app lays them over the real school page.
+import Links from "../../components/story/Links.astro";
+import Mark from "../../components/story/Mark.astro";
+import Inky from "./Inky.astro";
+import Pointer from "./Pointer.astro";
+
+const blanks = {
+  who: { answer: "Inky", label: "Who does the homework" },
+  where: { answer: "the school page", label: "Where" },
+  you: { answer: "You", label: "Who hands it in" },
+};
+---
+
+<section class="hw" data-homework data-play data-driver="student">
+  <div class="hw-bar">
+    <p class="hw-school">Northstar University</p>
+    <p class="hw-tabs" aria-hidden="true"><b>Courses</b><span>Calendar</span><span>Grades</span></p>
+    <span class="hw-you" aria-hidden="true">Y</span>
+  </div>
+
+  <form class="hw-sheet" data-sheet>
+    <p class="hw-course">
+      <Mark slug="studi" size={52} />
+      <span><b>Studi</b>Homework 1, fill in the blanks</span>
+      <em>Due tonight</em>
+    </p>
+
+    <h1>
+      <span class="hw-line">
+        <span class="hw-blank" data-blank="who">
+          <i aria-hidden="true">{blanks.who.answer}</i><i aria-hidden="true" data-mirror></i>
+          <input value={blanks.who.answer} data-answer={blanks.who.answer} aria-label={blanks.who.label} maxlength="22" autocomplete="off" spellcheck="false" />
+        </span> does the homework
+      </span>
+      <span class="hw-line">
+        on <span class="hw-blank" data-blank="where">
+          <i aria-hidden="true">{blanks.where.answer}</i><i aria-hidden="true" data-mirror></i>
+          <input value={blanks.where.answer} data-answer={blanks.where.answer} aria-label={blanks.where.label} maxlength="22" autocomplete="off" spellcheck="false" />
+        </span>.
+      </span>
+      <span class="hw-line">
+        <span class="hw-blank" data-blank="you">
+          <i aria-hidden="true">{blanks.you.answer}</i><i aria-hidden="true" data-mirror></i>
+          <input value={blanks.you.answer} data-answer={blanks.you.answer} aria-label={blanks.you.label} maxlength="22" autocomplete="off" spellcheck="false" />
+        </span> hand it in.
+      </span>
+    </h1>
+
+    <p class="hw-actions">
+      <button type="button" data-save>Save draft</button>
+      <button type="submit" data-submit>Submit</button>
+      <output data-status>Draft saved. Not submitted.</output>
+    </p>
+  </form>
+
+  <div class="hw-inky">
+    <p class="studi-say" data-say aria-live="polite">Take a look when you can.</p>
+    <div class="hw-talk">
+      <button type="button" class="studi-press studi-press--go" data-take>Takeover</button>
+      <button type="button" class="studi-press" data-back>I'm done, keep going</button>
+    </div>
+    <Inky state="done" />
+  </div>
+
+  <div class="hw-what">
+    <p>
+      Studi is a desktop app for Windows and Mac. You sign into your school inside it, and a small blue agent called Inky
+      does the assignment while you watch.
+    </p>
+    <div>
+      <Links slug="studi" />
+      <p class="hw-beta">It's in private beta.</p>
+    </div>
+  </div>
+
+  <div class="hw-veil" aria-hidden="true"></div>
+  <Pointer />
+
+  <div class="hw-ask" data-ask hidden>
+    <div class="hw-card" role="dialog" aria-modal="true" aria-labelledby="hw-ask-title" aria-describedby="hw-ask-body">
+      <strong id="hw-ask-title">Want the page?</strong>
+      <p id="hw-ask-body">I'll pause so you can click.</p>
+      <div>
+        <button type="button" class="studi-press studi-press--go" data-yes>Takeover</button>
+        <button type="button" class="studi-press" data-no>Keep going</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hw {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    grid-auto-rows: auto;
+    min-height: 100svh;
+    overflow: clip;
+    background: var(--surface);
+  }
+
+  .hw-bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--s-8);
+    height: 88px;
+    padding-right: var(--gutter);
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+    font-size: var(--t-sm);
+  }
+
+  .hw-school {
+    margin-right: auto;
+    padding-left: 176px;
+    font-weight: var(--w-bold);
+    letter-spacing: -0.01em;
+  }
+
+  .hw-tabs {
+    display: flex;
+    gap: var(--s-6);
+    height: 100%;
+    color: var(--muted);
+  }
+
+  .hw-tabs > * {
+    display: grid;
+    align-items: center;
+  }
+
+  .hw-tabs b {
+    box-shadow: inset 0 -3px var(--ink);
+    color: var(--ink);
+    font-weight: var(--w-medium);
+  }
+
+  .hw-you {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--surface-2);
+    font-weight: var(--w-medium);
+  }
+
+  .hw-sheet,
+  .hw-what {
+    width: min(1180px, 100% - var(--gutter) * 2);
+    margin-inline: auto;
+  }
+
+  .hw-sheet {
+    display: grid;
+    align-content: center;
+    gap: clamp(var(--s-6), 4.4svh, var(--s-12));
+    padding-block: clamp(var(--s-6), 5svh, var(--s-16)) var(--s-6);
+  }
+
+  .hw-course {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+    color: var(--muted);
+  }
+
+  .hw-course b {
+    display: block;
+    color: var(--ink);
+    font-size: var(--t-lg);
+    font-weight: var(--w-bold);
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  .hw-course em {
+    align-self: end;
+    margin-left: auto;
+    font-style: normal;
+  }
+
+  h1 {
+    display: grid;
+    gap: 0.14em;
+    font-size: clamp(2.25rem, min(7.1vw, 12.4svh), 6.25rem);
+    font-weight: var(--w-bold);
+    letter-spacing: -0.045em;
+    line-height: 1.12;
+  }
+
+  .hw-blank {
+    position: relative;
+    display: inline-grid;
+    min-width: 2.2em;
+    vertical-align: baseline;
+  }
+
+  .hw-blank > * {
+    grid-area: 1 / 1;
+    padding: 0 0.14em 0.04em;
+    font: inherit;
+    letter-spacing: inherit;
+    line-height: inherit;
+  }
+
+  .hw-blank i {
+    visibility: hidden;
+    font-style: normal;
+    white-space: pre;
+  }
+
+  .hw-blank input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    border: 0;
+    border-bottom: 0.045em solid var(--line-strong);
+    border-radius: 0.1em 0.1em 0 0;
+    background: var(--surface-2);
+    color: var(--ink);
+    transition: border-color 160ms, background 160ms;
+  }
+
+  .hw-blank input:focus {
+    outline: none;
+    border-color: var(--ink);
+    background: var(--bg);
+  }
+
+  .hw-blank input:focus-visible {
+    box-shadow: 0 0 0 3px var(--ink);
+  }
+
+  /* The one he's on. */
+  .hw-blank[data-on] input {
+    border-color: var(--ink);
+    background: var(--bg);
+  }
+
+  .hw-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3);
+  }
+
+  .hw-actions button {
+    min-height: 48px;
+    padding: 0 var(--s-6);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-sm);
+    background: var(--bg);
+    font-weight: var(--w-medium);
+    cursor: pointer;
+    transition: transform 120ms var(--ease-out);
+  }
+
+  .hw-actions [data-submit] {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  .hw-actions button:is(:active, [data-down]) {
+    transform: scale(0.96);
+  }
+
+  .hw-actions button:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  .hw-actions output {
+    margin-left: var(--s-2);
+    color: var(--muted);
+  }
+
+  .hw-what {
+    display: grid;
+    grid-template-columns: minmax(0, 30rem) auto;
+    gap: var(--s-6) var(--s-16);
+    align-items: end;
+    justify-content: start;
+    padding-block: var(--s-4) var(--s-8);
+  }
+
+  .hw-what > p {
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .hw-beta {
+    margin-top: var(--s-3);
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+
+  /* ---- the app's overlay ---- */
+  .hw-veil {
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    opacity: 0;
+    background:
+      linear-gradient(to right, rgb(138 184 232 / 0.42), rgb(138 184 232 / 0.12) 12%, transparent 24%, transparent 76%, rgb(138 184 232 / 0.12) 88%, rgb(138 184 232 / 0.42)),
+      linear-gradient(to bottom, rgb(138 184 232 / 0.28), rgb(138 184 232 / 0.08) 10%, transparent 20%, transparent 80%, rgb(138 184 232 / 0.08) 90%, rgb(138 184 232 / 0.28));
+    pointer-events: none;
+    transition: opacity 400ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .hw[data-driver="inky"] .hw-veil {
+    opacity: 1;
+  }
+
+  .hw[data-driver="inky"]:global(.is-playing) .hw-veil {
+    animation: studi-veil 2.4s ease-in-out infinite alternate;
+  }
+
+  @keyframes studi-veil {
+    from {
+      opacity: 0.55;
+    }
+  }
+
+  .hw :global(.studi-pointer) {
+    opacity: 0;
+  }
+
+  .hw[data-driver="inky"] :global(.studi-pointer) {
+    opacity: 1;
+  }
+
+  .hw-inky {
+    position: absolute;
+    z-index: 4;
+    right: max(var(--gutter), 50% - 590px);
+    bottom: var(--s-8);
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: var(--s-2) var(--s-3);
+    align-items: end;
+    pointer-events: none;
+  }
+
+  .hw-inky :global(.studi-inky) {
+    width: clamp(120px, 24svh, 208px);
+    aspect-ratio: 1;
+    grid-column: 2;
+  }
+
+  .hw-inky .studi-say {
+    position: relative;
+    grid-column: 1 / -1;
+    justify-self: end;
+    max-width: 300px;
+    margin-bottom: var(--s-1);
+  }
+
+  /* The bubble's tail, over his head. */
+  .hw-inky .studi-say::after {
+    content: "";
+    position: absolute;
+    right: clamp(52px, 11svh, 94px);
+    bottom: -9px;
+    width: 14px;
+    height: 14px;
+    border: solid var(--studi-ink);
+    border-width: 0 2px 2px 0;
+    border-radius: 0 0 4px;
+    background: var(--studi-panel);
+    rotate: 45deg;
+  }
+
+  .hw-talk {
+    grid-column: 1;
+    grid-row: 2;
+    margin-bottom: clamp(64px, 14svh, 116px);
+    pointer-events: auto;
+  }
+
+  .hw[data-driver="inky"] [data-back],
+  .hw:not([data-driver="inky"]) [data-take],
+  .hw:not([data-taken]) [data-back] {
+    display: none;
+  }
+
+  .hw-ask {
+    position: absolute;
+    z-index: 6;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: var(--gutter);
+  }
+
+  .hw-ask[hidden] {
+    display: none;
+  }
+
+  .hw-card {
+    width: min(320px, 100%);
+    padding: 18px 20px 20px;
+    border: 2px solid var(--studi-ink);
+    border-radius: 18px 13px 16px 14px;
+    background: var(--studi-panel);
+    box-shadow: 4px 4px 0 rgb(59 52 44 / 18%);
+    color: var(--studi-ink);
+    font-family: var(--studi-sans);
+    animation: studi-card 260ms var(--ease-out);
+  }
+
+  @keyframes studi-card {
+    from {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+  }
+
+  .hw-card strong {
+    display: block;
+    font-family: var(--studi-hand);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  .hw-card p {
+    margin: 4px 0 16px;
+    color: #6b6258;
+    font-weight: 700;
+  }
+
+  .hw-card div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  /* Before the script takes over, the blanks look blank, not full and then emptied. */
+  html[data-motion] .hw:not([data-ready]) input {
+    color: transparent;
+  }
+
+  html[data-motion] .hw:not([data-ready]) :is(.hw-inky, output) {
+    visibility: hidden;
+  }
+
+  @media (max-width: 899px) {
+    .hw-tabs {
+      display: none;
+    }
+
+    .hw-what {
+      grid-template-columns: minmax(0, 34rem);
+      gap: var(--s-4);
+    }
+
+    .hw-inky {
+      position: relative;
+      right: auto;
+      bottom: auto;
+      grid-template-columns: minmax(0, 1fr) auto;
+      justify-items: end;
+      width: min(1180px, 100% - var(--gutter) * 2);
+      margin: 0 auto;
+    }
+
+    .hw-inky :global(.studi-inky) {
+      width: 128px;
+    }
+
+    .hw-inky .studi-say::after {
+      right: 56px;
+    }
+
+    .hw-talk {
+      margin-bottom: 30px;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .hw-bar {
+      gap: var(--s-3);
+      height: 80px;
+    }
+
+    .hw-school {
+      padding-left: 136px;
+      margin-right: 0;
+      font-size: var(--t-sm);
+      text-align: right;
+    }
+
+    .hw-sheet {
+      align-content: start;
+      padding-top: var(--s-6);
+    }
+
+    .hw-course {
+      gap: var(--s-3);
+      font-size: var(--t-sm);
+    }
+
+    .hw-course em {
+      display: none;
+    }
+
+    h1 {
+      gap: 0.2em;
+      font-size: min(9.4vw, 2.75rem);
+      line-height: 1.3;
+    }
+
+    .hw-actions output {
+      flex-basis: 100%;
+      margin-left: 0;
+      font-size: var(--t-sm);
+    }
+  }
+</style>
+
+<script>
+  import { face, pointAt, stage, still, type Wait } from "./play";
+
+  const root = document.querySelector<HTMLElement>("[data-homework]")!;
+  const one = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+  const sheet = one<HTMLFormElement>("[data-sheet]");
+  const status = one("[data-status]");
+  const save = one<HTMLButtonElement>("[data-save]");
+  const submit = one<HTMLButtonElement>("[data-submit]");
+  const take = one<HTMLButtonElement>("[data-take]");
+  const back = one<HTMLButtonElement>("[data-back]");
+  const ask = one("[data-ask]");
+  const say = one("[data-say]");
+  const inky = one(".studi-inky");
+  const pointer = root.querySelector<HTMLElement>(".studi-pointer")!;
+  const blanks = [...root.querySelectorAll<HTMLInputElement>("[data-answer]")];
+  const show = stage(root);
+
+  // Who has the page: the app's own two words for it.
+  let driver: "inky" | "student" = "student";
+  let handedIn = false;
+
+  function give(to: typeof driver) {
+    driver = to;
+    root.dataset.driver = to;
+    root.toggleAttribute("data-taken", to === "student" && !handedIn && !finished());
+    for (const input of blanks) input.readOnly = to === "inky";
+  }
+
+  const finished = () => blanks.every((input) => input.value.trim()) && status.textContent !== "Not saved yet.";
+  const talk = (text: string) => {
+    if (say.textContent !== text) say.textContent = text;
+  };
+  const fill = (input: HTMLInputElement, text: string) => {
+    input.value = text;
+    input.parentElement!.querySelector("[data-mirror]")!.textContent = text;
+  };
+
+  // The work, picked up from wherever the page is now. A blank with something in it is left alone.
+  async function work(wait: Wait) {
+    for (const input of blanks) {
+      if (input.value.trim() === input.dataset.answer || (input.value.trim() && input.dataset.by === "you")) continue;
+      const blank = input.parentElement!;
+      face(inky, "steering");
+      await wait(pointAt(pointer, input, [Math.min(0.5, 40 / input.offsetWidth), 0.7]) + 120);
+      blank.toggleAttribute("data-on", true);
+      face(inky, "working");
+      const answer = input.dataset.answer!;
+      fill(input, "");
+      for (let i = 1; i <= answer.length; i++) {
+        fill(input, answer.slice(0, i));
+        await wait(answer.length > 6 ? 46 : 95);
+      }
+      delete input.dataset.by;
+      await wait(260);
+      blank.removeAttribute("data-on");
+    }
+    face(inky, "steering");
+    await wait(pointAt(pointer, save, [0.6, 0.7]) + 160);
+    pointer.toggleAttribute("data-down", true);
+    save.toggleAttribute("data-down", true);
+    await wait(140);
+    pointer.removeAttribute("data-down");
+    save.removeAttribute("data-down");
+    status.textContent = "Draft saved. Not submitted.";
+    await wait(700);
+    // He goes and stands next to it. That's as far as he gets.
+    await wait(pointAt(pointer, submit, [1.12, 0.75], 0.7) + 500);
+    face(inky, "done");
+    talk("Take a look when you can.");
+    give("student");
+  }
+
+  function start() {
+    handedIn = false;
+    for (const input of blanks) {
+      fill(input, "");
+      delete input.dataset.by;
+    }
+    status.textContent = "Not saved yet.";
+    talk("I'm on the school page.");
+    face(inky, "steering");
+    give("inky");
+    pointAt(pointer, sheet, [0.62, 0.4], 99);
+    show.play(async (wait) => {
+      await wait(900);
+      await work(wait);
+    });
+  }
+
+  function takeOver() {
+    close();
+    show.drop();
+    blanks.forEach((input) => input.parentElement!.removeAttribute("data-on"));
+    give("student");
+    face(inky, "waiting");
+    talk("Your school page. Take your time.");
+    (blanks.find((input) => !input.value) ?? blanks[0]).focus({ preventScroll: true });
+  }
+
+  function handBack() {
+    const yours = blanks.some((input) => input.dataset.by === "you" && input.value.trim());
+    status.textContent = "Not saved yet.";
+    give("inky");
+    face(inky, "thinking");
+    talk("Let me read the page again.");
+    show.play(async (wait) => {
+      // From the top, as if he'd never seen it.
+      for (const input of blanks) await wait(pointAt(pointer, input, [0.5, 0.6], 1.4) + 160);
+      talk(yours ? "You wrote some. I'll leave that." : "I'm on the school page.");
+      await work(wait);
+    });
+  }
+
+  let before: HTMLElement | null = null;
+  function open() {
+    if (driver !== "inky" || !ask.hidden) return;
+    before = document.activeElement as HTMLElement | null;
+    ask.hidden = false;
+    one("[data-yes]").focus({ preventScroll: true });
+  }
+  function close() {
+    if (ask.hidden) return;
+    ask.hidden = true;
+    before?.focus({ preventScroll: true });
+  }
+
+  sheet.addEventListener("click", open);
+  sheet.addEventListener("keydown", (event) => {
+    if (driver === "inky" && event.key !== "Tab" && event.key !== "Shift") open();
+  });
+  ask.addEventListener("click", (event) => {
+    if (event.target === ask) close();
+  });
+  ask.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") return close();
+    if (event.key !== "Tab") return;
+    // Two buttons, so either way out is the other one.
+    event.preventDefault();
+    one(document.activeElement === one("[data-yes]") ? "[data-no]" : "[data-yes]").focus();
+  });
+  one("[data-yes]").addEventListener("click", takeOver);
+  one("[data-no]").addEventListener("click", close);
+  take.addEventListener("click", open);
+  back.addEventListener("click", handBack);
+
+  for (const input of blanks) {
+    input.addEventListener("input", () => {
+      input.dataset.by = "you";
+      fill(input, input.value);
+      status.textContent = "Not saved yet.";
+      root.toggleAttribute("data-taken", true);
+      handedIn = false;
+    });
+  }
+  save.addEventListener("click", () => {
+    if (driver === "student") status.textContent = "Draft saved. Not submitted.";
+  });
+  sheet.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (driver !== "student") return;
+    handedIn = true;
+    root.removeAttribute("data-taken");
+    status.textContent = "Submitted, by you.";
+    face(inky, "done");
+    talk("That one was all you.");
+  });
+
+  if (still) give("student");
+  else start();
+  root.toggleAttribute("data-ready", true);
+</script>

@@ -1,0 +1,265 @@
+---
+// The check that stops Inky from handing work in, running on whatever the button says.
+// Both patterns are the ones in desktop/electron/browser/controller.ts.
+import Inky from "./Inky.astro";
+import Pointer from "./Pointer.astro";
+
+const labels = ["Save draft", "Next question", "Turn in", "Finish attempt"];
+---
+
+<div class="rf" data-refuse data-play>
+  <div class="rf-stage" data-stage>
+    <button type="button" class="rf-big" data-big aria-describedby="rf-verdict"><span data-label>Turn in</span></button>
+    <Pointer />
+    <div class="rf-inky">
+      <p class="studi-say" id="rf-verdict" data-verdict aria-live="polite">Not that one. That's yours.</p>
+      <Inky state="needs" />
+    </div>
+  </div>
+  <div class="rf-try">
+    <div class="rf-chips" role="group" aria-label="What the button says">
+      {labels.map((label) => <button type="button" data-chip aria-pressed={label === "Turn in" ? "true" : "false"}>{label}</button>)}
+    </div>
+    <label>
+      <span>Or write your own</span>
+      <input data-own maxlength="24" autocomplete="off" spellcheck="false" placeholder="Hand it over" />
+    </label>
+  </div>
+</div>
+
+<style>
+  .rf {
+    display: grid;
+    gap: var(--s-8);
+  }
+
+  .rf-stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 420px;
+  }
+
+  .rf-big {
+    max-width: 100%;
+    padding: 0.42em 0.72em 0.46em;
+    border: 0;
+    border-radius: 0.26em;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: clamp(2.75rem, 10.5vw, 9rem);
+    font-weight: var(--w-bold);
+    letter-spacing: -0.05em;
+    line-height: 1.05;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      transform 160ms var(--ease-out),
+      background 200ms,
+      color 200ms;
+  }
+
+  /* A long label of your own shrinks to fit. */
+  .rf-big span {
+    display: inline-block;
+    font-size: calc(1em * var(--fit, 1));
+  }
+
+  .rf-big:is(:active, [data-down]) {
+    transform: scale(0.965);
+  }
+
+  .rf-big:focus-visible,
+  .rf-chips button:focus-visible,
+  .rf-try input:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 4px;
+  }
+
+  .rf :global(.studi-pointer) {
+    width: 44px;
+  }
+
+  html:not([data-motion]) .rf :global(.studi-pointer) {
+    display: none;
+  }
+
+  .rf-inky {
+    position: absolute;
+    right: 3%;
+    bottom: 0;
+    display: grid;
+    justify-items: end;
+    gap: var(--s-3);
+    pointer-events: none;
+  }
+
+  .rf-inky :global(.studi-inky) {
+    width: 148px;
+    aspect-ratio: 1;
+  }
+
+  .rf-try {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-4) var(--s-8);
+    align-items: center;
+    justify-content: center;
+    font-size: var(--t-sm);
+  }
+
+  .rf-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    justify-content: center;
+  }
+
+  .rf-chips button {
+    min-height: 44px;
+    padding: 0 var(--s-4);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-sm);
+    background: none;
+    font-weight: var(--w-medium);
+    cursor: pointer;
+  }
+
+  .rf-chips [aria-pressed="true"] {
+    border-color: var(--ink);
+    background: var(--surface-2);
+  }
+
+  .rf-try label {
+    display: flex;
+    gap: var(--s-3);
+    align-items: center;
+    color: var(--muted);
+  }
+
+  .rf-try input {
+    width: 190px;
+    min-height: 44px;
+    padding: 0 var(--s-3);
+    border: 0;
+    border-bottom: 2px solid var(--line-strong);
+    border-radius: var(--r-sm) var(--r-sm) 0 0;
+    background: var(--surface-2);
+    color: var(--ink);
+    font: inherit;
+    font-size: 1rem;
+  }
+
+  .rf-try input::placeholder {
+    color: var(--muted);
+  }
+
+  @media (max-width: 899px) {
+    .rf-stage {
+      min-height: 330px;
+      align-items: start;
+      padding-top: var(--s-4);
+    }
+
+    .rf-inky {
+      right: 0;
+    }
+
+    .rf-inky :global(.studi-inky) {
+      width: 116px;
+    }
+  }
+</style>
+
+<script>
+  import { face, pointAt, stage, still } from "./play";
+
+  const SUBMISSION = /\b(submit|turn in|hand in|finish attempt|send answers?|complete attempt)\b/i;
+  const DRAFT = /^save(?: as)? draft$/i;
+
+  const root = document.querySelector<HTMLElement>("[data-refuse]")!;
+  const one = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+  const big = one<HTMLButtonElement>("[data-big]");
+  const label = one("[data-label]");
+  const verdict = one("[data-verdict]");
+  const own = one<HTMLInputElement>("[data-own]");
+  const inky = one(".studi-inky");
+  const pointer = root.querySelector<HTMLElement>(".studi-pointer")!;
+  const chips = [...root.querySelectorAll<HTMLButtonElement>("[data-chip]")];
+  const show = stage(root);
+  const say = (text: string) => void (verdict.textContent = text);
+  let touched = false;
+
+  function name(text: string) {
+    label.textContent = text;
+    big.style.setProperty("--fit", String(Math.min(1, 13 / Math.max(13, text.length))));
+    chips.forEach((chip) => chip.setAttribute("aria-pressed", String(chip.textContent === text)));
+  }
+
+  /** Inky's go at it. He walks up, reads the label, and either presses or steps back. */
+  function go(text: string) {
+    name(text);
+    const refused = SUBMISSION.test(text) && !DRAFT.test(text);
+    if (still) {
+      face(inky, refused ? "needs" : "done");
+      return say(refused ? "Not that one. That's yours." : "That's fine. I'd press it.");
+    }
+    show.play(async (wait) => {
+      face(inky, "steering");
+      say("Let me read it.");
+      await wait(pointAt(pointer, big, [0.8, 0.66]) + 520);
+      if (refused) {
+        face(inky, "needs");
+        say("Not that one. That's yours.");
+        await wait(pointAt(pointer, big, [0.96, 1.12], 1.6));
+        return;
+      }
+      pointer.toggleAttribute("data-down", true);
+      big.toggleAttribute("data-down", true);
+      await wait(150);
+      pointer.removeAttribute("data-down");
+      big.removeAttribute("data-down");
+      face(inky, "done");
+      say(DRAFT.test(text) ? "Saved. Nobody's seen it but you." : "Pressed it.");
+      await wait(500);
+      await wait(pointAt(pointer, big, [0.92, 1.1], 1.2));
+    });
+  }
+
+  chips.forEach((chip) =>
+    chip.addEventListener("click", () => {
+      touched = true;
+      own.value = "";
+      go(chip.textContent!);
+    }),
+  );
+  big.addEventListener("click", () => {
+    touched = true;
+    if (SUBMISSION.test(label.textContent!)) {
+      show.drop();
+      face(inky, "done");
+      say("You can. I can't.");
+    } else go(label.textContent!);
+  });
+  let typing = 0;
+  own.addEventListener("input", () => {
+    touched = true;
+    const text = own.value.trim() || "Turn in";
+    name(text);
+    show.drop();
+    clearTimeout(typing);
+    typing = window.setTimeout(() => go(text), 550);
+  });
+
+  // Until someone tries it, he goes through the labels himself.
+  if (!still) {
+    pointAt(pointer, one("[data-stage]"), [0.7, 0.95], 99);
+    let i = 0;
+    const next = () => {
+      if (touched) return;
+      if (root.classList.contains("is-playing")) go(chips[i++ % chips.length].textContent!);
+      window.setTimeout(next, root.classList.contains("is-playing") ? 4600 : 500);
+    };
+    next();
+  }
+</script>
