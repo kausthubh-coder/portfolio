@@ -1,28 +1,43 @@
 # Project stories
 
-Each project page is its own piece: part announcement, part blog post, part technical doc. Someone who scrolls to the end should know why Kausthubh built it, how it works, what turned out to be interesting, and how good the design is. They should have fun getting there.
+Each project page is its own piece, and no two are laid out alike. Someone who scrolls to the end should know why Kausthubh built it, how it works, what turned out to be interesting, and how good the design is. They should have fun getting there.
 
 A story is `src/pages/projects/<slug>.astro`, plus its images and components in `src/stories/<slug>/`. It replaces the shared `[slug].astro` template as soon as the file exists.
 
 ```astro
 ---
 import StoryLayout from "../../layouts/StoryLayout.astro";
-import Shot from "../../components/story/Shot.astro";
+import Mark from "../../components/story/Mark.astro";
+import Links from "../../components/story/Links.astro";
 ---
-<StoryLayout slug="likh" headline="..." intro="...">
-  <div class="wide" data-reveal>...</div>
-  <section class="st-prose"><h2>...</h2><p>...</p></section>
+<StoryLayout slug="likh">
+  <header class="likh-open">... <Mark slug="likh" size={64} /> <h1>...</h1> <Links slug="likh" /></header>
+  <section class="text st-prose"><h2>...</h2><p>...</p></section>
 </StoryLayout>
 ```
 
-`StoryLayout` draws the frame: back link, logo (it morphs from the home row), name, status, headline, intro, links, the other projects, footer and lightbox. Everything between is yours.
+`StoryLayout` draws only the back link (it floats over the top left corner), one line at the bottom, and the lightbox. The rest is yours from the first pixel. Exactly one `Mark` goes on the first screen, because the logo morphs from the home row. `Links` prints the links from the yaml. Status, platform and license belong somewhere on the page too, wherever the genre would put them.
+
+## Pick a genre
+
+Kausthubh rejected the old layout: a small logo and name, a headline, a line of text, buttons, then sections in a column. Passing `headline` still draws it. Don't.
+
+Decide what the page is, then lay it out the way the best of that kind are laid out:
+
+- **Landing page.** The product fills the first screen and does something. Big sections, few words, one thing to try or download.
+- **Announcement post.** A title, a real opening paragraph, then the news. It reads top to bottom, with pictures breaking out of the text.
+- **Technical blog.** A question or a problem first, then how it was solved. Figures carry the argument, with notes in the margin and code where code is the point.
+- **Documentation.** Contents that stay beside the text and follow the scroll, reference sections, live examples next to the rule they show.
+- **Launch page or devlog** for a game, an interactive essay, a spec sheet: anything that fits the project better.
+
+The genre decides the opening, the column widths, the navigation and the ending. Test it by squinting at the four scroll sheets next to another project's: if the skeletons match, change yours. Clean and well spaced still beats clever.
 
 ## What makes a good one
 
-- **One idea leads.** Before designing, write down the single most interesting thing about the project. It gets the opening picture right under the headline and the biggest moment on the page.
+- **One idea leads.** Before designing, write down the single most interesting thing about the project. It gets the first screen or the biggest moment on the page.
 - **Show the thing working.** The best visuals are pieces of the real product, rebuilt in HTML, SVG or canvas from its own source (its tokens, sizes, springs, icons), so they move and can be touched. Then real screenshots and clips. Then a machine that explains a mechanism (below). A picture that could sit on another project's page doesn't belong.
 - **Each section has one job and its own form.** A held picture with steps, a live demo, a before and after, a full-width screen, a chart of real numbers, plain text. Don't repeat one layout down the page, and don't fall back on grids of cards with icons.
-- **Pace it.** Big moments need quiet text around them. Aim for 5 to 8 sections and 600 to 1,200 words. Cut a section before you pad one.
+- **Pace it.** Big moments need quiet text around them. Around 600 to 1,200 words is plenty for most; a landing page needs fewer. Cut a section before you pad one.
 - **Tell what happened.** Why it exists, a decision and what it cost, something that broke or surprised him, what's next. Take these from the repo's docs, commits, issues and design notes. If you can't find a reason, leave it out.
 
 ## Rules
@@ -52,7 +67,10 @@ The method, the parts vocabulary and the painter's order rules are worth reading
 
 ## Layout
 
-Children of `StoryLayout` sit in a 640px text column. `class="wide"` goes to about 1080px and `class="full"` runs edge to edge. `.st-prose` styles running text.
+Children of `StoryLayout` run edge to edge with no margins. `class="wide"` holds one to about 1080px and `class="text"` to a 640px column; past that, write your own grid in scoped styles. `.st-prose` styles running text. `--gutter` is the page's side margin. If your opening is dark, set `--back-ink` on `.story` so the back link shows, and leave its corner free.
+
+- Start your class names with the slug. `global.css` is site-wide, and names like `.peek` and `.shot` are taken.
+- `data-step`, `data-active`, `data-play` and the rest of the table below belong to the runtime. Use other names for your own state.
 
 ## Motion
 
