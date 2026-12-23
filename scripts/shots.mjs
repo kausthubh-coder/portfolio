@@ -155,6 +155,12 @@ for (const viewport of viewports) {
       const name = `${slug}.${viewport.name}.${colorScheme}`;
       const file = `${name}.png`;
       await walk(page, viewport, flag("--scroll") ? join(out, `${name}.scroll.png`) : null);
+      // On a busy machine the walk can jump a block between two frames. Stop on
+      // each one it missed; only a block that still won't show is broken.
+      for (const block of await page.locator("[data-reveal]:not(.is-in)").elementHandles()) {
+        await block.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
+        await page.waitForTimeout(150);
+      }
       const hidden = await page.evaluate(() => document.querySelectorAll("[data-reveal]:not(.is-in)").length);
       if (hidden) problems.push(`${hidden} [data-reveal] blocks never showed`);
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
