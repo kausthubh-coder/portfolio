@@ -105,7 +105,7 @@ export function createWheel({ count, chosen, still, draw, pick, tick }: Spin) {
     chosen = next;
     paint();
     animate(0, 220);
-    if (target !== undefined) pick(next);
+    pick(next);
   }
 
   function detent() {

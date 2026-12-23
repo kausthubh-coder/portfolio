@@ -84,7 +84,18 @@ const slots = bots.map((_, i) => wheelSlot(i, start, bots.length, 1, start, WIDT
       aria-valuemax={bots.length}
       aria-valuenow={start + 1}
       aria-valuetext={bots[start]!.id}
-    ></div>
+      style={`--c: var(--c-${bots[start]!.color})`}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d={BLOBS[0]} fill="var(--c)" />
+        <g fill="#fff">
+          <ellipse cx="8.8" cy="11" rx="2.2" ry="2.7" />
+          <ellipse cx="15.2" cy="11" rx="2.2" ry="2.7" />
+        </g>
+        <circle cx="9.8" cy="11.4" r="1.15" />
+        <circle cx="16.2" cy="11.4" r="1.15" />
+      </svg>
+    </div>
   </div>
 </div>
 
@@ -392,10 +403,16 @@ const slots = bots.map((_, i) => wheelSlot(i, start, bots.length, 1, start, WIDT
     cursor: grab;
   }
 
-  /* While the wheel is out, the seat stays marked with a ring. */
-  .sheet[data-open] .knob {
-    box-shadow: inset 0 0 0 2px var(--c-card);
-    background: color-mix(in oklch, var(--c-card) 40%, transparent);
+  .knob svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: #17140f;
+    pointer-events: none;
+  }
+
+  .knob path {
+    transition: fill 120ms;
   }
 
   .knob:focus-visible {
@@ -405,7 +422,11 @@ const slots = bots.map((_, i) => wheelSlot(i, start, bots.length, 1, start, WIDT
 
   @media (max-width: 899px) {
     .phone {
-      height: 560px;
+      height: 500px;
+    }
+
+    .page__text {
+      display: none;
     }
   }
 </style>
@@ -490,6 +511,7 @@ const slots = bots.map((_, i) => wheelSlot(i, start, bots.length, 1, start, WIDT
       });
       const id = slots[middle]!.dataset.id!;
       if (open) bar.textContent = touched ? `Let go for ${id}` : "Slide to pick a bot";
+      knob.style.setProperty("--c", slots[middle]!.style.getPropertyValue("--c"));
       knob.setAttribute("aria-valuenow", String(middle + 1));
       knob.setAttribute("aria-valuetext", id);
     },

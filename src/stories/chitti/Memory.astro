@@ -27,7 +27,7 @@ const tries = [
   </div>
 
   <div class="mem__book">
-    <p class="mem__head"><b>What research knows</b> <span data-count></span></p>
+    <p class="mem__head"><b>What it knows</b> <span data-count></span></p>
     <span class="mem__meter" aria-hidden="true"><i data-meter></i></span>
     <ul data-list></ul>
     <p class="mem__foot">
@@ -232,7 +232,7 @@ const tries = [
     }
 
     .mem ul {
-      height: 300px;
+      height: 260px;
     }
 
     .mem__reply {
@@ -256,7 +256,17 @@ const tries = [
     { id: "77e0", text: "He wants one pick, not a list.", at: ago(21), source: "he said" },
     { id: "c9d2", text: "The last monitor came from Deskhub and took two days.", at: ago(34), source: "my work" },
   ];
-  const NOTES = ["The lamp he bought is 18 inches tall", "Fjordly delivers on Mondays only", "Boxwood charges $30 for returns", "The rug in the office is 5 by 7 feet", "Deskhub price matches for 14 days", "The shelf needs four wall anchors"];
+  const SHOPS = ["Fjordly", "Boxwood", "Deskhub", "Lampwork", "Oak & Co", "Plainmade", "Rugmill", "Shelfie"];
+  const NOTES = [
+    (shop: string, n: number) => `${shop} delivers in ${2 + (n % 7)} days.`,
+    (shop: string, n: number) => `${shop} charges $${15 + (n % 5) * 5} for returns.`,
+    (shop: string, n: number) => `${shop} matches prices for ${7 + (n % 3) * 7} days.`,
+    (shop: string, n: number) => `${shop} answers mail within ${2 + (n % 4)} days.`,
+    (shop: string, n: number) => `${shop} gives ${5 + (n % 4) * 5}% off a first order.`,
+    (shop: string, n: number) => `${shop} has ${3 + (n % 6)} black desks under $300.`,
+    (shop: string, n: number) => `${shop} keeps an order open for ${1 + (n % 5)} hours after I place it.`,
+    (shop: string, n: number) => `${shop} will only ring the bell after ${3 + (n % 4)} in the afternoon.`,
+  ];
 
   let entries = seed();
   let moved: Entry[] = [];
@@ -322,9 +332,11 @@ const tries = [
   );
   one("[data-fill]").addEventListener("click", () => {
     latest = "notes";
-    for (let i = 0; i < 48; i++) {
-      const id = Math.random().toString(16).slice(2, 6);
-      entries.push({ id, text: `${NOTES[i % NOTES.length]}, order ${1040 + entries.length + moved.length + i}.`, at: ago(30 - i * 0.6), source: "my work" });
+    for (let i = 0; i < SHOPS.length * NOTES.length; i++) {
+      const text = NOTES[i % NOTES.length]!(SHOPS[Math.floor(i / NOTES.length)]!, i);
+      if (entries.some((entry) => entry.text === text)) continue;
+      moved = moved.filter((entry) => entry.text !== text);
+      entries.push({ id: `note-${i}`, text, at: ago(30 - i * 0.45), source: "my work" });
     }
     const dropped = trim();
     reply(`It's full, so its ${dropped} oldest notes moved out. The things I said stayed.`);

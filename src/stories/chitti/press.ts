@@ -71,6 +71,9 @@ export function startPress(stage: HTMLElement) {
 
   function run(dt: number) {
     clock += dt;
+    // Someone who scrolls fast shouldn't outrun the machine.
+    const behind = (step >= 5 && at.tray < HOLD - 2) || (step >= 3 && !cut);
+    const hurry = behind ? 4 : step > 5 ? 1.6 : 1;
     if (step < 2) cut = false;
     if (step < 4) {
       since = 0;
@@ -83,7 +86,7 @@ export function startPress(stage: HTMLElement) {
     const pressing = cut && near(at.tray, PRESS) && near(at.boss, BOSS_AT);
     if (pressing && step >= 4) since += dt;
     report.forEach((isIn, i) => {
-      if (!isIn && pressing && since > DONE_AFTER[i]! && !kept[i]) report[i] = true;
+      if (!isIn && pressing && since > DONE_AFTER[i]! / hurry && !kept[i]) report[i] = true;
     });
     const all = report.every(Boolean);
     const up = ram.every((z) => z < 1);
@@ -107,8 +110,8 @@ export function startPress(stage: HTMLElement) {
     if (to > PRESS && !past && at.pin > -PIN + 1) to = PRESS;
     go("boom", approved || at.tray > HOLD + 2 ? 1 : 0, dt, 4);
     if (to > HOLD && at.tray <= HOLD + 1 && at.boom < 0.94) to = HOLD;
-    go("tray", to, dt, 5, 170);
-    if (up) go("boss", cut ? BOSS_AT : START, dt, 5, 135);
+    go("tray", to, dt, 5 * Math.min(2, hurry), 170 * hurry);
+    if (up) go("boss", cut ? BOSS_AT : START, dt, 5 * Math.min(2, hurry), 135 * hurry);
 
     go("bar", 0, dt, 6);
     go("cards", step >= 1 ? 0 : 26, dt, 7);
