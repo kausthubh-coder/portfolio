@@ -1,0 +1,219 @@
+---
+// One big bubble to poke, with the springs that move it drawn beside it. The
+// lines and the count come from the bubble itself, so when it sleeps, they stop.
+import Icon from "./Icon.astro";
+const springs = [
+  { key: "press", name: "Press", about: "swells under your finger", hz: "5.6 Hz" },
+  { key: "a", name: "Oval", about: "the slow wobble", hz: "2.4 Hz" },
+  { key: "c", name: "Pear", about: "the quick one on top", hz: "3.8 Hz" },
+];
+---
+
+<div class="lab wide kr-stage kr" data-lab>
+  <div class="dish">
+    <button type="button" class="orb" data-bubble="button" data-orb aria-label="Poke the bubble"><Icon name="search" /></button>
+  </div>
+  <div class="read">
+    {
+      springs.map((spring) => (
+        <div class="trace">
+          <p>
+            <b>{spring.name}</b> {spring.about} <span>{spring.hz}</span>
+          </p>
+          <canvas data-trace={spring.key} aria-hidden="true" />
+        </div>
+      ))
+    }
+    <p class="count"><b data-count>0</b> <span>draws in the last second</span></p>
+  </div>
+</div>
+
+<style>
+  .lab {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .dish {
+    display: grid;
+    place-items: center;
+    height: clamp(300px, 42vw, 460px);
+  }
+
+  .orb {
+    display: grid;
+    place-items: center;
+    width: clamp(150px, 20vw, 220px);
+    aspect-ratio: 1;
+    padding: 0;
+    font-size: clamp(52px, 7vw, 76px);
+    touch-action: manipulation;
+  }
+
+  .orb :global(.kr-icon) {
+    transform: scale(var(--glyph, 1));
+  }
+
+  .read {
+    display: grid;
+    gap: var(--s-6);
+    padding: var(--s-8) var(--s-8) var(--s-8) 0;
+  }
+
+  .trace p {
+    color: var(--kr-faint);
+    font-size: var(--t-sm);
+  }
+
+  .trace b {
+    color: var(--kr-fg);
+    font-weight: 600;
+  }
+
+  .trace span {
+    float: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .trace canvas {
+    display: block;
+    width: 100%;
+    height: 52px;
+    margin-top: var(--s-2);
+  }
+
+  .count {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-2);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--kr-line);
+    color: var(--kr-muted);
+    font-size: var(--t-sm);
+  }
+
+  .count b {
+    min-width: 2.2ch;
+    color: var(--kr-fg);
+    font-size: var(--t-xl);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  @media (max-width: 700px) {
+    .lab {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dish {
+      height: 270px;
+    }
+
+    .read {
+      gap: var(--s-4);
+      padding: 0 var(--s-6) var(--s-6);
+    }
+
+    .trace canvas {
+      height: 38px;
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const lab = document.querySelector("[data-lab]");
+    const orb = lab.querySelector("[data-orb]");
+    const count = lab.querySelector("[data-count]");
+    const traces = [...lab.querySelectorAll("[data-trace]")].map((canvas) => ({ canvas, key: canvas.dataset.trace, span: canvas.dataset.trace === "press" ? 1.5 : canvas.dataset.trace === "a" ? 0.09 : 0.035 }));
+    const SECONDS = 3;
+    let clock = 0;
+    let log = [];
+    let stamps = [];
+    let onscreen = false;
+    let touched = false;
+
+    const paint = () => {
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      for (const { canvas, key, span } of traces) {
+        const [w, h] = [canvas.clientWidth, canvas.clientHeight];
+        if (canvas.width !== Math.round(w * dpr)) [canvas.width, canvas.height] = [Math.round(w * dpr), Math.round(h * dpr)];
+        const ink = canvas.getContext("2d");
+        ink.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ink.clearRect(0, 0, w, h);
+        const floor = key === "press" ? h - 6 : h / 2;
+        const y = (v) => Math.max(2, Math.min(h - 2, floor - (v / span) * (key === "press" ? h - 10 : h / 2 - 3)));
+        ink.strokeStyle = "rgb(255 255 255 / 0.12)";
+        ink.beginPath();
+        ink.moveTo(0, floor);
+        ink.lineTo(w, floor);
+        ink.stroke();
+        ink.strokeStyle = "rgb(242 240 237)";
+        ink.lineWidth = 2;
+        ink.lineJoin = "round";
+        ink.beginPath();
+        log.forEach((row, i) => ink[i ? "lineTo" : "moveTo"](w - 4 - ((clock - row.t) / SECONDS) * w, y(row[key])));
+        ink.stroke();
+        const now = log.at(-1);
+        ink.fillStyle = "rgb(242 240 237)";
+        ink.beginPath();
+        ink.arc(w - 4, now ? y(now[key]) : floor, 3, 0, 7);
+        ink.fill();
+      }
+    };
+
+    const film = kr.bubble(orb, {
+      bevel: 30,
+      bleed: 40,
+      onframe(self, dt) {
+        const { press, a, c } = self.springs;
+        clock += dt;
+        log.push({ t: clock, press: press.x, a: a.x, c: c.x });
+        while (log.length && clock - log[0].t > SECONDS) log.shift();
+        stamps.push(performance.now());
+        orb.style.setProperty("--glyph", 1 - 0.32 * press.x);
+        paint();
+      },
+    });
+    const tally = () => {
+      const now = performance.now();
+      stamps = stamps.filter((at) => now - at < 1000);
+      count.textContent = stamps.length;
+    };
+    const poke = () => {
+      film.press();
+      setTimeout(() => film.release(), 170);
+    };
+    orb.addEventListener("pointerdown", () => (touched = true));
+    orb.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      touched = true;
+      if (!event.repeat) film.press();
+    });
+    orb.addEventListener("keyup", () => film.release());
+    orb.addEventListener("blur", () => film.release());
+
+    let ticking = 0;
+    let rest = 0;
+    kr.seen(lab, (on) => {
+      onscreen = on;
+      clearInterval(ticking);
+      if (!on) return;
+      rest = 5;
+      ticking = setInterval(() => {
+        tally();
+        // Until you poke it, it pokes itself, then waits so you can watch it stop.
+        rest += 0.2;
+        if (!touched && !kr.still && rest > 6.5) {
+          rest = 0;
+          poke();
+        }
+      }, 200);
+    });
+    paint();
+    new ResizeObserver(paint).observe(lab);
+  })();
+</script>

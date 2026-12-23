@@ -1,7 +1,14 @@
 ---
 import StoryLayout from "../../layouts/StoryLayout.astro";
+import Bill from "../../stories/krida/Bill.astro";
+import Browse from "../../stories/krida/Browse.astro";
+import Cost from "../../stories/krida/Cost.astro";
 import Engine from "../../stories/krida/Engine.astro";
 import Hero from "../../stories/krida/Hero.astro";
+import Lab from "../../stories/krida/Lab.astro";
+import Party from "../../stories/krida/Party.astro";
+import Player from "../../stories/krida/Player.astro";
+import Stretch from "../../stories/krida/Stretch.astro";
 ---
 
 <StoryLayout
@@ -11,4 +18,87 @@ import Hero from "../../stories/krida/Hero.astro";
 >
   <Engine />
   <Hero />
+
+  <section class="st-prose">
+    <p>
+      I wanted to watch things with friends without counting down "3, 2, 1, play" over a call. That part is a clock, and I'll get to it. First you have to find something to watch, and
+      most of my time went into making that feel good.
+    </p>
+    <p>
+      Everything you press is a bubble. They come from <strong>Bubli</strong>, a UI kit I wrote for Krida. A bubble is a real shape with springs in it, so it swells when you press it
+      and wobbles when you let go. The dock above runs on the same springs, and it works. Press the round K in it to turn the glass off.
+    </p>
+  </section>
+
+  <section class="st-prose">
+    <h2>Search is one bubble changing shape</h2>
+    <p>
+      The easy way to do this is two pieces, a round button and a wide field, with a fade between them. I didn't want a fade. The button is the field. Scroll to open it slowly.
+    </p>
+  </section>
+  <Stretch />
+  <section class="st-prose after">
+    <p>
+      On a phone there's no room beside the dock, so the dock folds away to nothing and the bubble takes its place. That folding hid a bug from me for a while. The field really was
+      only 10 pixels wide inside its bubble, so everything you typed was invisible.
+    </p>
+  </section>
+
+  <section class="st-prose">
+    <h2>A bubble that isn't moving costs nothing</h2>
+    <p>Each bubble is drawn on the graphics card, and glass is slow if you let it be. An early version let every bubble drift a little, all the time. That was 180 draws a second to show a page where nothing was happening.</p>
+    <p>So now a bubble only draws while one of its springs is moving. Poke this one and wait for the count to hit zero.</p>
+  </section>
+  <Lab />
+  <section class="st-prose after">
+    <p>I measured it against plain frosted buttons. Over a film the bubbles are cheaper, because frosted glass has to blur every new frame and a still bubble doesn't. Running your pointer along the dock is the one place they clearly cost more.</p>
+    <Cost />
+    <p>They're still a beta you turn on in settings. The plain look is the default, so it had to be good on its own.</p>
+  </section>
+
+  <section class="st-prose">
+    <h2>Two taps make a search</h2>
+    <p>Some nights nobody has a title in mind. The browse page starts from a mood instead, and every tile just types into the search field for you. You learn that you could have typed "90s telugu comedy" yourself, and next time you do.</p>
+  </section>
+  <Browse />
+
+  <Player />
+
+  <section class="st-prose">
+    <h2>One clock runs the room</h2>
+    <p>A room stores one thing, which is where the film was and at what moment. Every player works out where it should be from that, once a second. Under a third of a second off is fine. More than that, it plays 5% faster or slower until it's back, which you can't hear. Past two and a half seconds it jumps.</p>
+    <p>The hard part is a friend with bad wifi. If someone is stuck for two and a half seconds, the whole room stops and waits for them. Cut Ana's wifi and watch the loop of film on Ana's deck. When it pulls tight, the brake comes down on the one wheel that turns all three.</p>
+  </section>
+  <Party />
+  <section class="st-prose after">
+    <p>The room waits 20 seconds at most, then goes on without them. Watching alone uses the same clock with one person in the room, so there's only one player to get right.</p>
+  </section>
+
+  <section class="st-prose">
+    <h2>Rating one film read the whole library</h2>
+    <p>Then one day Krida stopped. My database had read 6.95 GB in ten days on a plan that allows 1 GB a month, so the host switched it off. With a handful of friends using it.</p>
+    <p>The page kept your history live, which sounds right. But when you rated one film, three queries ran again, and each one read all 924 titles.</p>
+  </section>
+  <Bill />
+  <section class="st-prose after">
+    <p>Now the browser keeps its own copy and asks only for the rows that changed. A rating reads a row or two.</p>
+    <p>Krida is private, and it stays small on purpose. Next up is getting the bubbles good enough to be the default. You've been using them this whole page.</p>
+    <p class="credit">
+      The films in these pictures are <a class="link" href="https://studio.blender.org/films/" target="_blank" rel="noreferrer">Blender Studio's open films</a>, shared under CC BY. In Krida the
+      screens hold whatever you're watching.
+    </p>
+  </section>
 </StoryLayout>
+
+<style is:global>
+  /* A picture sits close to the words that lead into it. */
+  .story[data-story="krida"] > section + :is(.wide, .full),
+  .story[data-story="krida"] > .after {
+    margin-top: var(--s-12);
+  }
+
+  .story[data-story="krida"] .credit {
+    margin-top: var(--s-4);
+    font-size: var(--t-sm);
+  }
+</style>

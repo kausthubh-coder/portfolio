@@ -31,5 +31,5 @@ export const films: Film[] = [
   { id: "charge", title: "Charge", year: 2022, genres: "Animation, Action, Sci-fi", line: "An old man, a frozen factory and one battery.", words: "robot battery", art: charge, focus: "50% 40%" },
   { id: "coffee", title: "Coffee Run", year: 2020, genres: "Animation, Comedy", line: "One coffee, and a whole relationship to run through.", words: "short running", art: coffee, focus: "50% 40%" },
   { id: "llama", title: "Caminandes: Llamigos", year: 2016, genres: "Animation, Comedy", line: "Koro the llama meets a penguin who wants the same berry.", words: "llama penguin koro", art: llama, focus: "50% 40%" },
-  { id: "wing", title: "Wing It!", year: 2023, genres: "Animation, Comedy", line: "A cat, a dog and a spaceship that shouldn't fly.", words: "cat dog space", art: wing, focus: "50% 40%" },
+  { id: "wing", title: "Wing It!", year: 2023, genres: "Animation, Comedy", line: "A cat, a dog and a spaceship that shouldn't fly.", words: "cat dog rocket", art: wing, focus: "50% 40%" },
 ];

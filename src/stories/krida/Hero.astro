@@ -50,18 +50,23 @@ const list = await Promise.all(
     }
   }
 
-  @media (min-width: 900px) {
+  /* The phone stands beside the headline, so the dock is on the first screen. */
+  @media (min-width: 1100px) {
     .hero {
-      grid-template-columns: minmax(0, 3.12fr) minmax(0, 1fr);
-      align-items: end;
-      gap: clamp(20px, 2.4vw, 36px);
-      width: min(100%, 1400px);
-      margin-inline: auto;
+      position: relative;
+      margin-top: 190px;
+    }
+
+    .hero :global(.hero__wide) {
+      width: min(100%, 1180px);
     }
 
     .hero :global(.hero__phone) {
+      position: absolute;
       display: block;
-      max-width: none;
+      right: max(var(--s-6), (100% - 1180px) / 2);
+      bottom: calc(100% + 40px);
+      width: 276px;
     }
   }
 </style>
@@ -121,7 +126,7 @@ const list = await Promise.all(
       };
 
       const select = (index) => {
-        at = options.length ? (index + options.length) % options.length : -1;
+        at = options.length && index !== null ? (index + options.length) % options.length : -1;
         options.forEach((option, i) => option.setAttribute("aria-selected", i === at));
         if (at >= 0) input.setAttribute("aria-activedescendant", options[at].id);
         else input.removeAttribute("aria-activedescendant");
@@ -129,11 +134,11 @@ const list = await Promise.all(
 
       const render = () => {
         const q = input.value.trim().toLowerCase();
-        const found = q ? list.filter((film) => film.words.split(/[\s,:]+/).some((word) => word.startsWith(q)) || film.title.toLowerCase().includes(q)).slice(0, phone ? 5 : 4) : [];
+        const found = q ? list.filter((film) => film.words.split(/[\s,:]+/).some((word) => word.startsWith(q)) || film.title.toLowerCase().startsWith(q)).slice(0, phone ? 5 : 4) : [];
         $("panel-name").textContent = q ? (found.length ? "In your library" : "No match") : "Recent searches";
         // What you typed is light and the rest is bold, so the eye goes to what's new.
         const mark = (title) => {
-          const i = title.toLowerCase().indexOf(q);
+          const i = ` ${title.toLowerCase()}`.indexOf(` ${q}`);
           return i < 0 ? `<b>${escape(title)}</b>` : `<b>${escape(title.slice(0, i))}</b><i>${escape(title.slice(i, i + q.length))}</i><b>${escape(title.slice(i + q.length))}</b>`;
         };
         listbox.innerHTML = q
@@ -141,7 +146,7 @@ const list = await Promise.all(
             `<li class="none">Only open films live here. Try "dragon" or "comedy".</li>`
           : ["dragon", "comedy", "spr"].map((word, i) => `<li class="opt" role="option" id="${root.dataset.app}-o${i}" data-word="${word}"><span class="opt__glyph">${clock}</span><span>${word}</span></li>`).join("");
         options = [...listbox.querySelectorAll(".opt")];
-        select(q && found.length ? 0 : -1);
+        select(q && found.length ? 0 : null);
       };
       const clock = `<svg class="kr-icon" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><path d="M128 80v48l36 22M72 100H32V60"/><path d="M66 190a88 88 0 1 0 0-124L32 100"/></svg>`;
 

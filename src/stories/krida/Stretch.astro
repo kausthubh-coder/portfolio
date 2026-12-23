@@ -1,0 +1,276 @@
+---
+// Scrolling opens the search bubble slowly: the capsule, the outlines it left
+// behind, and its width drawn against time on the curve the app uses.
+import Icon from "./Icon.astro";
+
+// Krida's --ease-spring, as [time, progress].
+const curve = [[0, 0], [0.0105, 0.009], [0.021, 0.035], [0.044, 0.141], [0.129, 0.723], [0.167, 0.938], [0.194, 1.017], [0.22, 1.067], [0.246, 1.077], [0.273, 1.067], [0.324, 1.017], [0.358, 0.996], [0.394, 0.991], [0.509, 1.001], [1, 1]];
+const X = (t: number) => 40 + t * 520;
+const Y = (v: number) => 118 - v * 88;
+const line = curve.map(([t, v], i) => `${i ? "L" : "M"}${X(t).toFixed(1)} ${Y(v).toFixed(1)}`).join("");
+---
+
+<div class="stretch wide" data-scrub="pin" data-stretch>
+  <div class="hold">
+    <div class="kr-stage kr stage">
+      <div class="room" data-room>
+        <div class="ghosts" data-ghosts aria-hidden="true"></div>
+        <div class="cap" data-bubble="bar" data-cap>
+          <span class="cap__icon"><Icon name="search" /></span>
+          <span class="cap__text">Search movies, shows, people</span>
+          <span class="cap__grid"><Icon name="grid" /></span>
+        </div>
+      </div>
+      <svg class="plot" viewBox="0 0 600 150" role="img" aria-label="The bubble's width over 360 milliseconds. It leaves 64 pixels, reaches 427 at 89 milliseconds, dips to 398 and settles at 401.">
+        <path class="axis" d={`M40 ${Y(0)}H560M40 ${Y(1)}H560`}></path>
+        <path class="faint" d={line}></path>
+        <path class="line" d={line} pathLength="1" data-line></path>
+        <circle r="4.5" class="dot" data-dot cx="560" cy={Y(1)}></circle>
+        <text x="32" y={Y(0) + 4} text-anchor="end">64</text>
+        <text x="32" y={Y(1) + 4} text-anchor="end">401</text>
+        <text x={X(0.246)} y={Y(1.077) - 10} text-anchor="middle">427</text>
+        <text x="40" y="142">0 ms</text>
+        <text x="560" y="142" text-anchor="end">360 ms</text>
+      </svg>
+      <p class="now"><b data-px>401</b> px wide</p>
+    </div>
+    <ol class="says" data-says>
+      <li>At rest it's a 64 pixel circle. The text field is already inside, folded to no width.</li>
+      <li>Press it and that same circle gets wider. Nothing is swapped, so the glass never blinks.</li>
+      <li>It goes 8% too far and comes back. That overshoot is why it feels like a bubble and not a box.</li>
+    </ol>
+  </div>
+</div>
+
+<style>
+  .stretch {
+    --len: 290svh;
+  }
+
+  .hold {
+    display: grid;
+    align-content: center;
+    gap: var(--s-6);
+  }
+
+  .stage {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    height: min(66svh, 560px);
+    min-height: 360px;
+  }
+
+  .room {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+  }
+
+  .ghosts {
+    position: absolute;
+    inset: 0;
+  }
+
+  .ghosts :global(i) {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    height: calc(64px * var(--k, 1));
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.13);
+    transform: translate(-50%, -50%);
+    opacity: 0;
+  }
+
+  .cap {
+    display: flex;
+    align-items: center;
+    width: calc(401px * var(--k, 1));
+    height: calc(64px * var(--k, 1));
+    color: var(--kr-fg);
+    font-size: calc(16px * var(--k, 1));
+    white-space: nowrap;
+  }
+
+  .cap__icon,
+  .cap__grid {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: calc(64px * var(--k, 1));
+    font-size: calc(24px * var(--k, 1));
+  }
+
+  .cap__text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--kr-faint);
+    opacity: var(--in, 1);
+  }
+
+  .cap__grid {
+    flex: 0 1 calc(58px * var(--k, 1));
+    min-width: 0;
+    overflow: hidden;
+    color: var(--kr-muted);
+    font-size: calc(22px * var(--k, 1));
+    opacity: var(--in, 1);
+  }
+
+  .plot {
+    width: min(100% - 32px, 720px);
+    margin: 0 auto var(--s-4);
+    font-family: inherit;
+    font-size: 13px;
+  }
+
+  .plot text {
+    fill: var(--kr-faint);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .axis {
+    fill: none;
+    stroke: var(--kr-line);
+  }
+
+  .faint,
+  .line {
+    fill: none;
+    stroke: oklch(1 0 0 / 0.22);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+
+  .line {
+    stroke: var(--kr-fg);
+    stroke-width: 2.5;
+    stroke-dasharray: 1;
+    stroke-dashoffset: var(--left, 0);
+  }
+
+  .dot {
+    fill: var(--kr-fg);
+  }
+
+  .now {
+    position: absolute;
+    top: var(--s-4);
+    right: var(--s-6);
+    color: var(--kr-faint);
+    font-size: var(--t-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .now b {
+    color: var(--kr-fg);
+    font-weight: 600;
+  }
+
+  .says {
+    display: grid;
+    gap: var(--s-3);
+    max-width: 48ch;
+    margin: 0 auto;
+    padding: 0;
+    color: var(--muted);
+    font-size: var(--t-lg);
+    line-height: 1.45;
+    list-style: none;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  :global(html[data-motion]) .says li {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transition: opacity 260ms var(--ease-out);
+  }
+
+  :global(html[data-motion]) .says :global(li.is-on) {
+    opacity: 1;
+  }
+
+  @media (max-width: 620px) {
+    .stage {
+      height: 44svh;
+      min-height: 300px;
+    }
+
+    .plot {
+      width: calc(100% - 64px);
+      margin-bottom: var(--s-6);
+      overflow: visible;
+      font-size: 22px;
+    }
+
+    .says {
+      font-size: var(--t-md);
+    }
+  }
+</style>
+
+<script is:inline define:vars={{ curve }}>
+  (() => {
+    const root = document.querySelector("[data-stretch]");
+    const $ = (name) => root.querySelector(`[data-${name}]`);
+    const cap = $("cap");
+    const film = kr.bubble(cap);
+    const says = [...$("says").children];
+    const at = (t) => {
+      const i = Math.max(1, curve.findIndex(([x]) => x >= t));
+      const [[a, b], [c, d]] = [curve[i - 1], curve[i]];
+      return b + ((d - b) * (t - a)) / (c - a);
+    };
+    // Outlines where the bubble was, every 9 milliseconds.
+    const marks = [0, 0.05, 0.075, 0.1, 0.125, 0.16, 0.246];
+    $("ghosts").innerHTML = marks.map(() => "<i></i>").join("");
+    const ghosts = [...$("ghosts").children];
+    const line = $("line");
+    const total = line.getTotalLength?.() || 1;
+    const lengths = curve.map(([t, v]) => [40 + t * 520, 118 - v * 88]);
+    const sums = [0];
+    lengths.slice(1).forEach(([x, y], i) => sums.push(sums[i] + Math.hypot(x - lengths[i][0], y - lengths[i][1])));
+    const along = (t) => {
+      const i = Math.max(1, curve.findIndex(([x]) => x >= t));
+      const f = (t - curve[i - 1][0]) / (curve[i][0] - curve[i - 1][0]);
+      return (sums[i - 1] + (sums[i] - sums[i - 1]) * f) / sums.at(-1);
+    };
+    let k = 1;
+    const fit = () => {
+      k = Math.min(2.3, ($("room").clientWidth - 24) / 432);
+      root.style.setProperty("--k", k);
+      film.kind.bevel = 12 * k;
+      ghosts.forEach((ghost, i) => (ghost.style.width = `${(64 + 337 * at(marks[i])) * k}px`));
+      film.fit();
+    };
+    let before = 1;
+    const draw = (p) => {
+      // Hold the circle for a moment, play the opening slowly, then hold the end.
+      const t = Math.min(1, Math.max(0, (p - 0.12) / 0.74)) ** 1.25;
+      const v = at(t);
+      const px = 64 + 337 * v;
+      cap.style.width = `${px * k}px`;
+      root.style.setProperty("--in", Math.max(0, Math.min(1, (v - 0.55) / 0.35)));
+      root.style.setProperty("--left", 1 - along(t));
+      $("dot").setAttribute("cx", 40 + t * 520);
+      $("dot").setAttribute("cy", 118 - v * 88);
+      $("px").textContent = Math.round(px);
+      ghosts.forEach((ghost, i) => (ghost.style.opacity = t > marks[i] + 0.004 && p < 1 ? 1 : 0));
+      const say = t < 0.03 ? 0 : t < 0.2 ? 1 : 2;
+      says.forEach((item, i) => item.classList.toggle("is-on", i === say));
+      if (!kr.still && Math.abs(v - before) > 0.002) film.kick(Math.min(0.05, Math.abs(v - before) * 0.4), v > before ? 0 : Math.PI / 2);
+      before = v;
+    };
+    let p = kr.still ? 1 : 0;
+    root.addEventListener("story:progress", (event) => draw((p = event.detail.p)));
+    new ResizeObserver(() => {
+      fit();
+      draw(p);
+    }).observe($("room"));
+    fit();
+    draw(p);
+  })();
+</script>

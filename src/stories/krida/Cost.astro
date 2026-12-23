@@ -1,0 +1,118 @@
+---
+// Milliseconds of work per second, from Krida's docs/performance.md.
+const rows = [
+  { what: "Sitting on Home", plain: 133, glass: 84 },
+  { what: "Moving the pointer across the dock", plain: 95, glass: 261 },
+  { what: "Scrolling", plain: 277, glass: 286 },
+  { what: "A film playing, controls up", plain: 248, glass: 102 },
+];
+const max = 300;
+---
+
+<figure class="cost" data-reveal>
+  <table>
+    <caption>How long the browser is busy, out of every second</caption>
+    <thead class="sr">
+      <tr><th scope="col">Doing</th><th scope="col">Plain controls</th><th scope="col">Glass bubbles</th></tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((row) => (
+          <tr>
+            <th scope="row">{row.what}</th>
+            <td class="plain" style={`--w: ${(row.plain / max) * 100}%`}>
+              <span>{row.plain} ms</span>
+            </td>
+            <td class="glass" style={`--w: ${(row.glass / max) * 100}%`}>
+              <span>{row.glass} ms</span>
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  <figcaption><i class="key key--plain"></i> Plain controls, frosted <i class="key key--glass"></i> Glass bubbles. Shorter is better.</figcaption>
+</figure>
+
+<style>
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  caption {
+    margin-bottom: var(--s-4);
+    color: var(--ink);
+    font-weight: var(--w-medium);
+    text-align: left;
+  }
+
+  tbody tr {
+    display: grid;
+    gap: 3px;
+    padding: var(--s-3) 0;
+    border-top: 1px solid var(--line);
+  }
+
+  th {
+    padding: 0 0 var(--s-1);
+    color: var(--muted);
+    font-size: var(--t-sm);
+    font-weight: var(--w-regular);
+    text-align: left;
+  }
+
+  td {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    padding: 0;
+    font-size: var(--t-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  td::before {
+    content: "";
+    width: calc((var(--w)) * 0.88);
+    height: 14px;
+    border-radius: 0 4px 4px 0;
+    background: var(--line-strong);
+    transform-origin: left;
+    transition: transform 700ms var(--ease-out) 200ms;
+  }
+
+  td.glass::before {
+    background: var(--ink);
+  }
+
+  td.plain {
+    color: var(--muted);
+  }
+
+  :global(html[data-motion] [data-reveal]:not(.is-in)) td::before {
+    transform: scaleX(0);
+  }
+
+  .key {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 2px;
+    border-radius: 3px;
+    vertical-align: -1px;
+    background: var(--line-strong);
+  }
+
+  .key--glass {
+    margin-left: var(--s-3);
+    background: var(--ink);
+  }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+</style>

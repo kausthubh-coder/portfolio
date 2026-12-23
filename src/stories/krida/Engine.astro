@@ -99,6 +99,50 @@ import inter from "./inter.woff2?url";
     box-shadow: 0 0 24px -6px oklch(1 0 0 / 0.24);
   }
 
+  /* A picture of Krida: dark on both themes. */
+  .kr-stage {
+    position: relative;
+    overflow: clip;
+    border-radius: var(--r-lg);
+    background: var(--kr-page);
+    box-shadow: 0 0 0 1px oklch(1 0 0 / 0.09);
+  }
+
+  /* The page's own small buttons, beside the pictures. */
+  .story .kr-key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 var(--s-4);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: var(--t-sm);
+    font-weight: var(--w-medium);
+    cursor: pointer;
+    transition:
+      background 120ms,
+      transform 160ms var(--ease-out);
+  }
+
+  .story .kr-key:active {
+    transform: scale(0.97);
+  }
+
+  .story .kr-key[aria-pressed="true"] {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  @media (hover: hover) {
+    .story .kr-key:not([aria-pressed="true"]):hover {
+      background: var(--surface-2);
+    }
+  }
+
   .kr-film {
     position: absolute;
     z-index: -1;
@@ -224,7 +268,7 @@ import inter from "./inter.woff2?url";
       vec3 film(float nm) {
         vec3 c = .5 - .5 * cos(4. * PI * 1.33 * nm / vec3(640., 545., 450.));
         float grey = dot(c, vec3(.3, .55, .15));
-        return clamp(mix(vec3(grey), c, 1.5), 0., 1.);
+        return clamp(mix(vec3(grey), c, 1.25), 0., 1.);
       }
       void main() {
         vec2 p = gl_FragCoord.xy / uDpr - uSize * .5;
@@ -245,17 +289,17 @@ import inter from "./inter.woff2?url";
         light += lip * vec3(.95, .97, 1.) * (.2 + .2 * max(n.y, 0.) + .1 * max(-n.y, 0.) + .16 * uGlow);
         // The thin second reflection a few pixels in.
         float ring = exp(-pow((deep - 5.6 * s) / (.62 * s), 2.));
-        light += ring * film(420. + 240. * side + 120. * n.y + uSeed * 60.) * (.1 + .62 * pow(abs(dot(n, vec2(.93, -.36))), 3.));
+        light += ring * film(420. + 240. * side + 120. * n.y + uSeed * 60.) * (.08 + .5 * pow(abs(dot(n, vec2(.93, -.36))), 3.));
         // The room's window, bent along the rim, and its twin on the far wall.
         float key = smoothstep(.72, 1., facing);
         float a = smoothstep(4.3 * s, 5. * s, deep) * smoothstep((5. + 6. * key) * s, (4.2 + 5.2 * key) * s, deep) * step(.001, key);
-        light += a * (film(330. + 300. * side + deep / s * 24. + uSeed * 40.) * 1.05 + .12) * smoothstep(0., .5, key);
+        light += a * (film(300. + 190. * side + deep / s * 5. + uSeed * 30.) * .95 + .16) * smoothstep(0., .5, key);
         float far = smoothstep(.8, 1., -facing);
         float b = smoothstep(4.6 * s, 5.4 * s, deep) * smoothstep((5.2 + 5. * far) * s, (4.4 + 4. * far) * s, deep) * step(.001, far);
-        light += b * film(520. + 340. * side + deep / s * 30.) * .72 * smoothstep(0., .6, far);
+        light += b * film(470. + 200. * side + deep / s * 5.) * .62 * smoothstep(0., .6, far);
         // Oil in the body: a trace, strongest near the rim.
-        float haze = smoothstep(uBevel * 2.6, 0., deep);
-        light += haze * (.1 - .05 * uClear) * film(560. + 170. * sin(p.x * .021 + uSeed * 5.) + 130. * sin(p.y * .05 + uSeed * 3.));
+        float haze = smoothstep(uBevel * 2.6, uBevel * .5, deep) * smoothstep(0., 4. * s, deep);
+        light += haze * (.055 - .025 * uClear) * film(560. + 170. * sin(p.x * .021 + uSeed * 5.) + 130. * sin(p.y * .05 + uSeed * 3.));
 
         float shade = uClear * (.5 * smoothstep(1.3 * s, .2, deep) + .16 * smoothstep(uBevel, 0., deep));
         vec3 colour = uBody.rgb * uBody.a;
@@ -342,6 +386,7 @@ import inter from "./inter.woff2?url";
       let pressed = false;
       const self = {
         host,
+        kind,
         springs: s,
         draws: 0,
         asleep: true,
@@ -470,6 +515,9 @@ import inter from "./inter.woff2?url";
       return self;
     };
 
+    /** Tells `change` when an element comes on screen and leaves it. */
+    const seen = (element, change, threshold = 0.35) => new IntersectionObserver(([entry]) => change(entry.isIntersecting), { threshold }).observe(element);
+
     /** Runs `init` the first time an element comes near the screen. */
     const soon = (element, init) => {
       const watch = new IntersectionObserver(
@@ -483,7 +531,7 @@ import inter from "./inter.woff2?url";
       watch.observe(element);
     };
 
-    window.kr = { Spring, spring, bubble, soon, hz, still, wake, run };
+    window.kr = { Spring, spring, bubble, soon, seen, hz, still, wake, run };
     document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("[data-bubble]").forEach((el) => bubble(el)));
   })();
 </script>

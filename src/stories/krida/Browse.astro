@@ -1,0 +1,326 @@
+---
+// The browse page: every tile writes into the search field.
+import { Image } from "astro:assets";
+import { films } from "./films";
+import Icon from "./Icon.astro";
+
+const art = (id: string) => films.find((film) => film.id === id)!;
+const genres = [
+  { name: "Action", film: art("charge") },
+  { name: "Comedy", film: art("coffee") },
+  { name: "Horror", film: art("sprite") },
+  { name: "Sci-Fi", film: art("cosmos") },
+  { name: "Fantasy", film: art("spring") },
+  { name: "Anime", film: art("wing") },
+];
+const languages = [
+  ["తెలుగు", "Telugu", "te"],
+  ["हिन्दी", "Hindi", "hi"],
+  ["தமிழ்", "Tamil", "ta"],
+  ["മലയാളം", "Malayalam", "ml"],
+  ["한국어", "Korean", "ko"],
+  ["日本語", "Japanese", "ja"],
+];
+const decades = ["2020s", "2010s", "2000s", "90s", "80s"];
+---
+
+<div class="browse wide kr-stage kr" id="browse" data-browse-page>
+  <div class="field" data-bubble="bar" data-field>
+    <Icon name="search" />
+    <p aria-live="polite"><span data-typed></span><span class="caret" aria-hidden="true"></span><span class="hint" data-hint>Titles, people, or “telugu comedy”</span></p>
+    <button type="button" data-clear aria-label="Clear the search" hidden><Icon name="x" /></button>
+  </div>
+
+  <p class="name">Browse by genre</p>
+  <div class="tiles">
+    {
+      genres.map(({ name, film }) => (
+        <button type="button" class="tile" data-tag={name.toLowerCase()} data-kind="genre" aria-pressed="false">
+          <Image src={film.art} alt="" widths={[200, 400]} sizes="(min-width: 700px) 340px, 45vw" style={`object-position: ${film.focus}`} />
+          <span>{name}</span>
+        </button>
+      ))
+    }
+  </div>
+
+  <p class="name">Languages <small>Tap two to mix them, like Telugu + Comedy</small></p>
+  <div class="tiles tiles--words">
+    {
+      languages.map(([own, name, code]) => (
+        <button type="button" class="tile word" data-tag={name.toLowerCase()} data-kind="language" aria-pressed="false">
+          <b lang={code}>{own}</b>
+          <small>{name}</small>
+        </button>
+      ))
+    }
+  </div>
+
+  <p class="name">Decades</p>
+  <div class="chips">
+    {
+      decades.map((name) => (
+        <button type="button" class="chip" data-tag={name} data-kind="year" data-bubble="button" aria-pressed="false">
+          {name}
+        </button>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .browse {
+    padding: clamp(20px, 4vw, 44px);
+    scroll-margin-top: var(--s-8);
+  }
+
+  .field {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    width: min(100%, 560px);
+    height: 60px;
+    padding: 0 var(--s-6);
+    font-size: 22px;
+  }
+
+  .field p {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 17px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .hint {
+    color: var(--kr-faint);
+  }
+
+  .caret {
+    display: inline-block;
+    width: 1.5px;
+    height: 1.1em;
+    margin: 0 1px;
+    background: var(--kr-fg);
+    vertical-align: -0.2em;
+    opacity: 0;
+  }
+
+  .browse:global(.is-writing) .caret {
+    opacity: 1;
+  }
+
+  .field button {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin-right: -14px;
+    padding: 0;
+    border-radius: 50%;
+    color: var(--kr-muted);
+    font-size: 18px;
+  }
+
+  .field button[hidden] {
+    display: none;
+  }
+
+  .name {
+    margin: var(--s-8) 0 var(--s-3);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  .name small {
+    margin-left: var(--s-2);
+    color: var(--kr-faint);
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--s-3);
+  }
+
+  .tile {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--kr-surface);
+    text-align: left;
+    transition: transform 160ms var(--kr-snappy);
+  }
+
+  .tile::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.1);
+    transition: box-shadow 120ms;
+  }
+
+  .tile:active {
+    transform: scale(0.97);
+  }
+
+  .tile[aria-pressed="true"]::after {
+    box-shadow: inset 0 0 0 2.5px var(--kr-fg);
+  }
+
+  @media (hover: hover) {
+    .tile[aria-pressed="false"]:hover::after {
+      box-shadow: inset 0 0 0 1.5px oklch(1 0 0 / 0.45);
+    }
+  }
+
+  .tile :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.72);
+  }
+
+  .tile span {
+    position: absolute;
+    left: 12px;
+    bottom: 10px;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    text-shadow: 0 1px 8px oklch(0 0 0 / 0.7);
+  }
+
+  .word {
+    display: grid;
+    align-content: center;
+    gap: 2px;
+    aspect-ratio: 16 / 9;
+    padding: 0 12px;
+  }
+
+  .word b {
+    font-size: clamp(17px, 1.9vw, 23px);
+    font-weight: 500;
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+
+  .word small {
+    color: var(--kr-faint);
+    font-size: 12px;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
+  .chip {
+    height: 44px;
+    padding: 0 18px;
+    color: var(--kr-muted);
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .chip[aria-pressed="true"] {
+    color: var(--kr-fg);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+
+  @media (max-width: 760px) {
+    .tiles {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-2);
+    }
+
+    .tile span {
+      left: 9px;
+      bottom: 7px;
+      font-size: 14px;
+    }
+
+    .word b {
+      font-size: 16px;
+    }
+
+    .name small {
+      display: block;
+      margin: 2px 0 0;
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const page = document.querySelector("[data-browse-page]");
+    const $ = (name) => page.querySelector(`[data-${name}]`);
+    const tags = [...page.querySelectorAll("[data-tag]")];
+    const field = kr.bubble($("field"));
+    const typed = $("typed");
+    // Krida always writes them in this order, however you tapped.
+    const ORDER = ["year", "language", "genre"];
+    let want = "";
+    let timer = 0;
+    let touched = false;
+
+    const write = () => {
+      clearTimeout(timer);
+      const now = typed.textContent;
+      if (now === want) return page.classList.toggle("is-writing", false);
+      page.classList.add("is-writing");
+      let same = 0;
+      while (same < now.length && now[same] === want[same]) same++;
+      typed.textContent = now.length > same ? now.slice(0, -1) : want.slice(0, now.length + 1);
+      field.kick(0.03, 0.4);
+      $("hint").hidden = Boolean(typed.textContent);
+      $("clear").hidden = !want;
+      if (kr.still) typed.textContent = want;
+      timer = setTimeout(write, now.length > same ? 14 : 34);
+    };
+    const update = () => {
+      want = ORDER.flatMap((kind) => tags.filter((tag) => tag.dataset.kind === kind && tag.getAttribute("aria-pressed") === "true").map((tag) => tag.dataset.tag)).join(" ");
+      write();
+    };
+    const flip = (tag, on = tag.getAttribute("aria-pressed") !== "true") => {
+      // One of each kind, so the field stays short.
+      tags.filter((other) => other !== tag && other.dataset.kind === tag.dataset.kind).forEach((other) => other.setAttribute("aria-pressed", "false"));
+      tag.setAttribute("aria-pressed", on);
+      update();
+    };
+    const clear = () => {
+      tags.forEach((tag) => tag.setAttribute("aria-pressed", "false"));
+      update();
+    };
+    page.addEventListener("click", (event) => {
+      touched = true;
+      const tag = event.target.closest("[data-tag]");
+      if (tag) flip(tag);
+      if (event.target.closest("[data-clear]")) clear();
+    });
+
+    // It taps two tiles by itself once, so you see what they do.
+    const tag = (name) => page.querySelector(`[data-tag="${name}"]`);
+    if (kr.still) {
+      flip(tag("telugu"));
+      return flip(tag("comedy"));
+    }
+    let shown = false;
+    kr.seen(page, (on) => {
+      if (!on || shown) return;
+      shown = true;
+      ["comedy", "telugu", "90s"].forEach((name, i) => setTimeout(() => !touched && flip(tag(name)), 500 + i * 1300));
+    });
+  })();
+</script>

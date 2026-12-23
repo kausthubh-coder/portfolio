@@ -1,0 +1,46 @@
+/* The moving faces of decks.svg, on the drawing's own tones. One class per rule:
+   a longer selector doesn't reach the decks drawn with <use>. */
+.iso-line {
+  vector-effect: non-scaling-stroke;
+}
+.decks-hole {
+  fill: var(--anatomy-shade-0);
+  stroke: var(--anatomy-mid);
+  stroke-width: var(--anatomy-weight);
+}
+.decks-hole-in {
+  fill: var(--anatomy-shade-1);
+  stroke: none;
+}
+.decks-rivet {
+  fill: var(--anatomy-mid);
+}
+.decks-mark {
+  fill: var(--anatomy-hi);
+}
+.decks-pointer {
+  fill: var(--anatomy-lit);
+  stroke: none;
+}
+.decks-tape {
+  fill: var(--anatomy-mid);
+  stroke: var(--anatomy-hi);
+  stroke-width: 0.5px;
+}
+.decks-arm,
+.decks-shoe {
+  fill: var(--anatomy-face);
+  stroke: var(--anatomy-hi);
+  stroke-width: var(--anatomy-weight);
+}
+.decks-shoe-top {
+  fill: var(--anatomy-top);
+  stroke: var(--anatomy-mid);
+  stroke-width: var(--anatomy-weight);
+}
+.decks-needle-line {
+  fill: none;
+  stroke: var(--anatomy-hi);
+  stroke-width: 1.4px;
+  stroke-linecap: round;
+}
