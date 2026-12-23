@@ -1,0 +1,241 @@
+---
+// Amy's cat, redrawn from the app icon as lines so it can live on the page. Its eyes
+// follow the pointer, or the scroll on a touch screen. `mood` is how it looks until
+// something happens; `paws` hang over whatever edge the box's bottom sits on.
+type Mood = "wink" | "look" | "away" | "asleep";
+type Props = { mood?: Mood; class?: string; paws?: boolean };
+const { mood = "wink", class: className, paws = false } = Astro.props;
+---
+
+<div class:list={["amy-cat", className]} data-amy-cat data-mood={mood} data-play aria-hidden="true">
+  <svg class="amy-cat__head" viewBox="90 84 700 650">
+    <path
+      class="fill"
+      d="M195 330C185 260 190 175 210 143 218 126 238 122 262 140 300 168 328 205 350 243 420 222 510 236 565 283 605 238 660 198 712 195 748 198 745 250 735 310 730 345 722 375 712 400 748 480 738 565 690 620 630 690 530 717 455 717 330 715 210 640 160 545 132 470 150 390 195 330Z"
+    />
+    <path d="M118 475 230 470M128 568Q170 535 218 520M670 530Q715 530 760 547M668 583Q705 600 735 635" />
+    <path d="M254 218 274 260M240 260 250 275M634 315 672 282M655 338 675 324" />
+    <g class="eyes">
+      <ellipse class="eye eye--left" cx="328" cy="430" rx="27" ry="54" />
+      <ellipse class="eye eye--right" cx="555" cy="438" rx="27" ry="54" />
+    </g>
+    <path class="shut shut--left" d="M277 418Q335 395 377 441" />
+    <path class="shut shut--right" d="M508 441Q553 405 606 428" />
+    <path class="solid" d="M397 499Q430 483 467 502 462 520 438 526 410 522 397 499Z" />
+    <path d="M432 520 424 574M342 560Q350 592 385 590 415 588 424 570 435 605 470 602 495 598 497 583" />
+    <path class="flame" d="M612 483C630 500 630 520 622 540 632 538 634 528 640 525 655 550 650 605 600 606 560 604 548 570 562 545 575 525 600 520 612 483Z" />
+    <path class="spark" d="M510 108 505 165M572 140 550 180M598 192 580 202" />
+  </svg>
+  {
+    paws && (
+      <svg class="amy-cat__paws" viewBox="90 0 700 130">
+        {[176, 636].map((x) => (
+          <g>
+            <path class="fill" d={`M${x} -18V44Q${x} 92 ${x + 46} 92T${x + 92} 44V-18`} />
+            <path d={`M${x + 32} 62V88M${x + 60} 62V88`} />
+          </g>
+        ))}
+      </svg>
+    )
+  }
+</div>
+
+<style>
+  .amy-cat {
+    --look-x: 0;
+    --look-y: 0;
+    position: relative;
+    pointer-events: none;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 26;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .fill {
+    fill: var(--bg);
+  }
+
+  .solid,
+  .eye {
+    fill: var(--ink);
+  }
+
+  .solid {
+    stroke-width: 8;
+  }
+
+  .eye {
+    stroke: none;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .eyes {
+    transform: translate(calc(var(--look-x) * 24px), calc(var(--look-y) * 20px));
+    transition: transform 180ms var(--ease-out);
+  }
+
+  /* The icon's own two colours, on the icon's own cat. */
+  .flame {
+    fill: #ff6a00;
+    stroke: none;
+  }
+
+  .spark {
+    stroke: #a35cff;
+    stroke-width: 24;
+    transform-box: fill-box;
+    transform-origin: 40% 120%;
+  }
+
+  .shut {
+    opacity: 0;
+  }
+
+  [data-mood="wink"] .eye--left,
+  [data-mood="asleep"] .eye,
+  [data-mood]:not([data-mood="wink"]) .spark {
+    opacity: 0;
+  }
+
+  [data-mood="wink"] .shut--left,
+  [data-mood="asleep"] .shut {
+    opacity: 1;
+  }
+
+  [data-mood="away"] .eyes {
+    transform: translate(26px, 14px);
+  }
+
+  [data-mood="shock"] .eye {
+    transform: scale(1.22);
+  }
+
+  .is-playing:is([data-mood="look"], [data-mood="away"]) .eye {
+    animation: amy-blink 4.6s infinite;
+  }
+
+  .is-playing[data-mood="asleep"] .amy-cat__head {
+    transform-origin: 50% 100%;
+    animation: amy-breathe 3.6s ease-in-out infinite alternate;
+  }
+
+  .amy-cat[data-pleased] .spark {
+    animation: amy-spark 520ms var(--ease-out);
+  }
+
+  .amy-cat__paws {
+    position: absolute;
+    z-index: 2;
+    top: 100%;
+    left: 0;
+    margin-top: -2%;
+  }
+
+  @keyframes amy-blink {
+    0%,
+    94%,
+    100% {
+      transform: none;
+    }
+    97% {
+      transform: scaleY(0.08);
+    }
+  }
+
+  @keyframes amy-breathe {
+    to {
+      transform: scaleY(1.025);
+    }
+  }
+
+  @keyframes amy-spark {
+    from {
+      opacity: 0;
+      transform: scale(0.3);
+    }
+    60% {
+      transform: scale(1.2);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .eyes {
+      transition: none;
+    }
+
+    .amy-cat[data-pleased] .spark {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  const cats = [...document.querySelectorAll<HTMLElement>("[data-amy-cat]")];
+  const awake = () => cats.filter((cat) => cat.classList.contains("is-playing"));
+  const look = (cat: HTMLElement, x: number, y: number) => {
+    cat.style.setProperty("--look-x", x.toFixed(2));
+    cat.style.setProperty("--look-y", y.toFixed(2));
+  };
+
+  if (document.documentElement.hasAttribute("data-motion")) {
+    let frame = 0;
+    addEventListener(
+      "pointermove",
+      (event) => {
+        if (event.pointerType === "touch" || frame) return;
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          for (const cat of awake()) {
+            const box = cat.getBoundingClientRect();
+            const [dx, dy] = [event.clientX - (box.left + box.width / 2), event.clientY - (box.top + box.height / 2)];
+            const reach = Math.max(260, Math.hypot(dx, dy));
+            look(cat, dx / reach, dy / reach);
+          }
+        });
+      },
+      { passive: true },
+    );
+    // With no pointer to watch, it watches the page go by.
+    let last = scrollY;
+    let rest = 0;
+    addEventListener(
+      "scroll",
+      () => {
+        const way = Math.sign(scrollY - last);
+        last = scrollY;
+        if (matchMedia("(hover: hover)").matches || !way) return;
+        awake().forEach((cat) => look(cat, 0, way));
+        clearTimeout(rest);
+        rest = window.setTimeout(() => awake().forEach((cat) => look(cat, 0, 0)), 500);
+      },
+      { passive: true },
+    );
+  }
+
+  // The one on the phone reacts to what you log; the one by the pie case, to the plug.
+  const timers = new WeakMap<HTMLElement, number>();
+  function feel(cat: HTMLElement | null, mood: string, back: string) {
+    if (!cat) return;
+    clearTimeout(timers.get(cat));
+    cat.removeAttribute("data-pleased");
+    void cat.offsetWidth;
+    cat.dataset.mood = mood;
+    if (mood === "wink") cat.setAttribute("data-pleased", "");
+    if (mood !== back) timers.set(cat, window.setTimeout(() => (cat.dataset.mood = back), 1800));
+  }
+  document.addEventListener("amy:logged", (event) => feel(document.querySelector(".amy-cat--phone"), (event as CustomEvent<boolean>).detail ? "wink" : "shock", "wink"));
+  document.addEventListener("amy:power", (event) => {
+    const cat = document.querySelector<HTMLElement>(".amy-cat--case");
+    if (cat) cat.dataset.mood = (event as CustomEvent<boolean>).detail ? "look" : "shock";
+  });
+</script>

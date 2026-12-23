@@ -10,7 +10,7 @@ license: GPL-3.0-or-later
 summary: >-
   Amy is an open-source calorie tracker where you log food the way you'd write a list, one food per line. Each line
   turns into calories and macros you can still edit. AI estimates work with your own key, but you don't need one.
-  Type "latte 190 cal" once and Amy remembers it. There's no account and no ads, and your diary stays on your phone.
+  Correct a number once and Amy remembers it. There's no account and no ads, and your diary stays on your phone.
 links:
   - label: Get Amy
     href: https://openamy.app/
@@ -19,7 +19,7 @@ links:
   - label: Latest APK
     href: https://github.com/kausthubh-coder/amy/releases/latest
 numbers:
-  - value: "152"
+  - value: "153"
     label: Downloads from GitHub releases
   - value: "0"
     label: Accounts, ads or tracking SDKs

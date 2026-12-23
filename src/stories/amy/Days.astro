@@ -1,0 +1,163 @@
+---
+// One food over three days, as three notes from the app laid over each other. Amy asks
+// on Monday and answers by itself after that. They slide into place with the scroll.
+import "./amy.css";
+---
+
+<div class="days" data-scrub>
+  <div class="amy day day--mon">
+    <p class="day__name">Mon</p>
+    <p class="day__line"><span>turkey sandwich</span><b>360 cal</b></p>
+    <p class="day__line"><span>latte</span><b class="own">190 cal</b></p>
+    <p class="day__toast">Logged 190 cal. Amy will remember "latte".</p>
+  </div>
+  <div class="amy day day--tue">
+    <p class="day__name">Tue</p>
+    <p class="day__line"><span>2 lattes</span><b class="own">380 cal</b></p>
+    <p class="day__line"><span>banana</span><b>105 cal</b></p>
+  </div>
+  <div class="amy day day--wed" data-play>
+    <p class="day__name">Wed</p>
+    <p class="day__line"><span>latte</span><b class="own">190 cal</b></p>
+    <p class="day__line"><span>pad thai</span><i class="amy-chip amy-chip--busy">Estimating…</i></p>
+  </div>
+</div>
+
+<style>
+  .days {
+    --in: calc(1 - min(1, var(--p) * 2.4));
+    position: relative;
+    height: 640px;
+  }
+
+  .day {
+    position: absolute;
+    padding: 24px 28px 28px;
+    border-radius: 36px;
+    background: var(--amy-bg);
+    box-shadow:
+      0 0 0 1px light-dark(transparent, oklch(1 0 0 / 0.16)),
+      var(--shadow);
+  }
+
+  .day--mon {
+    top: 0;
+    left: -56px;
+    width: 420px;
+    transform: rotate(-5deg);
+  }
+
+  .day--tue {
+    top: 236px;
+    right: 0;
+    width: 360px;
+    transform: translateY(calc(var(--in) * 90px)) rotate(4deg);
+  }
+
+  .day--wed {
+    top: 404px;
+    left: -8px;
+    width: 380px;
+    transform: translateY(calc(var(--in) * 180px)) rotate(-2deg);
+  }
+
+  .day__name {
+    display: grid;
+    place-items: center;
+    width: 84px;
+    height: 40px;
+    margin: 0 auto 16px;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    border-radius: 99px;
+    background: rgb(32 32 34 / 0.72);
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  .day__line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 38px;
+    white-space: nowrap;
+  }
+
+  .day__line b {
+    color: var(--amy-dim);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .day__line .own {
+    color: var(--amy-green);
+  }
+
+  .day__line i {
+    font-style: normal;
+  }
+
+  .day__toast {
+    margin-top: 20px;
+    padding: 12px 16px;
+    border: 1px solid var(--amy-green);
+    border-radius: 18px;
+    background: var(--amy-panel);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  @media (max-width: 1239px) {
+    .day--mon {
+      left: 0;
+      width: 380px;
+    }
+  }
+
+  @media (max-width: 899px) {
+    .days {
+      width: min(100%, 420px);
+      height: 500px;
+      margin-inline: auto;
+    }
+
+    .day {
+      padding: 18px 22px 20px;
+      border-radius: 28px;
+    }
+
+    .day--mon {
+      left: -6px;
+      width: 312px;
+    }
+
+    .day--tue {
+      top: 206px;
+      right: -4px;
+      width: 268px;
+    }
+
+    .day--wed {
+      top: 334px;
+      left: 0;
+      width: 300px;
+    }
+
+    .day__name {
+      height: 34px;
+      margin-bottom: 10px;
+    }
+
+    .day__line {
+      font-size: 20px;
+      line-height: 32px;
+    }
+
+    .day__toast {
+      margin-top: 12px;
+    }
+  }
+</style>

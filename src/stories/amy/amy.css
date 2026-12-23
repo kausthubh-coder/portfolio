@@ -1,0 +1,73 @@
+/* Amy's own tokens (src/theme.ts in the app), for pictures of Amy only. The app has
+   one dark theme, so these don't follow the page's. */
+.amy {
+  --amy-bg: #111111;
+  --amy-bg2: #171717;
+  --amy-panel: #202022;
+  --amy-panel2: #2a2a2e;
+  --amy-ink: #fafafa;
+  --amy-muted: #a1a1aa;
+  --amy-dim: #8e8e98;
+  --amy-line: #3d3d43;
+  --amy-track: #6c6c75;
+  --amy-purple: #6e5bff;
+  --amy-purple-button: #5a47e6;
+  --amy-purple-soft: #26203e;
+  --amy-blue: #159bff;
+  --amy-green: #42e86d;
+  --amy-orange: #ff9824;
+  --amy-pink: #ff3365;
+  --amy-pink-text: #ff6b8e;
+  --amy-yellow: #ffd21a;
+  color: var(--amy-ink);
+  color-scheme: dark;
+  font-family: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: 0;
+}
+
+/* The pill that stands where a number would be. */
+.amy-chip {
+  display: inline-grid;
+  place-items: center;
+  min-width: 64px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--amy-purple);
+  border-radius: 999px;
+  background: var(--amy-purple-soft);
+  color: var(--amy-ink);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.amy-chip--retry {
+  border-color: var(--amy-pink);
+  background: rgb(255 51 101 / 0.14);
+  color: var(--amy-pink-text);
+}
+
+.amy-chip--quiet {
+  border-color: var(--amy-line);
+  background: var(--amy-panel2);
+  color: var(--amy-muted);
+}
+
+.amy-chip--busy {
+  min-width: 100px;
+  border-color: var(--amy-line);
+  background: var(--amy-panel2);
+  color: var(--amy-muted);
+  font-size: 12px;
+}
+
+.is-playing .amy-chip--busy {
+  animation: amy-busy 840ms ease-in-out infinite alternate;
+}
+
+@keyframes amy-busy {
+  from {
+    opacity: 0.62;
+  }
+}
