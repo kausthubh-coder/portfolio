@@ -1,0 +1,175 @@
+---
+// The nine-homework test from the fake school (docs/reports/fake-lms-scan-benchmark.md
+// and agent-harness/benchmark/replay-cases.mjs): the old scanner queued all nine, the
+// new one queues the two he can start.
+const work = [
+  { name: "Statistics homework 6", why: "Graded already, 10 out of 10" },
+  { name: "Workshop 3", why: "Handed in already" },
+  { name: "Workshop 4", why: "Closed, and it doesn't take late work" },
+  { name: "Late statistics practice", why: "Late, but still accepted", go: true },
+  { name: "Puzzle game project", why: "Due soon", go: true },
+  { name: "Statistics project proposal", why: "Has a date but no time" },
+  { name: "Prerequisite workshop", why: "Locked" },
+  { name: "External statistics homework", why: "On another site he isn't signed in to" },
+  { name: "Programming lab", why: "The attachment wouldn't open" },
+];
+---
+
+<div class="fs" data-school data-play data-view="new">
+  <div class="fs-bar">
+    <div class="fs-pick" role="group" aria-label="Which scanner">
+      <button type="button" data-pick="old" aria-pressed="false">Before</button>
+      <button type="button" data-pick="new" aria-pressed="true">After</button>
+    </div>
+    <p data-count aria-live="polite"><b>2 to start.</b> Both right.</p>
+  </div>
+  <ol class="fs-list">
+    {
+      work.map(({ name, why, go }, i) => (
+        <li class:list={[!go && "fs-out"]} style={`--i:${i}`}>
+          <span class="fs-name">{name}</span>
+          <span class="fs-why">{why}</span>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<style>
+  .fs-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3) var(--s-6);
+    align-items: center;
+    margin-bottom: var(--s-6);
+  }
+
+  .fs-pick {
+    display: flex;
+    padding: 4px;
+    border-radius: 99px;
+    background: var(--surface-2);
+  }
+
+  .fs-pick button {
+    min-height: 44px;
+    padding: 0 var(--s-6);
+    border: 0;
+    border-radius: 99px;
+    background: none;
+    color: var(--muted);
+    font-size: var(--t-sm);
+    font-weight: var(--w-medium);
+    cursor: pointer;
+  }
+
+  .fs-pick [aria-pressed="true"] {
+    background: var(--bg);
+    color: var(--ink);
+    box-shadow: 0 1px 3px oklch(0 0 0 / 0.16);
+  }
+
+  .fs-pick button:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  .fs-bar p {
+    color: var(--muted);
+  }
+
+  .fs-bar b {
+    color: var(--ink);
+    font-weight: var(--w-medium);
+  }
+
+  .fs-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .fs-list li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-6);
+    align-items: baseline;
+    justify-content: space-between;
+    padding-block: clamp(8px, 1vw, 12px);
+  }
+
+  .fs-name {
+    background: linear-gradient(currentColor, currentColor) no-repeat 0 56% / 0% 3px;
+    font-size: clamp(1.5rem, 4.1vw, 3.25rem);
+    font-weight: var(--w-bold);
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+    transition:
+      background-size 420ms var(--ease-out),
+      color 420ms;
+    transition-delay: calc(var(--i) * 70ms);
+  }
+
+  .fs-why {
+    color: var(--muted);
+    font-size: var(--t-sm);
+    transition: opacity 300ms;
+    transition-delay: calc(var(--i) * 70ms + 160ms);
+  }
+
+  .fs[data-view="new"] .fs-out .fs-name {
+    background-size: 100% 3px;
+    color: var(--muted);
+  }
+
+  .fs[data-view="old"] .fs-why {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  html:not([data-motion]) .fs :is(.fs-name, .fs-why) {
+    transition: none;
+  }
+
+  @media (max-width: 899px) {
+    .fs-name {
+      background-size: 0% 2px;
+    }
+
+    .fs[data-view="new"] .fs-out .fs-name {
+      background-size: 100% 2px;
+    }
+
+    .fs-why {
+      flex-basis: 100%;
+    }
+  }
+</style>
+
+<script>
+  import { stage, still } from "./play";
+
+  const root = document.querySelector<HTMLElement>("[data-school]")!;
+  const count = root.querySelector<HTMLElement>("[data-count]")!;
+  const picks = [...root.querySelectorAll<HTMLButtonElement>("[data-pick]")];
+  const show = stage(root);
+
+  function view(name: string) {
+    root.dataset.view = name;
+    picks.forEach((pick) => pick.setAttribute("aria-pressed", String(pick.dataset.pick === name)));
+    count.innerHTML = name === "old" ? "<b>9 to start.</b> Seven of them wrong." : "<b>2 to start.</b> Both right.";
+  }
+  picks.forEach((pick) =>
+    pick.addEventListener("click", () => {
+      show.drop();
+      view(pick.dataset.pick!);
+    }),
+  );
+  if (!still) {
+    view("old");
+    show.play(async (wait) => {
+      await wait(1800);
+      view("new");
+    });
+  }
+</script>

@@ -1,0 +1,17 @@
+---
+// Inky in one of his ten states. A script can change it: set data-state and
+// swap the drawing with inkySvg() from inky.ts.
+import { inkySvg, type InkyState } from "./inky";
+
+type Props = { state?: InkyState; label?: string; class?: string };
+const { state = "idle", label, class: className } = Astro.props;
+---
+
+<span
+  class:list={["studi-inky", className]}
+  data-state={state}
+  role={label ? "img" : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : "true"}
+  set:html={inkySvg(state)}
+/>

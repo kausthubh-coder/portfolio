@@ -1,0 +1,234 @@
+---
+// Studi's landing page. The first screen is a page on a school's site with Inky on it, so
+// the idea is something you can grab before it's something you read.
+import StoryLayout from "../../layouts/StoryLayout.astro";
+import Desks from "../../stories/studi/Desks.astro";
+import Homework from "../../stories/studi/Homework.astro";
+import Inky from "../../stories/studi/Inky.astro";
+import Photo from "../../stories/studi/Photo.astro";
+import Refuse from "../../stories/studi/Refuse.astro";
+import Scan from "../../stories/studi/Scan.astro";
+import School from "../../stories/studi/School.astro";
+import TwoWheels from "../../stories/studi/TwoWheels.astro";
+import "../../stories/studi/studi.css";
+---
+
+<StoryLayout slug="studi">
+  <Homework />
+
+  <section class="studi-why">
+    <h2>AI homework tools want you to paste your work into a box. I wanted the page to stay in front of you.</h2>
+    <p>
+      So Studi is a browser with someone in it. You sign in to your school yourself, and the work happens on the real
+      page, where you can read each word as it goes in. Your classes and drafts are saved on your computer. Inky runs on
+      your own ChatGPT account.
+    </p>
+  </section>
+
+  <section class="studi-block">
+    <header class="studi-lead">
+      <h2>He won't press Submit</h2>
+      <p>
+        Inky has one way to click, and it reads the button first. If the label says submit, turn in or hand in, the click
+        fails. So does any button that would send the form, apart from Save draft. That's a check in the code, not a line
+        in his instructions. You can set a rule that lets him submit. There isn't one until you make it.
+      </p>
+    </header>
+    <Refuse />
+  </section>
+
+  <section class="studi-block">
+    <header class="studi-lead">
+      <h2>Only one of you can drive</h2>
+      <p>
+        There's one browser, and the code always knows who has it: Inky, you or nobody. Take over and he stops in the
+        middle of whatever he was doing. The four cards are what he knows about the page. Any change to the page wipes
+        them, even his own, and he can't act without them. So when you hand it back he has to read it again, because you
+        might have rewritten half of it.
+      </p>
+    </header>
+    <TwoWheels />
+  </section>
+
+  <Scan />
+
+  <section class="studi-block">
+    <header class="studi-lead">
+      <h2>I built him a fake school</h2>
+      <p>
+        It has six courses and 39 activities, all invented, so he can get things wrong without touching a real class. One
+        test hands him nine pieces of homework and asks which ones he should start. He used to say all nine.
+      </p>
+    </header>
+    <School />
+    <p class="studi-after">
+      Being careful is slower. In one timed scan of the fake school, the old version stopped part way at 90 seconds. The
+      new one took 140 and finished.
+    </p>
+  </section>
+
+  <section class="studi-block studi-block--pile">
+    <header class="studi-lead">
+      <h2>Fifteen desks</h2>
+      <p>
+        I mocked up the place Inky works fifteen ways: a classroom at night, a clipboard, a drawer, a desk where he sits
+        across from you. I kept the plain one on top, with the school page in the middle and the talking off to the side.
+      </p>
+    </header>
+    <Desks />
+  </section>
+
+  <section class="studi-block">
+    <header class="studi-lead">
+      <h2>Picture day</h2>
+      <p>I wanted Inky to feel like a person, so you can tell what he's up to by looking at him. He has ten faces. Pick one.</p>
+    </header>
+    <Photo />
+  </section>
+
+  <section class="studi-end">
+    <h2>It's a private beta, and it's early</h2>
+    <p>
+      Inky has had a lot of practice at the fake school and much less at real ones, so some school sites will still trip
+      him up. A tutor that teaches you the thing instead is next. Right now that's an open pull request, not something in
+      the app. And if a class bans this kind of help, don't run him there.
+    </p>
+    <div class="studi-join" data-play>
+      <a href="https://getstudi.com/">Join the waitlist</a>
+      <div>
+        <Inky state="waiting" />
+        <p class="studi-say">This one's yours.</p>
+      </div>
+    </div>
+  </section>
+</StoryLayout>
+
+<style>
+  .studi-why,
+  .studi-block,
+  .studi-end {
+    width: min(1080px, 100% - var(--gutter) * 2);
+    margin-inline: auto;
+    padding-top: clamp(96px, 14vw, 176px);
+  }
+
+  .studi-why h2 {
+    max-width: 21ch;
+    font-size: clamp(1.875rem, 5vw, 4rem);
+    letter-spacing: -0.04em;
+    line-height: 1.08;
+  }
+
+  .studi-why p {
+    max-width: 35rem;
+    margin-top: var(--s-8);
+    margin-left: auto;
+    color: var(--muted);
+    font-size: var(--t-lg);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .studi-lead {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s-4) var(--s-12);
+    margin-bottom: var(--s-12);
+  }
+
+  .studi-lead h2,
+  .studi-end h2 {
+    max-width: 12ch;
+    font-size: clamp(1.75rem, 3.6vw, 3rem);
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+  }
+
+  .studi-lead p,
+  .studi-after,
+  .studi-end p:not(.studi-say) {
+    max-width: 35rem;
+    color: var(--muted);
+    line-height: 1.7;
+    text-wrap: pretty;
+  }
+
+  .studi-after {
+    margin-top: var(--s-12);
+    margin-left: auto;
+    width: calc(50% - var(--s-6));
+  }
+
+  .studi-block--pile {
+    width: 100%;
+  }
+
+  .studi-block--pile .studi-lead {
+    width: min(1080px, 100% - var(--gutter) * 2);
+    margin-inline: auto;
+  }
+
+  .studi-end h2 {
+    max-width: 16ch;
+  }
+
+  .studi-end > p {
+    margin-top: var(--s-6);
+  }
+
+  .studi-join {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-6) var(--s-8);
+    align-items: center;
+    margin-top: var(--s-12);
+  }
+
+  .studi-join a {
+    padding: 0.5em 0.8em 0.54em;
+    border-radius: 0.32em;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: clamp(2rem, 6vw, 4.5rem);
+    font-weight: var(--w-bold);
+    letter-spacing: -0.045em;
+    line-height: 1.05;
+    white-space: nowrap;
+    transition: transform 160ms var(--ease-out);
+  }
+
+  .studi-join a:active {
+    transform: scale(0.97);
+  }
+
+  .studi-join a:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 4px;
+  }
+
+  .studi-join div {
+    display: flex;
+    gap: var(--s-3);
+    align-items: center;
+  }
+
+  .studi-join :global(.studi-inky) {
+    width: 116px;
+    aspect-ratio: 1;
+  }
+
+  @media (max-width: 899px) {
+    .studi-lead {
+      grid-template-columns: 1fr;
+      margin-bottom: var(--s-8);
+    }
+
+    .studi-why p {
+      font-size: 1.0625rem;
+    }
+
+    .studi-after {
+      width: auto;
+    }
+  }
+</style>

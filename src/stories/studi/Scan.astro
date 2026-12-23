@@ -1,0 +1,456 @@
+---
+// Homework, found. Five made-up class pages go past Inky as you scroll. When he reads a
+// due date, it lands on the week below. The five cases are ones the app handles: a plain
+// date, a date an announcement moved, one inside a PDF, work that's already in, and a
+// date with no time (desktop/shared/assignment.ts, desktop/shared/school-scan.ts).
+import Inky from "./Inky.astro";
+
+const days = ["Thu", "Fri", "Sat", "Sun", "Mon"];
+const found = [
+  { day: "Thu", course: "Oceans", title: "Tides worksheet", when: "11:59 PM" },
+  { day: "Fri", course: "Oceans", title: "Tank write-up", when: "5:00 PM" },
+  { day: "Mon", course: "Map Making", title: "Reading notes", when: "9:00 AM" },
+  null,
+  { day: "Sat", course: "Map Making", title: "Map proposal", when: "No time given" },
+];
+const says = [
+  "Thursday. Easy.",
+  "This one moved.",
+  "Page 4 of a PDF.",
+  "Already in. I'll leave it.",
+  "It doesn't say what time.",
+];
+---
+
+<div class="sc" data-scan data-scrub="pin" style="--len: 420svh">
+  <div class="sc-stage" data-play>
+    <header class="sc-top">
+      <h2>Due dates turn up in odd places</h2>
+      <p>
+        An announcement moves one. A PDF hides another. Inky reads them all through the browser you signed in with, and
+        puts what's left on one week.
+      </p>
+    </header>
+
+    <div class="sc-strip">
+      <ol class="sc-pages" data-pages>
+        <li class="sc-page">
+          <p class="sc-where">Oceans, assignments</p>
+          <h3>Tides worksheet</h3>
+          <p>Ten questions on high and low water. <mark>Due Thursday at 11:59 PM.</mark></p>
+          <i style="width: 92%"></i><i style="width: 74%"></i><i style="width: 85%"></i>
+        </li>
+        <li class="sc-page">
+          <p class="sc-where">Oceans, announcements</p>
+          <h3>About the tank</h3>
+          <p>
+            The tank is booked until noon, so we'll go after lunch. <mark>Write-ups are now due Friday&nbsp;at&nbsp;5.</mark> Bring
+            a towel.
+          </p>
+          <i style="width: 66%"></i><i style="width: 88%"></i>
+        </li>
+        <li class="sc-page sc-page--pdf">
+          <p class="sc-where">Map Making, syllabus.pdf, page 4</p>
+          <dl>
+            <div><dt>Week 3</dt><dd>Scale and north. No reading.</dd></div>
+            <div><dt>Week 4</dt><dd>Coastlines. <mark>Reading notes, Monday&nbsp;9&nbsp;AM.</mark></dd></div>
+            <div><dt>Week 5</dt><dd>Field trip to the harbor.</dd></div>
+            <div><dt>Week 6</dt><dd>Contours.</dd></div>
+          </dl>
+        </li>
+        <li class="sc-page">
+          <p class="sc-where">Film Studies, assignments</p>
+          <h3>One scene, one page</h3>
+          <p>Pick a scene with no talking in it. <mark class="sc-in">Submitted. Waiting for a grade.</mark></p>
+          <i style="width: 80%"></i><i style="width: 90%"></i><i style="width: 52%"></i>
+        </li>
+        <li class="sc-page">
+          <p class="sc-where">Map Making, projects</p>
+          <h3>Map proposal</h3>
+          <p>One paragraph on the place you'll map, and why. <mark>Due Saturday.</mark></p>
+          <i style="width: 88%"></i><i style="width: 61%"></i>
+        </li>
+      </ol>
+      <div class="sc-inky">
+        <p class="studi-say" data-say>Let's see.</p>
+        <Inky state="scanning" />
+      </div>
+    </div>
+
+    <ol class="sc-week" aria-label="The week Inky puts together">
+      {
+        days.map((day) => {
+          const i = found.findIndex((item) => item?.day === day);
+          const item = found[i];
+          return (
+            <li>
+              <b>{day}</b>
+              {item ? (
+                <div class="sc-card" data-card={i}>
+                  <span>{item.course}</span>
+                  <strong>{item.title}</strong>
+                  <em>{item.when}</em>
+                </div>
+              ) : (
+                <span class="sc-none">Nothing due</span>
+              )}
+            </li>
+          );
+        })
+      }
+    </ol>
+  </div>
+</div>
+
+<style>
+  .sc {
+    --w: min(420px, 78vw);
+    --g: clamp(24px, 6vw, 96px);
+    margin-block: var(--s-24);
+  }
+
+  .sc-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: clamp(12px, 3svh, 32px);
+    padding-block: clamp(20px, 5svh, 56px) clamp(16px, 4svh, 40px);
+    overflow: clip;
+  }
+
+  .sc-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s-4) var(--s-12);
+    width: min(1080px, 100% - var(--gutter) * 2);
+    margin-inline: auto;
+  }
+
+  .sc-top h2 {
+    max-width: 14ch;
+    font-size: clamp(1.75rem, 3.6vw, 3rem);
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+  }
+
+  .sc-top p {
+    max-width: 44ch;
+    align-self: end;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* ---- the pages ---- */
+  .sc-strip {
+    position: relative;
+    display: grid;
+    align-items: center;
+    min-height: 0;
+  }
+
+  .sc-pages {
+    display: flex;
+    gap: var(--g);
+    align-items: stretch;
+    width: max-content;
+    height: min(100%, 330px);
+    margin: 0;
+    padding: 0;
+    padding-left: calc(50vw - var(--w) / 2);
+    list-style: none;
+    translate: calc(var(--q, 0) * -1 * (var(--w) + var(--g))) 0;
+    will-change: translate;
+  }
+
+  .sc-page {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    width: var(--w);
+    padding: clamp(16px, 2.4vw, 28px);
+    overflow: clip;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    transition: background 300ms;
+  }
+
+  .sc-page.is-now {
+    background: var(--bg);
+  }
+
+  .sc-where {
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+
+  .sc-page h3 {
+    font-size: var(--t-lg);
+    font-weight: var(--w-bold);
+    letter-spacing: -0.02em;
+  }
+
+  .sc-page p:not(.sc-where),
+  .sc-page dd {
+    line-height: 1.6;
+  }
+
+  .sc-page i {
+    height: 8px;
+    border-radius: 9px;
+    background: var(--surface-2);
+  }
+
+  .sc-page dl {
+    display: grid;
+    margin: 0;
+  }
+
+  .sc-page dl div {
+    display: grid;
+    grid-template-columns: 68px 1fr;
+    padding-block: 9px;
+    border-top: 1px solid var(--line);
+    font-size: 0.9375rem;
+  }
+
+  .sc-page dt {
+    color: var(--muted);
+  }
+
+  .sc-page dd {
+    margin: 0;
+    line-height: 1.45;
+  }
+
+  /* His highlighter. */
+  .sc-page mark {
+    padding: 0.08em 0.14em;
+    border-radius: 3px;
+    background: linear-gradient(var(--studi-yellow), var(--studi-yellow)) no-repeat 0 0 / 0% 100%;
+    color: inherit;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    transition: background-size 420ms var(--ease-out), color 200ms;
+  }
+
+  .sc-page.is-read mark {
+    background-size: 100% 100%;
+    color: var(--studi-ink);
+  }
+
+  .sc-page .sc-in {
+    background-image: linear-gradient(var(--studi-mint), var(--studi-mint));
+  }
+
+  .sc-inky {
+    position: absolute;
+    z-index: 2;
+    bottom: -8px;
+    left: calc(50vw + var(--w) / 2 - 56px);
+    display: flex;
+    gap: var(--s-2);
+    align-items: start;
+    pointer-events: none;
+  }
+
+  .sc-inky :global(.studi-inky) {
+    order: -1;
+    width: clamp(92px, 11vw, 136px);
+    aspect-ratio: 1;
+  }
+
+  /* ---- the week ---- */
+  .sc-week {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    width: min(1080px, 100% - var(--gutter) * 2);
+    height: 176px;
+    margin: 0 auto;
+    padding: 0;
+    border: 2px solid var(--studi-ink);
+    border-radius: 14px;
+    background: var(--studi-panel);
+    color: var(--studi-ink);
+    font-family: var(--studi-sans);
+    list-style: none;
+  }
+
+  .sc-week li {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .sc-week li + li {
+    border-left: 1.5px solid color-mix(in oklab, var(--studi-ink) 22%, transparent);
+  }
+
+  .sc-week b {
+    font-family: var(--studi-hand);
+    font-size: 1.0625rem;
+  }
+
+  .sc-none {
+    color: #6d655b;
+    font-size: 0.875rem;
+  }
+
+  .sc-card {
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    padding: 9px 11px;
+    border: 2px solid var(--studi-ink);
+    border-radius: 12px 10px 13px 9px;
+    background: #fff3c4;
+    box-shadow: 2px 2px 0 var(--studi-ink);
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    transition:
+      translate 520ms var(--ease-spring),
+      rotate 520ms var(--ease-spring),
+      opacity 160ms;
+  }
+
+  .sc-card strong {
+    font-family: var(--studi-hand);
+    font-size: 1.0625rem;
+    line-height: 1.15;
+  }
+
+  .sc-card em {
+    font-style: normal;
+    font-weight: 700;
+  }
+
+  .sc-card:not(.is-in) {
+    opacity: 0;
+    translate: 0 -90px;
+    rotate: -7deg;
+  }
+
+  /* Standing still: the pages are a row you can slide, all read. */
+  html:not([data-motion]) .sc-pages {
+    padding-inline: max(var(--gutter), 50vw - 540px);
+    width: 100vw;
+    height: auto;
+    overflow-x: auto;
+    translate: none;
+  }
+
+  html:not([data-motion]) .sc-page {
+    flex: none;
+  }
+
+  html:not([data-motion]) .sc-inky {
+    display: none;
+  }
+
+  @media (max-width: 899px) {
+    .sc-top {
+      grid-template-columns: 1fr;
+      gap: var(--s-2);
+      padding-top: var(--s-2);
+    }
+
+    .sc-top h2 {
+      max-width: none;
+    }
+
+    .sc-top p {
+      font-size: 0.9375rem;
+      line-height: 1.5;
+    }
+
+    .sc-pages {
+      height: min(100%, 270px);
+    }
+
+    .sc-inky {
+      bottom: -26px;
+      left: auto;
+      right: 10px;
+      align-items: center;
+    }
+
+    .sc-inky :global(.studi-inky) {
+      order: 1;
+      width: 84px;
+    }
+
+    /* Five days across is too tight for a thumb-width screen, so the week runs down. */
+    .sc-week {
+      grid-template-columns: 1fr;
+      height: auto;
+    }
+
+    .sc-week li {
+      grid-template-columns: 38px 1fr;
+      grid-template-rows: none;
+      align-items: center;
+      min-height: 47px;
+      padding: 4px 8px 4px 12px;
+    }
+
+    .sc-week li + li {
+      border-top: 1.5px solid color-mix(in oklab, var(--studi-ink) 22%, transparent);
+      border-left: 0;
+    }
+
+    .sc-card {
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 5px 10px;
+    }
+
+    .sc-card span {
+      display: none;
+    }
+
+    .sc-card strong {
+      font-size: 1rem;
+    }
+  }
+
+  @media (max-width: 899px) and (max-height: 700px) {
+    .sc-top p {
+      display: none;
+    }
+  }
+</style>
+
+<script define:vars={{ says }} is:inline>
+  {
+    const root = document.querySelector("[data-scan]");
+    const pages = [...root.querySelectorAll(".sc-page")];
+    const cards = [...root.querySelectorAll("[data-card]")];
+    const say = root.querySelector("[data-say]");
+    const last = pages.length - 1;
+    let shown = NaN;
+    const set = (p) => {
+      // Each page slides in, holds while he reads it, then moves on.
+      const at = Math.min(1, Math.max(0, (p - 0.04) / 0.86)) * last;
+      const page = Math.min(last, Math.floor(at));
+      const t = Math.min(1, Math.max(0, (at - page - 0.3) / 0.6));
+      const q = page + t * t * (3 - 2 * t);
+      root.style.setProperty("--q", q.toFixed(4));
+      const now = Math.round(q);
+      // He's read a page once it has settled in front of him.
+      const read = p <= 0.02 ? -1 : q >= now - 0.08 ? now : now - 1;
+      if (read === shown) return;
+      shown = read;
+      pages.forEach((el, i) => {
+        el.classList.toggle("is-read", i <= read);
+        el.classList.toggle("is-now", i === read);
+      });
+      cards.forEach((el) => el.classList.toggle("is-in", Number(el.dataset.card) <= read));
+      say.textContent = read < 0 ? "Let's see." : says[read];
+    };
+    root.addEventListener("story:progress", (event) => set(event.detail.p));
+    set(document.documentElement.hasAttribute("data-motion") ? 0 : 1);
+  }
+</script>

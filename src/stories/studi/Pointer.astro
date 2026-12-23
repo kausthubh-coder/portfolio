@@ -1,0 +1,30 @@
+---
+// The pointer Inky holds when he's steering (inky.ts), let go of. Its tip is at 0, 0.
+---
+
+<svg class="studi-pointer" viewBox="0 0 34 50" aria-hidden="true">
+  <path d="M3 3v38l9-9 6 15 7-3-6-15 12-2z" fill="#fffdf6" stroke="#3b342c" stroke-width="3" stroke-linejoin="round"></path>
+  <path d="M5 8v26l6-6 5 12 4-2-5-12 10-2z" fill="#f7c948" opacity=".45"></path>
+</svg>
+
+<style>
+  .studi-pointer {
+    position: absolute;
+    z-index: 5;
+    top: -3px;
+    left: -3px;
+    width: 30px;
+    overflow: visible;
+    pointer-events: none;
+    transition: transform 0ms cubic-bezier(0.45, 0, 0.2, 1), opacity 200ms;
+  }
+
+  .studi-pointer :global(path) {
+    transform-origin: 3px 3px;
+    transition: scale 120ms;
+  }
+
+  .studi-pointer:global([data-down]) :global(path) {
+    scale: 0.82;
+  }
+</style>
