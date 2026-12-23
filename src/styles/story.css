@@ -75,6 +75,10 @@
   margin-top: var(--s-24);
 }
 
+.story--free > .site-foot .back-link {
+  min-height: 40px;
+}
+
 .st-next {
   display: inline-flex;
   align-items: center;
@@ -326,7 +330,7 @@ html[data-motion] [data-scrub="pin"] > :first-child {
 
 /* Sizes a thumb can hit. */
 @media (max-width: 620px), (pointer: coarse) {
-  .story :is(.button, .back-link, .st-next, .st-links .link) {
+  .story.story :is(.button, .back-link, .st-next, .st-links .link) {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
