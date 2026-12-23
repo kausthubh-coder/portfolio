@@ -1,0 +1,587 @@
+---
+// Why the shortcut died, as a machine you can break. Discs are key presses. With
+// a keyboard hook every disc stops at Likh's arm and Windows' dial runs out while
+// it waits. With a system hotkey there's no arm, only a gap that fits one disc.
+// The behaviour is docs/plan.md (Decisions, the shortcut) and
+// app/src/hotkey/windows.rs in the Likh repo. Times are slowed down.
+import Machine from "../../components/story/Machine.astro";
+import sorter from "./sorter.svg?raw";
+---
+
+<div class="lk-rig" data-rig>
+  <div class="top">
+    <div class="modes" role="group" aria-label="How Likh hears the shortcut">
+      <button type="button" data-mode-pick="hook" aria-pressed="true">Keyboard hook</button>
+      <button type="button" data-mode-pick="hotkey" aria-pressed="false">System hotkey</button>
+    </div>
+    <button class="build" type="button" role="switch" aria-checked="false" data-build><i></i>Heavy build running</button>
+  </div>
+
+  <Machine svg={sorter} label="A coin sorter for key presses" />
+
+  <div class="bottom">
+    <div class="presses">
+      <button class="press" type="button" data-press="cut">Press Ctrl + Space</button>
+      <button class="press plain" type="button" data-press="key">Press a letter</button>
+    </div>
+    <div class="tell">
+      <p class="state" data-readout>Likh is asleep</p>
+      <p data-say>
+        Every key press is a disc, and every disc stops at Likh's arm. The dial is how long Windows will wait.
+      </p>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* The drawing takes the whole width, and the controls sit in its empty corners. */
+  .lk-rig {
+    position: relative;
+    padding: var(--s-8) var(--gutter) var(--s-12);
+    background: var(--surface);
+  }
+
+  .lk-rig :global(.machine) {
+    display: block;
+    width: min(100%, 150svh, 1180px);
+    margin: calc(var(--s-12) * -1) auto calc(var(--s-8) * -1);
+  }
+
+  .top,
+  .bottom {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-4);
+  }
+
+  .top {
+    align-items: center;
+  }
+
+  .bottom {
+    align-items: end;
+    gap: var(--lk-lane);
+    pointer-events: none;
+  }
+
+  .bottom > * {
+    pointer-events: auto;
+  }
+
+  .top button,
+  .bottom button {
+    border: 0;
+    font: inherit;
+    font-size: var(--t-sm);
+    cursor: pointer;
+  }
+
+  .modes {
+    display: flex;
+    padding: 3px;
+    border-radius: var(--r-md);
+    background: var(--surface-2);
+  }
+
+  .modes button {
+    min-height: 44px;
+    padding: 0 var(--s-4);
+    border-radius: 9px;
+    background: none;
+    color: var(--muted);
+  }
+
+  .modes button[aria-pressed="true"] {
+    background: var(--bg);
+    box-shadow: 0 1px 2px oklch(0 0 0 / 0.12);
+    color: var(--ink);
+  }
+
+  .build {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 44px;
+    padding: 0;
+    background: none;
+    color: var(--ink);
+  }
+
+  .build i {
+    position: relative;
+    width: 36px;
+    height: 22px;
+    border-radius: 11px;
+    background: var(--faint);
+    transition: background-color 160ms var(--ease-out);
+  }
+
+  .build i::after {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--bg);
+    content: "";
+    transition: transform 160ms var(--ease-out);
+  }
+
+  .build[aria-checked="true"] i {
+    background: var(--ink);
+  }
+
+  .build[aria-checked="true"] i::after {
+    transform: translateX(14px);
+  }
+
+  .presses {
+    display: flex;
+    flex: none;
+    gap: var(--s-2);
+  }
+
+  .bottom .press {
+    min-height: 48px;
+    padding: 0 var(--s-6);
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--bg);
+    font-weight: var(--w-medium);
+    transition: transform 100ms var(--ease-out);
+  }
+
+  .bottom .press.plain {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+
+  .press:active {
+    transform: scale(0.97);
+  }
+
+  .tell {
+    width: min(100%, 400px);
+    min-height: 6.4em;
+    font-size: var(--t-sm);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .tell [data-say] {
+    color: var(--muted);
+  }
+
+  .state {
+    margin-bottom: var(--s-1);
+    font-size: var(--t-lg);
+    font-weight: var(--w-medium);
+    letter-spacing: -0.01em;
+  }
+
+  /* The parts of the drawing that act. The one colour is the shortcut itself:
+     its key, its disc, and Likh's pins when it gets there. */
+  .lk-rig :global(.lk-key),
+  .lk-rig :global(.lk-weight) {
+    cursor: pointer;
+  }
+
+  .lk-rig :global(:is(.lk-key-cut, .lk-disc-cut, .lk-pin[data-on]) .iso-solid) {
+    --anatomy-top: var(--lk-accent);
+    --anatomy-paper: var(--lk-accent);
+    --anatomy-shade-0: color-mix(in oklch, var(--lk-accent), black 20%);
+    --anatomy-shade-1: color-mix(in oklch, var(--lk-accent), black 13%);
+    --anatomy-shade-2: color-mix(in oklch, var(--lk-accent), black 7%);
+    --anatomy-shade-3: color-mix(in oklch, var(--lk-accent), black 2%);
+  }
+
+  .lk-rig :global(:is(.lk-key-cut, .lk-disc-cut) .iso-line) {
+    stroke: oklch(0.36 0.06 45);
+  }
+
+  .lk-rig :global(.lk-mark path) {
+    display: none;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.5;
+  }
+
+  .lk-rig :global(.lk-ink) {
+    stroke: var(--anatomy-hi);
+  }
+
+  .lk-rig :global(.lk-space) {
+    stroke: color-mix(in oklch, var(--lk-accent), light-dark(black, white) 12%);
+  }
+
+  .lk-rig :global(.lk-mark[data-is="key"] .lk-ink),
+  .lk-rig :global(.lk-mark[data-is="cut"] .lk-space) {
+    display: block;
+  }
+
+  .lk-rig :global(.lk-spent) {
+    fill: color-mix(in oklch, var(--anatomy-hi), transparent 82%);
+  }
+
+  @media (max-width: 899px) {
+    .lk-rig {
+      padding-block: var(--s-6) var(--s-12);
+    }
+
+    .lk-rig :global(.machine) {
+      width: calc(100% + var(--gutter) * 2);
+      margin: var(--s-6) calc(var(--gutter) * -1);
+    }
+
+    .top {
+      flex-wrap: wrap;
+      gap: var(--s-2) var(--s-4);
+    }
+
+    .bottom {
+      display: grid;
+      justify-content: stretch;
+      gap: var(--s-6);
+    }
+
+    .tell {
+      width: auto;
+      min-height: 7.6em;
+      max-width: 60ch;
+      order: -1;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .presses {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+    }
+
+    .bottom .press {
+      padding: 0 var(--s-3);
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector("[data-rig]");
+    const $ = (selector) => root.querySelector(selector);
+    const all = (selector) => [...root.querySelectorAll(selector)];
+    const geo = JSON.parse($(".lk-sorter").dataset.geo);
+    const slot = Object.fromEntries(all("[data-slot]").map((el) => [el.dataset.slot, el]));
+    const discs = { key: $(".lk-disc-key"), cut: $(".lk-disc-cut") };
+    const keys = { key: $(".lk-key-key"), cut: $(".lk-key-cut") };
+    const pins = all(".lk-pin");
+    const marks = all(".lk-mark");
+    const readout = $("[data-readout]");
+    const say = $("[data-say]");
+    const build = $("[data-build]");
+    const modes = all("[data-mode-pick]");
+    const still = () => likh.still();
+
+    // The model. Lengths are the drawing's, times are seconds, slowed down.
+    const LIMIT = 1.7; // how long Windows waits for a hook
+    const QUICK = 0.55; // how long Likh takes to answer
+    const PULL = 130; // how hard the slope pulls
+    const sec = Math.hypot(1, geo.slope);
+    const floor = (x) => geo.top - geo.slope * (x - geo.mouth);
+    const clamp = (v, low = 0, high = 1) => Math.min(high, Math.max(low, v));
+    const m = {
+      mode: "hook",
+      heavy: false,
+      gone: false, // Windows took the hook away
+      gate: 0, // 0 over the track, 1 slid back
+      lift: 0,
+      door: 0,
+      load: 0, // the weight: 0 on the bench, 1 on the pan
+      wait: 0,
+      answered: false,
+      listen: 0,
+      late: 0,
+      level: pins.map(() => 0),
+      down: { key: 0, cut: 0 },
+      clock: 0,
+    };
+    let disc = null;
+    let next = null;
+    let typed = 0;
+    const waiting = [];
+    const tell = (text) => (say.textContent = text);
+
+    // The page's pill hears it too.
+    const heardIt = () => root.dispatchEvent(new CustomEvent("likh:heard", { bubbles: true }));
+
+    const clear = () => {
+      disc = null;
+      Object.values(discs).forEach((el) => el.setAttribute("visibility", "hidden"));
+    };
+    const blank = () => {
+      typed = 0;
+      marks.forEach((mark) => mark.removeAttribute("data-is"));
+    };
+    const release = (kind) => {
+      m.down[kind] = 0.16;
+      if (disc) return (next = kind);
+      clear();
+      disc = { kind, r: geo.disc[kind], x: geo.mouth - geo.disc[kind] - 1, dz: 0, v: 46, fall: 0, turn: 0, slot: "near" };
+      m.answered = false;
+      m.wait = 0;
+    };
+    const land = (what) => {
+      discs[disc.kind].setAttribute("visibility", "hidden");
+      slot.near.append(discs[disc.kind]);
+      const { kind } = disc;
+      disc = null;
+      if (what === "page") {
+        if (typed === marks.length) blank();
+        marks[typed++].dataset.is = kind;
+        if (kind === "cut") tell("Ctrl + Space rolled straight past and typed a space. Nothing on screen tells you why.");
+      } else if (m.heavy && m.mode === "hotkey") {
+        m.late = 1.1;
+        tell("Likh is too busy to look yet, but the disc is already in its cup.");
+      } else {
+        m.listen = 1.9;
+        heardIt();
+        tell(m.mode === "hook" ? "That's the shortcut, so Likh opens the trapdoor and keeps it. Your document never sees it." : "The shortcut drops through the gap. Nobody had to wait for Likh.");
+      }
+      if (next) {
+        const kind = next;
+        next = null;
+        release(kind);
+      }
+    };
+
+    const step = (dt) => {
+      m.clock += dt;
+      const ease = (value, target, time) => {
+        const to = value + (target - value) * (1 - Math.exp(-dt / time));
+        return Math.abs(target - to) < 0.002 ? target : to;
+      };
+      const away = m.mode === "hotkey" || m.gone;
+      const under = disc && disc.x + disc.r > geo.blade + 0.5 && disc.x - disc.r < geo.blade + 3 && !disc.fall;
+      const held = disc && !away && m.lift * geo.lift < disc.r * 2 + 1 && disc.x + disc.r >= geo.blade - 0.05 && disc.x < geo.blade;
+
+      if (held && !m.answered) {
+        m.wait += dt;
+        if (m.wait >= LIMIT) {
+          m.gone = true;
+          tell("Too slow. Windows takes the arm away and lets the key through. It doesn't tell anyone.");
+        } else if (!m.heavy && m.wait >= QUICK) {
+          m.answered = true;
+          if (disc.kind === "key") tell("Not the shortcut, so Likh lifts the arm and lets it roll on.");
+        }
+      }
+      const raise = away || under || (m.answered && disc?.kind === "key" && disc.x < geo.blade + disc.r + 3);
+      const strain = held && m.heavy ? 0.16 * clamp(m.wait / LIMIT) + 0.012 * Math.sin(m.clock * 46) : 0;
+      m.lift = raise ? ease(m.lift, 1, away ? 0.09 : 0.12) : m.gate > 0.04 ? 1 : ease(m.lift, strain, 0.1);
+      m.gate = ease(m.gate, away && m.lift > 0.9 ? 1 : away ? m.gate : 0, 0.22);
+      const open = m.mode === "hotkey" || (m.answered && disc?.kind === "cut");
+      m.door = ease(m.door, open ? 1 : 0, 0.09);
+      m.load = ease(m.load, m.heavy ? 1 : 0, 0.2);
+
+      if (disc) {
+        const { r } = disc;
+        const gap = m.door > 0.55;
+        if (disc.fall) {
+          disc.fall += 620 * dt;
+          disc.dz -= disc.fall * dt;
+          disc.x = Math.min(disc.x + disc.v * dt, geo.gap[1] - r - 0.2);
+          if (floor(disc.x) + disc.dz + r < 3) land("cup");
+        } else {
+          disc.v += PULL * dt;
+          let x = disc.x + disc.v * dt;
+          const low = !away && m.lift * geo.lift < r * 2 + 1;
+          if (low && disc.x + r <= geo.blade + 0.05 && x + r >= geo.blade) {
+            x = geo.blade - r;
+            disc.v = disc.v > 30 ? -disc.v * 0.16 : 0;
+          }
+          disc.turn += (x - disc.x) / r;
+          disc.x = x;
+          if (disc.slot === "near" && x - r > geo.blade + 2.4) disc.slot = "far";
+          if (gap && disc.kind === "cut" && x > geo.gap[0] + 1 && x < geo.gap[1]) {
+            disc.fall = 1;
+            disc.slot = "fall";
+          }
+          // A big disc spans the gap and only dips into it.
+          const to = Math.min(x - geo.gap[0], geo.gap[1] - x);
+          disc.dz = gap && disc.kind === "key" && to > 0 ? Math.sqrt(r * r - Math.min(to, r) ** 2) - r : 0;
+          if (x > geo.end + 14) land("page");
+        }
+      }
+
+      if (m.late > 0 && (m.late -= dt) <= 0) {
+        m.listen = 1.9;
+        heardIt();
+        tell("A little late, and that's all. The key was already out of your document's way.");
+      }
+      if (m.listen > 0) m.listen -= dt;
+      m.level = m.level.map((level, i) => {
+        const far = Math.abs(i - 3);
+        const voice = 0.5 + 0.5 * Math.sin(m.clock * 9 - far * 0.9) * Math.sin(m.clock * 3.7 + 1);
+        return ease(level, m.listen > 0 ? 0.22 + 0.78 * voice * (1 - far * 0.12) : 0, m.listen > 0 ? 0.05 : 0.12);
+      });
+      for (const kind of ["key", "cut"]) m.down[kind] = Math.max(0, m.down[kind] - dt);
+      for (let i = waiting.length - 1; i >= 0; i--) {
+        if (waiting[i].until <= m.clock && (!waiting[i].idle || idle())) waiting.splice(i, 1)[0].done();
+      }
+    };
+    const idle = () => !disc && !next && m.listen <= 0 && m.late <= 0;
+    const settled = () =>
+      idle() && !waiting.length && !m.down.key && !m.down.cut && m.level.every((l) => !l) && [0, 1].includes(m.gate) && [0, 1].includes(m.lift) && [0, 1].includes(m.door) && [0, 1].includes(m.load);
+
+    // The drawing, from the model.
+    const shift = (el, x, y, z) => {
+      const [a, b] = [0, 1].map((i) => geo.x[i] * x + geo.y[i] * y + geo.z[i] * z);
+      el.setAttribute("transform", `translate(${a.toFixed(2)} ${b.toFixed(2)})`);
+    };
+    const part = Object.fromEntries(["gate-low", "gate-high", "blade", "pan", "door", "weight", "needle", "spent"].map((name) => [name, $(`.lk-${name}`)]));
+    const draw = () => {
+      const back = m.gate * geo.back;
+      const up = m.lift * geo.lift;
+      shift(part["gate-low"], 0, back, 0);
+      shift(part["gate-high"], 0, back, 0);
+      shift(part.blade, 0, 0, up);
+      shift(part.pan, 0, 0, up);
+      shift(part.door, 0, m.door * -17, m.door * -0.5);
+      const pan = [geo.pan[0], geo.pan[1] + back, geo.pan[2] + up];
+      const t = m.load;
+      shift(part.weight, ...[0, 1, 2].map((i) => geo.park[i] + (pan[i] - geo.park[i]) * t + (i === 2 ? Math.sin(t * Math.PI) * 26 : 0)));
+      const spent = clamp((disc && !m.answered) || m.gone ? m.wait / LIMIT : 0);
+      const angle = spent * Math.PI * 2;
+      part.needle.setAttribute("transform", `rotate(${(spent * 360).toFixed(1)})`);
+      const tip = `${(Math.sin(angle) * 6.4).toFixed(2)} ${(-Math.cos(angle) * 6.4).toFixed(2)}`;
+      part.spent.setAttribute("d", spent > 0.999 ? "M0-6.4A6.4 6.4 0 1 1 0 6.4A6.4 6.4 0 1 1 0-6.4Z" : spent > 0.01 ? `M0 0V-6.4A6.4 6.4 0 ${spent > 0.5 ? 1 : 0} 1 ${tip}Z` : "");
+      if (disc) {
+        const el = discs[disc.kind];
+        if (el.parentNode !== slot[disc.slot]) slot[disc.slot].append(el);
+        el.removeAttribute("visibility");
+        shift(el, disc.x, 0, floor(disc.x) + disc.r * sec + disc.dz);
+        el.querySelector(".lk-spin").setAttribute("transform", `rotate(${((disc.turn * 180) / Math.PI).toFixed(1)})`);
+      }
+      pins.forEach((pin, i) => {
+        shift(pin, 0, 0, m.level[i] * geo.rise);
+        pin.toggleAttribute("data-on", m.level[i] > 0.02);
+      });
+      for (const kind of ["key", "cut"]) shift(keys[kind], 0, 0, m.down[kind] > 0 ? -3.4 : 0);
+      const held = disc && !m.answered && m.wait > 0 && !m.gone;
+      const status = m.listen > 0 ? "Likh is listening" : held ? "Waiting for Likh" : m.late > 0 ? "Likh is busy" : m.gone ? "Likh can't hear any keys" : "Likh is asleep";
+      if (readout.textContent !== status) readout.textContent = status;
+    };
+
+    let seen = false;
+    let frame = 0;
+    let last = 0;
+    const tick = (now) => {
+      const dt = Math.min(0.05, (now - last) / 1000 || 1 / 60);
+      last = now;
+      for (let i = 0; i < 3; i++) step(dt / 3);
+      draw();
+      frame = seen && !settled() ? requestAnimationFrame(tick) : 0;
+    };
+    const wake = () => {
+      if (still()) {
+        // No motion: work out what happens and show how it ends.
+        const heard = m.listen;
+        for (let i = 0; i < 2400 && !settled(); i++) {
+          step(1 / 120);
+          if (m.listen > 0 && m.listen < 1.2 && heard <= 0) break;
+        }
+        return draw();
+      }
+      if (seen && !frame) {
+        last = performance.now();
+        frame = requestAnimationFrame(tick);
+      }
+    };
+
+    const setMode = (mode) => {
+      m.mode = mode;
+      m.gone = false;
+      m.wait = 0;
+      m.answered = false;
+      m.listen = m.late = 0;
+      next = null;
+      clear();
+      modes.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.modePick === mode)));
+      tell(
+        mode === "hook"
+          ? "Every key press is a disc, and every disc stops at Likh's arm. The dial is how long Windows will wait."
+          : "No arm this time. The shortcut's disc is smaller, and Windows leaves a gap in the track that only it fits.",
+      );
+      wake();
+    };
+    const setBuild = (on) => {
+      m.heavy = on;
+      build.setAttribute("aria-checked", String(on));
+      tell(
+        on
+          ? "The computer is busy with a big build now, so Likh's arm is hard to lift."
+          : m.gone
+            ? "The build finished, but Windows doesn't give the arm back."
+            : "The build finished.",
+      );
+      wake();
+    };
+    const press = (kind) => {
+      if (still()) m.listen = 0;
+      release(kind);
+      wake();
+    };
+
+    // It plays through the whole story until someone takes over.
+    let auto = !still();
+    let playing = false;
+    const later = (seconds, rest = false) => new Promise((done) => waiting.push({ until: m.clock + seconds, idle: rest, done }));
+    const show = async () => {
+      const script = [
+        [() => (blank(), setBuild(false), setMode("hook")), 1.2],
+        [() => press("key"), 1, true],
+        [() => press("cut"), 1, true],
+        [() => setBuild(true), 1.8],
+        [() => press("cut"), 1.4, true],
+        [() => press("cut"), 2.6, true],
+        [() => setMode("hotkey"), 2.6],
+        [() => press("key"), 0.8, true],
+        [() => press("cut"), 2.6, true],
+      ];
+      while (auto) {
+        for (const [act, seconds, rest] of script) {
+          if (!auto) return;
+          act();
+          await later(seconds, rest);
+        }
+      }
+    };
+    const takeOver = () => {
+      auto = false;
+      say.setAttribute("aria-live", "polite");
+    };
+    const on = (el, act) =>
+      el.addEventListener("click", () => {
+        takeOver();
+        act();
+      });
+    all("[data-press]").forEach((button) => on(button, () => press(button.dataset.press)));
+    on(keys.key, () => press("key"));
+    on(keys.cut, () => press("cut"));
+    on(part.weight, () => setBuild(!m.heavy));
+    on(build, () => setBuild(!m.heavy));
+    modes.forEach((button) => on(button, () => setMode(button.dataset.modePick)));
+
+    new IntersectionObserver(([entry]) => {
+      seen = entry.isIntersecting;
+      if (!seen) return;
+      if (auto && !playing) {
+        playing = true;
+        show();
+      }
+      if (!still()) wake();
+    }, { threshold: 0.25 }).observe($(".machine__art"));
+  })();
+</script>

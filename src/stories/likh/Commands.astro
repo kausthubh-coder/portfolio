@@ -1,0 +1,317 @@
+---
+// Spoken commands, run by a port of the app's own rules
+// (app/src/commands/mod.rs, default groups: lines, keys and scratch).
+const tries = [
+  { name: "A list", said: "Groceries. New bullet. Oat milk. New bullet, coffee beans. New bullet, the good bread." },
+  { name: "A change of mind", said: "Hi Sam. Let's meet at two. Scratch that. Let's meet at three." },
+  { name: "Send it", said: "Sounds good, see you at nine. Press enter." },
+];
+---
+
+<section class="lk-say" data-commands aria-labelledby="lk-say">
+  <div class="half">
+    <h2 id="lk-say">Say "new bullet" and you get one</h2>
+    <label for="likh-said">What you say</label>
+    <textarea id="likh-said" data-said rows="4" spellcheck="false">{tries[0].said}</textarea>
+    <div class="tries">{tries.map((item) => <button type="button" data-try={item.said}>{item.name}</button>)}</div>
+  </div>
+  <div class="half">
+    <p class="why">
+      The transcriber adds its own full stops and capitals, so Likh finds the phrase and removes the punctuation around it.
+      "Scratch that" on its own undoes the last paste. This box runs the same rules, so write your own line.
+    </p>
+    <p class="label" id="likh-got">What lands</p>
+    <output data-got for="likh-said" aria-labelledby="likh-got">{"Groceries.\n- Oat milk.\n- Coffee beans.\n- The good bread."}</output>
+    <p class="key" data-key hidden>then presses <kbd></kbd></p>
+  </div>
+</section>
+
+<style>
+  .lk-say {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 520px));
+    justify-content: space-between;
+    column-gap: var(--lk-lane);
+    padding: var(--s-24) var(--gutter);
+  }
+
+  /* Both halves share rows, so what lands starts level with what was said. */
+  .half {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    row-gap: var(--s-4);
+  }
+
+  .lk-say h2 {
+    font-size: var(--t-hero);
+    letter-spacing: -0.035em;
+    line-height: 1.04;
+  }
+
+  .why {
+    align-self: end;
+    color: var(--muted);
+    font-size: var(--t-md);
+    line-height: 1.7;
+    text-wrap: pretty;
+  }
+
+  label,
+  .label {
+    margin-top: var(--s-12);
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+
+  textarea,
+  output {
+    font: inherit;
+    font-size: var(--t-xl);
+    font-weight: var(--w-medium);
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  textarea {
+    width: 100%;
+    height: 210px;
+    padding: 0;
+    border: 0;
+    border-radius: 2px;
+    outline-offset: var(--s-2);
+    background: none;
+    color: var(--ink);
+    resize: none;
+  }
+
+  output {
+    display: block;
+    min-height: 210px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    transition: opacity 160ms var(--ease-out);
+  }
+
+  .lk-say:global([data-waiting]) output {
+    opacity: 0;
+  }
+
+  .tries {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: var(--s-2);
+  }
+
+  button {
+    min-height: 44px;
+    padding: 0 var(--s-4);
+    border: 0;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--t-sm);
+    cursor: pointer;
+    transition: transform 100ms var(--ease-out);
+  }
+
+  button:active {
+    transform: scale(0.97);
+  }
+
+  .key {
+    display: flex;
+    align-items: center;
+    align-self: start;
+    gap: var(--s-2);
+    min-height: 44px;
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+
+  .key[hidden] {
+    display: none;
+  }
+
+  .key kbd {
+    padding: var(--s-1) var(--s-3);
+    border-radius: var(--r-sm);
+    background: var(--ink);
+    color: var(--bg);
+    font-family: inherit;
+    font-weight: var(--w-medium);
+  }
+
+  @media (max-width: 899px) {
+    .lk-say {
+      grid-template-columns: minmax(0, 60ch);
+      justify-content: start;
+      padding-block: var(--s-16);
+    }
+
+    .half {
+      grid-row: auto;
+      grid-template-rows: none;
+    }
+
+    .half + .half {
+      margin-top: var(--s-8);
+    }
+
+    .why {
+      order: 1;
+      margin-top: var(--s-6);
+    }
+
+    label,
+    .label {
+      margin-top: var(--s-4);
+    }
+
+    .half + .half .label {
+      margin-top: 0;
+    }
+
+    textarea,
+    output {
+      font-size: var(--t-lg);
+    }
+
+    textarea {
+      height: 130px;
+    }
+
+    output {
+      min-height: 110px;
+    }
+  }
+</style>
+
+<script is:inline>
+  likh.interpret = (() => {
+    const UNDO = ["scratch that", "undo that", "delete that"];
+    const BREAKS = [
+      ["new paragraph", "\n\n"],
+      ["new line", "\n"],
+      ["new bullet", "\n- "],
+    ];
+    const KEYS = [
+      ["press enter", "Enter"],
+      ["press tab", "Tab"],
+    ];
+    const word = /[\p{L}\p{N}]/u;
+    const trimEnd = (text, marks) => {
+      let end = text.length;
+      while (end && marks.includes(text[end - 1])) end--;
+      return text.slice(0, end);
+    };
+    // Whole words, any case.
+    const find = (text, phrase) => {
+      const lower = text.toLowerCase();
+      for (let at = lower.indexOf(phrase); at >= 0; at = lower.indexOf(phrase, at + 1)) {
+        const before = lower[at - 1];
+        const after = lower[at + phrase.length];
+        if (!(before && word.test(before)) && !(after && word.test(after))) return at;
+      }
+      return -1;
+    };
+    const skipMarks = (text, after) => {
+      while (after < text.length && ".,!? ".includes(text[after])) after++;
+      return after;
+    };
+    const capital = (text) => text.slice(0, 1).toUpperCase() + text.slice(1);
+    const scratch = (text, phrase) => {
+      let from = 0;
+      for (;;) {
+        const found = find(text.slice(from), phrase);
+        if (found < 0) return text;
+        const at = from + found;
+        const before = trimEnd(text.slice(0, at), " ");
+        const after = text.slice(at + phrase.length);
+        const own = !before || ".!?,\n".includes(before.at(-1));
+        const ends = !after || ".!,?".includes(after[0]);
+        if (!own || !ends) {
+          from = at + phrase.length;
+          continue;
+        }
+        const kept = trimEnd(before, ".!?, ");
+        const start = Math.max(...[".", "!", "?", "\n"].map((mark) => kept.lastIndexOf(mark))) + 1;
+        const head = trimEnd(text.slice(0, start), " ");
+        const rest = capital(text.slice(skipMarks(text, at + phrase.length)));
+        from = head.length;
+        text = head && rest ? `${head} ${rest}` : head + rest;
+      }
+    };
+    return (transcript) => {
+      const bare = [...transcript].filter((c) => word.test(c) || /\s/.test(c)).join("").toLowerCase().split(/\s+/).filter(Boolean).join(" ");
+      if (UNDO.includes(bare)) return { undo: true };
+      let text = transcript.trim();
+      let then = null;
+      for (const [phrase, key] of KEYS) {
+        const trimmed = trimEnd(text, ".!, ");
+        if (!trimmed.toLowerCase().endsWith(phrase) || find(trimmed, phrase) !== trimmed.length - phrase.length) continue;
+        text = trimEnd(trimmed.slice(0, -phrase.length), ", ");
+        then = key;
+        break;
+      }
+      for (const phrase of UNDO) text = scratch(text, phrase);
+      for (const [phrase, mark] of BREAKS) {
+        for (let at = find(text, phrase); at >= 0; at = find(text, phrase)) {
+          text = trimEnd(text.slice(0, at), ", ") + mark + capital(text.slice(skipMarks(text, at + phrase.length)));
+        }
+      }
+      return { text: text.replace(/^ +| +$/g, ""), then };
+    };
+  })();
+
+  (() => {
+    const root = document.querySelector("[data-commands]");
+    const said = root.querySelector("[data-said]");
+    const got = root.querySelector("[data-got]");
+    const key = root.querySelector("[data-key]");
+    const update = () => {
+      const { text, then, undo } = likh.interpret(said.value);
+      got.textContent = undo ? "(Your last paste is undone.)" : text || "(Nothing.)";
+      key.hidden = !then;
+      if (then) key.querySelector("kbd").textContent = then;
+    };
+    said.addEventListener("input", () => {
+      likh.page.drop();
+      root.removeAttribute("data-waiting");
+      update();
+    });
+    // A button says its line through the page's pill, a bit faster than a person would.
+    root.addEventListener("click", (event) => {
+      const line = event.target.closest("[data-try]")?.dataset.try;
+      if (!line) return;
+      likh.page.drop();
+      const done = () => {
+        said.value = line;
+        update();
+        root.removeAttribute("data-waiting");
+      };
+      if (likh.still()) return done();
+      const words = line.split(" ");
+      root.setAttribute("data-waiting", "");
+      said.value = "";
+      likh.page.begin({ line, land: done, empty: done, cancel: done });
+      let n = 0;
+      clearInterval(timer);
+      timer = setInterval(() => {
+        if (!root.hasAttribute("data-waiting") || said.value.length >= line.length) return clearInterval(timer);
+        said.value = words.slice(0, ++n).join(" ");
+        if (n === words.length) likh.page.finish(line);
+      }, 170);
+    });
+    let timer = 0;
+    likh.page.onTake.push(() => {
+      if (!root.hasAttribute("data-waiting")) return;
+      likh.page.drop();
+      root.removeAttribute("data-waiting");
+      update();
+    });
+    update();
+  })();
+</script>

@@ -4,7 +4,7 @@ year: 2026
 status: live
 logo: ./likh/logo.png
 angle: -4
-description: Native dictation for Windows that idles at 11 MB
+description: Native dictation for Windows that idles at 12 MB
 platforms: Windows, with Mac in alpha
 license: MIT
 summary: >-
@@ -13,15 +13,15 @@ summary: >-
   so there's no new subscription.
 links:
   - label: Download Likh
-    href: https://getlikh.vercel.app/
+    href: https://likh.kausthubh.dev/
   - label: GitHub
     href: https://github.com/kausthubh-coder/likh
 numbers:
-  - value: 11 MB
+  - value: 12 MB
     label: Memory while it waits
   - value: 0%
     label: CPU while it waits
-  - value: 4.9 MB
+  - value: 5.1 MB
     label: The whole download
 previews:
   - src: ./likh/01-dictation.webp
@@ -48,7 +48,7 @@ previews:
   - src: ./likh/06-dictionary.webp
     alt: Likh dictionary settings with names like Critly, Kriyan and Studi, and fix misheard names turned on
     title: Dictionary
-    caption: Coming in the next release. Add the names it gets wrong, and it spells them your way.
+    caption: Add the names it gets wrong, and it spells them your way.
 features:
   - title: Hold, talk, let go
     body: A system-wide shortcut or a mouse button records you, transcribes what you said, and pastes it at your cursor in any app.
@@ -57,11 +57,11 @@ features:
   - title: Voice commands
     body: Say "new line", "new bullet", "press enter" or "scratch that" while you dictate.
   - title: Built to sit there all day
-    body: It draws its own UI on the CPU with no browser engine inside, so it sits at 11 MB and 0% CPU until you use it.
+    body: It draws its own UI on the CPU with no browser engine inside, so it sits at 12 MB and 0% CPU until you use it.
 story:
   - I looked at Wispr Flow and didn't want another subscription. The open-source ones run local models, so they're big and slow, and they sat at hundreds of MB doing nothing.
   - So Likh is native Rust with no browser engine inside, and it reuses the ChatGPT plan I already pay for. Early tests had the GPU renderer idling at over 200 MB, so the GPU went, and so did the fancy glass.
-  - Next up are a dictionary for names it mishears, a key to paste the last dictation again, a mic picker, and a "no voice heard" message instead of sending silence.
+  - Next up is an offline model, so it works without the internet.
 stack:
   - name: Rust
     icon: siRust

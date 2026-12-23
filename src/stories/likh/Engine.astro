@@ -1,0 +1,425 @@
+---
+// Likh's pill, ported from its own drawing code so every picture of it on this
+// page moves the way the app does. Sizes, colours, springs and timings are
+// app/src/pill/mod.rs, shared/spring.rs and shared/theme.rs at
+// v0.1.0-alpha.14. The app paints with tiny-skia on the CPU; this paints the
+// same shapes on a canvas.
+//
+//   const pill = likh.pill(canvas, { crop: [w, h], voice: () => 0..1 })
+//   pill.show("listening") ... pill.level(0.6)
+//
+// It asks for frames only while something moves, like the app.
+---
+
+<script is:inline>
+  window.likh = (() => {
+    const CANVAS = [400, 112];
+    const LIFT = 24;
+    const BARS = 7;
+    const BAR = 4;
+    const GAP = 3;
+    const INSET = 15;
+    const SLOT = 24;
+    const SLOT_INSET = 6;
+    const TEXT_X = 44;
+    // The app sizes pill text by its full height; Geist's em is that over 1.3.
+    const TEXT = 13 / 1.3;
+    const DIGITS = 12 / 1.3;
+    const C = {
+      surface: "#12131a",
+      elevated: "#191b23",
+      text: "#ebecf1",
+      muted: "#a2a4ac",
+      accent: "#f2a07c",
+      success: "#6cd092",
+      warning: "#f4c352",
+      danger: "#ef6661",
+    };
+    const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const measure = document.createElement("canvas").getContext("2d");
+    // A canvas keeps the fallback it first resolved, so Geist is only named once it's here.
+    let family = "sans-serif";
+    const geist = document.fonts.load('500 10px "Geist Likh"').then(() => {
+      family = '"Geist Likh", sans-serif';
+    });
+    const font = (size) => `500 ${size}px ${family}`;
+    const textWidth = (text, size = TEXT) => {
+      measure.font = font(size);
+      measure.fontKerning = "none";
+      return measure.measureText(text).width;
+    };
+
+    // Mass 1. fast is 0.25 s with no bounce; playful is 0.5 s with 0.3.
+    const spring = (duration, bounce, value) => {
+      const stiffness = (2 * Math.PI / duration) ** 2;
+      const damping = (4 * Math.PI * (1 - bounce)) / duration;
+      return {
+        value,
+        velocity: 0,
+        target: value,
+        step(dt) {
+          const steps = Math.max(1, Math.ceil(dt / 0.004));
+          const h = dt / steps;
+          for (let i = 0; i < steps; i++) {
+            this.velocity += (-stiffness * (this.value - this.target) - damping * this.velocity) * h;
+            this.value += this.velocity * h;
+          }
+          const settled = Math.abs(this.value - this.target) < 0.01 && Math.abs(this.velocity) < 0.01;
+          if (settled) {
+            this.value = this.target;
+            this.velocity = 0;
+          }
+          return settled;
+        },
+      };
+    };
+
+    const MESSAGES = {
+      error: { alarm: true, seconds: 6 },
+      problem: { alarm: true, seconds: 6 },
+      note: { alarm: false, seconds: 3 },
+      silent: { alarm: false, seconds: null },
+    };
+    const VOICED = ["listening", "handsfree", "quiet", "warning"];
+
+    const wrap = (text, max) => {
+      const lines = [];
+      let line = "";
+      for (const word of text.split(" ")) {
+        const next = line ? `${line} ${word}` : word;
+        if (!line || textWidth(next) <= max) line = next;
+        else {
+          lines.push(line);
+          line = word;
+        }
+      }
+      return [...lines, line].slice(0, 2);
+    };
+
+    function pill(canvas, options = {}) {
+      const [cw, ch] = options.crop ?? CANVAS;
+      const ctx = canvas.getContext("2d");
+      const keep = options.keep ?? false;
+      let scale = 1;
+      let state = { name: "hidden" };
+      const width = spring(0.25, 0, 40);
+      const height = spring(0.25, 0, 8);
+      let alpha = 0;
+      let history = [0, 0, 0, 0];
+      const bars = new Array(BARS).fill(0);
+      let clock = 0;
+      let linger = null;
+      let lines = [];
+      let frame = 0;
+      let last = 0;
+      let nextLevel = 0;
+      let visible = true;
+      let calm = still();
+
+      const fixWidth = () => (state.fix ? textWidth(state.fix) + 24 : 0);
+
+      const size = () => {
+        const kind = MESSAGES[state.name];
+        if (kind) {
+          const around = TEXT_X + (state.fix ? 12 + fixWidth() + 8 : 16);
+          lines = wrap(state.text, 360 - around);
+          const widest = Math.max(...lines.map((line) => textWidth(line)));
+          if (kind.alarm) return [Math.min(360, Math.max(200, widest + around)), 52];
+          return [Math.min(360, widest + around), lines.length > 1 ? 52 : 36];
+        }
+        if (state.name === "listening" || state.name === "thinking") return [76, 36];
+        if (["handsfree", "quiet", "warning"].includes(state.name)) return [100, 36];
+        return [40, 8];
+      };
+
+      const capsule = (x, y, w, h, r = Math.min(w, h) / 2) => {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, Math.max(0, r));
+      };
+      const dot = (x, y, r) => {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+      };
+      const fill = (color) => {
+        ctx.fillStyle = color;
+        ctx.fill();
+      };
+      const ring = (cx, cy, share, color) => {
+        if (share <= 0) return;
+        ctx.beginPath();
+        ctx.arc(cx, cy, SLOT / 2 - 1.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * share);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.lineCap = "round";
+        ctx.stroke();
+      };
+      const write = (text, px, x, baseline, align = "left") => {
+        ctx.font = font(px);
+        ctx.fontKerning = "none";
+        ctx.textAlign = align;
+        ctx.fillStyle = C.text;
+        ctx.fillText(text, x, baseline);
+      };
+
+      const step = (dt) => {
+        clock += dt;
+        if (state.name === "quiet") state.left = Math.max(0, state.left - dt);
+        const sized = [width.step(dt), height.step(dt)].every(Boolean);
+        if (linger !== null) {
+          linger -= dt;
+          if (linger <= 0) {
+            linger = null;
+            state = { name: "hidden" };
+          }
+        }
+        const wanted = state.name === "hidden" ? 0 : ["done", "cancelled"].includes(state.name) ? 0.7 : 1;
+        const fade = dt / 0.15;
+        alpha = alpha < wanted ? Math.min(wanted, alpha + fade) : Math.max(wanted, alpha - fade);
+
+        // The mic reports a level about every 30 ms.
+        nextLevel -= dt;
+        if (options.voice && VOICED.includes(state.name) && nextLevel <= 0) {
+          nextLevel = 0.03;
+          level(options.voice());
+        }
+        for (let i = 0; i < BARS; i++) {
+          const age = Math.abs(i - 3);
+          let target = 0;
+          if (VOICED.includes(state.name)) target = history[age] * (1 - 0.12 * age);
+          else if (state.name === "thinking")
+            target = calm ? 0.3 : 0.15 + (0.35 * (1 + Math.sin(clock * 5.2 - i * 0.7))) / 2;
+          // Up in 40 ms, down in 140.
+          bars[i] += (target - bars[i]) * Math.min(1, dt / (target > bars[i] ? 0.04 : 0.14));
+          if (Math.abs(target - bars[i]) < 0.001) bars[i] = target;
+        }
+        const animated = state.name === "thinking" || (VOICED.includes(state.name) && !(calm && !options.voice));
+        return !sized || alpha !== wanted || animated || linger !== null || bars.some((bar) => bar > 0);
+      };
+
+      const draw = () => {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (alpha <= 0) return;
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        ctx.globalAlpha = alpha;
+        const w = Math.max(8, width.value);
+        const h = Math.max(4, height.value);
+        const x = (cw - w) / 2;
+        const y = ch - (options.lift ?? LIFT) - h;
+        const cy = y + h / 2;
+
+        // The app stacks 6 rings, 1.6 apart. Zoomed in those would band, so
+        // this splits each into as many fainter ones as the zoom needs.
+        const split = Math.max(1, Math.round(scale));
+        for (let i = 1; i <= 6 * split; i++) {
+          const grow = (i * 1.6) / split;
+          capsule(x - grow, y - grow + 6, w + 2 * grow, h + 2 * grow);
+          fill(`rgb(0 0 0 / ${1 - (1 - 0.035) ** (1 / split)})`);
+        }
+        capsule(x, y + 1, w, h);
+        fill("rgb(0 0 0 / 0.2)");
+        capsule(x, y, w, h);
+        fill(C.surface);
+        capsule(x - 0.25, y - 0.25, w + 0.5, h + 0.5);
+        ctx.strokeStyle = "rgb(0 0 0 / 0.5)";
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+        const shine = ctx.createLinearGradient(0, y, 0, y + h / 2);
+        shine.addColorStop(0, "rgb(255 255 255 / 0.1)");
+        shine.addColorStop(1, "rgb(255 255 255 / 0)");
+        capsule(x + 0.5, y + 0.5, w - 1, h - 1);
+        ctx.strokeStyle = shine;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.save();
+        capsule(x, y, w, h);
+        ctx.clip();
+        const kind = MESSAGES[state.name];
+        if (kind) {
+          const icon = x + 24;
+          if (kind.alarm) {
+            dot(icon, cy, 8);
+            fill(C.danger);
+            capsule(icon - 1, cy - 4.5, 2, 5.5, 1);
+            fill(C.surface);
+            dot(icon, cy + 3.5, 1.1);
+            fill(C.surface);
+          } else {
+            for (let i = -1; i <= 1; i++) {
+              dot(icon + i * (BAR + GAP), cy, BAR / 2);
+              fill(C.muted);
+            }
+          }
+          const top = cy - lines.length * 9;
+          lines.forEach((line, i) => write(line, TEXT, x + TEXT_X, top + i * 18 + 13.5));
+          if (state.fix && h > 50 && w >= width.target - 1) {
+            const bw = fixWidth();
+            capsule(x + w - 8 - bw, cy - 18, bw, 36);
+            fill(C.elevated);
+            write(state.fix, TEXT, x + w - 8 - bw / 2, cy + 4.5, "center");
+          }
+        } else if (h > 16) {
+          const color = state.name === "thinking" ? C.muted : C.accent;
+          for (let i = 0; i < BARS; i++) {
+            const bh = Math.max(BAR, Math.min(h - 8, 4 + bars[i] * 16));
+            capsule(x + INSET + i * (BAR + GAP), cy - bh / 2, BAR, bh);
+            fill(color);
+          }
+        }
+        if (["handsfree", "quiet", "warning"].includes(state.name) && w >= 90 && h >= 30) {
+          const cx = x + w - SLOT_INSET - SLOT / 2;
+          dot(cx, cy, SLOT / 2);
+          fill(C.elevated);
+          let digits = null;
+          if (state.name === "quiet") {
+            ring(cx, cy, state.left / state.after, C.accent);
+            if (state.left > 0 && state.left <= 3) digits = Math.ceil(state.left);
+          }
+          if (state.name === "warning") {
+            ring(cx, cy, state.seconds / 60, C.warning);
+            digits = state.seconds;
+          }
+          if (digits !== null) write(String(digits), DIGITS, cx, cy + 4, "center");
+          else {
+            capsule(cx - 4, cy - 4, 8, 8, 2);
+            fill(C.text);
+          }
+        }
+        ctx.restore();
+        ctx.globalAlpha = 1;
+      };
+
+      const tick = (now) => {
+        frame = 0;
+        const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+        last = now;
+        const moving = step(dt);
+        draw();
+        if (moving && visible) frame = requestAnimationFrame(tick);
+      };
+      const wake = () => {
+        if (frame || !visible) return;
+        last = performance.now();
+        frame = requestAnimationFrame(tick);
+      };
+
+      const level = (value) => {
+        history = [Math.min(1, Math.max(0, value)), ...history.slice(0, 3)];
+      };
+
+      const show = (name, more = {}) => {
+        const wasHidden = state.name === "hidden" && alpha <= 0;
+        state = { name, ...more };
+        if (wasHidden && name !== "hidden") {
+          // It always grows out of the resting sliver.
+          width.value = 40;
+          height.value = 8;
+          history = [0, 0, 0, 0];
+        }
+        [width.target, height.target] = size();
+        calm = still();
+        if (calm || more.now) {
+          for (const side of [width, height]) {
+            side.value = side.target;
+            side.velocity = 0;
+          }
+        }
+        if (more.levels) {
+          history = [...more.levels];
+          for (let i = 0; i < BARS; i++) bars[i] = history[Math.abs(i - 3)] * (1 - 0.12 * Math.abs(i - 3));
+        }
+        if (more.now) alpha = 1;
+        linger = ["done", "cancelled"].includes(name) ? 0.25 : keep ? null : (MESSAGES[name]?.seconds ?? null);
+        canvas.dispatchEvent(new CustomEvent("likh:show", { detail: { name } }));
+        wake();
+        if (!visible || calm) draw();
+      };
+
+      const fit = () => {
+        const wide = canvas.clientWidth;
+        if (!wide) return;
+        scale = (wide / cw) * Math.min(3, window.devicePixelRatio || 1);
+        canvas.width = Math.round(cw * scale);
+        canvas.height = Math.round(ch * scale);
+        draw();
+      };
+      new ResizeObserver(fit).observe(canvas);
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible) wake();
+      }).observe(canvas);
+      fit();
+      geist.then(() => {
+        if (MESSAGES[state.name]) [width.target, height.target] = size();
+        fit();
+        wake();
+      });
+
+      return { show, level, get name() { return state.name; } };
+    }
+
+    // A made-up voice reading a line: when each word starts, and how loud the
+    // mic would be at any moment. Loudness rises and falls once a syllable.
+    const speech = (line) => {
+      let at = 0.12;
+      const words = line.split(" ").map((word) => {
+        const syllables = Math.max(1, (word.toLowerCase().match(/[aeiouy]+/g) ?? []).length - (/[^l]e\W*$/.test(word) ? 1 : 0));
+        const length = 0.07 + syllables * 0.15;
+        const entry = { word, start: at, end: at + length, syllables: Math.max(1, syllables) };
+        at += length + (/[.?!]$/.test(word) ? 0.34 : /,$/.test(word) ? 0.2 : 0.035);
+        return entry;
+      });
+      return {
+        words,
+        length: words.at(-1).end,
+        said: (t) => words.filter((word) => t >= word.start + (word.end - word.start) * 0.5).length,
+        loudness(t) {
+          const i = words.findIndex((word) => t >= word.start && t < word.end);
+          if (i < 0) return 0.03 * Math.random();
+          const word = words[i];
+          const u = ((t - word.start) / (word.end - word.start)) * word.syllables;
+          const stress = 0.62 + 0.38 * Math.abs(Math.sin(i * 2.7 + Math.floor(u) * 1.9));
+          return Math.min(1, stress * Math.sin(Math.PI * (u % 1)) ** 0.6 * (0.45 + 0.75 * Math.random()));
+        },
+      };
+    };
+
+    return { pill, speech, spring, still, colors: C, textWidth };
+  })();
+</script>
+
+<style is:global>
+  /* Likh's own typefaces (Geist, SIL Open Font License), only inside pictures of Likh. */
+  @font-face {
+    font-family: "Geist Likh";
+    font-weight: 500;
+    font-display: swap;
+    src: url("./fonts/Geist-Medium.woff2") format("woff2");
+  }
+
+  @font-face {
+    font-family: "Geist Mono Likh";
+    font-weight: 500;
+    font-display: swap;
+    src: url("./fonts/GeistMono-Medium.woff2") format("woff2");
+  }
+
+  [data-story="likh"] {
+    --lk-bg: #0b0c11;
+    --lk-surface: #12131a;
+    --lk-elevated: #191b23;
+    --lk-text: #ebecf1;
+    --lk-muted: #a2a4ac;
+    --lk-subtle: #72747d;
+    --lk-accent: #f2a07c;
+    --lk-on-accent: #26160f;
+    --lk-ui: "Geist Likh", sans-serif;
+    --lk-mono: "Geist Mono Likh", monospace;
+    /* The one oversized step, for the title and the numbers the pill is measured against. */
+    --lk-giant: calc(var(--t-hero) * 1.65);
+    /* Desktop pages leave this much free down the middle, where the pill floats. */
+    --lk-lane: 112px;
+    --gutter: max(clamp(var(--s-4), 5vw, var(--s-16)), (100vw - 1240px) / 2);
+  }
+</style>

@@ -1,0 +1,195 @@
+---
+// One dictation, as what each moment costs. The number is on the left page, the
+// reason on the right, and the pill in between is doing that very thing.
+---
+
+<section class="lk-day" aria-labelledby="lk-day">
+  <div class="row head">
+    <h2 id="lk-day">What happens between the key and the text</h2>
+    <p>Five things. All you see is the pill at the bottom of your screen, so watch that.</p>
+  </div>
+
+  <div class="row" data-pill="awake">
+    <p class="cost"><b>0 ms</b>of CPU time a minute, while it waits</p>
+    <div class="st-prose">
+      <h3>Windows wakes it up</h3>
+      <p>
+        Likh asks Windows for Ctrl + Space by name and goes to sleep. When the keys go down, Windows tells it. The app you're
+        typing in never sees them.
+      </p>
+    </div>
+  </div>
+
+  <div class="row" data-pill="listening">
+    <p class="cost"><b>300 ms</b>for the microphone to open, on a good day</p>
+    <div class="st-prose">
+      <h3>The bars follow your voice</h3>
+      <p>
+        The newest level sits in the middle and older ones move outwards, so even a loud voice has a shape.
+      </p>
+      <p>
+        The microphone can take 600 ms to open. An early version waited for it before looking at the key, so every quick tap
+        was timed as a hold and thrown away. Now the time comes from the key itself.
+      </p>
+    </div>
+  </div>
+
+  <div class="row" data-pill="note">
+    <p class="cost"><b>0 bytes</b>uploaded when nobody spoke</p>
+    <div class="st-prose">
+      <h3>Silence isn't sent</h3>
+      <p>
+        A small voice detector listens along. Before I added it, silence often came back as a made-up sentence, and Likh
+        pasted it.
+      </p>
+      <p class="try">
+        <span class="fine">Hold Ctrl + Space here and say something. This page can't hear you, so this is what you get.</span>
+        <span class="touch">Hold the pill and say something. This page can't hear you, so this is what you get.</span>
+      </p>
+    </div>
+  </div>
+
+  <div class="row" data-pill="thinking">
+    <p class="cost"><b>0.9 s</b>to write down 7 seconds of talking, in my prototype</p>
+    <div class="st-prose">
+      <h3>ChatGPT writes it down</h3>
+      <p>
+        The recording goes up with the sign-in Codex already saved on your computer, and plain text comes back.
+      </p>
+    </div>
+  </div>
+
+  <div class="row" data-pill="done" data-lands>
+    <p class="cost"><b>250 ms</b>on loan from your clipboard</p>
+    <div class="st-prose">
+      <h3>The words land</h3>
+      <p>
+        Likh puts them on the clipboard, presses Ctrl + V, gives the app 250 ms to read them, and puts back what you had
+        copied. That only works for text so far. A copied image is lost.
+      </p>
+      <p class="landed"><span>Can we move the demo to Thursday?</span><i></i></p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .lk-day {
+    padding: var(--s-24) var(--gutter) var(--s-16);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 520px));
+    justify-content: space-between;
+    align-items: start;
+    column-gap: var(--lk-lane);
+    padding-block: 18svh;
+  }
+
+  .head {
+    align-items: end;
+    padding-block: 0 10svh;
+  }
+
+  .head p {
+    color: var(--muted);
+    font-size: var(--t-lg);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .head h2 {
+    font-size: var(--t-hero);
+    letter-spacing: -0.035em;
+    line-height: 1.04;
+  }
+
+  .cost {
+    max-width: 30ch;
+    color: var(--muted);
+    font-size: var(--t-sm);
+    line-height: 1.5;
+  }
+
+  .cost b {
+    display: block;
+    margin-bottom: var(--s-3);
+    color: var(--ink);
+    font-size: var(--lk-giant);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--w-bold);
+    letter-spacing: -0.045em;
+    line-height: 0.9;
+    white-space: nowrap;
+  }
+
+  .row h3 {
+    margin-top: 0;
+    font-size: var(--t-h2);
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+
+  .st-prose .try {
+    color: var(--ink);
+  }
+
+  .touch {
+    display: none;
+  }
+
+  @media (hover: none) {
+    .touch {
+      display: inline;
+    }
+
+    .fine {
+      display: none;
+    }
+  }
+
+  .st-prose .landed {
+    margin-top: var(--s-4);
+    color: var(--ink);
+    font-size: var(--t-lg);
+  }
+
+  .landed span {
+    transition: opacity 60ms linear 300ms;
+  }
+
+  :global(html[data-motion]) .row:not([data-in]) .landed span {
+    opacity: 0;
+  }
+
+  .landed i {
+    display: inline-block;
+    width: 1.5px;
+    height: 1.1em;
+    margin-left: 2px;
+    background: currentColor;
+    vertical-align: -0.18em;
+  }
+
+  @media (max-width: 899px) {
+    .lk-day {
+      padding-block: var(--s-16) 0;
+    }
+
+    .row {
+      grid-template-columns: minmax(0, 60ch);
+      justify-content: start;
+      gap: var(--s-6);
+      padding-block: 0 24svh;
+    }
+
+    .head {
+      gap: var(--s-4);
+      padding-bottom: 14svh;
+    }
+  }
+</style>
+
+<script is:inline>
+  document.querySelector("[data-lands]").addEventListener("likh:in", ({ currentTarget }) => currentTarget.setAttribute("data-in", ""));
+</script>
