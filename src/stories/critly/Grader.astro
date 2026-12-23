@@ -1,0 +1,249 @@
+---
+// The lint's hit-area rule as a machine. The model below decides what falls; the drawing, the
+// counter and the readout all follow it. Sizes come from measured.json, by way of grader.build.mjs.
+import Machine from "../../components/story/Machine.astro";
+import svg from "./grader.svg?raw";
+import model from "./grader.json";
+---
+
+<div class="grader" data-model={JSON.stringify(model)}>
+  <Machine
+    svg={svg}
+    label="A conveyor that sorts buttons by size"
+    hint="Drag a belt, or use the slider"
+    readout="Log in is 39px. The rule is 44px, so it falls."
+    caption="These are the five controls Paperbird shows on a phone, at the sizes the lint measured. The gap between the belts is the rule. First comes the broken page, then the fixed one."
+  />
+  <label class="grader__rule">
+    <span>Smallest size allowed <output>44px</output></span>
+    <input type="range" min="18" max="60" value="44" aria-label="Smallest size allowed, in px" />
+  </label>
+</div>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector(".grader");
+    const model = JSON.parse(root.dataset.model);
+    const figure = root.querySelector(".machine");
+    const svg = root.querySelector(".iso-svg");
+    const $ = (name) => svg.querySelector(`.gr-${name}`);
+    const [riding, falling, landed, pointer, count] = ["riding", "falling", "landed", "pointer", "count"].map($);
+    const belts = [...svg.querySelectorAll(".gr-belt")];
+    const ribSets = [...svg.querySelectorAll(".gr-ribs")];
+    const readout = root.querySelector("[data-readout]");
+    const input = root.querySelector("input");
+    const output = root.querySelector("output");
+    const { x: X, y: Y, z: Z } = model.axes;
+    const SPEED = 44; // units a second, and one unit is 1px of button
+    const SPACING = 78;
+    const GRAVITY = 420;
+    const FLOOR = 2;
+    const THICK = 6;
+
+    const parts = [...svg.querySelectorAll(".gr-part")].map((el) => ({ el, ...model.rounds[el.dataset.round][el.dataset.index] }));
+    let gap = model.gap;
+    let round, travel, belt, state;
+
+    const load = (next) => {
+      round = next;
+      travel = 0;
+      state = parts.filter((p) => +p.el.dataset.round === next).map((p, i) => ({ ...p, x: model.start - p.long / 2 - i * SPACING, y: 0, z: model.top, v: 0, at: "belt" }));
+      for (const p of parts) p.el.style.display = "none";
+    };
+    const say = (p, falls) => {
+      const text = `${p.name} is ${p.size}px. The rule is ${gap}px, so it ${falls ? "falls" : "passes"}.`;
+      if (readout.textContent !== text) readout.textContent = text;
+    };
+
+    // One step of the real thing: a part is held up by the table, or by both belts, or by nothing.
+    const step = (dt) => {
+      travel += SPEED * dt;
+      belt = travel % 8;
+      for (const p of state) {
+        if (p.at === "belt") {
+          p.x += SPEED * dt;
+          const back = p.x - p.long / 2;
+          if (back > model.edge && p.x < model.end - 46) {
+            const falls = p.size < gap;
+            if (falls) Object.assign(p, { at: "air", v: 0 });
+            if (falls || !p.said) say(p, falls);
+            p.said = true;
+          }
+          if (back > 112) p.at = "counted";
+        } else if (p.at === "air") {
+          const pile = FLOOR + THICK * state.filter((q) => q.at === "bin").length;
+          p.v += GRAVITY * dt;
+          p.z -= p.v * dt;
+          p.x = Math.min(40 - p.long / 2, p.x + SPEED * 0.8 * dt);
+          if (p.z <= pile) Object.assign(p, { at: "bin", z: pile });
+        }
+      }
+      if (state.every((p) => p.at === "bin" || p.at === "counted")) {
+        wait += dt;
+        if (wait > 1.6) (wait = 0), load(1 - round);
+      }
+    };
+    let wait = 0;
+
+    const draw = () => {
+      for (const p of state) {
+        const shown = p.at !== "counted" && p.x > model.start - p.long / 2;
+        p.el.style.display = shown ? "" : "none";
+        if (!shown) continue;
+        const home = p.at === "belt" ? riding : p.at === "air" ? falling : landed;
+        if (p.el.parentNode !== home) home.append(p.el);
+        const [x, z] = [p.x, p.z];
+        p.el.setAttribute("transform", `translate(${(x * X[0] + z * Z[0]).toFixed(2)} ${(x * X[1] + z * Z[1]).toFixed(2)})`);
+      }
+      const move = `translate(${(belt * X[0]).toFixed(2)} ${(belt * X[1]).toFixed(2)})`;
+      for (const set of ribSets) set.setAttribute("transform", move);
+      count.textContent = state.filter((p) => p.at === "counted").length;
+    };
+    const drawGap = () => {
+      belts.forEach((el, i) => {
+        const y = ((i ? 1 : -1) * gap) / 2;
+        el.setAttribute("transform", `translate(${(y * Y[0]).toFixed(2)} ${(y * Y[1]).toFixed(2)})`);
+      });
+      const turn = ((gap - 18) / 42) * 4.6 - 2.3;
+      const [kx, ky] = model.knob;
+      const on = (r) => {
+        const [a, b] = [r * Math.sin(turn), r * Math.cos(turn)];
+        return `${(kx + a * X[0] + b * Y[0]).toFixed(1)} ${(ky + a * X[1] + b * Y[1]).toFixed(1)}`;
+      };
+      pointer.setAttribute("d", `M${on(1.5)}L${on(6.4)}`);
+      output.textContent = `${gap}px`;
+      input.value = gap;
+    };
+
+    // Where it rests before it plays, and without motion: far enough in to see what it does.
+    const rest = () => {
+      load(0);
+      for (let t = 0; t < 7.6; t += 1 / 60) step(1 / 60);
+      draw();
+    };
+    const setGap = (next) => {
+      gap = Math.round(Math.min(60, Math.max(18, next)));
+      drawGap();
+      if (!frame) return rest();
+      // A part that's on the belts now is judged again by the new rule.
+      for (const p of state) if (p.at === "belt") p.said = false;
+    };
+
+    let frame = 0;
+    let last = 0;
+    const tick = (now) => {
+      const dt = Math.min(0.05, last ? (now - last) / 1000 : 0);
+      last = now;
+      for (let i = 0; i < 2; i++) step(dt / 2);
+      draw();
+      frame = requestAnimationFrame(tick);
+    };
+    const sync = () => {
+      const play = figure.classList.contains("is-playing");
+      if (play && !frame) (last = 0), (frame = requestAnimationFrame(tick));
+      if (!play) frame = void cancelAnimationFrame(frame) || 0;
+    };
+    new MutationObserver(sync).observe(figure, { attributes: true, attributeFilter: ["class"] });
+
+    input.addEventListener("input", () => setGap(+input.value));
+
+    // Dragging a belt moves both, so the lane stays centred.
+    let grab = null;
+    for (const [i, el] of belts.entries()) {
+      el.addEventListener("pointerdown", (event) => {
+        el.setPointerCapture(event.pointerId);
+        grab = { x: event.clientX, y: event.clientY, gap, side: i ? 1 : -1 };
+        event.preventDefault();
+      });
+      el.addEventListener("pointermove", (event) => {
+        if (!grab) return;
+        const scale = 660 / svg.getBoundingClientRect().width;
+        const [dx, dy] = [(event.clientX - grab.x) * scale, (event.clientY - grab.y) * scale];
+        const along = (dx * Y[0] + dy * Y[1]) / (Y[0] ** 2 + Y[1] ** 2);
+        setGap(grab.gap + 2 * grab.side * along);
+      });
+      for (const type of ["pointerup", "pointercancel"]) el.addEventListener(type, () => (grab = null));
+    }
+
+    drawGap();
+    rest();
+    sync();
+  })();
+</script>
+
+<style>
+  .grader {
+    position: relative;
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  .grader :global(.gr-void) {
+    fill: light-dark(oklch(0.24 0 0), oklch(0.12 0 0));
+  }
+
+  .grader :global(.gr-count) {
+    fill: oklch(0.97 0 0);
+    font-family: Sora, sans-serif;
+    font-weight: var(--w-bold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .grader :global(.gr-belt) {
+    cursor: grab;
+    touch-action: pan-y;
+  }
+
+  .grader :global(.gr-belt:active) {
+    cursor: grabbing;
+  }
+
+  /* The part to watch wears Critly's one colour. */
+  .grader :global(.gr-part) {
+    --anatomy-lit: oklch(0.58 0.2 33);
+    --anatomy-lit-top: light-dark(oklch(0.8 0.12 38), oklch(0.62 0.17 35));
+    --anatomy-lit-shade: light-dark(oklch(0.68 0.17 35), oklch(0.46 0.14 33));
+    --anatomy-hi: oklch(0.3 0.08 33);
+    --anatomy-faint: light-dark(oklch(0.68 0.15 35), oklch(0.72 0.14 36));
+    pointer-events: none;
+  }
+
+  .grader :global(.machine__readout) {
+    min-height: 3lh;
+  }
+
+  .grader__rule {
+    position: absolute;
+    top: 38%;
+    right: 0;
+    display: grid;
+    width: 180px;
+    color: var(--muted);
+    font-size: var(--t-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .grader__rule output {
+    color: var(--ink);
+  }
+
+  .grader__rule input {
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    font: inherit;
+    accent-color: var(--ink);
+    cursor: ew-resize;
+  }
+
+  @media (max-width: 899px) {
+    .grader :global(.machine__readout) {
+      min-height: 0;
+    }
+
+    .grader__rule {
+      position: static;
+      width: auto;
+    }
+  }
+</style>
