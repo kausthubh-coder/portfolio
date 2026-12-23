@@ -420,6 +420,6 @@
     --lk-giant: calc(var(--t-hero) * 1.65);
     /* Desktop pages leave this much free down the middle, where the pill floats. */
     --lk-lane: 112px;
-    --gutter: clamp(var(--s-4), 5vw, var(--s-16));
+    --gutter: max(clamp(var(--s-4), 5vw, var(--s-16)), (100vw - 1240px) / 2);
   }
 </style>

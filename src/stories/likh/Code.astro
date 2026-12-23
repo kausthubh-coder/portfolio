@@ -37,6 +37,10 @@ const { code, mark = [], label } = Astro.props;
     white-space: pre;
   }
 
+  figcaption {
+    max-width: 48ch;
+  }
+
   @media (min-width: 1200px) {
     pre {
       font-size: var(--t-sm);

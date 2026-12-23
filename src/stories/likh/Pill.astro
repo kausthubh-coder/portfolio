@@ -79,7 +79,7 @@
     let take = null;
     const loudness = () => {
       if (take) return take.voice ? take.voice.loudness(now() - take.from) : 0;
-      if (scene === "awake") return 0;
+      if (scene === "awake" || scene === "quiet") return 0;
       const t = now() - chatterFrom;
       if (t > chatter.length + 0.6) chatterFrom = now();
       return chatter.loudness(t);
@@ -103,7 +103,7 @@
     const EXTRA = {
       listening: () => ({ levels: likh.still() ? LEVELS : undefined }),
       handsfree: () => ({ levels: likh.still() ? LEVELS : undefined }),
-      quiet: () => ({ left: 4, after: LONG }),
+      quiet: () => ({ left: 4, after: LONG, levels: likh.still() ? [0, 0, 0, 0] : undefined }),
       note: () => ({ text: "No voice heard" }),
       problem: () => ({ text: "Can't reach ChatGPT. Check your connection and try again.", fix: "Retry" }),
       warning: () => ({ seconds: 55 }),

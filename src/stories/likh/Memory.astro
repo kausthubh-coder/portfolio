@@ -21,7 +21,7 @@ const rows = [
         <p data-label>{rows[0].label}</p>
       </div>
       <ol>
-        {rows.map((row) => <li data-row><strong>{row.mb} MB</strong> {row.label}</li>)}
+        {rows.map((row) => <li data-row><strong>{row.mb} MB</strong> <span>{row.label}</span></li>)}
       </ol>
     </div>
   </div>
@@ -106,9 +106,12 @@ const rows = [
     list-style: none;
   }
 
+  li {
+    display: grid;
+    grid-template-columns: 5.5em 1fr;
+  }
+
   li strong {
-    display: inline-block;
-    min-width: 5.5em;
     font-variant-numeric: tabular-nums;
   }
 
@@ -134,6 +137,10 @@ const rows = [
 
     .field i {
       border-radius: 4px;
+    }
+
+    ol {
+      font-size: var(--t-md);
     }
 
     .words {

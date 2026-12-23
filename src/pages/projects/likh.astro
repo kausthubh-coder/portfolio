@@ -221,8 +221,25 @@ WM_TIMER if held && !still_held(binding) => {
     text-underline-offset: 3px;
   }
 
-  .story > :global(.site-foot) {
-    margin-top: 0;
+  /* Thumb-sized links, without moving their underline. */
+  :global([data-story="likh"] .st-links a) {
+    position: relative;
+    min-height: 44px;
+  }
+
+  :global([data-story="likh"] .st-links .link) {
+    min-height: 0;
+  }
+
+  :global([data-story="likh"] .st-links .link::after) {
+    position: absolute;
+    inset: -12px;
+    content: "";
+  }
+
+  :global([data-story="likh"] > .site-foot) {
+    grid-column: full;
+    margin-top: 0 !important;
     padding-inline: var(--gutter);
   }
 </style>
