@@ -387,6 +387,8 @@ const apk = project.links.find((link) => link.label === "Android APK")!.href;
 
   .kriyan-part--week .kriyan-part__text {
     top: 0;
+    /* In place when the window gets there, at 0.62 in run.ts. */
+    margin-top: -63svh;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: var(--s-16);
