@@ -23,7 +23,13 @@ export type State = {
   turn: Item;
   outs: number;
 };
-export type Bug = "stop" | "cutoff" | "restart" | null;
+/** Four of the bugs it found, as the code had them. All are fixed. */
+export type Bug =
+  | "stop" // a restart didn't know I had pressed Stop
+  | "message" // a restart lost what was waiting
+  | "report" // work finished during a pause was thrown away
+  | "cutoff" // the manager never heard that a helper was cut off
+  | null;
 export type Move = { name: string; mine: boolean; to: State };
 
 const NONE: Item = [0, 0];
@@ -91,21 +97,19 @@ export function movesFrom(s: State, bug: Bug = null): Move[] {
   if (busy || s.queue.length)
     add(
       "I press Stop",
-      bug === "stop"
-        ? { ...s, stopped: true, stopLogged: s.stopLogged || busy, manager: aborted(s.manager), worker: s.worker === "none" ? "none" : "quiet" }
-        : {
-            ...s,
-            stopped: true,
-            stopLogged: s.stopLogged || busy,
-            manager: aborted(s.manager),
-            worker: s.worker === "none" ? "none" : "quiet",
-            dropped: plus(s.dropped, [waiting(s.queue, 0), waiting(s.queue, 1) + s.held + inFlight]),
-            heard: before,
-            turn: NONE,
-            queue: [],
-            held: 0,
-            timer: false,
-          },
+      {
+        ...s,
+        stopped: true,
+        stopLogged: s.stopLogged || busy,
+        manager: aborted(s.manager),
+        worker: s.worker === "none" ? "none" : "quiet",
+        dropped: plus(s.dropped, [waiting(s.queue, 0), waiting(s.queue, 1) + s.held + inFlight]),
+        heard: before,
+        turn: NONE,
+        queue: [],
+        held: 0,
+        timer: false,
+      },
       true,
     );
 
@@ -114,17 +118,18 @@ export function movesFrom(s: State, bug: Bug = null): Move[] {
   if (s.worker === "run" && !s.paused) add("The helper reports", books({ worker: "none", made: plus(s.made, REPORT), ...deliver(REPORT) }));
   if (s.worker === "abort" && s.paused) {
     add("The helper stops", books({ worker: "none" }));
-    add("The helper finishes anyway", books({ worker: "none", made: plus(s.made, REPORT), held: s.held + 1 }, false));
+    add("The helper finishes anyway", books({ worker: "none", made: plus(s.made, REPORT), held: s.held + (bug === "report" ? 0 : 1) }, false));
   }
   if (s.worker === "abort" && !s.paused) add("The helper reports late", books({ worker: "none", made: plus(s.made, REPORT), ...deliver(REPORT) }));
   if (s.worker === "quiet") add("The helper goes quiet", books({ worker: "none", ...drain(s.manager, s.queue, s.heard) }));
 
   for (const read of [false, true]) {
-    const resumes = busy && !s.stopLogged && (inFlight === 0 || read);
+    const resumes = busy && (!s.stopLogged || bug === "stop") && (inFlight === 0 || read);
     const free = !s.paused && s.believe;
     const kept = read ? s.queue : recovered;
+    const found = bug === "message" ? [] : kept;
     const heard = read ? s.heard : before;
-    const base = resumes && !free ? [...kept, NONE] : kept;
+    const base = resumes && !free ? [...found, NONE] : found;
     const queue = s.held ? [...base, [0, s.held] as Item] : base;
     const next: Partial<State> =
       resumes && free
@@ -139,7 +144,7 @@ export function movesFrom(s: State, bug: Bug = null): Move[] {
       const goesOn = s.manager === "run" && (s.turn[0] > 0 || s.turn[1] === 0 || read);
       const after: Partial<State> = goesOn
         ? { manager: "run", turn: [s.turn[0], 0], queue: all, heard, timer: false }
-        : drain("none", bug === "restart" ? s.queue : all, heard);
+        : drain("none", all, heard);
       add("Chitti updates itself", {
         ...s,
         ...after,
@@ -169,7 +174,7 @@ export const RULES: { name: string; holds: (s: State) => boolean }[] = [
   { name: "Stop means stop", holds: (s) => !s.stopped || s.manager !== "run" },
   { name: "Every message arrives", holds: (s) => s.made[0] === s.heard[0] + waiting(s.queue, 0) + s.dropped[0] },
   { name: "Finished work reports back", holds: (s) => s.made[1] === s.heard[1] + waiting(s.queue, 1) + s.held + s.dropped[1] },
-  { name: "The manager hears about work that was cut off", holds: (s) => s.manager !== "run" || !s.cutOff },
+  { name: "The manager hears about cut-off work", holds: (s) => s.manager !== "run" || !s.cutOff },
   { name: "A free bot only ever waits for a login", holds: (s) => !(s.queue.length && s.manager === "none" && !s.paused) || (!s.believe && s.timer) },
 ];
 export const broken = (s: State) => RULES.findIndex((rule) => !rule.holds(s));
