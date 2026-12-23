@@ -6,14 +6,14 @@ import { both, TALL } from "./day";
 const LAYERS = [
   { name: "Blocks", file: "peel-blocks", title: "The rules see blocks", text: "Every tile has a height and a kind of ground. That's all digging and water need to know, so tests can play them without drawing anything." },
   { name: "Land", file: "peel-land", title: "You see painted land", text: "The game lays one smooth painted surface over the blocks. The two always agree, because the second is worked out from the first." },
-  { name: "Trees", file: "peel-green", title: "The trees are code", text: "There are no model files for them. A script grows each one and paints the shading into its colours." },
-  { name: "Town", file: "peel-town", title: "So is every house", text: "Far ones get swapped for simpler stand-ins, which the game makes when it starts." },
+  { name: "Trees", file: "peel-green", title: "The trees are code", text: "The game builds each one when it starts, by scattering leaf cards over round blobs. Every card turns to face you, like a dab of paint." },
+  { name: "Town", file: "peel-town", title: "Far houses are fakes", text: "Up close you get the whole building. Farther off it's a few dozen triangles wearing pictures of itself." },
   { name: "People", file: "500", title: "The people are flat", text: "They're pixel art drawn from the front, back and side, standing up in a 3D world. Even the clouds are flat. There are 18 of them." },
 ];
 const layers = await Promise.all(LAYERS.map(async (layer) => ({ ...layer, ...(await both(layer.file)) })));
 ---
 
-<section class="gh-peel" data-gh-peel data-scrub="pin" data-hours="0.5,0.5" data-at="4" style="--len: 620svh" aria-label="How the picture is made">
+<section class="gh-peel" data-gh-peel data-scrub="pin" data-hours="0.5,0.5" data-at="4" style="--len: 500svh" aria-label="How the picture is made">
   <div class="gh-peel__pin">
     <div class="gh-frame" aria-hidden="true">
       {
@@ -92,7 +92,7 @@ const layers = await Promise.all(LAYERS.map(async (layer) => ({ ...layer, ...(aw
     transition-delay: 0s;
   }
 
-  h2 {
+  .gh-peel .gh-peel__say h2 {
     font-size: clamp(2.25rem, 5vw, 4rem);
     font-weight: var(--w-bold);
     letter-spacing: -0.045em;

@@ -86,6 +86,8 @@
 
 .gh-open__foot {
   display: grid;
+  /* Gone before it would cross the title on its way up. */
+  opacity: calc(1.4 - var(--sink, 0) * 5);
   gap: var(--s-2);
   justify-items: center;
   font-size: var(--t-sm);
@@ -97,6 +99,9 @@
 }
 
 .gh-open .st-links .link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
   color: inherit;
 }
 
