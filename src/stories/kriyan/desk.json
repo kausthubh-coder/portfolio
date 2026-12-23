@@ -1,0 +1,72 @@
+{
+  "x": [
+    1.821,
+    0.557
+  ],
+  "y": [
+    -1.051,
+    0.965
+  ],
+  "z": [
+    0,
+    -1.783
+  ],
+  "hour": 24,
+  "from": 9.5,
+  "to": 17.75,
+  "day": [
+    18,
+    4
+  ],
+  "shelf": [
+    -20,
+    30
+  ],
+  "tray": [
+    -56,
+    26
+  ],
+  "lever": {
+    "pivot": [
+      606.4,
+      251.6
+    ],
+    "length": 50
+  },
+  "origin": [
+    179.8,
+    165.4
+  ],
+  "blocks": [
+    {
+      "id": "climb",
+      "start": 600,
+      "minutes": 60,
+      "claude": false
+    },
+    {
+      "id": "s1",
+      "start": 690,
+      "minutes": 90,
+      "claude": true
+    },
+    {
+      "id": "s2",
+      "start": 840,
+      "minutes": 60,
+      "claude": true
+    },
+    {
+      "id": "call",
+      "start": 930,
+      "minutes": 30,
+      "claude": false
+    },
+    {
+      "id": "s3",
+      "start": 990,
+      "minutes": 45,
+      "claude": true
+    }
+  ]
+}

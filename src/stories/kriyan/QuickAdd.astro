@@ -1,0 +1,165 @@
+---
+// The add sheet, over the day it adds to. Kriyan's own parser reads the sentence (quick.ts).
+import { still } from "./quick.ts";
+import "./kriyan.css";
+
+const first = still();
+---
+
+<div class="kriyan-qa">
+  <div class="kriyan-qa__sheet">
+    <div class="kriyan-qa__field">
+      <div class="kriyan-qa__mirror" aria-hidden="true" data-mirror set:html={first.mirror} />
+      <textarea rows="1" aria-label="Type a task" placeholder="Type a task" spellcheck="false" autocomplete="off" autocapitalize="off" enterkeyhint="done">{first.text}</textarea>
+    </div>
+    <div class="kriyan-qa__chips" data-chips set:html={first.chips} />
+    <div class="kriyan-qa__foot">
+      <p data-said aria-live="polite"></p>
+      <button type="button" class="kriyan-qa__add" data-add>Add</button>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .kriyan-qa {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+  }
+
+  .kriyan-qa__sheet {
+    border-radius: 28px 28px 0 0;
+    background: var(--kr-overlay);
+    box-shadow: 0 0 0 1px var(--kr-line), 0 -16px 48px oklch(0% 0 0 / 0.14);
+    display: flex;
+    flex-direction: column;
+    padding: 28px 24px 20px;
+  }
+
+  .kriyan-qa__field {
+    position: relative;
+    display: grid;
+  }
+
+  /* The sentence is drawn underneath with its words coloured; the field on top is only a caret. */
+  .kriyan-qa__mirror,
+  .kriyan-qa__field textarea {
+    grid-area: 1 / 1;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font: 700 24px/32px "Inter Kriyan", system-ui, sans-serif;
+    letter-spacing: -0.7px;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+
+  .kriyan-qa__field textarea {
+    overflow: hidden;
+    background: none;
+    color: transparent;
+    caret-color: var(--kr-parse);
+    resize: none;
+  }
+
+  .kriyan-qa__field textarea::placeholder {
+    color: var(--kr-ink3);
+  }
+
+  .kriyan-qa__field textarea:focus-visible {
+    outline: 0;
+  }
+
+  .kriyan-qa__field textarea::selection {
+    background: var(--kr-parse-fill);
+    color: transparent;
+  }
+
+  .kriyan-qa__mirror mark {
+    background: none;
+    color: var(--kr-parse);
+  }
+
+  .kriyan-qa__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 20px 0;
+  }
+
+  .kr .kriyan-qa__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 20px;
+    background: var(--kr-parse-fill);
+    color: var(--kr-parse);
+    font-weight: 500;
+  }
+
+  .kriyan-qa__chip i {
+    width: 10px;
+    height: 10px;
+    border-radius: 5px;
+    background: var(--dot);
+  }
+
+  @media (hover: hover) {
+    .kriyan-qa__chip:hover {
+      text-decoration: line-through;
+    }
+  }
+
+  .kriyan-qa__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: auto;
+  }
+
+  .kriyan-qa__foot p {
+    overflow: hidden;
+    color: var(--kr-ink2);
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .kr .kriyan-qa__add {
+    flex: none;
+    min-width: 120px;
+    min-height: 52px;
+    border-radius: 18px;
+    background: var(--kr-ink);
+    color: var(--kr-on-ink);
+    font-size: 16px;
+    font-weight: 600;
+    text-align: center;
+    transition: transform 160ms var(--kr-ease);
+  }
+
+  .kr .kriyan-qa__add:active {
+    transform: scale(0.97);
+  }
+
+  .kr .kriyan-qa__add:disabled {
+    background: var(--kr-sunken);
+    color: var(--kr-ink3);
+    cursor: default;
+  }
+
+  @media (max-width: 899px) {
+    .kriyan-qa__sheet {
+      padding: 20px 20px 16px;
+    }
+
+    .kriyan-qa__chips {
+      margin: 16px 0;
+    }
+  }
+</style>

@@ -1,0 +1,233 @@
+---
+// The mechanism behind a suggestion, as a machine. Everything it shows is a function of two
+// numbers: where the lever is, and what time the cart has reached. Drawn by desk.build.mjs.
+import Machine from "../../components/story/Machine.astro";
+import svg from "./desk.svg?raw";
+
+type Props = { caption: string };
+---
+
+<div class="kriyan-desk" data-desk>
+  <div class="kriyan-desk__text">
+    <slot />
+    <div class="kriyan-desk__say" role="group" aria-label="The lever">
+      <button type="button" data-lever="-1" aria-pressed="false">Not now</button>
+      <button type="button" data-lever="0" aria-pressed="true">Waiting</button>
+      <button type="button" data-lever="1" aria-pressed="false">Accept</button>
+    </div>
+    <p class="kriyan-desk__note">{Astro.props.caption}</p>
+  </div>
+  <Machine
+    svg={svg}
+    label="A planner made of wooden blocks, with a lever and a bell"
+    hint="Pull the lever, or roll the cart along the hours."
+    readout="3 waiting, 2 on the plan"
+  />
+</div>
+
+<script>
+  import { mountDesk } from "./desk.ts";
+  document.querySelectorAll<HTMLElement>("[data-desk]").forEach(mountDesk);
+</script>
+
+<style is:global>
+  .kriyan-desk {
+    /* Kriyan's blue, the one colour in the drawing: a block that's still only a suggestion. */
+    --wait: light-dark(oklch(53% 0.18 255), oklch(72% 0.14 250));
+    display: grid;
+    grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+    gap: var(--s-12);
+    align-items: center;
+  }
+
+  /* The drawing gets the whole width, with what it says under it. */
+  .kriyan-desk .machine {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kriyan-desk .machine__side {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    padding: var(--s-4) 0 0 var(--s-12);
+  }
+
+  .kriyan-desk .iso-svg {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .kriyan-desk .b[data-in] {
+    visibility: hidden;
+  }
+
+  .kriyan-desk .b[data-in].is-here {
+    visibility: visible;
+  }
+
+  .kriyan-desk .b[data-in="shelf"]:first-of-type,
+  .kriyan-desk:not(.is-live) .b[data-in="shelf"] {
+    visibility: visible;
+  }
+
+  .kriyan-desk .b.is-waiting .iso-edge {
+    stroke: var(--wait);
+    stroke-width: 1.4px;
+  }
+
+  .kriyan-desk:not(.is-live) .b[data-in="shelf"] .iso-edge {
+    stroke: var(--wait);
+    stroke-width: 1.4px;
+  }
+
+  .kriyan-desk .b[data-in="tray"] {
+    opacity: 0.55;
+  }
+
+  .kriyan-desk .lever path {
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  .kriyan-desk .lever .lever-hit {
+    stroke: transparent;
+    stroke-width: 44px;
+  }
+
+  .kriyan-desk .lever .arm-edge {
+    stroke: var(--anatomy-hi);
+    stroke-width: 7px;
+  }
+
+  .kriyan-desk .lever .arm {
+    stroke: var(--anatomy-top);
+    stroke-width: 5.4px;
+  }
+
+  .kriyan-desk .lever .knob-at path {
+    stroke-linecap: butt;
+  }
+
+  .kriyan-desk .lever .knob-at .iso-fill {
+    fill: var(--anatomy-paper);
+  }
+
+  .kriyan-desk .lever .knob-at .iso-shade[data-shade="0"] {
+    fill: var(--anatomy-shade-0);
+  }
+  .kriyan-desk .lever .knob-at .iso-shade[data-shade="1"] {
+    fill: var(--anatomy-shade-1);
+  }
+  .kriyan-desk .lever .knob-at .iso-shade[data-shade="2"] {
+    fill: var(--anatomy-shade-2);
+  }
+  .kriyan-desk .lever .knob-at .iso-shade[data-shade="3"] {
+    fill: var(--anatomy-shade-3);
+  }
+
+  .kriyan-desk .lever,
+  .kriyan-desk .cart {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .kriyan-desk.is-pulling,
+  .kriyan-desk.is-pulling * {
+    cursor: grabbing;
+  }
+
+  .kriyan-desk .waves {
+    opacity: 0;
+  }
+
+  .kriyan-desk .bell {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+
+  @keyframes desk-ring {
+    20% { transform: rotate(9deg); }
+    45% { transform: rotate(-7deg); }
+    70% { transform: rotate(4deg); }
+  }
+
+  @keyframes desk-waves {
+    0% { opacity: 0; }
+    25% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  html[data-motion] .kriyan-desk .is-ringing .bell {
+    animation: desk-ring 420ms ease-out;
+  }
+
+  .kriyan-desk .is-ringing .waves {
+    animation: desk-waves 700ms ease-out;
+  }
+
+  .kriyan-desk .machine__readout {
+    min-height: 4.5em;
+    white-space: pre-line;
+  }
+
+  .kriyan-desk__say {
+    display: inline-flex;
+    gap: 2px;
+    margin-top: var(--s-6);
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--surface-2);
+  }
+
+  .kriyan-desk__note {
+    max-width: 70ch;
+    margin-top: var(--s-4);
+    color: var(--muted);
+    font-size: var(--t-sm);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .kriyan-desk__say button {
+    min-height: 44px;
+    padding: 0 var(--s-4);
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--muted);
+    font-size: var(--t-sm);
+    font-weight: var(--w-medium);
+    cursor: pointer;
+    transition: background-color 160ms, color 160ms;
+  }
+
+  .kriyan-desk__say button[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  @media (max-width: 899px) {
+    .kriyan-desk {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-8);
+    }
+
+    /* The object fills the phone's width; the empty paper around it goes. */
+    .kriyan-desk .machine__art {
+      margin-inline: calc(var(--s-4) * -1);
+    }
+
+    .kriyan-desk .machine__side {
+      grid-template-columns: minmax(0, 1fr);
+      padding-left: 0;
+    }
+
+    .kriyan-desk__say {
+      display: flex;
+    }
+
+    .kriyan-desk__say button {
+      flex: 1;
+      padding: 0;
+    }
+  }
+</style>
