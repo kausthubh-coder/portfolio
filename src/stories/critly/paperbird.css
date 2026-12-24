@@ -80,41 +80,38 @@
 .pb.h .pb-links a { padding: 4px 0; }
 .pb.h .pb-menu { width: 44px; height: 44px; place-items: center; }
 
-/* k: one thing leads. The product beside the pitch, one solid button, space where boxes were */
-.pb.k .pb-promo { justify-content: flex-start; height: 36px; padding-left: 64px; color: #565b61; background: #f1f4f2; }
-.pb.k .pb-x { right: 60px; }
-.pb.k .pb-nav { padding: 24px 64px 0; }
-.pb.k .pb-start, .pb.k .pb-badge, .pb.k .pb-ico { display: none; }
-.pb.k .pb-btn.pb-alt { padding-inline: 0; color: #17191c; background: none; }
-.pb.k .pb-ctas { justify-content: flex-start; gap: 24px; }
-.pb.k .pb-ctas .pb-btn { padding: 8px 16px; font-size: 14px; }
-.pb.k .pb-ctas .pb-alt { padding-inline: 0; }
-.pb.k .pb-hero { display: grid; grid-template-columns: 1fr 384px; align-items: center; gap: 32px; padding: 48px 64px 0; text-align: left; }
-.pb.k h1 { margin: 0; font-size: 72px; font-weight: 580; line-height: 1; letter-spacing: -.055em; }
-.pb.k h3, .pb.k .pb-doc b, .pb.k .pb-doc__top span, .pb.k .pb-ctas .pb-btn, .pb.k .pb-btn { font-weight: 560; }
-.pb.k .pb-sub { max-width: 440px; margin: 24px 0 0; }
-.pb.k .pb-ctas { margin-top: 32px; }
-.pb.k .pb-doc { padding: 24px; border-radius: 20px; font-size: 14px; background: #fff; box-shadow: 0 0 0 1PX rgba(23,25,28,.06), 0 2px 4px rgba(23,25,28,.04), 0 24px 48px -12px rgba(23,25,28,.18); }
-.pb-doc p { color: #565b61; }
-.pb-doc b { font-weight: 600; }
-.pb-doc__top { display: flex; justify-content: space-between; font-size: 16px; }
-.pb-doc__top span { font-size: 14px; font-weight: 600; color: #14694f; }
-.pb-doc dl { display: grid; gap: 8px; margin-top: 20px; }
-.pb-doc dl div, .pb-doc__sum { display: flex; justify-content: space-between; }
-.pb-doc dt { color: #565b61; }
-.pb-doc dd, .pb-doc b, .pb-doc li span { font-variant-numeric: tabular-nums; }
-.pb-doc__sum { align-items: baseline; margin-top: 12px; }
-.pb-doc__sum b { font-size: 20px; letter-spacing: -.02em; }
-.pb-doc ol { display: grid; gap: 12px; margin-top: 24px; list-style: none; }
-.pb-doc li { display: flex; align-items: center; gap: 12px; }
-.pb-doc li i { width: 8px; height: 8px; border-radius: 50%; background: #b9d8cc; }
-.pb-doc li:last-child i { background: #14694f; }
-.pb-doc li i { position: relative; }
-.pb-doc li:not(:last-child) i::after { content: ""; position: absolute; left: 3.5px; top: 12px; width: 1PX; height: 17px; background: #d9e5e0; }
-.pb-doc li span { margin-left: auto; color: #565b61; }
-.pb.k .pb-feats { gap: 64px; padding: 64px 64px 0; }
-.pb.k .pb-card, .pb.k .pb-inner { padding: 0; border: 0; border-radius: 0; background: none; }
-.pb.k h3 { margin-bottom: 4px; }
+/* k: a direction of its own. One headline, one button, and the invoice itself doing the flying */
+.pb.k { display: flex; flex-direction: column; font: 450 16px/1.5 "Mona Sans", sans-serif; color: #17150e; background: #ffc62e; }
+.pb.k .pb-nav { padding: 24px 48px; font-family: inherit; }
+.pb.k .pb-brand { gap: 8px; font-size: 20px; font-weight: 650; letter-spacing: -.02em; }
+.pb.k .pb-brand svg { width: 26px; height: 22px; fill: currentColor; stroke: none; }
+.pb.k .pb-links { gap: 32px; color: inherit; font-size: 14px; }
+.pb.k .pb-links a { padding: 4px 0; }
+.pb.k .pb-links a:last-child { font-weight: 650; }
+.pb-pitch { position: relative; }
+.pb.k .pb-pitch { flex: 1; padding: 16px 48px 0; }
+.pb.k h1 { max-width: 520px; margin: 0 0 0 -4px; font-family: inherit; font-size: 112px; font-stretch: 75%; font-weight: 700; line-height: .88; letter-spacing: -.035em; color: inherit; background: none; }
+.pb.k .pb-pitch p { max-width: 372px; margin-top: 24px; }
+.pb.k .pb-go { margin-top: 24px; padding: 12px 20px; border-radius: 10px; font-weight: 600; color: #fff; background: #17150e; }
+.pb-bird { position: absolute; }
+.pb-bird text { fill: #17150e; font-weight: 500; }
+.pb-bird .pb-bird__b, .pb-bird .pb-bird__sum { font-weight: 680; letter-spacing: -.02em; }
+.pb .pb-bird { right: -4px; top: 92px; width: 600px; height: auto; stroke: none; }
+.pb-days { position: relative; height: 104px; margin: 0 48px; font-size: 14px; }
+.pb .pb-days { margin: 0 48px; }
+.pb-days ol { list-style: none; }
+.pb-days u { position: absolute; top: 5px; height: 2px; background: currentColor; }
+.pb-days u:first-child { left: 0; width: 64.3%; }
+.pb-days u + u { left: 64.3%; right: 0; opacity: .25; }
+.pb .pb-days li { position: absolute; top: 0; padding-top: 24px; line-height: 1.5; white-space: nowrap; }
+.pb-days i { position: absolute; left: 0; top: 0; width: 12px; height: 12px; border-radius: 50%; background: currentColor; }
+.pb-days b, .pb-days span { display: block; }
+.pb-days b { font-weight: 650; }
+.pb-d3 { left: 21.4%; }
+.pb-d7 { left: 50%; }
+.pb-d9 { left: 64.3%; }
+.pb-d14 { right: 0; }
+.pb-days .pb-d14 i { background: #ffc62e; box-shadow: inset 0 0 0 2px #17150e; }
 
 @container pb (max-width: 30rem) {
   .pb-nav { padding: 14px 18px; }
@@ -134,14 +131,14 @@
   .pb.h .pb-promo { height: 44px; justify-content: flex-start; padding-left: 16px; }
   .pb.h .pb-x { right: 4px; width: 44px; height: 44px; }
   .pb.h .pb-btn { min-height: 44px; }
-  .pb.k .pb-nav { padding: 12px 8px 0 16px; }
-  .pb.k .pb-hero { grid-template-columns: 1fr; gap: 32px; padding: 20px 16px 0; }
-  .pb.k h1 { font-size: 40px; }
-  .pb.k .pb-sub { margin-top: 12px; }
-  .pb.k .pb-ctas { margin-top: 20px; }
-  .pb.k .pb-doc { padding: 20px; }
-  .pb.k .pb-feats { gap: 24px; padding: 32px 16px 0; }
-  .pb.k .pb-navbtns .pb-btn { padding-inline: 8px; }
-  .pb.k .pb-ctas { display: grid; justify-content: stretch; gap: 4px; }
-  .pb.k .pb-ctas .pb-btn { font-size: 16px; }
+  .pb.k .pb-nav { padding: 12px 16px; }
+  .pb.k .pb-links { display: flex; }
+  .pb.k .pb-links a { display: grid; align-items: center; min-width: 44px; min-height: 44px; }
+  .pb.k .pb-links a:not(:last-child) { display: none; }
+  .pb.k .pb-pitch { flex: none; padding: 4px 16px 0; }
+  .pb.k h1 { max-width: 360px; margin-left: -2px; font-size: 78px; }
+  .pb.k .pb-pitch p { margin-top: 16px; }
+  .pb.k .pb-go { margin-top: 16px; min-height: 48px; }
+  .pb .pb-bird { right: -72px; top: 412px; width: 400px; }
+  .pb-days { display: none; }
 }

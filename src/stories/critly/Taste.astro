@@ -57,8 +57,8 @@ const at = (r: number[]) => `--x:${r[0]};--y:${r[1]};--w0:${r[2]};--h0:${r[3]}`;
   <li>
     <h3>Fix what you saw</h3>
     <p>
-      One solid button. The boxes go, and the invoice comes in, because that's the product.{" "}
-      <span class="only-desk">Now the headline leads by {after.desk.lead.ratio}×.</span><span class="only-phone">On a phone the button leads by {after.phone.lead.ratio}×.</span>{" "}
+      One headline, one button, no boxes. The invoice is the picture, because that's the product.{" "}
+      <span class="only-desk">Now the headline leads by {after.desk.lead.ratio}×.</span><span class="only-phone">The headline leads by {after.phone.lead.ratio}×.</span>{" "}
       The lint said zero before and it says zero now. You only find this by looking.
     </p>
   </li>
@@ -79,7 +79,7 @@ const at = (r: number[]) => `--x:${r[0]};--y:${r[1]};--w0:${r[2]};--h0:${r[3]}`;
     --mark: oklch(0.66 0.19 33);
     --at: 0;
     position: relative;
-    width: 100%;
+    width: min(100%, (100svh - 284px) * 1.6);
     aspect-ratio: 1120 / 700;
     overflow: clip;
     border-radius: var(--r-md);
@@ -90,10 +90,12 @@ const at = (r: number[]) => `--x:${r[0]};--y:${r[1]};--w0:${r[2]};--h0:${r[3]}`;
   .taste__hold {
     display: grid;
     align-content: center;
-    justify-content: center;
     gap: var(--s-6);
-    --width: min(100%, (100svh - 284px) * 1.6);
-    grid-template-columns: var(--width);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :global(html:not([data-motion])) .taste {
+    margin-top: var(--s-8);
   }
 
   ol {
@@ -261,6 +263,7 @@ const at = (r: number[]) => `--x:${r[0]};--y:${r[1]};--w0:${r[2]};--h0:${r[3]}`;
     }
 
     p {
+      max-width: 560px;
       font-size: var(--t-md);
       line-height: 1.6;
     }
@@ -268,7 +271,6 @@ const at = (r: number[]) => `--x:${r[0]};--y:${r[1]};--w0:${r[2]};--h0:${r[3]}`;
 
   @media (max-width: 620px) {
     .taste__hold {
-      --width: 100%;
       align-content: start;
       gap: var(--s-4);
       padding-top: 68px;

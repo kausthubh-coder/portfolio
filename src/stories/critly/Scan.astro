@@ -1,5 +1,5 @@
 ---
-// The lead. One page, five states. Scrolling drags the gauge line across it, and what it has
+// The lead. One page, six states. Scrolling drags the gauge line across it, and what it has
 // passed is fixed. Outlines, values and counts are all from measured.json.
 import Paper from "./Paper.astro";
 import { marks, quote, states, type View } from "./findings";
@@ -24,6 +24,11 @@ const steps = [
     title: "Touch",
     body: "The close button was 18px. On a phone it needs 44. The two icon buttons also get names, for people who can't see the icons.",
     quote: quote(3, "hit-area", "add 13px"),
+  },
+  {
+    title: "Nothing left to report",
+    body: "The lint exits 0, so most agents would stop here. But swap the name and this page could sell anything.",
+    quote: { actual: `"Start Free Trial" and "Book a Demo" tie at ${states[4].taste.desk.lead.ratio}×`, fix: `the headline leads by ${states[5].taste.desk.lead.ratio}×` },
   },
 ];
 const views: View[] = ["desk", "phone"];
@@ -67,9 +72,11 @@ const last = steps.length;
               <div>
                 <h3>
                   {step.title}
-                  <span class="scan__drop">
-                    {states[i].count} to {states[i + 1].count}
-                  </span>
+                  {states[i].count > 0 && (
+                    <span class="scan__drop">
+                      {states[i].count} to {states[i + 1].count}
+                    </span>
+                  )}
                 </h3>
                 <p>{step.body}</p>
               </div>
@@ -88,8 +95,8 @@ const last = steps.length;
         }
         <li style={`--i: ${last}`}>
           <div>
-            <h3>Nothing left to report</h3>
-            <p>The lint exits 0, so the agent is allowed to say it's done. It still isn't a good page. I'll come back to that.</p>
+            <h3>Then give it an idea</h3>
+            <p>Paperbird chases invoices, so the invoice folds into the bird, and the days along the bottom are the work you skip. No rule can ask for that. It's what the skills are for.</p>
           </div>
         </li>
       </ol>
@@ -101,9 +108,9 @@ const last = steps.length;
   document.querySelectorAll(".scan").forEach((scan) => {
     // The number changes when the line has finished, because that's the page the lint ran on.
     scan.addEventListener("story:progress", ({ detail }) => {
-      const q = 0.62 + detail.p * 3.93;
-      scan.dataset.at = String(Math.min(4, Math.floor(q)));
-      scan.dataset.count = String([0, 1, 2, 3].filter((i) => q >= i + 0.94).length);
+      const q = 0.62 + detail.p * 4.93;
+      scan.dataset.at = String(Math.min(5, Math.floor(q)));
+      scan.dataset.count = String([0, 1, 2, 3, 4].filter((i) => q >= i + 0.94).length);
     });
   });
 </script>
@@ -111,20 +118,23 @@ const last = steps.length;
 <style>
   .scan {
     --mark: oklch(0.66 0.19 33);
-    --q: calc(0.62 + var(--p) * 3.93);
+    --q: calc(0.62 + var(--p) * 4.93);
   }
 
   .scan__hold {
     display: grid;
     align-content: center;
-    justify-content: center;
     gap: var(--s-6);
-    --width: min(100%, (100svh - 220px) * 1.6);
-    grid-template-columns: var(--width);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :global(html:not([data-motion])) .scan {
+    margin-top: var(--s-8);
   }
 
   .scan__window {
     position: relative;
+    width: min(100%, (100svh - 220px) * 1.6);
     aspect-ratio: 1120 / 700;
     overflow: clip;
     border-radius: var(--r-md);
@@ -234,7 +244,7 @@ const last = steps.length;
     min-width: 1.35em;
     text-align: right;
     transition: transform 420ms var(--ease-out);
-    transform: translateY(calc(var(--n, 4) * -100%));
+    transform: translateY(calc(var(--n, 5) * -100%));
   }
 
   [data-count="0"] { --n: 0; }
@@ -242,6 +252,7 @@ const last = steps.length;
   [data-count="2"] { --n: 2; }
   [data-count="3"] { --n: 3; }
   [data-count="4"] { --n: 4; }
+  [data-count="5"] { --n: 5; }
 
   .scan__unit {
     display: grid;
@@ -263,11 +274,11 @@ const last = steps.length;
   }
 
   .scan__exit span:first-child,
-  [data-count]:not([data-count="4"]) .scan__exit span:last-child {
+  [data-count]:not([data-count="4"], [data-count="5"]) .scan__exit span:last-child {
     opacity: 0;
   }
 
-  [data-count]:not([data-count="4"]) .scan__exit span:first-child {
+  [data-count]:not([data-count="4"], [data-count="5"]) .scan__exit span:first-child {
     opacity: 1;
   }
 
@@ -345,7 +356,8 @@ const last = steps.length;
   [data-at="1"] li:nth-child(2),
   [data-at="2"] li:nth-child(3),
   [data-at="3"] li:nth-child(4),
-  [data-at="4"] li:nth-child(5) {
+  [data-at="4"] li:nth-child(5),
+  [data-at="5"] li:nth-child(6) {
     opacity: 1 !important;
     transition-delay: 120ms !important;
   }
@@ -362,7 +374,6 @@ const last = steps.length;
 
   @media (max-width: 620px) {
     .scan__hold {
-      --width: 100%;
       grid-template-rows: 58svh auto;
       align-content: start;
       gap: var(--s-4);
@@ -370,6 +381,7 @@ const last = steps.length;
     }
 
     .scan__window {
+      width: auto;
       aspect-ratio: auto;
     }
 

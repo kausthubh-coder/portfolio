@@ -1,8 +1,9 @@
 // Paperbird, a made-up invoicing app. Its landing page is drawn the way an agent left alone
 // tends to build one, then fixed one Critly concept at a time. Each fix is a class on .pb:
-//   c colour · t type · s spacing and corners · h controls you can hit · k the taste pass
+//   c colour · t type · s spacing and corners · h controls you can hit
+// The last state is k, the taste pass: the same product with a direction of its own.
 // measure.mjs lints exactly this markup and paperbird.css, and the story draws the same two files.
-export const FIXES = ["", "c", "c t", "c t s", "c t s h", "c t s h k"];
+export const FIXES = ["", "c", "c t", "c t s", "c t s h", "k"];
 
 const icon = {
   bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
@@ -13,9 +14,46 @@ const icon = {
 };
 const svg = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${icon[name]}</svg>`;
 
+// An invoice folded into a bird. The near wing is the invoice's own page, so it carries the text.
+const bird = `<svg class="pb-bird" viewBox="0 0 720 520" aria-hidden="true">
+  <defs><linearGradient id="pb-page" x1="140" y1="70" x2="375" y2="325" gradientUnits="userSpaceOnUse"><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#f1e8d0"/></linearGradient></defs>
+  <path fill="#f3e6c1" d="M392 262 516 8l-36 262z"/><path fill="#d9c48d" d="m516 8 96 74-132 188z"/>
+  <path fill="#fbf3dc" d="M270 380 34 474l176-8z"/><path fill="#cdb67b" d="m270 380-60 86 214 6z"/>
+  <path fill="#fffaec" d="m480 270 138-74-128 172z"/><path fill="#e6d5a6" d="M490 368 618 196 424 472z"/>
+  <path fill="#cdb67b" d="m618 196 88 40-104 28z"/>
+  <path fill="#ead9ab" d="M270 380 480 270 424 472z"/><path fill="#f6ebcb" d="m480 270 10 98-66 104z"/>
+  <path fill="url(#pb-page)" d="M30 130 250 10l230 260-210 110z"/><path fill="#ead9ab" d="m30 130 44 80 196 170z"/>
+  <g transform="matrix(.88 -.48 .677 .735 30 130)" font-size="17">
+    <text class="pb-bird__b" font-size="25" x="26" y="42">Invoice 1042</text><text x="26" y="64">Northwind Studio</text>
+    <path stroke="#17150e" stroke-opacity=".18" d="M26 84h198M26 156h198"/>
+    <text x="26" y="112">Brand refresh</text><text x="224" y="112" text-anchor="end">1,440</text>
+    <text x="26" y="138">Logo files</text><text x="224" y="138" text-anchor="end">320</text>
+    <text class="pb-bird__sum" font-size="44" x="224" y="204" text-anchor="end">$1,760</text>
+  </g>
+</svg>`;
+
+const day = (n, title, text) => `<li class="pb-d${n}"><i></i><b>${title}</b><span>${text}</span></li>`;
+
+const finished = `<div class="pb k">
+  ${bird}
+  <div class="pb-nav">
+    <div class="pb-brand"><svg viewBox="0 0 26 22" aria-hidden="true"><path d="M0 14 10 0l4 11 12-3-10 13z"/></svg>Paperbird</div>
+    <div class="pb-links"><a href="#h">How it works</a><a href="#p">Pricing</a><a href="#l">Log in</a></div>
+  </div>
+  <div class="pb-pitch">
+    <h1>Never write “just following up” again</h1>
+    <p>Paperbird sends your invoice, nudges the client for you, and stops the moment they pay.</p>
+    <button class="pb-go" type="button">Send your first invoice</button>
+  </div>
+  <div class="pb-days"><u></u><u></u><ol>
+    ${day(0, "Day 0", "Invoice sent")}${day(3, "Day 3", "A polite nudge")}${day(7, "Day 7", "A firmer one")}${day(9, "Day 9", "Paid, $1,760")}${day(14, "Day 14", "Never needed")}
+  </ol></div>
+</div>`;
+
 export function paperbird(fix) {
   const has = (key) => fix.split(" ").includes(key);
-  const [type, touch, taste] = [has("t"), has("h"), has("k")];
+  if (has("k")) return finished;
+  const [type, touch] = [has("t"), has("h")];
   const emoji = (mark) => (type ? "" : mark);
   const named = (label) => (touch ? ` aria-label="${label}"` : "");
   const card = (mark, name, title, body) =>
@@ -31,26 +69,15 @@ export function paperbird(fix) {
   <div class="pb-hero">
     <div class="pb-pitch">
       <div class="pb-badge">${emoji("✨ ")}New: invoices that chase themselves</div>
-      <h1>${taste ? "Get paid without chasing anyone" : `Supercharge Your <em>Invoicing</em> Workflow${emoji(" ⚡")}`}</h1>
+      <h1>Supercharge Your <em>Invoicing</em> Workflow${emoji(" ⚡")}</h1>
       <p class="pb-sub">Paperbird sends the invoice, reminds the client and records the payment, so you never write another follow-up.</p>
-      <div class="pb-ctas"><button class="pb-btn" type="button">${taste ? "Send your first invoice" : "Start Free Trial"}</button><button class="pb-btn pb-alt" type="button">${taste ? "See pricing" : "Book a Demo"}</button></div>
+      <div class="pb-ctas"><button class="pb-btn" type="button">Start Free Trial</button><button class="pb-btn pb-alt" type="button">Book a Demo</button></div>
     </div>
-    ${
-      taste
-        ? `<div class="pb-doc">
-      <div class="pb-doc__top"><b>Invoice 1042</b><span>Paid</span></div>
-      <p>Northwind Studio</p>
-      <dl><div><dt>Brand refresh, 12 hours</dt><dd>$1,440.00</dd></div><div><dt>Logo files</dt><dd>$320.00</dd></div></dl>
-      <div class="pb-doc__sum"><span>Total</span><b>$1,760.00</b></div>
-      <ol><li><i></i>Sent<span>Mar 2</span></li><li><i></i>Reminder sent for you<span>Mar 5</span></li><li><i></i>Paid in full<span>Mar 6</span></li></ol>
-    </div>`
-        : ""
-    }
   </div>
   <div class="pb-feats">
-    ${card("⚡", "bolt", taste ? "Start from a past one" : "Lightning Fast Invoices", "Draft an invoice from a past one in two clicks.")}
-    ${card("🔔", "bell", taste ? "Reminders on a schedule" : "Smart Reminders", "Polite follow-ups go out on day 3, 7 and 14.")}
-    ${card("🔒", "lock", taste ? "Card payments built in" : "Bank-Grade Security", "Clients pay from the invoice. You see it land.")}
+    ${card("⚡", "bolt", "Lightning Fast Invoices", "Draft an invoice from a past one in two clicks.")}
+    ${card("🔔", "bell", "Smart Reminders", "Polite follow-ups go out on day 3, 7 and 14.")}
+    ${card("🔒", "lock", "Bank-Grade Security", "Clients pay from the invoice. You see it land.")}
   </div>
 </div>`;
 }

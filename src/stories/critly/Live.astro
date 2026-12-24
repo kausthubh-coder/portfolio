@@ -22,12 +22,11 @@ import { breaks } from "./rules";
 
     // ---- the lint ---------------------------------------------------------
 
-    const size = (selector) => parseFloat(getComputedStyle(one(selector)).fontSize);
     const policy = () => ({
       fonts: ["Sora"],
-      typeScale: [12, 14, 16, 20, 32, size("h1"), size("h2")],
+      typeScale: [14, 15, 32],
       rules: { "nested-radius": "error" },
-      ignore: [".critly-pair__shot", ".scan__window", ".taste__window", ".iso-svg", ".critly-specimen"],
+      ignore: [".table__sheet", ".scan__window", ".taste__window", ".iso-svg", ".critly-specimen"],
     });
     const row = (name, value) => {
       const p = el("p", "");

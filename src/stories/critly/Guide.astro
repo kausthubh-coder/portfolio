@@ -1,0 +1,322 @@
+---
+// Fifteen of the hundred concepts, each as a drawing small enough to get at a glance. A drawing is
+// one set of shapes with two sets of numbers, wrong and right, so the switch moves the shapes
+// instead of trading one picture for another. `off` marks the shape that turns red when it's wrong.
+type Shape = { tag?: string; look?: "fill" | "line" | "solid" | "faint" | "text"; off?: boolean; text?: string; both?: Record<string, string | number>; at: [Record<string, string | number>, Record<string, string | number>] };
+const same = (attrs: Record<string, string | number>): Shape["at"] => [attrs, attrs];
+const rect = (x: number, y: number, width: number, height: number, rx = 0) => ({ x, y, width, height, rx });
+
+const guide: { name: string; slug: string; shapes: Shape[] }[] = [
+  {
+    name: "Nested radius", slug: "nested-border-radius",
+    shapes: [
+      { look: "fill", at: same(rect(14, 10, 68, 48, 14)) },
+      { look: "solid", off: true, at: [rect(21, 17, 54, 34, 17), rect(21, 17, 54, 34, 7)] },
+    ],
+  },
+  {
+    name: "Hit areas", slug: "hit-areas",
+    shapes: [
+      { look: "line", off: true, both: { "stroke-dasharray": "2.5 2.5" }, at: [rect(40, 26, 16, 16, 4), rect(26, 12, 44, 44, 10)] },
+      { tag: "path", look: "line", at: same({ d: "M44 30 52 38M52 30 44 38" }) },
+    ],
+  },
+  {
+    name: "Letter spacing", slug: "letter-spacing",
+    shapes: [{ tag: "text", look: "text", off: true, text: "Taste", both: { x: 48, y: 43, "font-size": 27 }, at: [{ "letter-spacing": 4 }, { "letter-spacing": -1.2 }] }],
+  },
+  {
+    name: "Optical alignment", slug: "optical-alignment",
+    shapes: [
+      { tag: "circle", look: "fill", at: same({ cx: 48, cy: 34, r: 23 }) },
+      { tag: "path", look: "solid", off: true, at: [{ d: "M39.5 24 39.5 44 56.5 34Z" }, { d: "M42.8 24 42.8 44 59.8 34Z" }] },
+    ],
+  },
+  {
+    name: "Tabular numbers", slug: "tabular-numbers",
+    // Two prices, first with each digit as wide as it likes, then all of them in columns.
+    shapes: [
+      { digits: "11.17", loose: [27, 36, 43, 50, 60] },
+      { digits: "48.06", loose: [23, 38, 48, 58, 74] },
+    ].flatMap(({ digits, loose }, row) =>
+      [...digits].map((digit, i) => ({
+        tag: "text", look: "text" as const, off: row === 0, text: digit, both: { y: 29 + row * 24, "font-size": 21 },
+        at: [{ x: loose[i] }, { x: [23, 38, 48, 58, 74][i] }] as Shape["at"],
+      })),
+    ),
+  },
+  {
+    name: "Spacing scale", slug: "spacing-scale",
+    shapes: [[9, 8], [13, 16], [27, 24], [32, 32], [45, 48]].map(([bad, good], i) => ({
+      look: "fill" as const, off: bad !== good, at: [rect(10 + i * 16, 58 - bad, 10, bad, 1.5), rect(10 + i * 16, 58 - good, 10, good, 1.5)] as Shape["at"],
+    })),
+  },
+  {
+    name: "Alignment", slug: "alignment",
+    shapes: [[62, 14, 14], [44, 19, 14], [54, 14, 14], [36, 11, 14]].map(([w, bad, good], i) => ({
+      look: "solid" as const, off: bad !== good, at: [rect(bad, 11 + i * 13, w, 7, 2), rect(good, 11 + i * 13, w, 7, 2)] as Shape["at"],
+    })),
+  },
+  {
+    name: "Easings", slug: "easings",
+    shapes: [
+      { tag: "path", look: "faint", at: same({ d: "M16 10V56H80" }) },
+      { tag: "path", look: "line", off: true, at: [{ d: "M16 56C37 41 59 27 80 12" }, { d: "M16 56C24 18 46 12 80 12" }] },
+    ],
+  },
+  {
+    name: "Line length", slug: "line-length",
+    shapes: [0, 1, 2, 3, 4].map((i) => ({
+      tag: "path", look: "line" as const, off: true, at: [{ d: `M2 ${14 + i * 10}H${[94, 94, 94, 94, 40][i]}` }, { d: `M24 ${14 + i * 10}H${[70, 73, 68, 72, 52][i]}` }] as Shape["at"],
+    })),
+  },
+  {
+    name: "Visual hierarchy", slug: "visual-hierarchy",
+    shapes: [
+      { look: "solid", at: same(rect(13, 25, 33, 18, 5)) },
+      { look: "solid", off: true, at: [rect(50, 25, 33, 18, 5), rect(55, 33, 24, 2, 1)] },
+    ],
+  },
+  {
+    name: "Focus rings", slug: "focus-rings",
+    shapes: [
+      { look: "line", off: true, both: { "stroke-width": 2 }, at: [rect(22, 23, 52, 22, 7), rect(17.5, 18.5, 61, 31, 11.5)] },
+      { look: "fill", at: same(rect(22, 23, 52, 22, 7)) },
+      { tag: "path", look: "line", at: same({ d: "M36 34H60" }) },
+    ],
+  },
+  {
+    name: "Edges", slug: "edges-and-elevation",
+    shapes: [
+      { look: "fill", at: same(rect(13, 9, 70, 50, 9)) },
+      { look: "line", off: true, at: [rect(19, 15, 58, 38, 7), rect(23, 20, 22, 3, 1)] },
+      { look: "line", off: true, at: [rect(25, 21, 46, 26, 5), rect(23, 32, 48, 1, 0.5)] },
+      { tag: "path", look: "line", at: [{ d: "M33 34H63" }, { d: "M23 44H57" }] },
+    ],
+  },
+  {
+    name: "Springs", slug: "springs",
+    shapes: [
+      { tag: "path", look: "faint", at: same({ d: "M12 20H84" }) },
+      { tag: "path", look: "line", off: true, at: [{ d: "M12 56C24 56 24 56 24 38C24 20 24 20 36 20C48 20 52 20 60 20C68 20 76 20 84 20" }, { d: "M12 56C22 56 22 6 34 6C44 6 44 29 54 29C62 29 62 16 70 16C76 16 78 20 84 20" }] },
+    ],
+  },
+  {
+    name: "Icons", slug: "icons",
+    shapes: [
+      { tag: "path", look: "line", off: true, at: [{ d: "M20 24V44M10 34H30", "stroke-width": 5 }, { d: "M20 26V42M12 34H28", "stroke-width": 1.75 }] },
+      { tag: "circle", look: "line", off: true, at: [{ cx: 48, cy: 34, r: 6, "stroke-width": 0.75 }, { cx: 48, cy: 34, r: 8, "stroke-width": 1.75 }] },
+      { look: "line", off: true, at: [{ ...rect(67, 23, 22, 22, 0), "stroke-width": 3 }, { ...rect(68, 26, 16, 16, 3), "stroke-width": 1.75 }] },
+    ],
+  },
+  {
+    name: "Whitespace", slug: "whitespace",
+    shapes: [[13, 11, 26, 3], [23, 19, 48, 1.5], [33, 37, 26, 3], [43, 45, 48, 1.5], [53, 53, 40, 1.5]].map(([bad, good, w, thick]) => ({
+      tag: "path", look: "line" as const, off: true, both: { "stroke-width": thick }, at: [{ d: `M24 ${bad}H${24 + w}` }, { d: `M24 ${good}H${24 + w}` }] as Shape["at"],
+    })),
+  },
+];
+---
+
+<div class="guide" data-right="true">
+  <div class="guide__bar">
+    <p>15 of the 100</p>
+    <div role="group" aria-label="Show the concepts">
+      <button type="button" data-side="false" aria-pressed="false">Wrong</button>
+      <button type="button" data-side="true" aria-pressed="true">Right</button>
+    </div>
+  </div>
+  <ul>
+    {
+      guide.map(({ name, slug, shapes }, i) => (
+        <li style={`--i: ${i}`}>
+          <a href={`https://critly.vercel.app/${slug}`} target="_blank" rel="noreferrer">
+            <svg viewBox="0 0 96 68" aria-hidden="true">
+              {shapes.map(({ tag: Tag = "rect", look = "line", off, text, both, at }) => (
+                <Tag class:list={[`g-${look}`, { "g-off": off }]} {...both} {...at[1]} data-at={at[0] === at[1] ? undefined : JSON.stringify(at)}>
+                  {text}
+                </Tag>
+              ))}
+            </svg>
+            {name}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector(".guide");
+    const buttons = [...root.querySelectorAll("[data-side]")];
+    const still = !document.documentElement.hasAttribute("data-motion");
+    const NUMBER = /-?[\d.]+/g;
+    // Each drawing waits its turn, so the change runs down the grid.
+    const shapes = [...root.querySelectorAll("[data-at]")].map((el) => {
+      const [wrong, right] = JSON.parse(el.dataset.at);
+      const wait = +getComputedStyle(el.closest("li")).getPropertyValue("--i") * 28;
+      const attrs = Object.keys(right).map((name) => ({ name, right: String(right[name]), from: (String(wrong[name]).match(NUMBER) ?? []).map(Number), to: (String(right[name]).match(NUMBER) ?? []).map(Number) }));
+      return { el, wait, attrs, now: 1 };
+    });
+    const pose = (shape, t) => {
+      shape.now = t;
+      for (const { name, right, from, to } of shape.attrs) {
+        const mixed = to.map((value, i) => +(from[i] + (value - from[i]) * t).toFixed(2));
+        shape.el.setAttribute(name, right.replace(NUMBER, () => mixed.shift()));
+      }
+    };
+    let frame = 0;
+    const show = (right) => {
+      root.dataset.right = String(right);
+      for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.side === String(right)));
+      cancelAnimationFrame(frame);
+      const goal = right ? 1 : 0;
+      if (still) return shapes.forEach((shape) => pose(shape, goal));
+      const from = shapes.map((shape) => shape.now);
+      const start = performance.now();
+      const step = (now) => {
+        let busy = false;
+        shapes.forEach((shape, i) => {
+          const t = Math.min(1, Math.max(0, (now - start - shape.wait) / 420));
+          if (t < 1) busy = true;
+          if (shape.now !== goal) pose(shape, from[i] + (goal - from[i]) * (1 - (1 - t) ** 4));
+        });
+        frame = busy ? requestAnimationFrame(step) : 0;
+      };
+      frame = requestAnimationFrame(step);
+    };
+    for (const button of buttons) button.addEventListener("click", () => show(button.dataset.side === "true"));
+
+    // It starts wrong and puts itself right once, the first time you get to it.
+    if (still) return;
+    root.dataset.right = "false";
+    shapes.forEach((shape) => pose(shape, 0));
+    show(false);
+    new IntersectionObserver(
+      (entries, watch) => {
+        if (!entries[entries.length - 1].isIntersecting) return;
+        watch.disconnect();
+        setTimeout(() => root.dataset.right === "false" && show(true), 900);
+      },
+      { threshold: 0.5 },
+    ).observe(root);
+  })();
+</script>
+
+<style>
+  .guide__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: var(--t-sm);
+  }
+
+  .guide__bar p {
+    color: var(--muted);
+  }
+
+  .guide__bar button {
+    min-width: 44px;
+    min-height: 44px;
+    margin-left: var(--s-3);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-size: var(--t-sm);
+    cursor: pointer;
+  }
+
+  .guide__bar [aria-pressed="true"] {
+    color: var(--ink);
+    font-weight: var(--w-medium);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.4em;
+  }
+
+  .guide__bar [data-side="false"][aria-pressed="true"] {
+    text-decoration-color: var(--critly-red);
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--s-6) var(--s-2);
+    margin: var(--s-3) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li a {
+    display: block;
+    padding-bottom: var(--s-1);
+    border-radius: var(--r-sm);
+    color: var(--ink);
+    font-size: var(--t-sm);
+    line-height: 1.45;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  li a:hover {
+    text-decoration: underline var(--line-strong);
+    text-underline-offset: 0.28em;
+  }
+
+  svg {
+    --c: var(--ink);
+    display: block;
+    width: min(100%, 132px);
+    height: auto;
+    margin: 0 auto var(--s-2);
+    overflow: visible;
+    fill: none;
+    stroke-width: 1.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  svg > * {
+    transition:
+      fill 240ms var(--ease-out) calc(var(--i) * 28ms),
+      stroke 240ms var(--ease-out) calc(var(--i) * 28ms);
+  }
+
+  .g-line,
+  .g-fill,
+  .g-solid {
+    stroke: var(--c);
+  }
+
+  .g-fill {
+    fill: var(--bg);
+  }
+
+  .g-solid {
+    fill: color-mix(in oklch, var(--c) 16%, var(--bg));
+  }
+
+  .g-faint {
+    stroke: var(--line-strong);
+  }
+
+  .g-text {
+    fill: var(--c);
+    stroke: none;
+    font-family: Sora, sans-serif;
+    font-weight: 600;
+    text-anchor: middle;
+  }
+
+  [data-right="false"] .g-off {
+    --c: var(--critly-red);
+  }
+
+  @media (max-width: 620px) {
+    ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

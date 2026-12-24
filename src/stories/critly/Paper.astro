@@ -12,6 +12,15 @@ const scaled = css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(-?[\d.]+)px/g, "ca
 {styles && <style is:inline set:html={scaled} />}
 <div class="pb-host paper" set:html={paperbird(FIXES[fix])} />
 <style is:global>
+  /* Mona Sans (OFL), cut down to the letters this picture uses. */
+  @font-face {
+    font-family: "Mona Sans";
+    src: url("./mona-sans.woff2") format("woff2");
+    font-weight: 450 700;
+    font-stretch: 75% 100%;
+    font-display: swap;
+  }
+
   .paper {
     height: 100%;
     --u: calc(100cqw / 1120);

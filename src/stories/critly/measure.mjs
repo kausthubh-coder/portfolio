@@ -16,6 +16,7 @@ const cli = join(critly, "bin", "critly.js");
 const css = readFileSync(join(here, "paperbird.css"), "utf8");
 const tasteSource = readFileSync(join(critly, "src", "taste.js"), "utf8");
 const font = readFileSync(join(here, "../../../public/fonts/sora-latin-variable.woff2"));
+const mona = readFileSync(join(here, "mona-sans.woff2"));
 const views = { desk: { width: 1120, height: 700 }, phone: { width: 390, height: 600 } };
 const policy = {
   fonts: ["Sora"],
@@ -25,13 +26,18 @@ const policy = {
   rules: { "spacing-scale": "error", "nested-radius": "error" },
 };
 
+// The last state has its own direction, so it brings its own typeface and sizes. Nothing else is looser.
+const direction = { fonts: ["Mona Sans"], typeScale: [14, 16, 20, 78, 112] };
+
 const document_ = (fix) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Paperbird</title><style>
 @font-face{font-family:Sora;font-weight:300 800;src:url(/sora.woff2)}
-html,body{margin:0;background:${fix ? "#fbfcfb" : "#0b0b1e"}}.pb{min-height:100vh}
+@font-face{font-family:"Mona Sans";font-weight:450 700;font-stretch:75% 100%;src:url(/mona.woff2)}
+html,body{margin:0;background:${{ "": "#0b0b1e", k: "#ffc62e" }[fix] ?? "#fbfcfb"}}.pb{min-height:100vh}
 ${css}</style></head><body><div class="pb-host">${paperbird(fix)}</div></body></html>`;
 
 const server = createServer((request, response) => {
   if (request.url === "/sora.woff2") return response.end(font);
+  if (request.url === "/mona.woff2") return response.end(mona);
   const index = Number(new URL(request.url, "http://x").searchParams.get("fix"));
   response.setHeader("content-type", "text/html").end(document_(FIXES[index] ?? ""));
 });
@@ -41,7 +47,7 @@ const url = (index) => `http://127.0.0.1:${server.address().port}/?fix=${index}`
 const temp = mkdtempSync(join(tmpdir(), "critly-story-"));
 const run = async (command, index, viewports) => {
   const file = join(temp, "policy.json");
-  writeFileSync(file, JSON.stringify({ ...policy, viewports }));
+  writeFileSync(file, JSON.stringify({ ...policy, ...(FIXES[index] === "k" && direction), viewports }));
   return new Promise((done, fail) =>
     execFile("node", [cli, command, url(index), "--policy", file, "--json", ...(command === "taste" ? ["--out", temp] : [])], { maxBuffer: 1e8 }, (error, out) => {
       if (error && error.code !== 1) return fail(new Error(out + error));

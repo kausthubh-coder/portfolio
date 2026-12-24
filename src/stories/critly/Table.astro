@@ -1,0 +1,300 @@
+---
+// The opening: Critly as the measuring table it is. The two real pages lie on the bed, one on top
+// of the other, and the gauge uncovers the finished one as it crosses. What it reports, and where
+// it stops to look, are the lint's own findings, by way of table.build.mjs.
+import "../../styles/iso.css";
+import Paper from "./Paper.astro";
+import tables from "./table.json";
+
+const views = ["desk", "phone"] as const;
+const share = (value: number, of: number) => `${((value / of) * 100).toFixed(3)}%`;
+const lay = ({ size, page, matrix, origin }: (typeof tables)["desk"]) =>
+  `left:${share(origin[0], size[0])};top:${share(origin[1], size[1])};width:${share(page[0], size[0])};aspect-ratio:${page.join("/")};transform:matrix(${matrix.join()},0,0)`;
+const model = Object.fromEntries(views.map((view) => [view, { size: tables[view].size, page: tables[view].page, unit: tables[view].unit, axes: tables[view].axes, found: tables[view].found }]));
+const REST = 0.52;
+---
+
+<figure class="table" data-play data-model={JSON.stringify(model)}>
+  {
+    views.map((view, i) => (
+      <div
+        class:list={["table__stage", `table__stage--${view}`, "iso"]}
+        data-view={view}
+        role="img"
+        aria-label="A measuring table with a landing page lying on it. A gauge slides across. Behind it the page is a bright yellow poster with one headline and one button. Ahead of it is what an agent made, a dark page in neon gradients."
+      >
+        <Fragment set:html={tables[view].under} />
+        <div class="table__sheet" style={lay(tables[view])} aria-hidden="true">
+          <div inert>
+            <Paper fix={0} styles={i === 0} />
+          </div>
+          <div class="table__new" inert style={`--at: ${REST}`}>
+            <Paper fix={5} />
+          </div>
+        </div>
+        <Fragment set:html={tables[view].over} />
+      </div>
+    ))
+  }
+  <figcaption class="table__read">
+    <p class="table__count"><b data-count></b> of <span data-total></span> problems</p>
+    <p class="table__last"><span data-rule></span> <span data-said></span></p>
+    <label>
+      <span>Drag the gauge</span>
+      <input type="range" min="0" max="1000" value={REST * 1000} aria-label="Where the gauge is on the page" />
+    </label>
+  </figcaption>
+</figure>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector(".table");
+    const model = JSON.parse(root.dataset.model);
+    const input = root.querySelector("input");
+    const out = (name) => root.querySelector(`[data-${name}]`);
+    const text = (name, value) => out(name).textContent === String(value) || (out(name).textContent = value);
+    const stages = [...root.querySelectorAll(".table__stage")].map((el) => ({ el, ...model[el.dataset.view], gauges: [...el.querySelectorAll(".table-gauge")], probe: el.querySelector(".table-probe"), sheet: el.querySelector(".table__new") }));
+    const phone = matchMedia("(max-width: 620px)");
+    const shift = (el, [x, y], by) => el.setAttribute("transform", `translate(${(x * by).toFixed(2)} ${(y * by).toFixed(2)})`);
+
+    let at = input.value / 1000; // how far across the page the gauge is
+    let look = null; // how far down it the probe is, in px of page
+    let stage;
+
+    const draw = (dt) => {
+      const { page, unit, axes, found, gauges, probe, sheet } = stage;
+      const x = at * page[0];
+      const passed = found.filter((f) => f[0] < x);
+      const last = passed[passed.length - 1];
+      sheet.style.setProperty("--at", at.toFixed(4));
+      // The drawing has the gantry in the middle and the probe halfway down it.
+      for (const gauge of gauges) shift(gauge, axes.x, (x - page[0] / 2) * unit);
+      // The probe heads for whatever it's going to find next.
+      const next = (found[passed.length] ?? last)[1];
+      look = look === null || !dt ? next : look + (next - look) * (1 - Math.exp(-dt * 7));
+      shift(probe, axes.y, (look - page[1] / 2) * unit);
+      text("count", passed.length);
+      text("total", found.length);
+      text("rule", last ? last[2] : "Nothing measured yet");
+      text("said", last ? last[3] : "");
+      input.value = Math.round(at * 1000);
+    };
+
+    // On its own it crosses, waits, and comes back. The first touch stops that for good.
+    const CROSS = 7;
+    const WAIT = 2.4;
+    const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
+    const auto = (t) => {
+      const lap = t % (2 * (CROSS + WAIT));
+      const back = lap > CROSS + WAIT;
+      const p = ease(Math.min(1, (back ? lap - CROSS - WAIT : lap) / CROSS));
+      return back ? 1 - p : p;
+    };
+    let clock = CROSS / 2; // starts where it rests, halfway across
+    let held = false;
+    let frame = 0;
+    let last = 0;
+    const tick = (now) => {
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+      last = now;
+      if (!held) at = auto((clock += dt));
+      draw(dt);
+      frame = requestAnimationFrame(tick);
+    };
+    const sync = () => {
+      const play = root.classList.contains("is-playing");
+      if (play && !frame) (last = 0), (frame = requestAnimationFrame(tick));
+      if (!play && frame) cancelAnimationFrame(frame), (frame = 0);
+    };
+    new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ["class"] });
+
+    const move = (next) => {
+      held = true;
+      at = Math.min(1, Math.max(0, next));
+      if (!frame) draw(0);
+    };
+    input.addEventListener("input", () => move(input.value / 1000));
+    for (const { el, size, page, unit, axes } of stages) {
+      let grab = null;
+      el.addEventListener("pointerdown", (event) => {
+        if (event.button || !event.target.closest(".table-gauge, .table__sheet")) return;
+        el.setPointerCapture(event.pointerId);
+        grab = { x: event.clientX, y: event.clientY, at };
+        held = true;
+        root.dataset.held = "";
+      });
+      el.addEventListener("pointermove", (event) => {
+        if (!grab) return;
+        // How far the pointer went along the rails, as they lie in the drawing.
+        const scale = size[0] / el.clientWidth;
+        const [dx, dy] = [(event.clientX - grab.x) * scale, (event.clientY - grab.y) * scale];
+        const [ax, ay] = axes.x;
+        move(grab.at + (dx * ax + dy * ay) / (ax * ax + ay * ay) / (page[0] * unit));
+      });
+      for (const type of ["pointerup", "pointercancel"])
+        el.addEventListener(type, () => {
+          grab = null;
+          delete root.dataset.held;
+        });
+    }
+
+    const pick = () => {
+      stage = stages[phone.matches ? 1 : 0];
+      look = null;
+      draw(0);
+    };
+    phone.addEventListener("change", pick);
+    pick();
+    sync();
+  })();
+</script>
+
+<style>
+  .table {
+    --mark: oklch(0.66 0.19 33);
+    position: relative;
+  }
+
+  /* Smaller on a short screen, so the whole table still fits under the text. */
+  .table__stage {
+    position: relative;
+    width: min(100%, max(590px, (100svh - 224px) * 1.31));
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  .table__stage--phone {
+    display: none;
+  }
+
+  .table__stage > :global(.table-over) {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .table :global(.table-gauge) {
+    cursor: grab;
+    pointer-events: auto;
+  }
+
+  .table__sheet {
+    position: absolute;
+    overflow: clip;
+    border-radius: 4px;
+    transform-origin: 0 0;
+    container: pb / inline-size;
+    cursor: grab;
+  }
+
+  .table[data-held] :is(.table__sheet, :global(.table-gauge)) {
+    cursor: grabbing;
+  }
+
+  .table__sheet > div {
+    position: absolute;
+    inset: 0;
+  }
+
+  .table__new {
+    clip-path: inset(0 calc((1 - var(--at)) * 100%) 0 0);
+  }
+
+  .table :global(.table-beam) {
+    fill: var(--mark);
+  }
+
+  /* The 16px block wears Critly's one colour. */
+  .table :global(.table-lit) {
+    --anatomy-lit: oklch(0.42 0.13 33);
+    --anatomy-lit-top: var(--mark);
+    --anatomy-lit-shade: oklch(0.56 0.17 33);
+  }
+
+  /* ---- what it reads, in the corner the table leaves free ---- */
+
+  .table__read {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 216px;
+    margin: 0;
+    font-size: var(--t-sm);
+    line-height: 1.6;
+  }
+
+  .table__count b {
+    font-weight: var(--w-medium);
+  }
+
+  .table__count,
+  .table__last {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .table__count {
+    color: var(--ink);
+  }
+
+  .table__last {
+    min-height: 2lh;
+  }
+
+  .table__last [data-said] {
+    color: var(--ink);
+  }
+
+  .table__read label {
+    display: block;
+    margin-top: var(--s-1);
+  }
+
+  .table__read input {
+    display: block;
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    font: inherit;
+    accent-color: var(--ink);
+    cursor: ew-resize;
+  }
+
+  @media (max-width: 899px) {
+    .table__read {
+      position: static;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 var(--s-6);
+      width: auto;
+      margin-top: var(--s-4);
+    }
+
+    .table__read label {
+      grid-row: 1 / span 2;
+      grid-column: 2;
+      margin: 0;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .table {
+      margin-inline: -8px;
+    }
+
+    .table__stage {
+      width: auto;
+    }
+
+    .table__read {
+      margin: var(--s-2) 8px 0;
+    }
+
+    .table__stage--desk {
+      display: none;
+    }
+
+    .table__stage--phone {
+      display: block;
+    }
+  }
+</style>

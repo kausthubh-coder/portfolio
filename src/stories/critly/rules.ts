@@ -4,6 +4,6 @@ export const breaks = [
   { id: "type", rule: "type-scale", label: "Text sizes from one scale", prop: "--critly-body", bad: "17px" },
   { id: "lines", rule: "line-length", label: "Lines short enough to follow", prop: "--critly-line", bad: "870px" },
   { id: "targets", rule: "hit-area", label: "Targets big enough to hit", prop: "--critly-target", bad: "18px" },
-  { id: "tracking", rule: "letter-spacing", label: "Tight headings", prop: "--critly-track", bad: "0.07em" },
+  { id: "face", rule: "font-family", label: "One typeface", prop: "--critly-face", bad: "Georgia, serif" },
   { id: "corners", rule: "nested-radius", label: "Corners that match", prop: "--critly-inner", bad: "20px" },
 ];

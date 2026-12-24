@@ -22,9 +22,9 @@ import Links from "../../components/story/Links.astro";
 
 Kausthubh rejected the shared template, where every page had the same skeleton. He then rejected the first round of custom pages too: giant type, near-empty screens and small pictures. Critly and Likh were rebuilt after that, so look at those two for the standard:
 
-- **Normal-size type.** 32px (`--t-xl`) for the h1, 24px for section headings, 16px for text. The shared `--t-h2` is bigger than that, so set it on the page, as `critly.astro` does. The product is the big thing on the screen, not the headline.
+- **Normal-size type.** At most 32px (`--t-xl`) for the h1, 24px for section headings, 16px for text. Critly goes smaller: 15px for everything you read, with headings only heavier. The shared `--t-h2` is bigger than that, so set it on the page, as `critly.astro` does. The product is the big thing on the screen, not the headline.
 - **No empty screens.** Wherever someone stops scrolling, there's something finished to look at.
-- **Two first screens before one page.** Build both for real, look at them side by side, and show him. Critly's calm column with two pages under it and Likh's giant pill both won that way.
+- **Two first screens before one page.** Build both for real, look at them side by side, and show him. Critly's measuring table and Likh's giant pill both won that way.
 - **Judge it at real size.** Open single screens at 1440, 1366×680 and 390×664. Thumbnails hide type that's too big and pictures that are too small.
 
 Decide what the page is, then lay it out the way the best of that kind are laid out:
