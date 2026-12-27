@@ -16,7 +16,7 @@ links:
 clipCaption: Made for a post on X, from the Android assistant's real design and a made-up course.
 clipShape: square
 numbers:
-  - value: "60"
+  - value: "66"
     label: Releases since October 24
 previews:
   - src: ./chitti/01-today.webp
