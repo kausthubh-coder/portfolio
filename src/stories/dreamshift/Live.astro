@@ -1,0 +1,70 @@
+---
+// The redesigned app, running. It loads when someone asks for it. On a phone it opens on its own page.
+import { Image } from "astro:assets";
+import shot from "./img/app-after.webp";
+---
+
+<figure class="dsl" data-dsl>
+  <a href="/dreamshift/app.html">
+    <Image src={shot} alt="The redesigned app: the chats that need you, a question, and the files the agent changed" widths={[720, 1280, 2160]} sizes="(max-width: 1130px) 100vw, 1080px" loading="lazy" />
+    <span class="button">Use the app</span>
+  </a>
+  <figcaption>Answer the question. Then open “Renew the domain” and approve the payment.</figcaption>
+</figure>
+
+<style>
+  .dsl > a,
+  .dsl > :global(iframe) {
+    position: relative;
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--r-md);
+    background: #f1efea;
+    box-shadow: 0 0 0 1px var(--line), var(--shadow);
+  }
+
+  .dsl > :global(iframe) {
+    height: min(720px, 86svh);
+  }
+
+  .dsl :global(img) {
+    width: 100%;
+    height: auto;
+  }
+
+  /* Over the empty end of the picture's right side, so it hides nothing. */
+  :global(.story) .button {
+    position: absolute;
+    right: 5%;
+    bottom: 9%;
+    min-height: 48px;
+    padding-inline: var(--s-6);
+    background: #17171a;
+    color: #fff;
+  }
+
+  a:hover .button {
+    transform: none;
+    background: #000;
+  }
+
+  :global(.story) figcaption {
+    font-size: var(--t-sm);
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-dsl]")!;
+  const link = root.querySelector("a")!;
+  link.addEventListener("click", (event) => {
+    if (innerWidth < 900 || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    const app = document.createElement("iframe");
+    app.src = `${link.getAttribute("href")}?theme=light&frame`;
+    app.title = "The redesigned app";
+    link.replaceWith(app);
+    app.addEventListener("load", () => app.focus({ preventScroll: true }));
+  });
+</script>

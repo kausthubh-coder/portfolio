@@ -1,0 +1,177 @@
+---
+// The five fixes on the computer. One switch flips all of them.
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+const files = import.meta.glob<{ default: ImageMetadata }>("./img/*.webp", { eager: true });
+const img = (name: string) => files[`./img/${name}.webp`].default;
+
+const fixes = [
+  { id: "pick", title: "German looks picked, but nothing is", now: "No row looks chosen until you choose it." },
+  { id: "icon", title: "Alerts still show the old logo", now: "They get the new one." },
+  { id: "hint", title: "A tip sits on top of your message", now: "It moves down, next to where you answer." },
+  { id: "bar", title: "The demo button covers Send", now: "It gets its own row." },
+  { id: "providers", title: "The text drifts away from its button", now: "Both start on the same line." },
+];
+---
+
+<div class="dsd" data-dsd>
+  <div class="dsd-switch" role="group" aria-label="Show all five before or after the fix">
+    <button type="button" data-fixed="0" aria-pressed="false">Before</button>
+    <button type="button" data-fixed="1" aria-pressed="true">After</button>
+  </div>
+  <ul>
+    {fixes.map(({ id, title, now }, i) => (
+      <li class={`dsd-${id}`} style={`--i:${i}`}>
+        <div class="dsd-pic">
+          {["before", "after"].map((state) =>
+            id === "icon" ? (
+              <div class:list={["dsd-img", "dsd-alert", state]}>
+                <Image src={img(`icon-${state}`)} alt={state === "before" ? "The old Taskdesk logo" : "The Dreamshift logo"} width={96} height={96} loading="lazy" />
+                <p><b>Upgrade to Postgres 17</b>Where should the new database run?</p>
+              </div>
+            ) : (
+              <Image class:list={["dsd-img", state]} src={img(`${id}-${state}`)} alt={`${state === "before" ? "Before" : "After"}: ${title}`} widths={[640, img(`${id}-${state}`).width]} sizes="(max-width: 760px) 92vw, 620px" loading="lazy" />
+            ),
+          )}
+        </div>
+        <h3>{title}</h3>
+        <p>{now}</p>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .dsd-switch {
+    margin-bottom: var(--s-6);
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--s-8) var(--s-6);
+  }
+
+  .dsd-pick { grid-column: span 7; }
+  .dsd-icon { grid-column: span 5; display: flex; flex-direction: column; }
+  .dsd-icon .dsd-pic { flex: 1; }
+  .dsd-hint { grid-column: span 5; grid-row: span 2; }
+  .dsd-bar, .dsd-providers { grid-column: span 7; }
+
+  .dsd-pic {
+    display: grid;
+    overflow: hidden;
+    border-radius: var(--r-md);
+    background: #fff;
+    box-shadow: 0 0 0 1px var(--line);
+  }
+
+  .dsd-pic > :global(*) {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: auto;
+    transition: clip-path 620ms var(--ease-out);
+  }
+
+  /* The fixed picture uncovers from the right, the way the moon moves above. */
+  .dsd-pic > :global(.after) {
+    background: #fff;
+    clip-path: circle(150% at 100% 50%);
+  }
+
+  li[data-state="before"] .dsd-pic > :global(.after) {
+    clip-path: circle(0% at 100% 50%);
+  }
+
+  .dsd-alert {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-4);
+    min-height: 200px;
+    padding: var(--s-6);
+    color: #1c1917;
+  }
+
+  .dsd-alert :global(img) {
+    flex: none;
+    width: 64px;
+    height: 64px;
+  }
+
+  .dsd-alert p {
+    max-width: 24ch;
+    margin: 0;
+    color: #57534e;
+    font-size: var(--t-sm);
+  }
+
+  .dsd-alert b {
+    display: block;
+    color: #1c1917;
+    font-weight: var(--w-medium);
+  }
+
+  h3 {
+    margin-top: var(--s-3);
+    font-size: var(--t-md);
+    font-weight: var(--w-medium);
+    line-height: 1.4;
+  }
+
+  li > p {
+    color: var(--muted);
+    font-size: var(--t-sm);
+    line-height: 1.6;
+  }
+
+  @media (max-width: 760px) {
+    ul {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    ul > li {
+      grid-column: 1 !important;
+    }
+
+    .dsd-alert {
+      min-height: 132px;
+    }
+  }
+</style>
+
+<script>
+  const box = document.querySelector<HTMLElement>("[data-dsd]")!;
+  const items = [...box.querySelectorAll<HTMLElement>("li")];
+  const buttons = [...box.querySelectorAll<HTMLButtonElement>("[data-fixed]")];
+  let touched = false;
+  const say = () => {
+    const fixed = items.every((item) => item.dataset.state !== "before");
+    buttons.forEach((button) => button.setAttribute("aria-pressed", String((button.dataset.fixed === "1") === fixed)));
+  };
+  const set = (item: HTMLElement, fixed: boolean) => {
+    item.dataset.state = fixed ? "after" : "before";
+    say();
+  };
+  buttons.forEach((button) =>
+    button.addEventListener("click", () => {
+      touched = true;
+      items.forEach((item, i) => setTimeout(set, i * 70, item, button.dataset.fixed === "1"));
+    }),
+  );
+  // Each one opens on the problem and flips once by itself, so nobody has to find the switch.
+  if (document.documentElement.hasAttribute("data-motion")) {
+    const seen = new IntersectionObserver((entries) => {
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting) continue;
+        seen.unobserve(target);
+        setTimeout(() => touched || set(target as HTMLElement, true), 1900 + items.indexOf(target as HTMLElement) * 120);
+      }
+    }, { threshold: 0.75 });
+    items.forEach((item) => {
+      set(item, false);
+      seen.observe(item);
+    });
+  }
+</script>

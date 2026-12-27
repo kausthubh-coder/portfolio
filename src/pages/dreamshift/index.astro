@@ -1,0 +1,283 @@
+---
+// Unlisted on purpose: only people with the link should find it. It's noindex, and it's left out
+// of the home list, the sitemap and robots.txt. Don't link to it from another page.
+// A before and after of my Dreamshift redesign. The moon from their logo is the slider.
+import Lightbox from "../../components/Lightbox.astro";
+import ThemeToggle from "../../components/ThemeToggle.astro";
+import Runtime from "../../components/story/Runtime.astro";
+import { emailHref, site } from "../../data/site";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Desk from "../../stories/dreamshift/Desk.astro";
+import Dots from "../../stories/dreamshift/Dots.astro";
+import Live from "../../stories/dreamshift/Live.astro";
+import Moon from "../../stories/dreamshift/Moon.astro";
+import Parts from "../../stories/dreamshift/Parts.astro";
+import Phone from "../../stories/dreamshift/Phone.astro";
+import Site from "../../stories/dreamshift/Site.astro";
+import Wipe from "../../stories/dreamshift/Wipe.astro";
+import appAfter from "../../stories/dreamshift/img/app-after.webp";
+import appBefore from "../../stories/dreamshift/img/app-before.webp";
+import "../../styles/story.css";
+
+const title = `How I'd improve Dreamshift | ${site.name}`;
+const description = "10 fixes and a redesign of the app and the website, before and after.";
+---
+
+<BaseLayout title={title} description={description} shareImage="/dreamshift/og.png" noindex>
+  <script is:inline>
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.setAttribute("data-motion", "");
+  </script>
+  <main class="story" data-story="dreamshift">
+    <header class="ds-open wide">
+      <div>
+        <h1>How I'd improve Dreamshift</h1>
+        <p>Dreamshift is an app that runs AI agents for you. They work on their own and ask when they need a decision. I fixed 10 things that got in the way, then redesigned the app and the website.</p>
+      </div>
+      <p class="ds-note">This is my own concept. It isn't an official Dreamshift design.</p>
+    </header>
+    <div class="ds-first wide">
+      <p class="ds-ends" aria-hidden="true"><span>Before</span><span>Drag the moon</span><span>After</span></p>
+      <Wipe before={appBefore} after={appAfter} alt="the app" eager />
+    </div>
+
+    <section class="ds-part wide">
+      <h2>First, 10 small fixes</h2>
+      <p>Small things that get in your way every day. Five of them are on the phone.</p>
+    </section>
+    <Phone />
+
+    <section class="ds-part wide ds-part--near">
+      <h2>Five more on the computer</h2>
+    </section>
+    <div class="wide"><Desk /></div>
+
+    <div class="ds-gap"><Moon /></div>
+
+    <section class="ds-split wide">
+      <div>
+        <h2>I used too many dots at first</h2>
+        <p>I love how the dots look, so I put them everywhere. On small icons they turned to mush.</p>
+        <p>Now only the big scenes get dots. Small icons are plain and come from one set, so they all match.</p>
+      </div>
+      <Dots />
+    </section>
+
+    <section class="ds-part wide">
+      <h2>Then I moved things around in the app</h2>
+      <p>The app asks you questions all day. So I made the question easy to find, and easy to answer.</p>
+    </section>
+    <div class="wide"><Parts /></div>
+    <div class="ds-live wide"><Live /></div>
+
+    <section class="ds-part wide ds-part--near">
+      <h2>The website shows it instead of describing it</h2>
+      <p>The new headline is a line from Dreamshift's own README: “Hand it over. It gets done.” Right below it is the app, and visitors can use it.</p>
+    </section>
+    <Site />
+
+    <section class="ds-end wide">
+      <div>
+        <h2>Try both</h2>
+        <p class="ds-go">
+          <a class="button" href="/dreamshift/app.html">Use the app</a>
+          <a class="button ds-quiet" href="/dreamshift/landing.html">Open the website</a>
+        </p>
+      </div>
+      <div class="ds-real">
+        <h3>What's real here</h3>
+        <p>The before pictures are the real app and website. The 10 fixes are the real app with each fix applied, except the alert, which I drew with the app's own icons.</p>
+        <p>The redesign is a working mockup. Its chats, files and prices are made up. I tested it in Chrome, not in the phone apps.</p>
+        <p>Questions? <a class="link" href={emailHref}>Email me</a>.</p>
+      </div>
+    </section>
+
+    <footer class="site-foot">
+      <a class="back-link" href="/">{site.name}</a>
+      <ThemeToggle />
+    </footer>
+  </main>
+  <Lightbox />
+  <Runtime />
+</BaseLayout>
+
+<style>
+  :global(.story[data-story="dreamshift"]) {
+    --t-h2: 1.5rem;
+  }
+
+  .ds-open {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--s-4) var(--s-12);
+    padding-top: var(--s-12);
+  }
+
+  h1 {
+    font-size: var(--t-xl);
+    font-weight: var(--w-bold);
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+
+  .ds-open div p {
+    max-width: 50ch;
+    margin-top: var(--s-3);
+    color: var(--muted);
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  .ds-note {
+    max-width: 24ch;
+    color: var(--muted);
+    font-size: var(--t-sm);
+    text-wrap: balance;
+  }
+
+  .ds-first {
+    margin-top: var(--s-6);
+  }
+
+  .ds-ends {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: var(--s-2);
+    font-size: var(--t-sm);
+    font-weight: var(--w-medium);
+  }
+
+  .ds-ends span:nth-child(2) {
+    color: var(--muted);
+    font-weight: var(--w-regular);
+  }
+
+  .ds-part {
+    margin-top: 144px;
+    margin-bottom: var(--s-8);
+  }
+
+  .ds-part--near {
+    margin-top: var(--s-24);
+    margin-bottom: var(--s-4);
+  }
+
+  .ds-part p,
+  .ds-split > div > p,
+  .ds-real p {
+    max-width: 50ch;
+    margin-top: var(--s-3);
+    color: var(--muted);
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  .ds-gap {
+    margin-top: 144px;
+  }
+
+  .ds-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    align-items: center;
+    gap: var(--s-16);
+    margin-top: 144px;
+  }
+
+  .ds-live {
+    margin-top: var(--s-24);
+  }
+
+  .ds-end {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: var(--s-12);
+    margin-top: var(--s-24);
+  }
+
+  .ds-go {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-4);
+  }
+
+  .ds-quiet {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+
+  .ds-real h3 {
+    font-size: var(--t-md);
+    font-weight: var(--w-medium);
+    line-height: 1.6;
+  }
+
+  @media (max-width: 899px) {
+    .ds-open,
+    .ds-split,
+    .ds-end {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ds-split,
+    .ds-end {
+      gap: var(--s-8);
+    }
+
+    .ds-note {
+      max-width: none;
+    }
+
+    .ds-open {
+      padding-top: var(--s-8);
+    }
+
+    .ds-part,
+    .ds-gap,
+    .ds-split {
+      margin-top: var(--s-24);
+    }
+
+    .ds-part--near {
+      margin-top: var(--s-16);
+    }
+  }
+</style>
+
+<style is:global>
+  /* The one switch this page uses, on the phone and on the five below it. */
+  .story :is(.dsp-switch, .dsd-switch) {
+    display: inline-flex;
+    width: fit-content;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--surface-2);
+  }
+
+  .story :is(.dsp-switch, .dsd-switch) button {
+    min-width: 84px;
+    height: 38px;
+    padding: 0 var(--s-4);
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--muted);
+    font-size: var(--t-sm);
+    font-weight: var(--w-medium);
+    cursor: pointer;
+  }
+
+  @media (max-width: 620px), (pointer: coarse) {
+    .story :is(.dsp-switch, .dsd-switch) button {
+      height: 44px;
+    }
+  }
+
+  .story :is(.dsp-switch, .dsd-switch) button[aria-pressed="true"] {
+    background: var(--bg);
+    color: var(--ink);
+    box-shadow: 0 1px 3px oklch(0 0 0 / 0.18);
+  }
+</style>

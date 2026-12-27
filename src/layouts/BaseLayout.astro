@@ -8,6 +8,8 @@ type Props = {
   introBoot?: boolean;
   noindex?: boolean;
   themeColor?: string;
+  /** The link preview picture. The site's own by default. */
+  shareImage?: string;
 };
 
 const {
@@ -16,10 +18,11 @@ const {
   introBoot = false,
   noindex = false,
   themeColor,
+  shareImage: picture = site.shareImage,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, site.url).href;
-const shareImage = new URL(site.shareImage, site.url).href;
+const shareImage = new URL(picture, site.url).href;
 ---
 
 <!doctype html>

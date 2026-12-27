@@ -1,0 +1,318 @@
+---
+// What the logo means now. Scrolling moves the moon: it crosses the sun, covers it, leaves,
+// and comes back as a Bot.
+import Mark from "./Mark.astro";
+
+const states = [
+  { state: "work", title: "Working", text: "The moon is crossing the sun. The agent is busy, so you can leave it alone." },
+  { state: "need", title: "Needs you", text: "The sun is lit all the way around. It's your turn." },
+  { state: "done", title: "Finished", text: "The light goes quiet. There's nothing left to do." },
+  { state: "bot", title: "Bots", text: "Give the moon eyes and it's a Bot, an agent that looks after one job for good. Each one gets its own color." },
+] as const;
+const skies = ["blue", "green", "teal", "rose"];
+---
+
+<section class="dso" data-scrub="pin" style="--len: 460svh" aria-labelledby="dso-title">
+  <div class="dso-stage" data-on="0">
+    <canvas aria-hidden="true"></canvas>
+    <span class="dso-eyes" aria-hidden="true"><i></i><i></i></span>
+    <svg class="dso-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.6 4.6 4.6L19 7.4" /></svg>
+    <div class="dso-text">
+      <h2 id="dso-title">Their logo already had the answer</h2>
+      <p class="dso-lead">It's a moon crossing the sun. I gave each part of the eclipse a job, so one look tells you who has to act.</p>
+      <ol>
+        {states.map(({ state, title, text }, i) => (
+          <li data-i={i}>
+            <h3><Mark state={state} size={24} />{title}</h3>
+            <p>{text}</p>
+            {state === "bot" && (
+              <div class="dso-skies" role="group" aria-label="The Bot's color">
+                {skies.map((sky, j) => <button type="button" data-sky={sky} aria-pressed={j === 0 ? "true" : "false"} aria-label={sky[0].toUpperCase() + sky.slice(1)} />)}
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .dso-stage {
+    --dsm-track: #3a3e4b;
+    --dsm-done: #a9a7ad;
+    --dsm-tick: #090b12;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: center;
+    min-height: 640px;
+    padding-block: var(--s-12);
+    overflow: hidden;
+    background: #090b12;
+    color: #f4f2ee;
+  }
+
+  canvas {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+  }
+
+  .dso-text {
+    width: min(1080px, 100% - var(--gutter) * 2);
+    margin-inline: auto;
+  }
+
+  .dso-lead {
+    max-width: 38ch;
+    margin-top: var(--s-3);
+    color: #c5c3c4;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  h2 {
+    max-width: 16ch;
+  }
+
+  ol {
+    display: grid;
+    gap: var(--s-2);
+    max-width: 380px;
+    margin-top: var(--s-12);
+  }
+
+  li {
+    padding-block: var(--s-2);
+  }
+
+  li h3 {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    font-size: var(--t-lg);
+    font-weight: var(--w-medium);
+    line-height: 1.4;
+  }
+
+  li p {
+    max-width: 34ch;
+    margin-top: var(--s-1);
+    padding-left: 36px;
+    color: #c5c3c4;
+    font-size: var(--t-md);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  /* While it's pinned, only the part you're on is open. */
+  :global(html[data-motion]) li h3 {
+    opacity: 0.5;
+    transition: opacity 240ms var(--ease-out);
+  }
+
+  :global(html[data-motion]) li > :not(h3) {
+    display: none;
+  }
+
+  :global(html[data-motion]) .dso-stage[data-on="0"] li[data-i="0"] > *,
+  :global(html[data-motion]) .dso-stage[data-on="1"] li[data-i="1"] > *,
+  :global(html[data-motion]) .dso-stage[data-on="2"] li[data-i="2"] > *,
+  :global(html[data-motion]) .dso-stage[data-on="3"] li[data-i="3"] > * {
+    display: flex;
+    opacity: 1;
+  }
+
+  .dso-eyes {
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    left: 0;
+    display: flex;
+    justify-content: space-between;
+    width: var(--ew);
+    height: var(--eh);
+    transform: translate(var(--ex), var(--ey));
+  }
+
+  .dso-eyes i {
+    width: 38%;
+    border-radius: 99px;
+    background: #fff;
+    transform: scaleY(var(--open, 0));
+  }
+
+  .dso-check {
+    position: absolute;
+    z-index: -1;
+    top: var(--cy);
+    left: var(--cx);
+    width: var(--cs);
+    height: var(--cs);
+    margin: calc(var(--cs) / -2) 0 0 calc(var(--cs) / -2);
+    opacity: var(--check, 0);
+  }
+
+  .dso-check path {
+    fill: none;
+    stroke: #f4f2ee;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .dso-skies {
+    display: flex;
+    gap: var(--s-1);
+    margin: var(--s-2) 0 0 26px;
+  }
+
+  .dso-skies button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .dso-skies button::before {
+    content: "";
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--c);
+  }
+
+  .dso-skies button[aria-pressed="true"]::before {
+    box-shadow: 0 0 0 3px #090b12, 0 0 0 5px #f4f2ee;
+  }
+
+  .dso-skies button:focus-visible {
+    outline-color: #fff;
+    outline-offset: -2px;
+  }
+
+  [data-sky="blue"] { --c: #5b8df0; }
+  [data-sky="green"] { --c: #6fa84a; }
+  [data-sky="teal"] { --c: #2fb3a0; }
+  [data-sky="rose"] { --c: #e0587f; }
+
+  @media (max-width: 899px) {
+    .dso-stage {
+      align-items: end;
+      padding-bottom: var(--s-8);
+    }
+
+    ol {
+      min-height: 288px;
+      margin-top: var(--s-4);
+      align-content: start;
+      gap: 0;
+    }
+
+    .dso-lead {
+      font-size: var(--t-sm);
+    }
+
+    li {
+      padding-block: 3px;
+    }
+
+    li h3 {
+      font-size: var(--t-md);
+    }
+
+    li p {
+      font-size: var(--t-sm);
+    }
+  }
+</style>
+
+<script>
+  import { SKY, eclipse, smooth } from "./dither";
+
+  const root = document.querySelector<HTMLElement>(".dso")!;
+  const stage = root.querySelector<HTMLElement>(".dso-stage")!;
+  const canvas = stage.querySelector("canvas")!;
+  const buttons = [...stage.querySelectorAll<HTMLButtonElement>("[data-sky]")];
+  const moves = document.documentElement.hasAttribute("data-motion");
+  let p = moves ? 0 : 0.4;
+  let sky = "blue";
+  let look = { x: 0, y: 0 };
+  let blink = 1;
+  let frame = 0;
+
+  const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+  const draw = () => {
+    frame = 0;
+    const w = stage.clientWidth;
+    const h = stage.clientHeight;
+    if (!w || !h) return;
+    const phone = w < 900;
+    const wide = Math.min(1080, w - 48);
+    const r = phone ? Math.min(w * 0.27, h * 0.15) : Math.min(h * 0.27, w * 0.17);
+    const x = phone ? w / 2 : (w + wide) / 2 - r * 1.45;
+    const y = phone ? h * 0.24 : h * 0.5;
+
+    // Across from the lower left to the middle, a hold, out to the right, and back again.
+    const arrive = smooth(-0.02, 0.27, p);
+    const leave = smooth(0.46, 0.62, p);
+    const back = smooth(0.74, 0.88, p);
+    let moonX = mix(-1.75, 0, arrive);
+    let moonY = mix(0.62, 0, arrive);
+    if (leave) { moonX = mix(0, 2.6, leave); moonY = mix(0, -0.9, leave); }
+    if (back) { moonX = mix(2.6, 0, back); moonY = mix(-0.9, 0, back); }
+    const quiet = smooth(0.5, 0.64, p) * (1 - smooth(0.74, 0.84, p));
+    eclipse(canvas, { px: phone ? 2 : 3, x, y, r, moonX, moonY, power: 1 - 0.88 * quiet, palette: SKY[sky], tint: back });
+
+    const eye = r * 0.44;
+    const set = (name: string, value: string) => stage.style.setProperty(name, value);
+    set("--ew", `${eye}px`);
+    set("--eh", `${r * 0.42}px`);
+    set("--ex", `${x + moonX * r + r * (0.12 + 0.1 * look.x)}px`);
+    set("--ey", `${y + moonY * r - r * (0.34 - 0.1 * look.y)}px`);
+    set("--open", String(smooth(0.86, 0.92, p) * blink));
+    set("--cx", `${x}px`);
+    set("--cy", `${y}px`);
+    set("--cs", `${r * 0.9}px`);
+    set("--check", String(quiet));
+    stage.dataset.on = String(p < 0.25 ? 0 : p < 0.52 ? 1 : p < 0.77 ? 2 : 3);
+  };
+  const ask = () => (frame ||= requestAnimationFrame(draw));
+
+  root.addEventListener("story:progress", (event) => {
+    p = (event as CustomEvent).detail.p;
+    ask();
+  });
+  new ResizeObserver(ask).observe(stage);
+  buttons.forEach((button) =>
+    button.addEventListener("click", () => {
+      sky = button.dataset.sky!;
+      buttons.forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
+      if (!moves) p = 1; // nothing scrolls it there, so the color button does
+      ask();
+    }),
+  );
+  if (moves) {
+    stage.addEventListener("pointermove", (event) => {
+      if (p < 0.84) return;
+      look = { x: (event.clientX / innerWidth) * 2 - 1.4, y: (event.clientY / innerHeight) * 2 - 1 };
+      ask();
+    });
+    setInterval(() => {
+      if (p < 0.92 || document.hidden) return;
+      const box = root.getBoundingClientRect();
+      if (box.bottom < 0) return;
+      blink = 0.08;
+      ask();
+      setTimeout(() => { blink = 1; ask(); }, 130);
+    }, 3400);
+  }
+</script>

@@ -1,0 +1,65 @@
+---
+// Dreamshift's four status marks, as I redrew them. Smooth, because they're small.
+type Props = { state: "need" | "work" | "done" | "bot"; size?: number };
+const { state, size = 20 } = Astro.props;
+---
+
+<span class="dsm" data-state={state} style={`--s: ${size}px`} aria-hidden="true">
+  {state === "done" ? (
+    <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="currentColor" /><path d="m5.8 10.3 2.8 2.8 5.6-6" fill="none" stroke="var(--dsm-tick, #fff)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+  ) : state === "bot" ? (
+    <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#5b8df0" /><circle cx="8.8" cy="11.2" r="7.4" fill="#0b0c12" /><rect x="8.2" y="7.6" width="1.9" height="4" rx=".95" fill="#fff" /><rect x="11.8" y="7.6" width="1.9" height="4" rx=".95" fill="#fff" /></svg>
+  ) : <i />}
+</span>
+
+<style>
+  .dsm {
+    position: relative;
+    display: block;
+    flex: none;
+    width: var(--s);
+    height: var(--s);
+    overflow: hidden;
+    border-radius: 50%;
+    color: var(--dsm-done, #66625c);
+  }
+
+  .dsm[data-state="need"] {
+    background: #f56e1e;
+  }
+
+  .dsm[data-state="need"] i {
+    position: absolute;
+    bottom: 9%;
+    left: 9%;
+    width: 62%;
+    height: 62%;
+    border-radius: 50%;
+    background: #2a1006;
+  }
+
+  .dsm[data-state="work"] {
+    background: #f79a35;
+  }
+
+  .dsm[data-state="work"] i {
+    position: absolute;
+    inset: -4%;
+    border-radius: 50%;
+    background: var(--dsm-track, #d6d2c9);
+    transform: translateX(-45%);
+  }
+
+  :global(html[data-motion]) .dsm[data-state="work"] i {
+    animation: dsm-cross 3.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  }
+
+  @keyframes dsm-cross {
+    from {
+      transform: translateX(-96%);
+    }
+    to {
+      transform: translateX(96%);
+    }
+  }
+</style>
