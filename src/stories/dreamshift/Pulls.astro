@@ -1,0 +1,379 @@
+---
+// The pull requests on Dreamshift's own repo. Pick one on the left, see it before and after on the
+// right. On a phone the pictures open under the one you tapped.
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import { pullHref, pulls, type Pull, type Side } from "./prs";
+
+const images = import.meta.glob<{ default: ImageMetadata }>("./img/*.webp", { eager: true });
+const img = (name: string) => images[`./img/${name}.webp`].default;
+const clips = import.meta.glob<{ default: string }>("./clips/*.mp4", { eager: true, query: "?url" });
+const clip = (name: string) => clips[`./clips/${name}.mp4`].default;
+
+const groups = [
+  { title: "Merged", list: pulls.filter((pull) => pull.status === "merged") },
+  { title: "Open", list: pulls.filter((pull) => pull.status !== "merged") },
+].filter((group) => group.list.length);
+const tag = { merged: "Merged", approved: "Approved", draft: "Draft" };
+const sides = (pull: Pull): [string, Side][] => [["Before", pull.before], ["After", pull.after]];
+const picture = (side: Side) => img((side.clip ?? side.image)!);
+---
+
+<div class="dsr" data-dsr>
+  {groups.map((group) => (
+    <>
+      <h3>{group.title}</h3>
+      {group.list.map((pull) => {
+        const first = pull === pulls[0];
+        return (
+          <div class="dsr-item">
+            <button type="button" aria-expanded={first ? "true" : "false"} aria-controls={`pr-${pull.number}`}>
+              <b>{pull.title}</b>
+              {pull.status !== "merged" && <span class="dsr-tag">{tag[pull.status]}</span>}
+            </button>
+            <div class="dsr-panel" id={`pr-${pull.number}`} role="region" aria-label={pull.title}>
+              <p class="dsr-text">{pull.text}</p>
+              <div class:list={["dsr-pair", pull.before.lines ? "dsr-terms" : "dsr-phones"]}>
+                {sides(pull).map(([label, side]) => (
+                  <figure>
+                    <figcaption><b>{label}</b> {side.say}</figcaption>
+                    {side.lines ? (
+                      <pre class="dsr-term" tabindex="0" aria-label={`${label}: the terminal`}>{side.lines.map((text) => <span class:list={[text.startsWith("$") && "is-typed"]}>{text || " "}</span>)}</pre>
+                    ) : (
+                      <div class:list={["dsr-phone", side.image && "is-cut"]} style={`--ratio:${picture(side).width} / ${picture(side).height}`}>
+                        {side.clip ? (
+                          <video data-src={clip(side.clip)} muted loop playsinline preload="none" poster={picture(side).src} width={picture(side).width} height={picture(side).height} aria-label={`${label}: ${side.say}`} />
+                        ) : (
+                          <Image src={picture(side)} alt={`${label}: ${side.say}`} width={600} loading="lazy" />
+                        )}
+                      </div>
+                    )}
+                  </figure>
+                ))}
+              </div>
+              <p class="dsr-foot">
+                {pull.note && <span>{pull.note}</span>}
+                <a class="link" href={pullHref(pull.number)}>Read pull request #{pull.number}</a>
+              </p>
+            </div>
+          </div>
+        );
+      })}
+    </>
+  ))}
+</div>
+
+<style>
+  .dsr {
+    --list: 340px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 708px;
+  }
+
+  .dsr > * {
+    width: var(--list);
+  }
+
+  h3 {
+    margin-bottom: var(--s-2);
+    padding-inline: var(--s-4);
+    color: var(--muted);
+    font-size: var(--t-sm);
+    font-weight: var(--w-medium);
+  }
+
+  .dsr-item + h3 {
+    margin-top: var(--s-8);
+  }
+
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    width: 100%;
+    min-height: 56px;
+    padding: var(--s-3) var(--s-4);
+    border: 0;
+    border-radius: var(--r-md);
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    line-height: 1.4;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  button b {
+    font-weight: var(--w-medium);
+    text-wrap: balance;
+  }
+
+  button:hover {
+    background: var(--surface);
+  }
+
+  button[aria-expanded="true"] {
+    background: var(--surface-2);
+  }
+
+  .dsr-tag {
+    flex: none;
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+
+  .dsr-panel {
+    position: absolute;
+    inset: 0 0 auto calc(var(--list) + var(--s-8));
+    display: grid;
+    gap: var(--s-6);
+    padding: var(--s-6) var(--s-8);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+  }
+
+  button[aria-expanded="false"] + .dsr-panel {
+    display: none;
+  }
+
+  .dsr-text {
+    max-width: 56ch;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .dsr-pair {
+    display: grid;
+    gap: var(--s-8);
+  }
+
+  /* Two rows, so both phones start at the same height however long the lines above them are. */
+  .dsr-phones {
+    grid-template: auto auto / 1fr 1fr;
+    row-gap: 0;
+  }
+
+  .dsr-terms {
+    align-content: start;
+  }
+
+  figure {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  :global(.story) figcaption {
+    margin: 0 0 var(--s-3);
+    color: var(--muted);
+    font-size: var(--t-sm);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .dsr-phones figure {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    justify-items: center;
+  }
+
+  .dsr-phones figcaption {
+    max-width: 28ch;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .dsr-phones figcaption b {
+    display: block;
+  }
+
+  figcaption b {
+    color: var(--ink);
+    font-weight: var(--w-medium);
+  }
+
+  .dsr-phone {
+    width: min(100%, 216px);
+    aspect-ratio: var(--ratio);
+    overflow: hidden;
+    border: 5px solid #17171a;
+    border-radius: 26px;
+    background: #fafafa;
+    box-shadow: 0 0 0 1px var(--line-strong);
+  }
+
+  /* Only the top of the screen was captured, so the phone runs off the picture. */
+  .dsr-phone.is-cut {
+    width: 100%;
+    border-bottom: 0;
+    border-radius: 28px 28px 0 0;
+    box-shadow: 0 1px 0 var(--line-strong);
+  }
+
+  .dsr-phone :global(:is(img, video)) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .dsr-term {
+    margin: 0;
+    padding: var(--s-4) var(--s-6);
+    overflow-x: auto;
+    border-radius: var(--r-md);
+    background: #101114;
+    color: #b9b8bd;
+    font: 0.875rem/1.75 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  .dsr-term span {
+    display: block;
+    min-height: 1.75em;
+  }
+
+  .dsr-term .is-typed {
+    color: #fff;
+  }
+
+  .dsr-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-6);
+    font-size: var(--t-sm);
+  }
+
+  .dsr-foot span {
+    max-width: 44ch;
+    color: var(--muted);
+  }
+
+  .dsr-foot a {
+    margin-left: auto;
+    padding-block: 3px;
+  }
+
+  :global(html[data-motion]) .dsr-panel {
+    animation: dsr-in 260ms var(--ease-out);
+  }
+
+  @keyframes dsr-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 1040px) {
+    .dsr {
+      --list: 280px;
+    }
+
+    .dsr-panel {
+      padding-inline: var(--s-6);
+    }
+  }
+
+  @media (max-width: 899px) {
+    .dsr {
+      --list: 100%;
+      min-height: 0;
+    }
+
+    h3,
+    button {
+      padding-inline: 0;
+    }
+
+    .dsr-item {
+      border-top: 1px solid var(--line);
+    }
+
+    button:is(:hover, [aria-expanded="true"]) {
+      background: none;
+    }
+
+    button::after {
+      flex: none;
+      width: 9px;
+      height: 9px;
+      margin: 0 4px 4px 0;
+      border: solid var(--muted);
+      border-width: 0 1.5px 1.5px 0;
+      content: "";
+      transform: rotate(45deg);
+    }
+
+    .dsr-tag {
+      margin-left: auto;
+    }
+
+    button[aria-expanded="true"]::after {
+      margin: 4px 4px 0 0;
+      transform: rotate(-135deg);
+    }
+
+    .dsr-panel {
+      position: static;
+      gap: var(--s-4);
+      margin-bottom: var(--s-6);
+      padding: 0;
+      border-radius: 0;
+      background: none;
+    }
+
+    .dsr-text {
+      color: var(--muted);
+    }
+
+    .dsr-phones {
+      column-gap: var(--s-4);
+    }
+
+    .dsr-terms {
+      gap: var(--s-6);
+    }
+
+    .dsr-foot a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      margin-left: 0;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .dsr-term {
+      padding-inline: var(--s-4);
+      font-size: 0.75rem;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-dsr]")!;
+  const buttons = [...root.querySelectorAll<HTMLButtonElement>("button")];
+  const moves = document.documentElement.hasAttribute("data-motion");
+  buttons.forEach((button) =>
+    button.addEventListener("click", () => {
+      const top = button.getBoundingClientRect().top;
+      buttons.forEach((other) => other.setAttribute("aria-expanded", String(other === button)));
+      // On a phone the one above just closed, so keep the one you tapped under your thumb.
+      scrollBy({ top: button.getBoundingClientRect().top - top, behavior: "instant" });
+      // Both sides start together, so you can compare them.
+      const clips = [...button.nextElementSibling!.querySelectorAll("video")];
+      clips.forEach((clip) => {
+        clip.currentTime = 0;
+        if (moves && clip.src) clip.play().catch(() => {});
+      });
+    }),
+  );
+</script>

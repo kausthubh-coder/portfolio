@@ -2,12 +2,13 @@
 // The five fixes on the computer. One switch flips all of them.
 import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
+import { smallHref } from "./prs";
 
 const files = import.meta.glob<{ default: ImageMetadata }>("./img/*.webp", { eager: true });
 const img = (name: string) => files[`./img/${name}.webp`].default;
 
 const fixes = [
-  { id: "pick", title: "German looks picked, but nothing is", now: "No row looks chosen until you choose it." },
+  { id: "pick", title: "German looks picked, but it isn't", now: "Only what you tick stands out." },
   { id: "icon", title: "Alerts still show the old logo", now: "They get the new one." },
   { id: "hint", title: "A tip sits on top of your message", now: "It moves down, next to where you answer." },
   { id: "bar", title: "The demo button covers Send", now: "It gets its own row." },
@@ -36,7 +37,7 @@ const fixes = [
           )}
         </div>
         <h3>{title}</h3>
-        <p>{now}</p>
+        <p>{now} <a class="link" href={smallHref(id)} aria-label={`See the code: ${title}`}>See the code</a></p>
       </li>
     ))}
   </ul>
@@ -50,6 +51,7 @@ const fixes = [
   ul {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: auto auto 1fr;
     gap: var(--s-8) var(--s-6);
   }
 
@@ -128,6 +130,7 @@ const fixes = [
 
   @media (max-width: 760px) {
     ul {
+      grid-template-rows: none;
       grid-template-columns: minmax(0, 1fr);
     }
 

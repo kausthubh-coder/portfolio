@@ -5,17 +5,18 @@ import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import Step from "../../components/story/Step.astro";
 import Steps from "../../components/story/Steps.astro";
+import { smallHref } from "./prs";
 
 const files = import.meta.glob<{ default: ImageMetadata }>("./img/*.webp", { eager: true });
 const img = (name: string) => files[`./img/${name}.webp`].default;
 
-// `spot` is what's wrong, in the phone's own 390 x 844: left, top, width, height.
+// `spot` is what's wrong, in the phone's own 390 x 420: left, top, width, height.
 const fixes = [
-  { id: "title", spot: [74, 6, 278, 42], title: "You can't read which chat you're in", was: "Five buttons push the name out of the way. You see less than a third of it.", now: "The buttons move into the menu, and the name fits." },
-  { id: "hint-m", spot: [40, 4, 310, 36], title: "A tip covers the title", was: "It tells you to press 1, on a phone with no number keys.", now: "Phones don't get this tip." },
-  { id: "sched", spot: [24, 172, 340, 58], title: "A job is called “Check t…”", was: "Three columns don't fit on a phone, so the name gets cut.", now: "The time goes under the name. You can read both." },
-  { id: "later", spot: [78, 104, 194, 122], title: "Reminders get cut too", was: "The time sits next to the name and takes its space.", now: "Same fix: name on top, time below." },
-  { id: "bots", spot: [12, 66, 366, 94], title: "What is a Bot?", was: "The page shows two empty boxes and never says.", now: "One sentence says what it is. One button makes one." },
+  { id: "title", spot: [74, 6, 278, 42], title: "You can't read which chat you're in", was: "Five buttons push the name out of the way. You see about six letters.", now: "Three of them move into the menu, and the name gets the room." },
+  { id: "hint-m", spot: [40, 55, 310, 36], title: "A tip covers your message", was: "It tells you to press 1, on a phone with no number keys.", now: "Phones don't get this tip." },
+  { id: "sched", spot: [22, 172, 346, 54], title: "A job is called “Check t…”", was: "Three columns don't fit on a phone, so the name gets cut.", now: "The time goes under the name. You can read both." },
+  { id: "later", spot: [76, 110, 196, 108], title: "Reminders get cut too", was: "The time sits next to the name and takes its space.", now: "Same fix: name on top, time below." },
+  { id: "bots", spot: [10, 66, 370, 96], title: "What is a Bot?", was: "The page shows two buttons and never says.", now: "One sentence tells you." },
 ];
 const alt = (id: string) => fixes.find((fix) => fix.id === id)!.title;
 ---
@@ -26,7 +27,7 @@ const alt = (id: string) => fixes.find((fix) => fix.id === id)!.title;
       {fixes.map(({ id, spot: [x, y, w, h] }, i) => (
         <div class="dsp-screen" data-i={i}>
           <Image src={img(`${id}-before`)} alt={`Before: ${alt(id)}`} width={780} loading={i ? "lazy" : "eager"} />
-          <i class="dsp-spot" style={`left:${(x / 390) * 100}%;top:${(y / 844) * 100}%;width:${(w / 390) * 100}%;height:${(h / 844) * 100}%`} />
+          <i class="dsp-spot" style={`left:${(x / 390) * 100}%;top:${(y / 420) * 100}%;width:${(w / 390) * 100}%;height:${(h / 420) * 100}%`} />
           <div class="dsp-after"><Image src={img(`${id}-after`)} alt={`After: ${alt(id)}`} width={780} loading={i ? "lazy" : "eager"} /></div>
         </div>
       ))}
@@ -37,11 +38,12 @@ const alt = (id: string) => fixes.find((fix) => fix.id === id)!.title;
       <button type="button" data-to="1" aria-pressed="true">After</button>
     </div>
   </div>
-  {fixes.map(({ title, was, now }) => (
+  {fixes.map(({ id, title, was, now }) => (
     <Step>
       <h3>{title}</h3>
       <p class="dsp-was">{was}</p>
       <p class="dsp-now">{now}</p>
+      <p><a class="link" href={smallHref(id)} aria-label={`See the code: ${title}`}>See the code</a></p>
     </Step>
   ))}
 </Steps>
@@ -56,16 +58,18 @@ const alt = (id: string) => fixes.find((fix) => fix.id === id)!.title;
   }
 
   .dsp-phone {
-    --w: min(340px, calc((100svh - 140px) * 390 / 844));
+    --w: min(440px, calc((100svh - 170px) * 390 / 420));
     position: relative;
     isolation: isolate;
     width: calc(var(--w) + 16px);
-    height: calc(var(--w) * 844 / 390 + 16px);
+    height: calc(var(--w) * 420 / 390 + 28px);
     /* Where the clock would be. The screenshots start under it. */
     padding-top: 20px;
     overflow: hidden;
     border: 8px solid #17171a;
-    border-radius: 44px;
+    /* The problems are all near the top of the screen, so the phone runs off the bottom. */
+    border-bottom: 0;
+    border-radius: 48px 48px 0 0;
     background: #fff;
     box-shadow: 0 0 0 1px var(--line-strong), var(--shadow);
   }
@@ -82,7 +86,7 @@ const alt = (id: string) => fixes.find((fix) => fix.id === id)!.title;
     top: 0;
     left: 0;
     width: 100%;
-    aspect-ratio: 390 / 844;
+    aspect-ratio: 390 / 420;
     visibility: hidden;
   }
 
@@ -152,6 +156,16 @@ const alt = (id: string) => fixes.find((fix) => fix.id === id)!.title;
     color: var(--muted);
   }
 
+  @media (min-width: 900px) {
+    .dsp :global(.st-step:not(:last-child)) {
+      min-height: 60svh;
+    }
+
+    .dsp :global(.st-step:first-child) {
+      min-height: 80svh;
+    }
+  }
+
   @media (max-width: 899px) {
     .dsp-stage {
       align-content: start;
@@ -159,11 +173,9 @@ const alt = (id: string) => fixes.find((fix) => fix.id === id)!.title;
       padding-top: var(--s-2);
     }
 
-    /* The problems are all near the top of the screen, so the phone runs off the bottom. */
     .dsp-phone {
       --w: min(300px, 100vw - 72px);
       height: calc(48svh - 64px);
-      border-bottom: 0;
       border-radius: 36px 36px 0 0;
       box-shadow: 0 0 0 1px var(--line-strong);
     }

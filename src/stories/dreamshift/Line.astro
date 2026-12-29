@@ -1,0 +1,95 @@
+---
+// What's built but not open yet. Dreamshift takes two open pull requests per person.
+import { line } from "./prs";
+---
+
+<div class="dsq">
+  {line.map((group) => {
+    const List = group.ordered ? "ol" : "ul";
+    return (
+      <section>
+        <h3>{group.title} <span>{group.items.length}</span></h3>
+        <p>{group.text}</p>
+        <List>
+          {group.items.map((item) => <li><a href={item.href}>{item.short}</a></li>)}
+        </List>
+      </section>
+    );
+  })}
+</div>
+
+<style>
+  .dsq {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-8);
+  }
+
+  h3 {
+    font-size: var(--t-md);
+    font-weight: var(--w-medium);
+    line-height: 1.6;
+  }
+
+  h3 span {
+    margin-left: var(--s-1);
+    color: var(--muted);
+    font-weight: var(--w-regular);
+    font-variant-numeric: tabular-nums;
+  }
+
+  p {
+    min-height: 3.2em;
+    color: var(--muted);
+    font-size: var(--t-sm);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  :is(ol, ul) {
+    margin-top: var(--s-3);
+    border-top: 1px solid var(--line);
+  }
+
+  ol {
+    counter-reset: line;
+  }
+
+  li {
+    border-bottom: 1px solid var(--line);
+  }
+
+  a {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-3);
+    min-height: 44px;
+    padding-block: 10px;
+    font-size: var(--t-sm);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  ol a::before {
+    min-width: 1ch;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    content: counter(line);
+    counter-increment: line;
+  }
+
+  @media (max-width: 899px) {
+    .dsq {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    p {
+      min-height: 0;
+    }
+  }
+</style>

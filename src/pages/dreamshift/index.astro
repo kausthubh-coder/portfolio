@@ -9,18 +9,22 @@ import { emailHref, site } from "../../data/site";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Desk from "../../stories/dreamshift/Desk.astro";
 import Dots from "../../stories/dreamshift/Dots.astro";
+import Line from "../../stories/dreamshift/Line.astro";
 import Live from "../../stories/dreamshift/Live.astro";
 import Moon from "../../stories/dreamshift/Moon.astro";
 import Parts from "../../stories/dreamshift/Parts.astro";
 import Phone from "../../stories/dreamshift/Phone.astro";
+import Pulls from "../../stories/dreamshift/Pulls.astro";
 import Site from "../../stories/dreamshift/Site.astro";
 import Wipe from "../../stories/dreamshift/Wipe.astro";
 import appAfter from "../../stories/dreamshift/img/app-after.webp";
 import appBefore from "../../stories/dreamshift/img/app-before.webp";
+import { count, say } from "../../stories/dreamshift/prs";
 import "../../styles/story.css";
 
-const title = `How I'd improve Dreamshift | ${site.name}`;
-const description = "10 fixes and a redesign of the app and the website, before and after.";
+const title = `How I'm improving Dreamshift | ${site.name}`;
+const description = `${count.merged} fixes merged, ${count.open} open, ${count.waiting} waiting, and a redesign of the app and the website.`;
+const upper = (text: string) => text[0].toUpperCase() + text.slice(1);
 ---
 
 <BaseLayout title={title} description={description} shareImage="/dreamshift/og.png" noindex>
@@ -30,19 +34,30 @@ const description = "10 fixes and a redesign of the app and the website, before 
   <main class="story" data-story="dreamshift">
     <header class="ds-open wide">
       <div>
-        <h1>How I'd improve Dreamshift</h1>
-        <p>Dreamshift is an app that runs AI agents for you. They work on their own and ask when they need a decision. I fixed 10 things that got in the way, then redesigned the app and the website.</p>
+        <h1>How I'm improving Dreamshift</h1>
+        <p>Dreamshift is an app that runs AI agents for you. They work on their own and ask when they need a decision. I fix what gets in the way, one pull request at a time. I also redesigned the app and the website.</p>
       </div>
-      <p class="ds-note">This is my own concept. It isn't an official Dreamshift design.</p>
+      <dl class="ds-count">
+        <div><dt>Merged</dt><dd>{count.merged}</dd></div>
+        <div><dt>Open</dt><dd>{count.open}</dd></div>
+        <div><dt>Waiting</dt><dd>{count.waiting}</dd></div>
+      </dl>
     </header>
     <div class="ds-first wide">
       <p class="ds-ends" aria-hidden="true"><span>Before</span><span>Drag the moon</span><span>After</span></p>
       <Wipe before={appBefore} after={appAfter} alt="the app" eager />
+      <p class="ds-note">The app today, and my redesign. It's my own concept, not an official Dreamshift design.</p>
     </div>
 
     <section class="ds-part wide">
-      <h2>First, 10 small fixes</h2>
-      <p>Small things that get in your way every day. Five of them are on the phone.</p>
+      <h2>{upper(say(count.merged))} fixes are in the app</h2>
+      <p>{upper(say(count.open))} more {count.open === 1 ? "is" : "are"} open. Pick one to see it before and after.</p>
+    </section>
+    <div class="wide"><Pulls /></div>
+
+    <section class="ds-part wide">
+      <h2>Ten small fixes are built and waiting</h2>
+      <p>I used the app and wrote down what annoyed me. Then I fixed it in the real code. Five of them are on the phone.</p>
     </section>
     <Phone />
 
@@ -50,6 +65,12 @@ const description = "10 fixes and a redesign of the app and the website, before 
       <h2>Five more on the computer</h2>
     </section>
     <div class="wide"><Desk /></div>
+
+    <section class="ds-part wide">
+      <h2>They go in two at a time</h2>
+      <p>Dreamshift takes two open pull requests per person. When one goes in, I open the next.</p>
+    </section>
+    <div class="wide"><Line /></div>
 
     <div class="ds-gap"><Moon /></div>
 
@@ -85,8 +106,8 @@ const description = "10 fixes and a redesign of the app and the website, before 
       </div>
       <div class="ds-real">
         <h3>What's real here</h3>
-        <p>The before pictures are the real app and website. The 10 fixes are the real app with each fix applied, except the alert, which I drew with the app's own icons.</p>
-        <p>The redesign is a working mockup. Its chats, files and prices are made up. I tested it in Chrome, not in the phone apps.</p>
+        <p>The before pictures are the real app and website. The after pictures of the fixes are the real app too, built from my code. Only the alert is a drawing, made with the app's own icons.</p>
+        <p>The redesign is a working mockup. Its chats, files and prices are made up, and so is how each job ends. I tested it in Chrome, not in the phone apps.</p>
         <p>Questions? <a class="link" href={emailHref}>Email me</a>.</p>
       </div>
     </section>
@@ -128,11 +149,30 @@ const description = "10 fixes and a redesign of the app and the website, before 
     text-wrap: pretty;
   }
 
-  .ds-note {
-    max-width: 24ch;
+  .ds-count {
+    display: flex;
+    gap: var(--s-8);
+  }
+
+  .ds-count dt {
     color: var(--muted);
     font-size: var(--t-sm);
-    text-wrap: balance;
+  }
+
+  .ds-count dd {
+    margin: 0;
+    font-size: var(--t-xl);
+    font-weight: var(--w-bold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+  }
+
+  .ds-note {
+    margin-top: var(--s-3);
+    color: var(--muted);
+    font-size: var(--t-sm);
+    line-height: 1.6;
   }
 
   .ds-first {
@@ -223,10 +263,6 @@ const description = "10 fixes and a redesign of the app and the website, before 
     .ds-split,
     .ds-end {
       gap: var(--s-8);
-    }
-
-    .ds-note {
-      max-width: none;
     }
 
     .ds-open {
