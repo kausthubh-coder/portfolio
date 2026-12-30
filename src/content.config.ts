@@ -13,8 +13,8 @@ const projects = defineCollection({
       /** Position on the home list, lowest first. */
       order: z.number().int(),
       year: z.number().int(),
-      /** One word, shown as a chip. "live" gets the pulsing dot. */
-      status: z.enum(["live", "beta", "building", "shelved"]),
+      /** Which line it sits under on home: "I've shipped", "I'm playing with" or "on the shelf". */
+      stage: z.enum(["shipped", "playing", "shelved"]),
       logo: image(),
       /** Tilt in degrees the logo leans to on hover. */
       angle: z.number().min(-12).max(12),

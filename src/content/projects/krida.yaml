@@ -1,7 +1,7 @@
 name: Krida
-order: 6
+order: 5
 year: 2026
-status: building
+stage: playing
 logo: ./krida/logo.png
 angle: 6
 description: A private app for watching movies and shows with friends, in sync

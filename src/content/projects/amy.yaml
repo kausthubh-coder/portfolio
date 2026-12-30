@@ -1,7 +1,7 @@
 name: Amy
-order: 5
+order: 3
 year: 2026
-status: live
+stage: shipped
 logo: ./amy/logo.png
 angle: 7
 description: An open-source calorie tracker for Android where you type what you ate

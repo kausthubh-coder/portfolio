@@ -1,7 +1,7 @@
 name: Critly
 order: 1
 year: 2026
-status: live
+stage: shipped
 logo: ./critly/logo.png
 angle: -5
 description: Skills, a lint and a checker to make AI designs better and consistent

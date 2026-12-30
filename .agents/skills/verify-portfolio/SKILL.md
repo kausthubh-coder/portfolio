@@ -49,7 +49,7 @@ Budgets this site holds itself to:
 
 - No console errors, no 404s, no sideways scroll at 390.
 - Project page height at 1280 at or under 2,800 px on the shared template. Stories (`src/pages/projects/<slug>.astro`) have no height budget; `src/stories/README.md` says what they answer to.
-- Home is readable without hovering: every project's name and one-liner are visible text.
+- Home is readable without hovering: every project in the open line shows its name and one-liner as text, and every other project shows its icon.
 
 ## Cleanup
 
