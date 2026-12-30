@@ -1,7 +1,7 @@
 name: Greenhollow
 order: 8
 year: 2026
-status: beta
+stage: shelved
 logo: ./greenhollow/logo.png
 angle: -6
 description: An open-world farming RPG that runs in the browser

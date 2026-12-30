@@ -1,7 +1,7 @@
 name: Kriyan
-order: 4
+order: 6
 year: 2026
-status: live
+stage: playing
 logo: ./kriyan/logo.png
 angle: 5
 description: A time-boxing planner your AI assistant can plan with

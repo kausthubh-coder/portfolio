@@ -1,7 +1,7 @@
 name: Chitti
-order: 3
+order: 4
 year: 2026
-status: live
+stage: playing
 logo: ./chitti/logo.png
 angle: 6
 description: A team of AI bots that lives on my Mac mini and works for me

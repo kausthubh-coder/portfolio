@@ -5,7 +5,7 @@ import MoreProjects from "../../components/MoreProjects.astro";
 import ThemeToggle from "../../components/ThemeToggle.astro";
 import { site } from "../../data/site";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { getProjects, hasStory, iconFor, morphName, statusLabel, type Project } from "../../lib/projects";
+import { getProjects, hasStory, iconFor, morphName, type Project } from "../../lib/projects";
 
 export async function getStaticPaths() {
   const projects = await getProjects();
@@ -53,7 +53,6 @@ const [primary, ...secondary] = project.links;
         <div>
           <h1>{project.name}</h1>
           <p class="pd-meta">
-            <span class="status" data-status={project.status}>{statusLabel(project.status)}</span>
             <span>{project.platforms}</span>
             <span>Since {project.year}</span>
             {project.license && <span>{project.license}</span>}

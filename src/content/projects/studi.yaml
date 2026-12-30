@@ -1,7 +1,7 @@
 name: Studi
 order: 7
 year: 2026
-status: beta
+stage: shelved
 logo: ./studi/logo.png
 angle: -6
 description: Works through your assignments on your school's site while you watch

@@ -2,7 +2,7 @@
 
 A project with its own `src/pages/projects/<slug>.astro` is a story: `src/stories/README.md` covers it, and only `page-morph`, `page-lightbox` and `page-more` below apply. The rest is the shared template.
 
-Each `src/content/projects/<slug>.yaml` becomes `/projects/<slug>/`, in the order a visitor asks: name, status and platforms, the one-liner, a summary, one solid action button, a lead screenshot, up to three real numbers, what it does, more screens, why it was built, what it is built with, an optional "how it works", and a row of the other projects.
+Each `src/content/projects/<slug>.yaml` becomes `/projects/<slug>/`, in the order a visitor asks: name and platforms, the one-liner, a summary, one solid action button, a lead screenshot, up to three real numbers, what it does, more screens, why it was built, what it is built with, an optional "how it works", and a row of the other projects.
 
 ## Sub-features
 

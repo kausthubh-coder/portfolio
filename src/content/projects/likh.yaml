@@ -1,7 +1,7 @@
 name: Likh
 order: 2
 year: 2026
-status: live
+stage: shipped
 logo: ./likh/logo.png
 angle: -4
 description: Native dictation for Windows that idles at 12 MB

@@ -5,9 +5,30 @@ import IntroSequence from "../components/IntroSequence.astro";
 import ThemeToggle from "../components/ThemeToggle.astro";
 import { emailHref, site } from "../data/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { getProjects, morphName, statusLabel } from "../lib/projects";
+import { getProjects, morphName } from "../lib/projects";
 
 const projects = await getProjects();
+
+// Home is three lines, one per stage. The open one lists its projects; the others
+// keep theirs as a strip of icons, so everything is always in view. The counts come
+// from the projects, and a stage with nothing in it doesn't show.
+const jaal = {
+  name: "Jaal",
+  description: "A browser for Mac and Windows, built for you and your agents. It uses 20% less RAM than Chrome and draws at 300 fps.",
+  href: "https://jaal-site.vercel.app/",
+};
+const words = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+const count = (n: number) => words[n] ?? String(n);
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+const inStage = (stage: string) => projects.filter((project) => project.stage === stage);
+const stages = [
+  { id: "shipped", projects: inStage("shipped"), title: (n: number) => `I've shipped ${count(n)} ${n === 1 ? "thing" : "things"}` },
+  // Jaal has its own site instead of a page here, so it isn't in src/content/projects.
+  { id: "playing", projects: inStage("playing"), title: (n: number) => `I'm playing with ${count(n)}`, extra: jaal },
+  { id: "shelved", projects: inStage("shelved"), title: (n: number) => (n === 1 ? "One's on the shelf" : `${capital(count(n))} are on the shelf`) },
+]
+  .map((stage) => ({ ...stage, title: stage.title(stage.projects.length + (stage.extra ? 1 : 0)) }))
+  .filter((stage) => stage.projects.length > 0 || stage.extra);
 
 const socials = [
   { label: "X", handle: "@KausthubhOS", href: "https://x.com/KausthubhOS", icon: siX },
@@ -37,67 +58,167 @@ const skills = ["/optimize", "/init-project", "critly"];
 
     <p class="intro-copy">Designer &amp; engineer.</p>
 
-    <section class="work" aria-labelledby="work-title">
-      <div class="section-head">
-        <h2 id="work-title">Things I've built</h2>
-        <p aria-hidden="true">Hover for a peek · <kbd>j</kbd> <kbd>k</kbd> to move</p>
-      </div>
-      <ol class="work-list" data-work-list>
-        {
-          projects.map((project) => (
-            <li>
-              <a
-                class="work-row"
-                href={`/projects/${project.slug}/`}
-                data-slug={project.slug}
-                data-peek={project.peekSrc}
-                data-clip={project.clip?.src}
-                data-poster={project.clip?.poster}
-                data-shape={project.clip?.shape ?? "wide"}
-                style={`--tilt: ${project.angle}deg;`}
-              >
-                <img
-                  class="work-row__logo"
-                  src={project.logoSrc}
-                  alt=""
-                  width="40"
-                  height="40"
-                  style={`view-transition-name: ${morphName(project.slug)}; view-transition-class: project-logo;`}
-                />
-                <span class="work-row__text">
-                  <span class="work-row__name">
-                    {project.name}
-                    <span class="work-row__arrow" aria-hidden="true">
-                      &rarr;
+    <div class="work" data-work-list>
+      {
+        stages.map((stage, index) => (
+          <section class:list={["stage", { "is-open": index === 0 }]} data-stage={stage.id}>
+            <h2 class="stage__title">
+              <button type="button" aria-expanded={index === 0 ? "true" : "false"} aria-controls={`stage-${stage.id}`}>
+                {stage.title}
+              </button>
+            </h2>
+            <ol class="work-list" id={`stage-${stage.id}`} inert={index !== 0}>
+              {stage.extra && (
+                <li>
+                  <a class="work-row work-row--wrap" href={stage.extra.href} target="_blank" rel="noreferrer" style="--tilt: 6deg;">
+                    <span class="work-row__mark">
+                      <img class="work-row__logo" src={jaalIcon} alt="" width="40" height="40" />
                     </span>
-                  </span>
-                  <span class="work-row__line">{project.description}</span>
-                </span>
-                <span class="status" data-status={project.status}>
-                  {statusLabel(project.status)}
-                </span>
-              </a>
-            </li>
-          ))
-        }
-        {/* Not a project of mine, so it isn't in src/content/projects: a redesign of someone else's page. */}
-        <li>
-          <a class="work-row" href="/hud/" data-peek="/hud/peek.webp" data-shape="wide" style="--tilt: 6deg;">
-            <img class="work-row__logo" src="/hud/logo.webp" alt="" width="40" height="40" />
-            <span class="work-row__text">
-              <span class="work-row__name">
-                HUD, redesigned
-                <span class="work-row__arrow" aria-hidden="true">
-                  &rarr;
-                </span>
-              </span>
-              <span class="work-row__line">What was wrong with their run page, and how I fixed it</span>
-            </span>
-            <span class="status" data-status="redesign">Redesign</span>
-          </a>
-        </li>
-      </ol>
-    </section>
+                    <span class="work-row__text">
+                      <span class="work-row__name">
+                        {stage.extra.name}
+                        <span class="work-row__arrow" aria-hidden="true">
+                          &nearr;
+                        </span>
+                      </span>
+                      <span class="work-row__line">{stage.extra.description}</span>
+                    </span>
+                  </a>
+                  <div class="work-row__links">
+                    <a class="link" href="https://github.com/jaal-browser/jaal" target="_blank" rel="noreferrer">
+                      GitHub ↗
+                    </a>
+                    <a class="link" href="/videos/jaal.mp4" data-jaal-video aria-haspopup="dialog">
+                      Watch video
+                    </a>
+                  </div>
+                </li>
+              )}
+              {stage.projects.map((project) => (
+                <li>
+                  <a
+                    class="work-row"
+                    href={`/projects/${project.slug}/`}
+                    data-slug={project.slug}
+                    data-peek={project.peekSrc}
+                    data-clip={project.clip?.src}
+                    data-poster={project.clip?.poster}
+                    data-shape={project.clip?.shape ?? "wide"}
+                    style={`--tilt: ${project.angle}deg;`}
+                  >
+                    <span class="work-row__mark">
+                      <img
+                        class="work-row__logo"
+                        src={project.logoSrc}
+                        alt=""
+                        width="40"
+                        height="40"
+                        style={`view-transition-name: ${morphName(project.slug)}; view-transition-class: project-logo;`}
+                      />
+                    </span>
+                    <span class="work-row__text">
+                      <span class="work-row__name">
+                        {project.name}
+                        <span class="work-row__arrow" aria-hidden="true">
+                          &rarr;
+                        </span>
+                      </span>
+                      <span class="work-row__line">{project.description}</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))
+      }
+      <p class="work-hint" aria-hidden="true">
+        Hover for a peek · <kbd>j</kbd> <kbd>k</kbd> to move
+      </p>
+    </div>
+    <script is:inline>
+      // Which line is open. This runs before the first paint, so a return from a
+      // project finds its row in place for the logo to land on.
+      (() => {
+        const work = document.querySelector("[data-work-list]");
+        const key = "kausthubh:stage";
+        const set = (stage) => {
+          work.querySelectorAll(".stage").forEach((item) => {
+            const open = item === stage;
+            item.classList.toggle("is-open", open);
+            item.querySelector("button").setAttribute("aria-expanded", String(open));
+            item.querySelector(".work-list").inert = !open;
+          });
+          try {
+            sessionStorage.setItem(key, stage?.dataset.stage ?? "");
+          } catch {}
+        };
+
+        // Every icon is one element in both layouts. Note where each piece is, switch
+        // the layout, then play each piece from where it was. Measuring mid-flight
+        // works too, so a second click picks up from wherever things have got to.
+        const flip = (stage) => {
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return set(stage);
+          const pieces = [
+            ...document.querySelectorAll(".stage .work-row__logo, .stage__title button, .work-hint, .home-more, .site-foot"),
+          ];
+          const before = pieces.map((piece) => piece.getBoundingClientRect());
+          pieces.forEach((piece) => piece.getAnimations().forEach((animation) => animation.id === "flip" && animation.cancel()));
+          set(stage);
+          pieces.forEach((piece, index) => {
+            const was = before[index];
+            const now = piece.getBoundingClientRect();
+            const logo = piece.matches(".work-row__logo");
+            const x = was.left - now.left;
+            const y = was.top - now.top;
+            if (!x && !y) return;
+            const animation = piece.animate(
+              {
+                transformOrigin: ["0 0", "0 0"],
+                transform: [`translate(${x}px, ${y}px) scale(${logo ? was.width / now.width : 1})`, "none"],
+              },
+              {
+                duration: logo ? 480 : 420,
+                delay: logo ? (index % 6) * 18 : 0,
+                fill: "backwards",
+                easing: logo ? "cubic-bezier(0.3, 1.25, 0.4, 1)" : "cubic-bezier(0.22, 1, 0.36, 1)",
+              },
+            );
+            animation.id = "flip";
+          });
+          stage?.querySelectorAll(".work-row__text, .work-row__links").forEach((text, index) => {
+            text.animate(
+              { opacity: [0, 1], transform: ["translateX(-8px)", "none"] },
+              { duration: 260, delay: 140 + index * 35, fill: "backwards", easing: "ease-out" },
+            );
+          });
+        };
+
+        // The whole closed line is the target, icons included; an open one closes on its title.
+        work.querySelectorAll(".stage").forEach((stage) => {
+          stage.addEventListener("click", (event) => {
+            const open = stage.classList.contains("is-open");
+            if (open && !event.target.closest(".stage__title button")) return;
+            flip(open ? null : stage);
+          });
+        });
+
+        const stageOf = (slug) => slug && work.querySelector(`[data-slug="${CSS.escape(slug)}"]`)?.closest(".stage");
+        // j and k, and a page restored from the back cache, open the line a row is in.
+        window.openStage = (row, animate) => {
+          const stage = row.closest(".stage");
+          if (!stage.classList.contains("is-open")) (animate ? flip : set)(stage);
+        };
+
+        const from = window.navigation?.activation?.from?.url ?? document.referrer;
+        let saved = null;
+        try {
+          saved = sessionStorage.getItem(key);
+        } catch {}
+        const stage = stageOf(from.match(/\/projects\/([^/?#]+)/)?.[1]) || (saved && work.querySelector(`[data-stage="${saved}"]`));
+        if (stage) set(stage);
+      })();
+    </script>
 
     <div class="home-more">
     <section class="home-links" aria-labelledby="cookup-title">
@@ -105,18 +226,6 @@ const skills = ["/optimize", "/init-project", "critly"];
         <h2 id="cookup-title">In the works</h2>
       </div>
       <ul class="work-list" role="list">
-        <li class="cookup-row">
-          <img class="work-row__logo" src={jaalIcon} alt="" width="40" height="40" />
-          <div class="work-row__text">
-            <h3 class="work-row__name">Jaal</h3>
-            <p class="work-row__line">A browser for Mac and Windows, built for you and your agents. It uses 20% less RAM than Chrome and draws at 300 fps.</p>
-            <div class="cookup-links">
-              <a class="link" href="https://jaal-site.vercel.app/" target="_blank" rel="noreferrer">Website ↗</a>
-              <a class="link" href="https://github.com/jaal-browser/jaal" target="_blank" rel="noreferrer">GitHub ↗</a>
-              <a class="link" href="/videos/jaal.mp4" data-jaal-video aria-haspopup="dialog">Watch video</a>
-            </div>
-          </div>
-        </li>
         <li class="cookup-row">
           <div class="work-row__text">
             <h3 class="work-row__name">Promotion</h3>
@@ -247,12 +356,13 @@ const skills = ["/optimize", "/init-project", "critly"];
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.target instanceof HTMLElement && event.target.closest("input, textarea, [contenteditable]")) return;
       const inList = list.contains(document.activeElement);
-      const down = event.key === "j" || (inList && event.key === "ArrowDown");
-      const up = event.key === "k" || (inList && event.key === "ArrowUp");
+      const down = event.key === "j" || (inList && ["ArrowDown", "ArrowRight"].includes(event.key));
+      const up = event.key === "k" || (inList && ["ArrowUp", "ArrowLeft"].includes(event.key));
       if (!down && !up) return;
       event.preventDefault();
       const index = rows.indexOf(document.activeElement);
       const next = index < 0 ? (down ? 0 : rows.length - 1) : (index + (down ? 1 : -1) + rows.length) % rows.length;
+      window.openStage(rows[next], true);
       rows[next].focus();
     });
 
@@ -260,6 +370,7 @@ const skills = ["/optimize", "/init-project", "critly"];
     document.addEventListener("portfolio:return", (event) => {
       const row = rows.find((item) => item.dataset.slug === event.detail?.slug);
       if (!row) return;
+      window.openStage(row, false);
       row.classList.add("is-returning");
       row.addEventListener("animationend", () => row.classList.remove("is-returning"), { once: true });
     });
@@ -301,7 +412,7 @@ const skills = ["/optimize", "/init-project", "critly"];
       if (!frame) frame = requestAnimationFrame(tick);
     };
 
-    list.addEventListener("pointermove", (event) => {
+    const track = (event) => {
       // Keep the whole card on screen: it flips above the cursor near the bottom.
       const below = event.clientY + 20;
       const fits = below + peek.offsetHeight < window.innerHeight - 12;
@@ -316,7 +427,16 @@ const skills = ["/optimize", "/init-project", "critly"];
       pos = { ...target };
       window.clearTimeout(openTimer);
       openTimer = window.setTimeout(show, 320);
-    });
+    };
+
+    const leave = () => {
+      window.clearTimeout(openTimer);
+      closeTimer = window.setTimeout(() => {
+        showing = false;
+        peek.classList.remove("is-on");
+        video.pause();
+      }, 120);
+    };
 
     // Loading starts as soon as the pointer reaches a row, so the clip has the
     // rest delay to buffer before the card opens. Each row starts its clip over.
@@ -340,19 +460,15 @@ const skills = ["/optimize", "/init-project", "critly"];
     };
 
     rows.forEach((row) => {
+      // Jaal has no peek.
+      if (!row.dataset.peek) return;
       row.addEventListener("pointerenter", () => {
         window.clearTimeout(closeTimer);
         load(row);
       });
-    });
-
-    list.addEventListener("pointerleave", () => {
-      window.clearTimeout(openTimer);
-      closeTimer = window.setTimeout(() => {
-        showing = false;
-        peek.classList.remove("is-on");
-        video.pause();
-      }, 120);
+      // Per row, so the titles and gaps between the lines close it.
+      row.addEventListener("pointermove", track);
+      row.addEventListener("pointerleave", leave);
     });
     window.addEventListener("pagehide", () => peek.classList.remove("is-on"));
   })();

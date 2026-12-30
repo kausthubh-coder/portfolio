@@ -5,7 +5,7 @@
 import Links from "../../components/story/Links.astro";
 import Mark from "../../components/story/Mark.astro";
 import StoryLayout from "../../layouts/StoryLayout.astro";
-import { getProjects, statusLabel } from "../../lib/projects";
+import { getProjects } from "../../lib/projects";
 import Day from "../../stories/kriyan/Day.astro";
 import Desk from "../../stories/kriyan/Desk.astro";
 import Elsewhere from "../../stories/kriyan/Elsewhere.astro";
@@ -29,7 +29,7 @@ const apk = project.links.find((link) => link.label === "Android APK")!.href;
         <div class="kriyan-open__app">
           <Mark slug="kriyan" size={56} />
           <div>
-            <p class="kriyan-open__what"><b>Kriyan</b> is a planner that does. {statusLabel(project.status)} on web and Android, free.</p>
+            <p class="kriyan-open__what"><b>Kriyan</b> is a planner that does. Live on web and Android, free.</p>
             <Links slug="kriyan" />
           </div>
         </div>
