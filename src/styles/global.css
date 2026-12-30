@@ -657,8 +657,7 @@ html[data-intro-state="done"] .home-more {
   margin-inline: calc(var(--s-3) * -1);
 }
 
-.work-row,
-.cookup-row {
+.work-row {
   display: grid;
   grid-template-columns: 40px minmax(0, 1fr) auto;
   gap: var(--s-4);
@@ -670,18 +669,6 @@ html[data-intro-state="done"] .home-more {
   align-items: center;
   border-radius: var(--r-md);
   transition: transform 120ms var(--ease-out);
-}
-
-.cookup-row {
-  align-items: start;
-}
-
-.cookup-row .work-row__text {
-  grid-column: 1 / -1;
-}
-
-.cookup-row .work-row__line {
-  white-space: normal;
 }
 
 .work-row__logo {
@@ -2015,7 +2002,6 @@ html[data-intro-state="done"] .home-more {
   }
 
   .work-row,
-  .cookup-row,
   .tools-item {
     gap: var(--s-3);
     padding: var(--s-3) var(--s-2);
