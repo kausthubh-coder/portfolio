@@ -843,6 +843,11 @@ html[data-intro-state="done"] .home-more {
   opacity: 0.4;
 }
 
+/* Faded icons would show through each other, so these sit side by side. */
+[data-stage="shelved"]:not(.is-open) li + li {
+  margin-left: var(--s-1);
+}
+
 .work-row--wrap {
   align-items: start;
 }
