@@ -6,7 +6,7 @@ const HUDC={red:[[240,20,172,57],[593,143,22,20],[945,872,16,16],[1246,872,16,16
 const SAYS={before:{red:'The name of the test set, a failed check, and two errors.',green:'A finished run, an environment’s name, commands that ran, and a score that’s missing 30 points.',blue:'The batch this run belongs to, a passed check, and two links.'},after:{red:'Points it lost, and errors.',green:'Rules it met, and where the right answer shows up.',amber:'Worth a look.',blue:'Time spent in tools, and links.'}}
 const chips=(side,cs)=>`<div class="chips" data-side="${side}">${cs.map(c=>`<button class="chip" data-c="${c}" aria-pressed="false"><i class="${c}"></i>${c[0].toUpperCase()+c.slice(1)}</button>`).join('')}</div><p class="res" data-res="${side}"></p>`
 const B=[
-{c:'Try it',s:'photo',img:'before/page',m:[192,0,724,560],top:1,h:'I redesigned HUD’s run page',p:'HUD gives AI agents a test and scores them. This is its real page for one test. The agent got 70%.',x:'<button class="btn" data-go="1">Find out why</button>'},
+{c:'Try it',s:'photo',img:'before/page',m:[192,0,724,560],top:1,h:'I redesigned HUD’s run page',p:'HUD gives AI agents a test and scores them. This is its real page for one test. The agent got 70%.',x:'<button class="btn" data-go="1">Find out why</button><a class="lk early" data-run>Interact with it</a>'},
 {s:'photo',try:1,h:'Why did this agent lose 30 points?',p:'Click the page until you find out. It’s photos of the real one, so only some parts respond.',x:'<p class="res" id="tryres"></p><button class="lk" id="show">Show me</button>'},
 
 {c:'Color',s:'photo',img:'before/page',look:[423,790,260,110],m:[458,700,190,200],spot:[[510,852,87,31]],h:'The 70% is green.',p:'The agent lost 30 points and still gets the color of a pass. The number is white on light green, so it’s hard to read too.'},
@@ -45,4 +45,4 @@ const B=[
 {s:'runs',k:'cost',h:'That one mark costs Qwen ten points.',p:'If its verdict is wrong, the average is too. The new page shows you the difference before you leave a run out.',x:'<button class="btn" id="leave" aria-pressed="false">Leave out the 70%</button>'},
 
 {c:'Together',s:'pieces',k:'in',h:'Here it is, put together.',p:'That’s everything you just scrolled through, on one screen.'},
-{s:'pieces',k:'ask',h:'Why did this agent lose 30 points?',p:'<span id="again"></span>',x:'<button class="btn" data-use>Try it yourself</button>'}]
+{s:'pieces',k:'ask',h:'Why did this agent lose 30 points?',p:'<span id="again"></span>',x:'<a class="btn" data-run>Interact with it</a>'}]

@@ -11,7 +11,7 @@ Live at <https://kausthubh.dev>.
 | `/` | identity, the project list, links to the workflow page and email |
 | `/projects/<slug>/` | one page per file in `src/content/projects/`: its own story when `src/pages/projects/<slug>.astro` exists, else the shared template |
 | `/workflow/` | tools I use every day and build products with, with a last-updated date |
-| `/hud/` | a scroll page on why I redesigned HUD's run page. `/hud/run.html` is the working redesign |
+| `/hud/` | a scroll page on why I redesigned HUD's run page. `/hud/run/` is the working redesign |
 | `/404` | not-found page |
 | `/sitemap.xml`, `/robots.txt` | generated at build time |
 
