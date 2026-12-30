@@ -11,6 +11,7 @@ Live at <https://kausthubh.dev>.
 | `/` | identity, the project list, links to the workflow page and email |
 | `/projects/<slug>/` | one page per file in `src/content/projects/`: its own story when `src/pages/projects/<slug>.astro` exists, else the shared template |
 | `/workflow/` | tools I use every day and build products with, with a last-updated date |
+| `/hud/` | a scroll page on why I redesigned HUD's run page. `/hud/run.html` is the working redesign |
 | `/404` | not-found page |
 | `/sitemap.xml`, `/robots.txt` | generated at build time |
 
@@ -63,7 +64,8 @@ public/peeks/<slug>.mp4          the clip that plays in the home peek and leads 
 
 - **Add a project:** add `src/content/projects/<slug>.yaml` and a `<slug>/` folder with `logo.png` and screenshots. Copy an existing file for the shape. The home row, its page, the next/previous links, the 404 and the sitemap all pick it up. For a clip, capture a few real states of one interaction at the same size into `scripts/peeks/shots/<slug>/`, add a storyboard to `scripts/peeks/stories.js` and run `bun run peeks -- <slug>`; without one the page falls back to the first screenshot. If the clip isn't made from the product's real screens (Critly's is a made-up page it fixes), set `clipCaption` in the yaml to say so. A square clip (one made for a social post, like Chitti's) needs `clipShape: square`. Critly's clip states come from `scripts/peeks/critly-fix/`: edit `page.html`, run `node scripts/peeks/critly-fix/capture.mjs`, then `bun run peeks -- critly`.
 - **Update the workflow page:** edit the tool lists in `src/pages/workflow.astro`, then bump `workflowUpdated` in `src/data/site.ts`.
-- **Change the domain, description or email:** `src/data/site.ts`.
+- **Change the domain, description or email:** `src/data/site.ts`. The email is also in `/hud/`, see below.
+- **Update the HUD page:** `src/pages/hud/index.html` and `public/hud/` are made by scripts, so don't edit them here. Edit `~/dev/sandbox/hud-teardown` on the Mac mini, then run `node publish.mjs <this checkout>` there, and `node art.mjs <this checkout>` for the share image and the home row's pictures. Its home row is in `src/pages/index.astro`.
 
 ## How the moving parts work
 

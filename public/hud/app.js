@@ -1,0 +1,17 @@
+// Turns scrolling into beats: one beat per 90% of a screen, with the stage pinned the whole way.
+const story=$('#story'),lines=$('#lines');lines.innerHTML=B.map((b,i)=>`<div class="b" data-i="${i}">${b.top?`<h1>${b.h}</h1>`:`<h2>${b.h}</h2>`}<div class="p">${b.p}</div>${b.x?`<div class="x">${b.x}</div>`:''}</div>`).join('')
+const starts=B.map((b,i)=>b.c?i:-1).filter(i=>i>=0),slug=c=>c.toLowerCase().replace(/ /g,'-');$('#nav').innerHTML=starts.map(i=>`<a href="#${slug(B[i].c)}" data-to="${i}">${B[i].c}</a>`).join('')
+let gap=0,wide=0,now=-1
+const top0=()=>story.offsetTop,y=i=>top0()+i*gap
+function go(i,quick){i=Math.min(Math.max(i,0),B.length-1);scrollTo({top:y(i),behavior:quick||calm.matches||Math.abs(i-now)>1?'instant':'smooth'})}
+function show(i){if(i===now)return;const b=B[i],from=now<0?null:now,old=from!=null&&B[from];now=S.i=i;$$('.b',lines).forEach((e,j)=>e.classList.toggle('on',j===i));if(old&&old.s!==b.s&&S[old.s].hide)S[old.s].hide()
+S[b.s].show(b,i,from);$$('.scene').forEach(e=>e.classList.toggle('on',e.dataset.s===b.s));S.progress(i);$('#back').disabled=!i;const c=starts.filter(s=>s<=i).pop();$$('#nav a').forEach(a=>{const on=+a.dataset.to===c;if(on!==a.hasAttribute('aria-current')){a.toggleAttribute('aria-current',on);if(on&&$('#nav').scrollWidth>$('#nav').clientWidth)$('#nav').scrollTo({left:a.offsetLeft-$('#nav').clientWidth/2+a.offsetWidth/2,behavior:calm.matches?'instant':'smooth'})}})
+if(from!=null)$('#said').textContent=b.h+' '+$(`.b[data-i="${i}"] .p`).textContent}
+const read=()=>show(Math.min(Math.max(Math.floor((scrollY-top0())/gap+.35),0),B.length-1))
+// A phone's address bar changes the height while you scroll, so beats are only measured again when the width changes.
+function size(){if(innerWidth!==wide||Math.abs(innerHeight-gap/.9)>160){const keep=now;wide=innerWidth;gap=innerHeight*.9;story.style.height=(B.length-1)*gap+innerHeight+'px';if(keep>0&&scrollY<y(B.length-1)+gap*.5)scrollTo({top:y(keep),behavior:'instant'})}if(now>=0)S[B[now].s].size()}
+const jump=()=>{const i=starts.find(i=>'#'+slug(B[i].c)===location.hash);if(i!=null)go(i,1);else if(location.hash==='#use')$('#use').scrollIntoView()}
+S.next=()=>go(now+1);size();jump();read();new ResizeObserver(size).observe(stage);addEventListener('scroll',read,{passive:true});addEventListener('hashchange',jump)
+document.addEventListener('click',e=>{const a=e.target.closest('#nav a,[data-go],[data-use],#next,#back,#show');if(!a)return;if(a.dataset.to){e.preventDefault();history.replaceState(null,'',a.hash);go(+a.dataset.to,1)}else if(a.dataset.go)go(+a.dataset.go);else if(a.id==='back')go(now-1);else if(a.id==='show')S.showMe();else if(a.id==='next'&&now<B.length-1)go(now+1);else $('#use').scrollIntoView({behavior:calm.matches?'auto':'smooth'})})
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.defaultPrevented||e.target.matches('input,[role=slider]')||scrollY>y(B.length-1)+gap*.3)return;const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();go(now+d)}})
+const RUNURL=location.protocol==='file:'?'../hud-run/HUD-run.html':location.pathname.startsWith('/story')?'/redesign':'/hud/run.html';$('#full').href=RUNURL;$('iframe').src=RUNURL
