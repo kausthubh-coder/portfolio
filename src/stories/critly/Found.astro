@@ -1,0 +1,63 @@
+---
+// Three close-ups of the made-up page, each with what Critly found there and what it asked for.
+import Picture from "./Picture.astro";
+
+type Item = { name: string; alt: string; policy?: string; title: string; text: string };
+type Props = { items: Item[] };
+const { items } = Astro.props;
+---
+
+<ul class="critly-found">
+  {
+    items.map(({ name, alt, policy, title, text }) => (
+      <li>
+        {policy && <code>{policy}</code>}
+        <Picture name={name} alt={alt} sizes="(max-width: 959px) 92vw, 344px" />
+        <h4>{title}</h4>
+        <p>{text}</p>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .critly-found {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  code {
+    display: block;
+    margin-bottom: var(--s-2);
+    font-family: var(--critly-mono);
+    font-size: var(--t-sm);
+    line-height: 1.5;
+  }
+
+  h4 {
+    margin: var(--s-3) 0 var(--s-1);
+    font-size: var(--t-md);
+    font-weight: var(--w-bold);
+    line-height: 1.5;
+  }
+
+  p {
+    color: var(--muted);
+    font-size: var(--t-sm);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  @media (max-width: 959px) {
+    .critly-found {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-8);
+      max-width: 520px;
+      margin-inline: auto;
+    }
+  }
+</style>

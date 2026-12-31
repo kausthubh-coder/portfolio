@@ -1,0 +1,190 @@
+---
+// Six of the library's notes, each drawn wrong and right, side by side like Critly's own logo.
+// `off` marks the shape that's wrong. The line under each is the note's own summary on the site.
+type Attrs = Record<string, string | number>;
+type Shape = { tag?: string; look: "fill" | "line" | "solid" | "text"; off?: boolean; text?: string; wrong: Attrs; right?: Attrs };
+const rect = (x: number, y: number, width: number, height: number, rx = 0) => ({ x, y, width, height, rx });
+const line = (d: string, extra: Attrs = {}) => ({ d, ...extra });
+
+const notes: { name: string; slug: string; rule: string; shapes: Shape[] }[] = [
+  {
+    name: "Hit areas", slug: "hit-areas", rule: "Make the target bigger than the icon.",
+    shapes: [
+      { look: "line", off: true, wrong: { ...rect(40, 26, 16, 16, 4), "stroke-dasharray": "2.5 2.5" }, right: { ...rect(26, 12, 44, 44, 10), "stroke-dasharray": "2.5 2.5" } },
+      { tag: "path", look: "line", wrong: line("M44 30 52 38M52 30 44 38") },
+    ],
+  },
+  {
+    name: "Nested border radius", slug: "nested-border-radius", rule: "Inner radius is outer minus padding.",
+    shapes: [
+      { look: "fill", wrong: rect(14, 10, 68, 48, 14) },
+      { look: "solid", off: true, wrong: rect(21, 17, 54, 34, 17), right: rect(21, 17, 54, 34, 7) },
+    ],
+  },
+  {
+    name: "Alignment", slug: "alignment", rule: "Near misses read as mistakes.",
+    shapes: [[62, 14], [44, 19], [54, 14], [36, 11]].map(([w, x], i) => ({ look: "solid" as const, off: x !== 14, wrong: rect(x, 11 + i * 13, w, 7, 2), right: rect(14, 11 + i * 13, w, 7, 2) })),
+  },
+  {
+    name: "Tabular numbers", slug: "tabular-numbers", rule: "Steady digits for values that change.",
+    // Two prices: first each digit as wide as it likes, then all of them in columns.
+    shapes: [
+      { digits: "11.17", loose: [27, 36, 43, 50, 60] },
+      { digits: "48.06", loose: [23, 38, 48, 58, 74] },
+    ].flatMap(({ digits, loose }, row) =>
+      [...digits].map((text, i) => ({ tag: "text", look: "text" as const, off: row === 0, text, wrong: { y: 29 + row * 24, x: loose[i] }, right: { y: 29 + row * 24, x: [23, 38, 48, 58, 74][i] } })),
+    ),
+  },
+  {
+    name: "Visual hierarchy", slug: "visual-hierarchy", rule: "Decide what leads, then let it win.",
+    shapes: [
+      { look: "solid", wrong: rect(11, 25, 35, 18, 5) },
+      { look: "solid", off: true, wrong: rect(50, 25, 35, 18, 5), right: rect(55, 33, 24, 2, 1) },
+    ],
+  },
+  {
+    name: "Whitespace", slug: "whitespace", rule: "Space is how things group.",
+    shapes: [[13, 11, 26, 3], [23, 19, 48, 1.5], [33, 37, 26, 3], [43, 45, 48, 1.5], [53, 53, 40, 1.5]].map(([bad, good, w, thick]) => ({
+      tag: "path", look: "line" as const, off: true, wrong: line(`M24 ${bad}H${24 + w}`, { "stroke-width": thick }), right: line(`M24 ${good}H${24 + w}`, { "stroke-width": thick }),
+    })),
+  },
+];
+---
+
+<ul class="critly-notes">
+  {
+    notes.map(({ name, slug, rule, shapes }) => (
+      <li>
+        <a href={`https://critly.vercel.app/${slug}`} target="_blank" rel="noreferrer">
+          <span class="critly-notes__pair">
+            {(["wrong", "right"] as const).map((side) => (
+              <span class={side}>
+                <svg viewBox="0 0 96 68" aria-hidden="true">
+                  {shapes.map(({ tag: Tag = "rect", look, off, text, wrong, right }) => (
+                    <Tag class:list={[look, { off }]} {...(side === "wrong" ? wrong : (right ?? wrong))}>{text}</Tag>
+                  ))}
+                </svg>
+                {side === "wrong" ? "Wrong" : "Right"}
+              </span>
+            ))}
+          </span>
+          <b>{name}</b>
+          {rule}
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .critly-notes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-8) var(--s-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: block;
+    color: var(--muted);
+    font-size: var(--t-sm);
+    line-height: 1.5;
+    text-decoration: none;
+  }
+
+  b {
+    display: block;
+    color: var(--ink);
+    font-weight: var(--w-bold);
+  }
+
+  a:hover b {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.28em;
+  }
+
+  .critly-notes__pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px;
+    margin-bottom: var(--s-3);
+  }
+
+  .critly-notes__pair > span {
+    padding: var(--s-6) var(--s-3) var(--s-3);
+    background: var(--surface);
+    text-align: center;
+  }
+
+  .wrong {
+    border-radius: var(--r-md) 0 0 var(--r-md);
+    color: var(--critly-red);
+  }
+
+  .right {
+    border-radius: 0 var(--r-md) var(--r-md) 0;
+    color: var(--ink);
+  }
+
+  svg {
+    --c: var(--ink);
+    display: block;
+    width: min(100%, 116px);
+    height: auto;
+    margin: 0 auto var(--s-3);
+    overflow: visible;
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .line,
+  .fill,
+  .solid {
+    stroke: var(--c);
+  }
+
+  .fill {
+    fill: var(--bg);
+  }
+
+  .solid {
+    fill: color-mix(in oklch, var(--c) 16%, var(--bg));
+  }
+
+  .text {
+    fill: var(--c);
+    stroke: none;
+    font-size: 21px;
+    font-weight: 600;
+    text-anchor: middle;
+  }
+
+  .wrong .off {
+    --c: var(--critly-red);
+  }
+
+  @media (max-width: 959px) {
+    .critly-notes {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 620px) {
+    .critly-notes {
+      gap: var(--s-6) var(--s-4);
+    }
+
+    .critly-notes__pair > span {
+      padding: var(--s-3) var(--s-2) var(--s-2);
+    }
+
+    svg {
+      margin-bottom: var(--s-1);
+    }
+  }
+</style>

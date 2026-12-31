@@ -1,0 +1,187 @@
+---
+// The real checker, run on the page you're reading. The button makes the page's grey text too
+// faint, so you can watch it get caught. vendor/check.js is packages/critly/src/check.js from
+// Critly's repo, and it only loads when you get near.
+import check from "./vendor/check.js?url";
+---
+
+<div class="critly-live">
+  <div class="critly-live__out" role="status">
+    <p><span>critly check, on this page</span> <b data-count>0 problems</b></p>
+    <dl data-found hidden></dl>
+    <p data-pass>Every line of text is readable, every link is big enough to hit, and every size is on the list.</p>
+  </div>
+  <button type="button" data-spoil>Make the grey text too faint</button>
+</div>
+
+<script is:inline define:vars={{ check }}>
+  (() => {
+    const story = document.querySelector('[data-story="critly"]');
+    const root = story.querySelector(".critly-live");
+    const one = (selector) => root.querySelector(selector);
+    const [button, count, found, pass] = [one("[data-spoil]"), one("[data-count]"), one("[data-found]"), one("[data-pass]")];
+    // This page's own design policy.
+    const policy = { fonts: ["Inter", "JetBrains Mono"], typeScale: [14, 16, 18, 24, 32] };
+    let spoiled = false;
+    let turn = 0;
+    let loading;
+    const load = () =>
+      (loading ??= new Promise((done, fail) => {
+        const script = document.head.appendChild(Object.assign(document.createElement("script"), { src: check }));
+        script.addEventListener("load", done);
+        script.addEventListener("error", fail);
+      }));
+    const run = async () => {
+      const mine = ++turn;
+      try {
+        await load();
+        // Let the page repaint first. The checker holds the thread while it measures.
+        await new Promise((go) => requestAnimationFrame(() => setTimeout(go, 60)));
+        if (mine !== turn) return;
+        const scheme = getComputedStyle(document.documentElement).colorScheme.includes("dark") ? "dark" : "light";
+        const { findings } = await window.__critlyCheck(policy, { scheme });
+        if (mine !== turn) return;
+        root.dataset.ran = String(findings.length);
+        root.toggleAttribute("data-bad", findings.length > 0);
+        count.textContent = `${findings.length} problem${findings.length === 1 ? "" : "s"}`;
+        pass.hidden = findings.length > 0;
+        found.hidden = !findings.length;
+        const [first] = findings;
+        found.replaceChildren(
+          ...(first ? [["where", first.where], ["actual", first.actual], ["fix", first.fix]] : []).flatMap(([name, value]) => [
+            Object.assign(document.createElement("dt"), { textContent: name }),
+            Object.assign(document.createElement("dd"), { textContent: value }),
+          ]),
+        );
+      } catch (error) {
+        console.warn(error);
+        count.textContent = "Couldn't run";
+        pass.hidden = true;
+      }
+    };
+    button.addEventListener("click", () => {
+      spoiled = !spoiled;
+      story.toggleAttribute("data-spoiled", spoiled);
+      button.textContent = spoiled ? "Put it back" : "Make the grey text too faint";
+      run();
+    });
+    let near = false;
+    new MutationObserver(() => near && run()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    new IntersectionObserver(
+      (entries, watch) => {
+        if (!entries[entries.length - 1].isIntersecting) return;
+        watch.disconnect();
+        near = true;
+        run();
+      },
+      { rootMargin: "50% 0px" },
+    ).observe(root);
+  })();
+</script>
+
+<style is:global>
+  /* What the button does to the rest of the page. */
+  .story[data-story="critly"][data-spoiled] {
+    --muted: color-mix(in oklch, var(--ink) 34%, var(--bg));
+  }
+</style>
+
+<style>
+  .critly-live {
+    --muted: var(--ink);
+    padding: var(--s-4) var(--s-6) var(--s-6);
+    border-radius: var(--r-md);
+    background: var(--surface);
+  }
+
+  .critly-live__out {
+    min-height: 200px;
+    line-height: 1.6;
+  }
+
+  .critly-live__out p,
+  dl {
+    max-width: none;
+    font-size: var(--t-sm);
+  }
+
+  .critly-live__out p:first-child {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-4);
+    margin-bottom: var(--s-4);
+    padding-bottom: var(--s-3);
+    border-bottom: 1px solid var(--line);
+    font-family: var(--critly-mono);
+  }
+
+  b {
+    flex: none;
+    font-weight: 400;
+  }
+
+  [data-bad] b {
+    color: var(--critly-red);
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: var(--s-1) var(--s-4);
+    margin: 0;
+    font-family: var(--critly-mono);
+    overflow-wrap: anywhere;
+  }
+
+  dl[hidden] {
+    display: none;
+  }
+
+  dl :global(dd) {
+    margin: 0;
+  }
+
+  dl :global(dt) {
+    color: color-mix(in oklch, var(--ink) 72%, var(--bg));
+  }
+
+  button {
+    min-height: 44px;
+    padding: 0 var(--s-4);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--t-sm);
+    font-weight: var(--w-medium);
+    cursor: pointer;
+  }
+
+  button:hover {
+    border-color: var(--ink);
+  }
+
+  button:active {
+    transform: scale(0.97);
+  }
+
+  @media (max-width: 620px) {
+    .critly-live {
+      padding-inline: var(--s-4);
+    }
+
+    .critly-live__out {
+      min-height: 280px;
+    }
+
+    dl {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    dl :global(dd + dt) {
+      margin-top: var(--s-2);
+    }
+  }
+</style>

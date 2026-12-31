@@ -1,0 +1,75 @@
+---
+// The made-up page twice, side by side: a name and a verdict over each picture.
+import Picture from "./Picture.astro";
+
+type Side = { name: string; alt: string; title: string; verdict: string; bad?: boolean };
+type Props = { sides: [Side, Side]; caption: string; eager?: boolean };
+const { sides, caption, eager } = Astro.props;
+---
+
+<figure class="critly-pair">
+  <div>
+    {
+      sides.map(({ name, alt, title, verdict, bad }) => (
+        <div>
+          <p>
+            <span>{title}</span> <b class:list={{ "is-bad": bad }}>{verdict}</b>
+          </p>
+          <Picture name={name} alt={alt} eager={eager} sizes="(max-width: 1130px) 47vw, 532px" />
+        </div>
+      ))
+    }
+  </div>
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<style>
+  .critly-pair {
+    margin: 0;
+  }
+
+  .critly-pair > div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-4);
+  }
+
+  p {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--s-3);
+    margin-bottom: var(--s-2);
+    color: var(--muted);
+    font-size: var(--t-sm);
+    line-height: 1.5;
+  }
+
+  b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .is-bad {
+    color: var(--critly-red);
+  }
+
+  @media (max-width: 959px) {
+    .critly-pair {
+      max-width: 640px;
+      margin-inline: auto;
+    }
+
+    .critly-pair > div {
+      gap: var(--s-3);
+    }
+
+    p {
+      display: block;
+    }
+
+    b {
+      display: block;
+    }
+  }
+</style>
