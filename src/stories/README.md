@@ -1,6 +1,6 @@
 # Project stories
 
-Each project page is its own piece, and no two are laid out alike. Someone who scrolls to the end should know why Kausthubh built it, how it works, what turned out to be interesting, and how good the design is. They should have fun getting there.
+Each project page is a post Kausthubh wrote about something he made: part launch announcement, part blog. It says what the thing is, why he made it, how it works, what went wrong and what's next, in that order, in his words. Someone who has never heard of it should understand it from the first screen and never have to work anything out.
 
 A story is `src/pages/projects/<slug>.astro`, plus its images and components in `src/stories/<slug>/`. It replaces the shared `[slug].astro` template as soon as the file exists.
 
@@ -18,59 +18,47 @@ import Links from "../../components/story/Links.astro";
 
 `StoryLayout` draws only the back link (it floats over the top left corner), one line at the bottom, and the lightbox. The rest is yours from the first pixel. Exactly one `Mark` goes on the first screen, because the logo morphs from the home row. `Links` prints the links from the yaml. Status, platform and license belong somewhere on the page too, wherever the genre would put them.
 
-## Pick a genre
+## The shape of a page
 
-Kausthubh rejected the shared template, where every page had the same skeleton. He then rejected the first round of custom pages too: giant type, near-empty screens and small pictures. Critly and Likh were rebuilt after that, so look at those two for the standard:
+On Dec 31, 2026 he asked for pages that are much easier to understand, and said the 3D machines weren't helping. Before that he had rejected a shared template, then giant type, near-empty screens and small pictures. So the order below is the same on every page, and the look isn't.
 
-- **Normal-size type.** At most 32px (`--t-xl`) for the h1, 24px for section headings, 16px for text. Critly goes smaller: 15px for everything you read, with headings only heavier. The shared `--t-h2` is bigger than that, so set it on the page, as `critly.astro` does. The product is the big thing on the screen, not the headline.
+1. **The first screen answers three things.** What is it (the logo, the name and one plain sentence a friend would understand). Where is it: every link as a visible row, website, GitHub, download, npm, docs, whichever exist. What does it look like: the real product, big, as a clip or a screenshot. All three show at 1440, 1366×680 and 390×664 without scrolling, though the picture may run off the bottom.
+2. **Why he made it.** The personal reason, early and in full. It's the best part of the post.
+3. **How it works.** The two to four ideas that matter, each explained before it's shown. Say what a word means the first time it's used.
+4. **What went wrong, and what he changed.** Real bugs, wrong turns and redesigns, with what he learned.
+5. **Where it is now and what's next,** then the links again.
+
+- **It's a post, so it reads like one.** One column of text you go down, with pictures that break out of it. No sticky stages, no scroll-driven scenes, no split screens to decode.
+- **A page is branded by its product.** Use the product's own typeface, accent, icon, voice and real screens, and one small thing that belongs only to it (Amy's cat, Likh's pill, Critly's red pen). Put two pages side by side with the logos hidden and you should still know which is which.
+- **Normal-size type.** At most 32px (`--t-xl`) for the h1, 24px for section headings, 16px for text. The shared `--t-h2` is bigger than that, so set it on the page.
 - **No empty screens.** Wherever someone stops scrolling, there's something finished to look at.
-- **Two first screens before one page.** Build both for real, look at them side by side, and show him. Critly's measuring table and Likh's giant pill both won that way.
-- **Judge it at real size.** Open single screens at 1440, 1366×680 and 390×664. Thumbnails hide type that's too big and pictures that are too small.
+- **Two first screens before one page.** Build both for real, look at them side by side at full size, and keep the better one. Save both pictures so he can see the choice.
 
-Decide what the page is, then lay it out the way the best of that kind are laid out:
+## Pictures
 
-- **Landing page.** The product fills the first screen and does something. Big sections, few words, one thing to try or download.
-- **Announcement post.** A title, a real opening paragraph, then the news. It reads top to bottom, with pictures breaking out of the text.
-- **Technical blog.** A question or a problem first, then how it was solved. Figures carry the argument, with notes in the margin and code where code is the point.
-- **Documentation.** Contents that stay beside the text and follow the scroll, reference sections, live examples next to the rule they show.
-- **Launch page or devlog** for a game, an interactive essay, a spec sheet: anything that fits the project better.
-
-The genre decides the opening, the column widths, the navigation and the ending. Test it by squinting at the four scroll sheets next to another project's: if the skeletons match, change yours. Clean and well spaced still beats clever.
+- **No 3D or isometric machines.** Don't add one, and take out the ones a page you're rebuilding still has. (`scripts/anatomy/` stays only for the pages that haven't been rebuilt.)
+- **Real things first:** clips and screenshots of the product, then a small working piece of it, then a flat labelled diagram, then code. Crop in on the part the text is about.
+- **Every picture explains the paragraph beside it** and has a caption that says what to notice. If you cover the picture and lose nothing, cut it.
+- **A demo has to make sense in five seconds,** without instructions, and look right before anyone touches it. Keep the good ones a page already has. Cut the clever ones that need explaining.
+- **Diagrams** have words in them, read left to right or top to bottom, and hold about six things at most.
 
 ## What makes a good one
 
-- **One idea leads.** Before designing, write down the single most interesting thing about the project. It gets the first screen or the biggest moment on the page.
-- **Show the thing working.** The best visuals are pieces of the real product, rebuilt in HTML, SVG or canvas from its own source (its tokens, sizes, springs, icons), so they move and can be touched. Then real screenshots and clips. Then a machine that explains a mechanism (below). A picture that could sit on another project's page doesn't belong.
-- **Each section has one job and its own form.** A held picture with steps, a live demo, a before and after, a full-width screen, a chart of real numbers, plain text. Don't repeat one layout down the page, and don't fall back on grids of cards with icons.
-- **Let one thing run through the page.** A character, a window, an object that keeps turning up and reacting holds it together better than matching sections. Amy's cat hangs off the phone, hides behind the machine and falls asleep on the footer.
-- **Pace it.** Big moments need quiet text around them. Around 600 to 1,200 words is plenty for most; a landing page needs fewer. Cut a section before you pad one.
-- **Tell what happened.** Why it exists, a decision and what it cost, something that broke or surprised him, what's next. Take these from the repo's docs, commits, issues and design notes. If you can't find a reason, leave it out.
+- **Tell it as a story, not a feature list.** "I tried these, they annoyed me like this, so I did this, and then this broke." Features turn up inside the story, where they were needed.
+- **Explain the hard parts properly.** The technical bits are interesting when they're explained from the start: the problem, the obvious fix, why it failed, what worked.
+- **Around 800 to 1,500 words.** Short paragraphs. Cut a section before you pad one.
+- **His words are the source** for why he made something, what he tried and how he feels about it. Keep his reasons and opinions, in clean sentences. The repo, its commits, issues and docs, and his T3 threads fill in the rest. If you can't find a reason, leave it out.
 
 ## Rules
 
 - **Every claim is checked** against the project's latest `origin/main`, its release or its live site, and the number is current. Never invent a number, a quote, a user or a motive. List the source of each claim in your report.
 - **Copy** is Kausthubh's voice: first person, plain, short sentences, sentence case, no marketing polish, no em dashes. Run `unslop` on it. Headings say something specific ("The GPU cost 200 MB, so I dropped it"), not a category ("Architecture").
-- **Colour:** the page itself is greys, from the tokens in `global.css`. The product's own colours appear only inside a picture of the product. Diagrams use greys, and may use the product's one accent for the thing being pointed at.
+- **Colour:** the page itself is greys, from the tokens in `global.css`. The product's own colours live in its pictures, and its one accent may mark things on the page: a link underline, a list marker, the part of a diagram being pointed at.
 - **Likh is the one exception:** its page is near-black in both themes with the pill's coral on it, because the page is the product's own window. It passes `themeColor` to `StoryLayout` and hides the theme button. Ask him before doing that on another page.
-- **Type and spacing** come from the tokens (`--t-*`, `--w-*`, `--s-*`, plus `--t-hero` and `--t-h2` in stories). Sora only, except inside a product picture. No tiny uppercase labels above headings, no gradient text, no glow blobs.
+- **Type and spacing** come from the tokens (`--t-*`, `--w-*`, `--s-*`, plus `--t-hero` and `--t-h2` in stories). Sora, or the product's own typeface when it has one. No tiny uppercase labels above headings, no gradient text, no glow blobs.
 - **No dates or timelines** for the project. No private data in a picture: use made-up names, courses, mail and events. No keys, hostnames, IPs or account ids.
 - **Both themes, both sizes.** A picture of a dark product stays dark on the light page. At 390px, redesign a visual for the width instead of shrinking it. Hover is never the only way to something.
 - **Images** go through `Shot` or `astro:assets`, so they're sized and compressed. Clips are muted MP4 (H.264, under 2 MB), written as `<video data-src muted loop playsinline poster width height aria-label>`.
-
-## Machines
-
-Kausthubh loves the figures at [Anatomy](https://skills.wheresryan.sh/anatomy). A message queue is a marble run. An LRU cache is a bookcase with four places on top. Look at the page and its collection before you draw anything.
-
-Each story gets one machine for its hardest idea: the mechanism nobody can see in a screenshot. The product's own UI still leads the page, and the machine explains what's behind it. A second one is fine when a second idea needs it.
-
-- **The object is the explanation.** Invent a real thing whose working is the idea, and say in one sentence what moves and what that means. Boxes, arrows, stacked plates and floating labels don't count. Don't copy one of Anatomy's figures or reuse its object for the same idea.
-- **Truth first.** Write the real behaviour as a small model, and let it drive both the parts and the readout, so they can't disagree.
-- **Many small real parts.** 40 to 80: feet, plate, screws, posts, rails, knobs. It should read as one object at a glance and still have something to find up close. One part is `lit`, the one to watch. No words in the drawing.
-- **It answers.** Dragging, pressing or a key does something, and it plays quietly on its own until then. Scroll can drive it too, with `--p` or `Steps`.
-
-How to build one: write `src/stories/<slug>/<name>.build.mjs`, which imports `scripts/anatomy/iso-kit.mjs` (and `lathe`, `tube`, `audit` when you need them) and writes `<name>.svg` beside it with `figureSvg`. Commit both. Import the file with `?raw` and show it with `components/story/Machine.astro`, which puts it on the site's greys in both themes. Give moving parts their own `<g class>` and move them with `transform`, from the numbers `translateAlong` gives you. The page never loads the kit. Keep an SVG under about 150 KB.
-
-The method, the parts vocabulary and the painter's order rules are worth reading first. Clone `https://github.com/wheresryan22/anatomy` at `1482e84` into your scratch folder and read `SKILL.md`, `references/craft.md`, `references/kit.md` and `examples/dial-indicator/`. Take its method, not its page or card style. Don't install it or run its publish script.
 
 ## Layout
 
@@ -105,3 +93,4 @@ Motion explains something: a state change, an order, a cause. Text can fade in; 
 1. `bun run shots -- --scroll --only /projects/<slug>/` exits 0. Open the four `.scroll.png` sheets (what a visitor sees on the way down) and the full pages, and fix what looks weak, not only what's broken.
 2. Drive every interaction with a mouse, by touch at 390px and with the keyboard, and look at the page once with reduced motion.
 3. Read the page top to bottom as someone who has never heard of the project. Cut what you'd skip.
+4. Show the first screen alone to a fresh reader (a subagent with only the picture) and ask what the product is, who it's for and where to get it. If any answer is wrong, fix the screen.
