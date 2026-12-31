@@ -1,8 +1,8 @@
 // Paperbird, a made-up invoicing app. Its landing page is drawn the way an agent left alone
 // tends to build one, then fixed one Critly concept at a time. Each fix is a class on .pb:
 //   c colour · t type · s spacing and corners · h controls you can hit
-// The last state is k, the taste pass: the same product with a direction of its own.
-// measure.mjs lints exactly this markup and paperbird.css, and the story draws the same two files.
+// The last state is k, a redesign: the same product with a look of its own.
+// measure.mjs lints exactly this markup and paperbird.css, and shoots the story's pictures of it.
 export const FIXES = ["", "c", "c t", "c t s", "c t s h", "k"];
 
 const icon = {

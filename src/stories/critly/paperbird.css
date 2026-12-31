@@ -1,5 +1,4 @@
-/* Written in px at 1120 wide (390 on a phone), which is what measure.mjs lints. The story swaps
-   every px for a share of the picture's width, so the page scales like an image. PX stays PX. */
+/* The made-up page at 1120 wide, or 390 on a phone. measure.mjs lints it and shoots it. */
 .pb-host { container: pb / inline-size; }
 .pb, .pb * { box-sizing: border-box; margin: 0; padding: 0; }
 .pb { position: relative; isolation: isolate; overflow: hidden; height: 100%; font-family: Arial, sans-serif; font-size: 15px; line-height: 1.5; font-weight: 400; letter-spacing: normal; text-align: left; color: #e6e6f0; background: #0b0b1e; }
