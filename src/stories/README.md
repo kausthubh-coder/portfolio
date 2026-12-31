@@ -45,6 +45,7 @@ On Dec 31, 2026 he asked for pages that are much easier to understand, and said 
 ## What makes a good one
 
 - **Tell it as a story, not a feature list.** "I tried these, they annoyed me like this, so I did this, and then this broke." Features turn up inside the story, where they were needed.
+- **Show how it changed, and how he solved things.** The page is about him as much as the product. Read his past T3 threads on the project (both machines) for what the first version was, what he dropped, and the problems he worked through. Let the decisions make the case; never praise him. Threads are private, so retell what happened without quotes, names or links.
 - **Explain the hard parts properly.** The technical bits are interesting when they're explained from the start: the problem, the obvious fix, why it failed, what worked.
 - **Around 800 to 1,500 words.** Short paragraphs. Cut a section before you pad one.
 - **His words are the source** for why he made something, what he tried and how he feels about it. Keep his reasons and opinions, in clean sentences. The repo, its commits, issues and docs, and his T3 threads fill in the rest. If you can't find a reason, leave it out.
