@@ -1,212 +1,318 @@
 ---
-// Likh's page is as dark as Likh is, on both themes (the colours are in Engine.astro). The pill
-// is the first thing you see, and the rest is how it got that small.
+// Likh's page is as dark as Likh is, on both themes (the colours are in Engine.astro). It's a
+// post: what it is, why I made it, how it works, what broke, and what's next.
 import Links from "../../components/story/Links.astro";
 import Shot from "../../components/story/Shot.astro";
 import StoryLayout from "../../layouts/StoryLayout.astro";
-import Code from "../../stories/likh/Code.astro";
 import Commands from "../../stories/likh/Commands.astro";
-import Desk from "../../stories/likh/Desk.astro";
 import Engine from "../../stories/likh/Engine.astro";
-import Faces from "../../stories/likh/Faces.astro";
-import Flock from "../../stories/likh/Flock.astro";
+import Flow from "../../stories/likh/Flow.astro";
+import Heard from "../../stories/likh/Heard.astro";
+import Live from "../../stories/likh/Live.astro";
 import Memory from "../../stories/likh/Memory.astro";
 import Open from "../../stories/likh/Open.astro";
-import Pill from "../../stories/likh/Pill.astro";
-import Sorter from "../../stories/likh/Sorter.astro";
+import Pills from "../../stories/likh/Pills.astro";
+import commands from "../../stories/likh/commands.png";
 import dictionary from "../../stories/likh/dictionary.png";
 
-// app/src/hotkey/windows.rs in the Likh repo, at 73b7221.
-const hotkey = `WM_HOTKEY if
-  msg.wParam.0 == SHORTCUT as usize && !held =>
-{
-  held = true;
-  let _ = dictation.send(Input::Hold);
-  timer = unsafe {
-    SetTimer(None, 0, POLL_MS, None)
-  };
-}
-WM_TIMER if held && !still_held(binding) => {
-  held = false;
-  let _ = unsafe { KillTimer(None, timer) };
-  let _ = dictation.send(Input::Release);
-}`;
+const drawing = [
+  {
+    name: "An app that's really a web page, like Handy",
+    steps: [{ text: "The app" }, { text: "A whole browser" }, { text: "The graphics card" }, { text: "The window" }],
+  },
+  {
+    name: "Zed, and the first version of my own app",
+    steps: [{ text: "The app" }, { skip: true as const }, { text: "The graphics card" }, { text: "The window" }],
+  },
+  {
+    name: "Likh now",
+    steps: [{ text: "The app draws every pixel itself", mark: true }, { skip: true as const }, { skip: true as const }, { text: "The window" }],
+  },
+];
+
+const dictation = [
+  {
+    name: "After you let go of the keys",
+    steps: [
+      { text: "Likh reads the sign-in Codex saved" },
+      { text: "It sends your recording to ChatGPT", mark: true },
+      { text: "The text comes back" },
+      { text: "It's pasted where you were typing" },
+    ],
+  },
+];
+
+const shortcut = [
+  {
+    name: "First version",
+    steps: [{ text: "You press any key" }, { text: "Windows waits for Likh to look at it", mark: true }, { text: "The key reaches your app" }],
+    note: "If Likh answers late, Windows stops asking it.",
+  },
+  {
+    name: "Now",
+    steps: [{ text: "You press Ctrl + Space" }, { text: "Windows spots it by itself" }, { text: "Likh wakes up" }],
+  },
+];
 ---
 
 <StoryLayout slug="likh" themeColor="#07080b">
   <Engine />
-  <Pill />
   <Open />
 
   <section class="text st-prose lk-part">
-    <h2>Hold two keys, talk, and the words land where you're typing</h2>
+    <h2>It runs all day, so it has to be light</h2>
     <p>
-      I looked at Wispr Flow and didn't want to pay for one more app every month. The open-source route had its own cost. I
-      measured one of them, Handy, at about 140 MB while it did nothing, and its speech models are another 0.5 to 1.6 GB.
+      Dictation is a new way to use a computer. You talk instead of typing, in your mail, in a chat, in a code editor. For that
+      to work, the app has to be running 24/7 in the background, waiting for you to press a key.
     </p>
     <p>
-      I already pay for ChatGPT, and the Codex app can already take dictation on that plan. So I wrote a small native app in
-      Rust around that. It waits in the tray at 12 MB and uses no CPU. The name is the Sanskrit root for <em>write</em>.
+      An app like that should cost you almost nothing, and most of them don't. <a
+        href="https://spokenly.app/blog/wispr-flow-review"
+        target="_blank"
+        rel="noreferrer">Reviewers put Wispr Flow</a> at around 800 MB of memory on Windows. The open source ones are heavy too,
+      and a lot of them run the speech model on your own computer. I was using <a
+        href="https://github.com/cjpais/Handy"
+        target="_blank"
+        rel="noreferrer">Handy</a>. It crashed on me one day, and when I went to see why, it was holding
+      1.1 GB with its speech model loaded.
+    </p>
+    <p>
+      So I made my own, and made it super light. Likh waits on 12 MB and uses no processor time until you press the keys.
     </p>
   </section>
-  <div class="wide lk-figure"><Desk /></div>
+
+  <section class="text st-prose lk-part">
+    <h2>It uses the ChatGPT plan you already have</h2>
+    <p>
+      Turning speech into text takes a big AI model, and running one yourself is where that gigabyte goes. But I already pay for
+      ChatGPT, and Codex, OpenAI's coding app, lets you talk to it on that plan. I wondered if I could get the same dictation
+      without Codex open. So I took the Codex app apart to see what it does when you stop talking.
+    </p>
+    <p>
+      It uploads the recording to ChatGPT, using the sign-in it saved on your computer, and the text comes back. I sent it a
+      test clip the same way from my own code. The exact sentence came back, with no API key.
+    </p>
+  </section>
+  <div class="wide lk-figure">
+    <Flow rows={dictation} caption="Likh only reads that sign-in. It never renews it, because two apps renewing it would sign you out of Codex." />
+  </div>
+  <section class="text st-prose lk-after">
+    <p>
+      This isn't an official API. OpenAI can change it any day, and then I ship an update or Likh stops working. I took that
+      risk on purpose. If you'd rather not, Likh also works with your own free key from Groq.
+    </p>
+  </section>
+
+  <section class="text st-prose lk-part">
+    <h2>I wanted to know how native apps draw</h2>
+    <p>
+      My first prototype was a copy of Handy with its speech model swapped for ChatGPT. It worked, and it still used 140 MB doing
+      nothing. I could have kept trimming it. But Handy's window is a web page, and I'd been wanting to learn how the other kind
+      of app is made.
+    </p>
+    <p>
+      A native app doesn't use a browser. It asks Windows for an empty window and draws every button and letter in it. I got into
+      this because of <a href="https://zed.dev" target="_blank" rel="noreferrer">Zed</a>, a code editor whose team wrote their
+      own way of drawing, called GPUI. The app makes a list of shapes and letters, and the graphics card paints them all at once,
+      the way it does in a game.
+    </p>
+    <p>
+      I wanted to use GPUI, but I only got as far as studying it. It could change every week, and I needed a way to test what the
+      app looks like on Windows automatically. There's another library called iced, for the same language, Rust, that could do
+      that. It draws on the graphics card too, so that's how my app started.
+    </p>
+  </section>
+  <div class="wide lk-figure">
+    <Flow rows={drawing} caption="What has to be running for a window to show up. Each row leaves out one more thing." />
+  </div>
+  <section class="text st-prose lk-after">
+    <p>
+      I called it murmur. Then it turned out at least four other dictation apps were called murmur, so now it's Likh. <span
+        lang="sa">लिख्</span> is Sanskrit for <em>write</em>.
+    </p>
+  </section>
 
   <section class="text st-prose lk-part">
     <h2>One idle window took 313 MB</h2>
     <p>
-      Likh's window library normally draws with the GPU. I opened the first setup window, left it alone and measured it. The
-      default renderer held 313 MB and used 1.1 seconds of CPU time every 30 seconds. Drawing the same window on the CPU took
-      7 MB and no measurable CPU time, and the two look identical.
-    </p>
-  </section>
-  <div class="wide lk-figure lk-figure--far"><Memory /></div>
-
-  <section class="text st-prose lk-part">
-    <h2>The glass had to go with it</h2>
-    <p>
-      I'd planned a pill that bent the screen behind it, and that means capturing the screen on every frame and running a
-      shader. You see the pill for a few seconds at a time. It wasn't worth 300 MB.
+      I opened the first setup window, left it alone and measured it. It held 313 MB, more than twice what the prototype
+      used. Before an app can draw one button on the graphics card, it has to load the driver and set memory aside for
+      it. That's worth it for a game or a code editor. It isn't for an app that mostly waits.
     </p>
     <p>
-      So the pill is solid, and nearly black. That shows up over a white page and over a dark editor, so it never has to
-      change colour. It's one shape on one quick spring, and it says everything itself, errors included.
+      But iced can also work out every pixel on the processor and hand Windows the finished picture. The same window took 7 MB that
+      way, and the two looked identical. So I took the graphics card code out completely.
     </p>
   </section>
-  <div class="wide lk-figure"><Faces /></div>
+  <div class="text lk-figure"><Memory /></div>
+  <section class="text st-prose lk-after">
+    <p>
+      The glass went with it. I'd planned a see-through pill that bent whatever was behind it, and that needs the graphics card
+      and a copy of your screen on every frame. You only see the pill for a few seconds at a time, so now it's solid black.
+    </p>
+  </section>
 
   <section class="text st-prose lk-part">
     <h2>The shortcut kept dying</h2>
     <p>
-      Likh has to hear one key press while another app is in front. My first version used a keyboard hook, which means every
-      key on the computer stops at your code before it goes anywhere.
+      Likh has to notice Ctrl + Space while you're in some other app. My first version used a keyboard hook, which means
+      Windows shows your code every key you press, and holds the key until your code answers.
     </p>
     <p>
-      Answer slowly and Windows removes the hook without telling you. That happened whenever my computer was busy with a big
-      build. Likh went deaf, and Ctrl + Space started typing spaces. Turn the heavy build on and see.
+      If you answer too slowly, Windows removes the hook and doesn't tell you. That happened whenever my computer was busy with
+      a big build. Likh went deaf, and Ctrl + Space started typing spaces.
     </p>
   </section>
-  <div class="wide lk-figure"><Sorter /></div>
-
-  <section class="text st-prose lk-part lk-part--after">
+  <div class="wide lk-figure">
+    <Flow rows={shortcut} caption="The slow step was mine, so I gave it back to Windows." />
+  </div>
+  <section class="text st-prose lk-after">
     <p>
-      A system hotkey can't time out. The catch is that Windows says when the keys go down and never when they come up. So
-      Likh checks them every 15 ms, but only while you're holding them. Idle, nothing runs.
-    </p>
-    <Code code={hotkey} mark={[1, 2, 10]} label="The system hotkey, in Rust">
-      What replaced the hook, without its comments. <a
-        href="https://github.com/kausthubh-coder/likh/blob/main/app/src/hotkey/windows.rs"
-        target="_blank"
-        rel="noreferrer">The file as it is now</a>.
-    </Code>
-    <p>
-      Then I wanted Caps Lock as the shortcut, and no hotkey can stop it turning on capitals. So the hook is back for that one
-      key. It's only installed while Caps Lock is picked, and Shift + Caps Lock still gives you capitals.
+      Now it's a system hotkey. Windows watches for those two keys and wakes Likh up. The catch is that it never says when you
+      let go. So while you're holding them, Likh checks the keys every 15 milliseconds, and the rest of the time nothing runs.
     </p>
   </section>
 
   <section class="text st-prose lk-part">
-    <h2>Say "new bullet" and you get one</h2>
+    <h2>It couldn't tell a voice from a fan</h2>
     <p>
-      The transcriber adds its own full stops and capitals, so Likh finds the phrase and removes the punctuation around it.
-      "Scratch that" on its own undoes the last paste. This runs the same rules as the app, so write your own line.
+      If you tap the keys instead of holding them, you can talk with your hands free, and Likh stops when you go quiet. At
+      first it didn't. It measured how loud the room was, so a quiet voice never counted as talking and a loud fan never counted as
+      quiet. If I couldn't do it well, I was going to take it out.
     </p>
+    <p>Now it listens for a voice instead of a volume, using a tiny detector that only runs while you're recording.</p>
   </section>
-  <div class="wide lk-figure"><Commands /></div>
+  <div class="wide lk-figure"><Pills /></div>
 
   <section class="text st-prose lk-part">
     <h2>It heard "Critly" as "currently"</h2>
     <p>
-      And Kriyan as "Korean". I added my project names to ChatGPT's dictation dictionary and nothing changed. So Likh keeps its
-      own list, and a second, quick ChatGPT call puts a name in only where the sentence is about it. "I'm currently learning
-      Korean" stays as you said it.
+      My projects have odd names. I'd say Critly and get "currently", and Kriyan came back as "Korean". ChatGPT has a dictionary
+      for its own dictation, so I added my names there. Nothing changed. The part of ChatGPT that Likh talks to ignores it.
+    </p>
+    <p>
+      The easy fix is find and replace. But what if I say Korean and mean Korean? So Likh keeps its own list, and when the text
+      comes back, a second, smaller model reads the whole sentence with your list next to it. It puts a name in only where the
+      sentence is about it.
     </p>
   </section>
-  <div class="wide lk-figure lk-shot">
+  <div class="wide lk-figure"><Heard /></div>
+  <section class="text st-prose lk-after">
+    <p>
+      I ran sentences like these through four models. All four got them right every time, so I took the cheapest. It adds about
+      a second. If it's slow, or what comes back isn't what you said, Likh types what it first heard.
+    </p>
+  </section>
+  <div class="text lk-figure">
     <Shot
       src={dictionary}
-      alt="Likh's Dictionary settings with Critly, Kriyan, Studi, Priya and likh as saved words, and Fix misheard names turned on"
-      sizes="(max-width: 900px) 100vw, 840px"
+      alt="Likh's dictionary settings, with Critly, Kriyan, Studi, Priya and likh as saved words, and Fix misheard names turned on"
+      caption="You add a name once, here."
     />
   </div>
 
   <section class="text st-prose lk-part">
-    <h2>It runs on the plan I already had</h2>
+    <h2>Say "new bullet" and you get one</h2>
     <p>
-      Likh uploads audio to the same place the Codex app does, with the same saved sign-in. It never refreshes that sign-in,
-      because two apps refreshing it would sign you out of Codex. A free Groq key works too.
+      If you're already talking, you shouldn't have to reach for the keyboard to start a new line. So some phrases do something
+      instead of being typed. "Scratch that" drops the last sentence, and "press enter" sends the message.
     </p>
+  </section>
+  <div class="wide lk-figure"><Commands /></div>
+  <section class="text st-prose lk-after">
     <p>
-      It isn't an official API. OpenAI can change it any day, and then Likh ships an update or stops working. I took that risk
-      on purpose.
+      Then I added a second key that's only for commands. Hold it and say "next song", or select a paragraph and say "make this
+      shorter". You can write your own. If you say one word for word, it runs straight away. If you don't, ChatGPT picks the
+      closest one, or none.
+    </p>
+  </section>
+  <div class="text lk-figure">
+    <Shot
+      src={commands}
+      alt="Likh's list of commands: Deploy preview waiting for review, Make this, and Next song"
+      caption="Each command is a small text file. One that runs a program has to be approved first."
+    />
+  </div>
+  <section class="text st-prose lk-after">
+    <p>
+      My project names broke again here, because a command is too short to give much away. The first tests used typed lines, and
+      I didn't trust them, because nothing typed sounds like me saying Kriyan. So I recorded 14 commands in my own voice and ran
+      each one through the fix three times. Critly went from never to every time. Kriyan still comes out as "Korean" in two out
+      of three.
     </p>
   </section>
 
   <section class="text st-prose lk-part">
-    <h2>Next, it works offline</h2>
+    <h2>Next, you talk and it does the work</h2>
     <p>
-      I'm adding a model that runs on your computer, so it works without the internet. The Mac version runs but it's an alpha,
-      and you can't click the pill's buttons there yet. The Windows installer isn't signed either, so Windows asks before it
-      runs.
+      The version I'm building now is called Live. It began as a separate idea: I wanted to talk to the coding agents I have
+      running. That worked through the same Codex sign-in, so it became part of Likh. You have a conversation with it. It reads
+      the app in front of you, clicks and types in it, and checks what happened before the next step.
     </p>
+  </section>
+  <div class="wide lk-figure"><Live /></div>
+  <section class="text st-prose lk-after">
+    <p>
+      The first try wasn't good. I asked it to open a YouTube video and it told me it couldn't see one. My browser had opened a
+      tiny hidden window, and Likh was looking at that. Then I tried Skydive, which is OpenAI's own way to control a computer by
+      talking, and it was much faster than mine and easier to use.
+    </p>
+    <p>
+      So I went back and reworked mine. Simple things like "scroll down" now happen as soon as you say them, without
+      asking ChatGPT. Paying, deleting or posting something waits for you to press Allow. Live isn't in the download yet, but the
+      code is <a href="https://github.com/kausthubh-coder/likh/pull/31" target="_blank" rel="noreferrer">on GitHub</a>.
+    </p>
+  </section>
+
+  <section class="text st-prose lk-part">
+    <h2>It's an alpha, and you can use it today</h2>
+    <p>
+      Dictation, the dictionary and commands all work on Windows now. The installer isn't signed yet, so Windows warns you before
+      it runs. There's a Mac build too, but it's rough. After Live, I want an offline mode, with a model on your computer for
+      when you have no internet.
+    </p>
+    <p>Likh is free, and the code is open under the MIT license.</p>
     <Links slug="likh" class="lk-links" />
   </section>
-  <div class="wide lk-figure"><Flock /></div>
 </StoryLayout>
 
 <style>
   .lk-part {
-    padding-top: 128px;
+    padding-top: var(--s-24);
   }
 
-  .lk-part--after {
-    padding-top: var(--s-8);
-  }
-
-  .lk-part h2 {
-    font-weight: var(--w-medium);
-    line-height: 1.3;
-  }
-
+  .lk-after,
   .lk-figure {
     margin-top: var(--s-8);
   }
 
-  .lk-figure--far {
-    margin-top: var(--s-12);
+  .lk-part h2 {
+    letter-spacing: -0.03em;
+    line-height: 1.25;
   }
 
-  .lk-shot > :global(figure) {
-    max-width: 840px;
-    margin-inline: auto;
+  .st-prose p {
+    max-width: none;
   }
 
-  /* The bottom half of this window is empty. The whole of it opens on click. */
-  .lk-shot :global(img) {
-    aspect-ratio: 1440 / 830;
-    object-fit: cover;
-    object-position: top;
-  }
-
-  .lk-shot :global(.shot) {
-    box-shadow: 0 0 0 1px var(--line);
+  .st-prose p a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--lk-accent);
+    text-underline-offset: 3px;
   }
 
   :global(.lk-links) {
     margin-top: var(--s-2);
   }
 
-  figcaption a {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
   /* Thumb-sized links, without moving their underline. */
-  :global([data-story="likh"] .st-links a) {
-    position: relative;
-    min-height: 44px;
+  :global([data-story="likh"] .st-links) {
+    gap: var(--s-2) var(--s-6);
   }
 
   :global([data-story="likh"] .st-links .link) {
+    position: relative;
     min-height: 0;
   }
 
@@ -218,11 +324,12 @@ WM_TIMER if held && !still_held(binding) => {
 
   @media (max-width: 620px) {
     .lk-part {
-      padding-top: 96px;
+      padding-top: 72px;
     }
 
-    .lk-part--after {
-      padding-top: var(--s-8);
+    .lk-after,
+    .lk-figure {
+      margin-top: var(--s-6);
     }
   }
 </style>

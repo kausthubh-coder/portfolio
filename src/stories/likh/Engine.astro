@@ -1,6 +1,6 @@
 ---
 // Likh's pill, ported from its own drawing code so every picture of it on this
-// page moves the way the app does. Sizes, colours, springs and timings are
+// page moves the way the app does, plus the page's colours and typeface. Sizes, colours, springs and timings are
 // app/src/pill/mod.rs, shared/spring.rs and shared/theme.rs at
 // v0.1.0-alpha.14. The app paints with tiny-skia on the CPU; this paints the
 // same shapes on a canvas.
@@ -178,7 +178,7 @@
 
         // The mic reports a level about every 30 ms.
         nextLevel -= dt;
-        if (options.voice && VOICED.includes(state.name) && nextLevel <= 0) {
+        if (!calm && options.voice && VOICED.includes(state.name) && nextLevel <= 0) {
           nextLevel = 0.03;
           level(options.voice());
         }
@@ -192,7 +192,7 @@
           bars[i] += (target - bars[i]) * Math.min(1, dt / (target > bars[i] ? 0.04 : 0.14));
           if (Math.abs(target - bars[i]) < 0.001) bars[i] = target;
         }
-        const animated = state.name === "thinking" || (VOICED.includes(state.name) && !(calm && !options.voice));
+        const animated = !calm && (state.name === "thinking" || VOICED.includes(state.name));
         return !sized || alpha !== wanted || animated || linger !== null || bars.some((bar) => bar > 0);
       };
 
@@ -401,19 +401,19 @@
 </script>
 
 <style is:global>
-  /* Likh's own typefaces (Geist, SIL Open Font License), only inside pictures of Likh. */
+  /* Likh's own typeface (Geist, SIL Open Font License). The whole page is set in it. */
+  @font-face {
+    font-family: "Geist Likh";
+    font-weight: 400;
+    font-display: swap;
+    src: url("./fonts/Geist-Regular.woff2") format("woff2");
+  }
+
   @font-face {
     font-family: "Geist Likh";
     font-weight: 500;
     font-display: swap;
     src: url("./fonts/Geist-Medium.woff2") format("woff2");
-  }
-
-  @font-face {
-    font-family: "Geist Mono Likh";
-    font-weight: 500;
-    font-display: swap;
-    src: url("./fonts/GeistMono-Medium.woff2") format("woff2");
   }
 
   /* The page is Likh's own near-black on both themes. It's on the root, so the page behind,
@@ -431,23 +431,23 @@
     --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -8px rgb(0 0 0 / 0.6);
   }
 
+  [data-story="likh"] :is(h1, h2, h3, b, strong) {
+    font-weight: 500;
+  }
+
   /* It has one look, so there's nothing to switch. */
   [data-story="likh"] .theme-toggle {
     display: none;
   }
 
-  [data-story="likh"] {
+  [data-story="likh"].story,
+  [data-story="likh"] .story {
     --t-h2: 1.5rem;
-    --lk-unsaid: #5d5f69;
-    --lk-bg: #0b0c11;
-    --lk-surface: #12131a;
-    --lk-elevated: #191b23;
-    --lk-text: #ebecf1;
-    --lk-muted: #a2a4ac;
-    --lk-subtle: #72747d;
+  }
+
+  [data-story="likh"] {
     --lk-accent: #f2a07c;
     --lk-on-accent: #26160f;
-    --lk-ui: "Geist Likh", sans-serif;
-    --lk-mono: "Geist Mono Likh", monospace;
+    font-family: "Geist Likh", ui-sans-serif, system-ui, sans-serif;
   }
 </style>

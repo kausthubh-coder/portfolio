@@ -1,0 +1,86 @@
+---
+// What came back from ChatGPT, and what Likh typed. Both sentences are the live test in the
+// app (app/src/cleanup/tests.rs, cleanup_live_fixes_misheard_names_and_leaves_real_words).
+---
+
+<figure class="lk-heard">
+  <table>
+    <thead>
+      <tr><th scope="col">What it heard</th><th scope="col">What Likh typed</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>I pushed the onboarding fix to <s>currently</s> and <s>korean</s> last night.</td>
+        <td>I pushed the onboarding fix to <mark>Critly</mark> and <mark>Kriyan</mark> last night.</td>
+      </tr>
+      <tr>
+        <td>I'm currently learning Korean.</td>
+        <td>I'm currently learning Korean.</td>
+      </tr>
+    </tbody>
+  </table>
+  <figcaption>Two of the sentences I tested with. The first one is about my projects. The second really is about Korean, so nothing changes.</figcaption>
+</figure>
+
+<style>
+  table {
+    width: 100%;
+    border-spacing: 0;
+    table-layout: fixed;
+  }
+
+  th {
+    padding: 0 var(--s-6) var(--s-3);
+    color: var(--muted);
+    font-size: var(--t-sm);
+    font-weight: 400;
+    text-align: left;
+  }
+
+  td {
+    padding: var(--s-6);
+    background: var(--surface);
+    font-size: var(--t-lg);
+    letter-spacing: -0.01em;
+    line-height: 1.5;
+    text-wrap: pretty;
+    vertical-align: top;
+  }
+
+  td:last-child {
+    background: #fbfbfc;
+    color: #1b1b1f;
+  }
+
+  tr:first-child td {
+    border-bottom: 2px solid var(--bg);
+  }
+
+  tbody tr:first-child td:first-child { border-top-left-radius: 20px; }
+  tbody tr:first-child td:last-child { border-top-right-radius: 20px; }
+  tbody tr:last-child td:first-child { border-bottom-left-radius: 20px; }
+  tbody tr:last-child td:last-child { border-bottom-right-radius: 20px; }
+
+  s {
+    text-decoration-color: var(--lk-accent);
+    text-decoration-thickness: 2px;
+  }
+
+  mark {
+    padding-inline: 0.15em;
+    border-radius: 4px;
+    background: #fbd0ba;
+    color: inherit;
+  }
+
+  @media (max-width: 620px) {
+    th {
+      padding-inline: var(--s-3);
+    }
+
+    td {
+      padding: var(--s-4) var(--s-3);
+      font-size: var(--t-md);
+    }
+  }
+</style>

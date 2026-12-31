@@ -10,12 +10,12 @@ const tries = [
 
 <div class="lk-say" data-commands>
   <div class="half">
-    <label for="likh-said">What you say</label>
+    <label for="likh-said">What you say <span>(or type your own)</span></label>
     <textarea id="likh-said" data-said rows="4" spellcheck="false">{tries[0].said}</textarea>
-    <div class="tries">{tries.map((item) => <button type="button" data-try={item.said}>{item.name}</button>)}</div>
+    <div class="tries">{tries.map((item) => <button type="button" data-try={item.said} aria-pressed={item === tries[0] ? "true" : "false"}>{item.name}</button>)}</div>
   </div>
   <div class="half lands">
-    <p class="label" id="likh-got">What lands</p>
+    <p class="label" id="likh-got">What Likh types</p>
     <output data-got for="likh-said" aria-labelledby="likh-got">{"Groceries.\n- Oat milk.\n- Coffee beans.\n- The good bread."}</output>
     <p class="key" data-key hidden>then presses <kbd></kbd></p>
   </div>
@@ -35,14 +35,13 @@ const tries = [
     grid-template-rows: auto 1fr 44px;
     gap: var(--s-3);
     min-width: 0;
-    min-height: 340px;
+    min-height: 292px;
     padding: var(--s-6);
   }
 
   .lands {
     background: #fbfbfc;
     color: #1b1b1f;
-    font-family: var(--lk-ui);
   }
 
   label,
@@ -79,11 +78,6 @@ const tries = [
     display: block;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-    transition: opacity 160ms var(--ease-out);
-  }
-
-  .lk-say:global([data-waiting]) output {
-    opacity: 0;
   }
 
   .tries {
@@ -103,6 +97,11 @@ const tries = [
     font-size: var(--t-sm);
     cursor: pointer;
     transition: transform 100ms var(--ease-out);
+  }
+
+  button[aria-pressed="true"] {
+    background: var(--lk-accent);
+    color: var(--lk-on-accent);
   }
 
   button:active {
@@ -237,42 +236,16 @@ const tries = [
       got.textContent = undo ? "(Your last paste is undone.)" : text || "(Nothing.)";
       key.hidden = !then;
       if (then) key.querySelector("kbd").textContent = then;
+      tries.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.try === said.value)));
     };
-    said.addEventListener("input", () => {
-      likh.page.drop();
-      root.removeAttribute("data-waiting");
-      update();
-    });
-    // A button says its line through the page's pill, a bit faster than a person would.
-    root.addEventListener("click", (event) => {
-      const line = event.target.closest("[data-try]")?.dataset.try;
-      if (!line) return;
-      likh.page.drop();
-      const done = () => {
-        said.value = line;
+    const tries = [...root.querySelectorAll("[data-try]")];
+    tries.forEach((button) =>
+      button.addEventListener("click", () => {
+        said.value = button.dataset.try;
         update();
-        root.removeAttribute("data-waiting");
-      };
-      if (likh.still()) return done();
-      const words = line.split(" ");
-      root.setAttribute("data-waiting", "");
-      said.value = "";
-      likh.page.begin({ line, land: done, empty: done, cancel: done });
-      let n = 0;
-      clearInterval(timer);
-      timer = setInterval(() => {
-        if (!root.hasAttribute("data-waiting") || said.value.length >= line.length) return clearInterval(timer);
-        said.value = words.slice(0, ++n).join(" ");
-        if (n === words.length) likh.page.finish(line);
-      }, 170);
-    });
-    let timer = 0;
-    likh.page.onTake.push(() => {
-      if (!root.hasAttribute("data-waiting")) return;
-      likh.page.drop();
-      root.removeAttribute("data-waiting");
-      update();
-    });
+      }),
+    );
+    said.addEventListener("input", update);
     update();
   })();
 </script>
