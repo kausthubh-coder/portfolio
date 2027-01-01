@@ -14,12 +14,14 @@ summary: >-
 links:
   - label: Open the app
     href: https://app.kriyan.app/
+  - label: Website
+    href: https://kriyan.app
   - label: Android APK
     href: https://github.com/kausthubh-coder/kriyan/releases/latest/download/kriyan.apk
-  - label: Docs
-    href: https://kriyan.app/docs
   - label: GitHub
     href: https://github.com/kausthubh-coder/kriyan
+  - label: Docs
+    href: https://kriyan.app/docs
 previews:
   - src: ./kriyan/07-phone-today.webp
     alt: Kriyan on a phone, Thursday with a to fit in list, the morning routine marked now with two parts ticked, and the day's blocks below
