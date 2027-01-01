@@ -222,7 +222,7 @@ const { mood = "wink", class: className, paws = false } = Astro.props;
     );
   }
 
-  // The one on the phone reacts to what you log; the one by the pie case, to the plug.
+  // The one on the phone reacts to what you log.
   const timers = new WeakMap<HTMLElement, number>();
   function feel(cat: HTMLElement | null, mood: string, back: string) {
     if (!cat) return;
@@ -234,8 +234,4 @@ const { mood = "wink", class: className, paws = false } = Astro.props;
     if (mood !== back) timers.set(cat, window.setTimeout(() => (cat.dataset.mood = back), 1800));
   }
   document.addEventListener("amy:logged", (event) => feel(document.querySelector(".amy-cat--phone"), (event as CustomEvent<boolean>).detail ? "wink" : "shock", "wink"));
-  document.addEventListener("amy:power", (event) => {
-    const cat = document.querySelector<HTMLElement>(".amy-cat--case");
-    if (cat) cat.dataset.mood = (event as CustomEvent<boolean>).detail ? "look" : "shock";
-  });
 </script>
