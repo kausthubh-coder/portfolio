@@ -41,6 +41,16 @@ for (const slug of slugs.length ? slugs : all) {
   await page.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all([...document.images].map((image) => image.decode()));
+    await Promise.all(
+      [...document.querySelectorAll("video")].map(
+        (video) =>
+          video.readyState >= 2 ||
+          new Promise((resolve, reject) => {
+            video.addEventListener("loadeddata", resolve, { once: true });
+            video.addEventListener("error", () => reject(new Error(`Can't play ${video.src}`)), { once: true });
+          }),
+      ),
+    );
   });
 
   const frames = join(root, ".artifacts", "peeks", slug);

@@ -110,6 +110,25 @@
       });
       return nodes;
     },
+    // A recording of the product, drawn `w` wide. `at` turns the clip's time into the
+    // recording's, both in milliseconds. Each frame waits until the video has got there.
+    video(src, { w, at, parent = stage, style = "" }) {
+      const node = el("video", { style: `width:${w}px;${style}`, parent });
+      node.muted = true;
+      node.preload = "auto";
+      node.src = src;
+      parts.push((t) => {
+        // The middle of a 30 fps frame, so rounding never lands on its neighbour.
+        const to = (Math.floor((at(t) / 1000) * 30 + 0.01) + 0.5) / 30;
+        if (Math.abs(node.currentTime - to) < 0.001) return;
+        return new Promise((resolve, reject) => {
+          node.addEventListener("seeked", resolve, { once: true });
+          node.addEventListener("error", () => reject(new Error(`Can't play ${src}`)), { once: true });
+          node.currentTime = to;
+        });
+      });
+      return node;
+    },
     // Custom per-frame logic for anything keyframes can't express.
     fn(update) {
       parts.push(update);
@@ -181,5 +200,5 @@
   };
 
   window.P = P;
-  window.renderAt = (t) => parts.forEach((part) => part(t));
+  window.renderAt = (t) => Promise.all(parts.map((part) => part(t)));
 })();
