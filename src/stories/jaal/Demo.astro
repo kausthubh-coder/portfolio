@@ -1,0 +1,44 @@
+---
+// The demo video in a dialog. Any [data-jaal-demo] link opens it; without script the link opens the file.
+---
+
+<dialog class="lightbox cookup-video" aria-label="Jaal demo">
+  <form method="dialog">
+    <p>This video is drawn, not a screen recording.</p>
+    <button type="submit">Close</button>
+  </form>
+  <video controls playsinline preload="none" aria-label="Jaal finds a cat-friendly hotel in Kyoto and recovers a closed train ticket tab"></video>
+</dialog>
+
+<script is:inline>
+  (() => {
+    const dialog = document.querySelector(".cookup-video");
+    const video = dialog.querySelector("video");
+    document.querySelectorAll("[data-jaal-demo]").forEach((link) =>
+      link.addEventListener("click", (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !dialog.showModal) return;
+        event.preventDefault();
+        dialog.showModal();
+        if (!video.src) video.src = link.href;
+        video.play().catch(() => {});
+      }),
+    );
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener("close", () => video.pause());
+  })();
+</script>
+
+<style>
+  .cookup-video form {
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  p {
+    padding-left: var(--s-4);
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+</style>

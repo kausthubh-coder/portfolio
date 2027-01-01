@@ -1,0 +1,36 @@
+---
+// The blur problem, from the test screenshots in the jaal repo (bakeoff/results/screens, commit c51b0500).
+import { Image } from "astro:assets";
+import after from "./shots/glass-after.webp";
+import before from "./shots/glass-before.webp";
+---
+
+<figure class="jaal-glass">
+  <p>Windows' blur: a flat grey box</p>
+  <Image src={before} alt="A test page of hard stripes and big white words, with a solid grey box on top. None of the stripes show through it." />
+  <p>Jaal's blur: the stripes show, the words don't</p>
+  <Image src={after} alt="Jaal's search bar over the same stripes. The colors come through softly and the words behind it can't be read." />
+  <figcaption>I tested on ugly stripes on purpose. If you can read anything through the bar, it isn't blurring.</figcaption>
+</figure>
+
+<style>
+  .jaal-glass {
+    display: grid;
+  }
+
+  p {
+    padding-bottom: var(--s-2);
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+
+  img + p {
+    padding-top: var(--s-6);
+  }
+
+  img {
+    width: 100%;
+    height: auto;
+    border-radius: var(--r-md);
+  }
+</style>

@@ -1,0 +1,66 @@
+---
+// Clean up, before and after one click, in the newer build.
+import { Image } from "astro:assets";
+import after from "./shots/tabs-after.webp";
+import before from "./shots/tabs-before.webp";
+---
+
+<figure class="jaal-tabs">
+  <div>
+    <p>Before</p>
+    <Image src={before} alt="Nine loose tabs in the sidebar, with the Kolam page open twice" width={494} />
+  </div>
+  <span aria-hidden="true">&rarr;</span>
+  <div>
+    <p>After one click</p>
+    <Image
+      src={after}
+      alt="The same tabs in three folders named Wikipedia, Travel guide at Wikivoyage and Github, above a line that says Moved 7, archived 1, with an Undo button"
+      width={494}
+    />
+  </div>
+  <figcaption>Seven tabs went into folders. The second copy of Kolam was put away. Undo brings everything back.</figcaption>
+</figure>
+
+<style>
+  .jaal-tabs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0 var(--s-4);
+  }
+
+  p {
+    padding-bottom: var(--s-2);
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+
+  span {
+    color: var(--jaal-accent);
+    font-size: var(--t-lg);
+  }
+
+  img {
+    width: 100%;
+    height: auto;
+    border-radius: var(--r-md);
+    outline: 1px solid var(--jaal-edge);
+    outline-offset: -1px;
+  }
+
+  figcaption {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: 620px) {
+    .jaal-tabs {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 0 var(--s-3);
+    }
+
+    span {
+      display: none;
+    }
+  }
+</style>

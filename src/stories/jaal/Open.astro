@@ -1,0 +1,131 @@
+---
+// The first screen: what it is and where to get it on the left, and the real window running off the right edge.
+import { Image, getImage } from "astro:assets";
+import Mark from "../../components/story/Mark.astro";
+import shot from "../../content/projects/jaal/01-window.webp";
+import Where from "./Where.astro";
+
+const full = await getImage({ src: shot, width: 1800, format: "webp" });
+const alt =
+  "Jaal's window. Down the left is a pink sidebar with favorites, a folder named Chennai trip and today's tabs. The rest is a Wikipedia page about Mamallapuram.";
+---
+
+<header class="jaal-open">
+  <div class="jaal-say">
+    <div class="jaal-name">
+      <Mark slug="jaal" size={52} />
+      <h1>Jaal</h1>
+    </div>
+    <p class="jaal-lead">
+      Jaal is a browser I made for Windows. It keeps your tabs down the side, sorts them in one click, and lets you ask AI about any page.
+    </p>
+    <p class="jaal-numbers">It uses 20% less memory than Chrome and runs at 300 FPS.</p>
+    <Where class="jaal-where" />
+    <p class="jaal-note">It's a free alpha, so it's early and still has bugs. There's no Mac or Linux build yet.</p>
+  </div>
+  <figure>
+    <button class="jaal-window" type="button" data-full={full.src} aria-label={`Enlarge: ${alt}`}>
+      <Image src={shot} alt={alt} widths={[900, 1400, 2200]} sizes="(max-width: 899px) 180vw, 1100px" loading="eager" fetchpriority="high" />
+    </button>
+    <figcaption>A real screenshot of the alpha. The Chennai trip in the sidebar is made up.</figcaption>
+  </figure>
+</header>
+
+<style>
+  .jaal-open {
+    display: grid;
+    grid-template-columns: 24rem minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-12);
+    padding: 72px 0 var(--s-2) max(var(--gutter), (100% - 1180px) / 2);
+    overflow-x: clip;
+  }
+
+  .jaal-say {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  .jaal-name {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+  }
+
+  h1 {
+    font-family: "Fraunces Jaal", Georgia, serif;
+    font-size: var(--t-xl);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .jaal-lead {
+    font-size: var(--t-lg);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  .jaal-numbers {
+    font-size: var(--t-md);
+    line-height: 1.5;
+  }
+
+  .jaal-note {
+    color: var(--muted);
+    font-size: var(--t-sm);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .jaal-open :global(.jaal-where) {
+    gap: var(--s-1) var(--s-4);
+    margin-bottom: calc(-1 * var(--s-2));
+  }
+
+  .jaal-open :global(.jaal-where .button) {
+    flex-basis: max-content;
+    margin-right: 40%;
+  }
+
+  .jaal-window {
+    display: block;
+    width: 1080px;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--r-md);
+    background: var(--surface);
+    box-shadow:
+      0 0 0 1px var(--jaal-edge),
+      0 24px 60px -24px oklch(0.3 0.06 40 / 0.35);
+    cursor: zoom-in;
+  }
+
+  .jaal-window :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  @media (max-width: 899px) {
+    .jaal-open {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-6);
+      padding: 72px 0 0 var(--gutter);
+    }
+
+    .jaal-say {
+      gap: var(--s-3);
+      padding-right: var(--gutter);
+    }
+
+    .jaal-lead {
+      font-size: 1.125rem;
+    }
+
+    .jaal-window {
+      width: 760px;
+    }
+  }
+</style>
