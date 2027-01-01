@@ -1,0 +1,107 @@
+---
+// The same test on a made-up school, before and after (docs/reports/scanner-readiness-2026-09-14.md in the Inky repo).
+const rows = [
+  { name: "Before", right: 51, wrong: 7 },
+  { name: "After", right: 72, wrong: 0 },
+];
+---
+
+<figure class="studi-checks">
+  <table>
+    <thead>
+      <tr><td></td><th scope="col">Checks he got right, out of 72</th><th scope="col">Lined up by mistake</th></tr>
+    </thead>
+    <tbody>
+      {
+        rows.map(({ name, right, wrong }) => (
+          <tr>
+            <th scope="row">{name}</th>
+            <td>
+              <span class="studi-checks__bar">
+                <i style={`width: ${(right / 72) * 100}%`} class:list={[right === 72 && "is-full"]} />
+              </span>
+              <b>{right}</b>
+            </td>
+            <td><b>{wrong}</b></td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  <figcaption>The same test before and after the change, on the made-up school. A perfect score here doesn't mean he can read every school's site.</figcaption>
+</figure>
+
+<style>
+  .studi-checks {
+    margin: 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th,
+  td {
+    padding: var(--s-3) 0;
+    border-bottom: 1px solid var(--line);
+    font-weight: 400;
+    vertical-align: middle;
+  }
+
+  thead :is(th, td) {
+    color: var(--muted);
+    font-size: var(--t-sm);
+    line-height: 1.4;
+    vertical-align: bottom;
+  }
+
+  tbody th {
+    width: 72px;
+    font-weight: 700;
+  }
+
+  :is(th, td):last-child {
+    width: 104px;
+    padding-left: var(--s-6);
+  }
+
+  tbody td,
+  thead th:last-child {
+    text-align: right;
+  }
+
+  td:nth-child(2) b {
+    display: inline-block;
+    width: 2.25rem;
+    text-align: right;
+    vertical-align: middle;
+  }
+
+  b {
+    font-size: var(--t-lg);
+    font-weight: 800;
+  }
+
+  .studi-checks__bar {
+    display: inline-block;
+    width: calc(100% - 2.5rem);
+    height: 20px;
+    border-radius: 6px;
+    overflow: clip;
+    background: var(--surface-2);
+    vertical-align: middle;
+  }
+
+  .studi-checks__bar i {
+    display: block;
+    height: 100%;
+    background: var(--line-strong);
+  }
+
+  .studi-checks__bar .is-full {
+    background: var(--studi-yellow);
+  }
+</style>

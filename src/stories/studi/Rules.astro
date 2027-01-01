@@ -1,0 +1,76 @@
+---
+// What the tutor did before, next to the rules I gave it.
+import Shot from "../../components/story/Shot.astro";
+import told from "./shots/told.webp";
+---
+
+<div class="studi-rules">
+  <Shot
+    src={told}
+    alt="An early Studi chat about a falling ball. The tutor lists formulas and a line that starts with The big idea, and the falling ball Spark comes after all of it."
+    sizes="(max-width: 760px) 100vw, 420px"
+    caption="Before. The formulas and the big idea come first, and the Spark you were meant to learn from comes last."
+  />
+  <div class="studi-rules__new">
+    <p class="studi-rules__title">The new rules</p>
+    <ol>
+      <li>Ask one question at a time.</li>
+      <li>Say what the idea is called last.</li>
+      <li>If the answer is wrong, ask a smaller question.</li>
+      <li>In a coding exercise, never write the solution.</li>
+    </ol>
+  </div>
+</div>
+
+<style>
+  .studi-rules {
+    display: grid;
+    grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+    gap: var(--s-12);
+    align-items: center;
+  }
+
+  .studi-rules__title {
+    margin-bottom: var(--s-4);
+    font-family: var(--studi-hand);
+    font-size: var(--t-lg);
+    font-weight: 700;
+  }
+
+  ol {
+    display: grid;
+    gap: var(--s-4);
+    margin: 0;
+    padding: 0;
+    counter-reset: rule;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: var(--s-3);
+    align-items: center;
+    line-height: 1.5;
+    counter-increment: rule;
+  }
+
+  li::before {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--studi-yellow);
+    color: var(--studi-ink);
+    font-weight: 800;
+    content: counter(rule);
+  }
+
+  @media (max-width: 760px) {
+    .studi-rules {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-8);
+    }
+  }
+</style>

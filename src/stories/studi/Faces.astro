@@ -1,0 +1,73 @@
+---
+// Five of Inky's faces from the app, and when each one shows.
+import Inky from "./Inky.astro";
+import type { InkyState } from "./inky";
+
+const faces: { state: InkyState; line: string }[] = [
+  { state: "scanning", line: "Looking for what's due" },
+  { state: "working", line: "Doing an assignment" },
+  { state: "needs", line: "Stuck at a login, needs you" },
+  { state: "waiting", line: "Finished, waiting for you to check" },
+  { state: "sleep", line: "The app is still opening" },
+];
+---
+
+<figure class="studi-faces" data-play>
+  <ul>
+    {faces.map(({ state, line }) => <li><Inky state={state} /><span>{line}</span></li>)}
+  </ul>
+  <figcaption>These are from the app. Inky's face tells you what he's doing before you read anything.</figcaption>
+</figure>
+
+<style>
+  .studi-faces {
+    margin: 0;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s-6) var(--s-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: var(--s-3);
+    width: 150px;
+    line-height: 1.4;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  li :global(.studi-inky) {
+    width: 104px;
+    height: 104px;
+  }
+
+  @media (max-width: 760px) {
+    ul {
+      display: grid;
+      gap: var(--s-2);
+    }
+
+    li {
+      grid-template-columns: 72px minmax(0, 1fr);
+      gap: var(--s-4);
+      align-items: center;
+      justify-items: start;
+      width: auto;
+      text-align: left;
+    }
+
+    li :global(.studi-inky) {
+      width: 72px;
+      height: 72px;
+    }
+  }
+</style>

@@ -1,0 +1,119 @@
+---
+// The first screen: what Studi is, where to get it, and both versions of it side by side.
+import Links from "../../components/story/Links.astro";
+import Mark from "../../components/story/Mark.astro";
+import Shot from "../../components/story/Shot.astro";
+import tutor from "./shots/tutor.webp";
+import working from "./shots/working.webp";
+
+const tutorAlt =
+  "The Studi tutor. Someone asked why a ball speeds up when it falls. Studi asked them to guess first, then put a small falling ball in the chat with a height bar and a speed bar.";
+---
+
+<header class="studi-open wide">
+  <div class="studi-open__name">
+    <Mark slug="studi" size={56} />
+    <h1>Studi</h1>
+  </div>
+  <p class="studi-open__what">
+    Studi started as an AI tutor that asks you questions until you work the idea out yourself. Then I rebuilt it as Inky,
+    a little blue agent that does your college assignments while you watch.
+  </p>
+  <Links slug="studi" />
+  <p class="studi-open__state">I've stopped working on both. Inky is an invite-only beta for Windows and Mac, and the website still has the waitlist.</p>
+
+  <div class="studi-open__two">
+    <div>
+      <p class="studi-open__label"><strong>First, a tutor.</strong> It asks, and you figure it out.</p>
+      <Shot src={tutor} alt={tutorAlt} sizes="(max-width: 760px) 100vw, 528px" eager />
+    </div>
+    <div>
+      <p class="studi-open__label"><strong>Then, Inky.</strong> It does the assignment, and you hand it in.</p>
+      <Shot
+        src={working}
+        alt="A writing assignment open in Inky. The school's page is on the left with an answer typed in. On the right, Inky says I'm on it, above a Pause button."
+        sizes="(max-width: 760px) 100vw, 528px"
+        eager
+      />
+    </div>
+  </div>
+</header>
+
+<style>
+  .studi-open {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-3);
+    padding-top: 76px;
+  }
+
+  .studi-open__name {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+  }
+
+  h1 {
+    font-size: var(--t-xl);
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+  }
+
+  .studi-open__what {
+    max-width: 41rem;
+    font-size: var(--t-lg);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  .studi-open__state {
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+
+  .studi-open__two {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s-6);
+    width: 100%;
+    margin-top: var(--s-4);
+  }
+
+  .studi-open__label {
+    margin-bottom: var(--s-2);
+    color: var(--muted);
+  }
+
+  .studi-open__label strong {
+    color: var(--ink);
+    font-weight: 800;
+  }
+
+  /* Two windows of the same size. */
+  .studi-open__two :global(img) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1.36;
+    object-fit: cover;
+    object-position: 0 0;
+  }
+
+  @media (max-width: 760px) {
+    .studi-open {
+      padding-top: 72px;
+    }
+
+    .studi-open__what {
+      font-size: var(--t-md);
+    }
+
+    .studi-open :global(.st-links) {
+      gap: 0 var(--s-4);
+    }
+
+    .studi-open__two {
+      grid-template-columns: minmax(0, 1fr);
+      margin-top: var(--s-1);
+    }
+  }
+</style>
