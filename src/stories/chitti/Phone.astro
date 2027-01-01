@@ -1,8 +1,7 @@
 ---
-// Chitti as the phone's assistant, standing on the line between my side and theirs.
-// Slide the wheel to pick a bot, or ask for one of nine things, and the dark side
-// shows the call it makes. Sizes and motion are the Android app's
-// (AssistantSheet.tsx, wheel.ts), a little larger where there's room.
+// Chitti as the phone's assistant. Slide the wheel to pick a bot, or ask for one of a
+// few things, and the phone does it. Sizes and motion are the Android app's
+// (AssistantSheet.tsx, wheel.ts).
 import { BLOBS } from "./faces";
 import { POWERS } from "./powers";
 import { cradlePath, wheelSlot } from "./wheel";
@@ -21,33 +20,23 @@ const HEIGHT = 216;
 const slots = bots.map((_, i) => wheelSlot(i, start, bots.length, 1, start, WIDTH, HEIGHT, false));
 ---
 
-<section class="hand" data-hand aria-label="Chitti on my phone">
-<div class="hand__ask ch-mine">
-  <h2 class="ch-h">It took over my phone's assistant</h2>
-  <p class="ch-p">I hold the power button in any app and Chitti comes up over it. Slide a thumb on the face to change bots. It's the real wheel, with the same springs, and the phone ticks for each one that goes past.</p>
-  <p class="hand__try">Then ask for something</p>
-  <div class="hand__list" role="group" aria-label="Things to ask">
-    {POWERS.map((power) => <button type="button" data-ask={power.id} aria-pressed="false">{power.ask}</button>)}
-  </div>
-</div>
-
-<div class="hand__phone"><div class="hand__scale">
+<div class="chitti-hand" data-hand>
 <div class="phone cx" data-phone data-play>
-  <div class="page" aria-hidden="true">
-    <p class="page__time">2:09
-      <span class="page__icons">
-        <svg class="page__moon" viewBox="0 0 16 16" width="15" height="15"><path d="M13.2 10.1A5.8 5.8 0 0 1 5.9 2.8 5.8 5.8 0 1 0 13.2 10.1Z" fill="currentColor" /></svg>
+  <div class="chitti-page" aria-hidden="true">
+    <p class="chitti-page__time">2:09
+      <span class="chitti-page__icons">
+        <svg class="chitti-page__moon" viewBox="0 0 16 16" width="15" height="15"><path d="M13.2 10.1A5.8 5.8 0 0 1 5.9 2.8 5.8 5.8 0 1 0 13.2 10.1Z" fill="currentColor" /></svg>
         <svg viewBox="0 0 22 12" width="22" height="12"><rect x="0.6" y="0.6" width="18" height="10.8" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" /><rect x="2.2" y="2.2" width="12" height="7.6" rx="1.6" fill="currentColor" /><path d="M20.2 4v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
       </span>
     </p>
-    <p class="page__crumb">Assignments</p>
-    <p class="page__title">Lab report 3</p>
+    <p class="chitti-page__crumb">Assignments</p>
+    <p class="chitti-page__title">Lab report 3</p>
     <dl>
       <div><dt>Due</dt><dd>Friday, 11:59 PM</dd></div>
       <div><dt>Points</dt><dd>20</dd></div>
       <div><dt>Turn in</dt><dd>One PDF</dd></div>
     </dl>
-    <p class="page__text">Write up the pendulum experiment. Include your table, one graph with error bars and a short answer to each question.</p>
+    <p class="chitti-page__text">Write up the pendulum experiment. Include your table, one graph with error bars and a short answer to each question.</p>
   </div>
 
   <div class="toast" data-toast role="status">
@@ -122,101 +111,40 @@ const slots = bots.map((_, i) => wheelSlot(i, start, bots.length, 1, start, WIDT
     </div>
   </div>
 </div>
-</div></div>
-
-<div class="hand__call ch-theirs" data-call aria-live="polite">
-  <p class="hand__tool" data-tool>phone_*</p>
-  <pre class="ch-code" data-input>{POWERS.map((power) => power.tool.replace("phone_", "")).join("\n")}</pre>
-  <p class="hand__back">What comes back</p>
-  <pre class="ch-code" data-back>Nothing yet. Ask for something and watch this side.</pre>
-  <p class="hand__note" data-note>Each one is a switch I turned on.</p>
+<div class="chitti-hand__ask" role="group" aria-label="Ask a bot">
+  <p>Ask for something</p>
+  {POWERS.map((power) => <button type="button" data-ask={power.id} aria-pressed="false">{power.ask}</button>)}
 </div>
-</section>
+</div>
 <script is:inline type="application/json" data-powers set:html={JSON.stringify(POWERS)} />
 
 <style>
-  /* Two grounds, and the phone stands on the line between them. */
-  .hand {
-    --k: 1;
-    --w: calc(376px * var(--k));
+  .chitti-hand {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    min-height: 100svh;
-    overflow: clip;
-  }
-
-  .hand > * {
-    min-width: 0;
-  }
-
-  .hand__ask,
-  .hand__call {
-    grid-row: 1;
-    display: flex;
-    flex-direction: column;
+    grid-template-columns: min(376px, 100%) minmax(0, 300px);
+    align-items: center;
     justify-content: center;
-    padding-block: var(--s-8);
+    gap: var(--s-16);
   }
 
-  .hand__ask {
-    grid-column: 1;
-    padding-inline: var(--edge) calc(var(--w) * 0.5 + 44px);
+  .chitti-hand__ask {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-2);
   }
 
-  .hand__call {
-    grid-column: 2;
-    padding-inline: calc(var(--w) * 0.5 + 44px) var(--edge);
-  }
-
-  .hand__phone {
-    grid-area: 1 / 1 / 2 / 3;
-    z-index: 1;
-    justify-self: center;
-    align-self: center;
-    width: var(--w);
-    height: calc(660px * var(--k));
-  }
-
-  .hand__scale {
-    width: 376px;
-    transform: scale(var(--k));
-    transform-origin: 0 0;
-  }
-
-  @media (min-width: 1200px) and (min-height: 760px) {
-    .hand {
-      --k: 1.12;
-    }
-  }
-
-  @media (min-width: 1400px) and (min-height: 860px) {
-    .hand {
-      --k: 1.25;
-    }
-  }
-
-  .hand .ch-h {
-    font-size: calc(var(--t-hero) * 0.66);
-  }
-
-  .hand__try {
-    margin-top: var(--s-6);
+  .chitti-hand__ask p {
+    margin-bottom: var(--s-1);
     color: var(--muted);
     font-size: var(--t-sm);
   }
 
-  .hand__list {
-    display: grid;
-    justify-items: start;
-    margin: var(--s-1) 0 0 -14px;
-  }
-
-  .hand__list button {
-    min-height: 38px;
-    padding: 6px 14px;
+  .chitti-hand__ask button {
+    min-height: 44px;
+    padding: 8px 18px;
     border: 0;
-    border-radius: 19px;
-    background: none;
+    border-radius: 22px;
+    background: var(--surface-2);
     color: var(--ink);
     cursor: pointer;
     font: inherit;
@@ -226,74 +154,18 @@ const slots = bots.map((_, i) => wheelSlot(i, start, bots.length, 1, start, WIDT
     transition: transform 160ms var(--c-out);
   }
 
-  .hand__list button:active {
+  .chitti-hand__ask button:active {
     transform: scale(0.98);
   }
 
-  .hand__list button[aria-pressed="true"] {
+  .chitti-hand__ask button[aria-pressed="true"] {
     background: var(--ink);
     color: var(--bg);
   }
 
-  .hand__list button:focus-visible {
+  .chitti-hand__ask button:focus-visible {
     outline: 2px solid var(--ink);
     outline-offset: 2px;
-  }
-
-  @media (hover: hover) {
-    .hand__list button:not([aria-pressed="true"]):hover {
-      background: var(--surface-2);
-    }
-  }
-
-  .hand__tool {
-    font-family: var(--mono);
-    font-size: var(--t-lg);
-    font-weight: 600;
-    letter-spacing: -0.02em;
-  }
-
-  .hand__call pre {
-    margin: var(--s-3) 0 0;
-    color: var(--muted);
-    font-size: var(--t-md);
-  }
-
-  .hand__call pre[data-input] {
-    min-height: 10.2em;
-  }
-
-  .hand__back {
-    margin-top: var(--s-6);
-    font-weight: var(--w-medium);
-  }
-
-  .hand__call pre[data-back] {
-    min-height: 6.8em;
-    color: var(--ink);
-  }
-
-  .hand__note {
-    min-height: 4.8em;
-    margin-top: var(--s-6);
-    color: var(--muted);
-    font-size: var(--t-sm);
-    line-height: 1.6;
-  }
-
-  html[data-motion] .hand__call.is-new > * {
-    animation: hand-in 420ms var(--ease-out) backwards;
-  }
-
-  html[data-motion] .hand__call.is-new > :is(.hand__back, [data-back], .hand__note) {
-    animation-delay: 700ms;
-  }
-
-  @keyframes hand-in {
-    from {
-      opacity: 0;
-      transform: translateY(8px);
-    }
   }
 
   /* What the phone itself shows: a banner from the bot. */
@@ -349,7 +221,7 @@ const slots = bots.map((_, i) => wheelSlot(i, start, bots.length, 1, start, WIDT
     line-height: 19px;
   }
 
-  .page__icons {
+  .chitti-page__icons {
     float: right;
     display: flex;
     align-items: center;
@@ -357,7 +229,7 @@ const slots = bots.map((_, i) => wheelSlot(i, start, bots.length, 1, start, WIDT
     height: 21px;
   }
 
-  .page__moon {
+  .chitti-page__moon {
     opacity: 0;
     transform: scale(0.4);
     transition:
@@ -365,7 +237,7 @@ const slots = bots.map((_, i) => wheelSlot(i, start, bots.length, 1, start, WIDT
       transform 420ms var(--ease-spring);
   }
 
-  .phone[data-quiet] .page__moon {
+  .phone[data-quiet] .chitti-page__moon {
     opacity: 1;
     transform: none;
   }
@@ -389,21 +261,21 @@ const slots = bots.map((_, i) => wheelSlot(i, start, bots.length, 1, start, WIDT
     -webkit-user-select: none;
   }
 
-  .page {
+  .chitti-page {
     padding: 18px 26px;
   }
 
-  .page__time {
+  .chitti-page__time {
     font-size: 14px;
     font-weight: 600;
   }
 
-  .page__crumb {
+  .chitti-page__crumb {
     margin-top: 34px;
     color: var(--c-ink3);
   }
 
-  .page__title {
+  .chitti-page__title {
     margin-top: 2px;
     font-size: 28px;
     font-weight: 700;
@@ -411,27 +283,27 @@ const slots = bots.map((_, i) => wheelSlot(i, start, bots.length, 1, start, WIDT
     line-height: 34px;
   }
 
-  .page dl {
+  .chitti-page dl {
     margin: 22px 0 0;
     border-top: 1px solid var(--c-line);
   }
 
-  .page dl div {
+  .chitti-page dl div {
     display: grid;
     grid-template-columns: 90px 1fr;
     padding: 11px 0;
     border-bottom: 1px solid var(--c-line);
   }
 
-  .page dt {
+  .chitti-page dt {
     color: var(--c-ink3);
   }
 
-  .page dd {
+  .chitti-page dd {
     margin: 0;
   }
 
-  .page__text {
+  .chitti-page__text {
     margin-top: 20px;
     color: var(--c-ink2);
   }
@@ -690,74 +562,31 @@ const slots = bots.map((_, i) => wheelSlot(i, start, bots.length, 1, start, WIDT
     outline-offset: -1px;
   }
 
-  /* On a phone, this is the phone: no frame, edge to edge, the wheel at its real size. */
-  @media (max-width: 899px) {
-    .hand {
-      --w: 100%;
+  @media (max-width: 760px) {
+    .chitti-hand {
       grid-template-columns: minmax(0, 1fr);
-      min-height: 0;
+      justify-items: center;
+      gap: var(--s-6);
     }
 
-    .hand > * {
-      grid-column: 1;
-    }
-
-    .hand__ask {
-      grid-row: 1;
-      padding: var(--s-16) var(--gutter) var(--s-4);
-    }
-
-    .hand__list {
+    .chitti-hand__ask {
       display: flex;
-      gap: 8px;
-      margin: var(--s-2) calc(var(--gutter) * -1) 0;
-      padding: 2px var(--gutter);
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    .hand__list button {
-      flex: none;
-      min-height: 44px;
-      border-radius: 22px;
-      background: var(--surface-2);
-      white-space: nowrap;
-    }
-
-    .hand__phone {
-      grid-row: 2;
-      grid-column: 1;
+      flex-wrap: wrap;
       justify-self: stretch;
-      width: auto;
-      height: auto;
+      order: -1;
     }
 
-    .hand__scale {
-      width: auto;
+    .chitti-hand__ask p {
+      flex-basis: 100%;
+      margin: 0;
     }
 
-    .phone.phone {
-      width: 100%;
-      height: min(560px, 76svh);
-      border-radius: 0;
-      box-shadow: none;
+    .phone {
+      height: 540px;
     }
 
-    .page__text {
+    .chitti-page__text {
       display: none;
-    }
-
-    .hand__call {
-      grid-row: 3;
-      padding: var(--s-8) var(--gutter) var(--s-12);
-    }
-
-    .hand__call pre[data-input] {
-      min-height: 8.5em;
-    }
-
-    .hand__note {
-      min-height: 3.2em;
     }
   }
 </style>
@@ -788,10 +617,8 @@ const slots = bots.map((_, i) => wheelSlot(i, start, bots.length, 1, start, WIDT
 
   const powers: Power[] = JSON.parse(document.querySelector("[data-powers]")!.textContent!);
   const asks = [...document.querySelectorAll<HTMLButtonElement>("[data-ask]")];
-  const call = document.querySelector<HTMLElement>("[data-call]")!;
   const toast = one("[data-toast]");
   let asked: Power | null = null;
-  const into = (name: string, text: string) => (call.querySelector(`[data-${name}]`)!.textContent = text);
 
   const say = (index: number) => {
     timers.forEach(clearTimeout);
@@ -811,14 +638,6 @@ const slots = bots.map((_, i) => wheelSlot(i, start, bots.length, 1, start, WIDT
     wave.dataset.voice = "idle";
     const later = (ms: number, run: () => void) => timers.push(window.setTimeout(run, calm.matches ? 0 : ms));
     if (power) {
-      const input = Object.entries(power.input).map(([key, value]) => `  ${key}: ${JSON.stringify(value)}`);
-      call.classList.remove("is-new");
-      void call.offsetWidth;
-      call.classList.add("is-new");
-      into("tool", power.tool);
-      into("input", `{\n${input.join(",\n")}\n}`);
-      into("back", power.back);
-      into("note", power.note);
       later(1900, () => {
         one("[data-toast-title]").textContent = power.shows.title;
         one("[data-toast-line]").textContent = power.shows.line;
@@ -943,7 +762,7 @@ const slots = bots.map((_, i) => wheelSlot(i, start, bots.length, 1, start, WIDT
         const entry = entries[entries.length - 1];
         if (!entry!.isIntersecting) return;
         seen.disconnect();
-        timers.push(window.setTimeout(() => touched || wheel.nudge(2), 500), window.setTimeout(() => touched || wheel.nudge(-2), 1500), window.setTimeout(() => touched || document.hidden || asks[2]!.click(), 4200));
+        timers.push(window.setTimeout(() => touched || wheel.nudge(2), 500), window.setTimeout(() => touched || wheel.nudge(-2), 1500), window.setTimeout(() => touched || document.hidden || asks[0]!.click(), 4200));
       },
       { threshold: 0.6 },
     );

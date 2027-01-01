@@ -1,0 +1,38 @@
+---
+// A bot's Chrome inside Chitti, while I have the mouse. The phone gets its own picture.
+import Shot from "../../components/story/Shot.astro";
+import livePhone from "./shots/live-phone.webp";
+import live from "./shots/live.webp";
+---
+
+<figure class="chitti-screen">
+  <Shot src={live} class="chitti-screen__desk" sizes="(max-width: 1160px) 94vw, 1080px" alt="Chitti on a laptop. The chat with the research bot is on the left. Its browser is on the right, open on a made-up shop with three laptop stands. The top says You have the screen, and a button says Hand back." />
+  <Shot src={livePhone} class="chitti-screen__phone" sizes="280px" alt="The same browser on a phone, with the line You have the screen and a Hand back button." />
+  <figcaption>The research bot was shopping, and I took the mouse. It waits until I press Hand back. The shop is made up.</figcaption>
+</figure>
+
+<style>
+  .chitti-screen {
+    margin: 0;
+  }
+
+  .chitti-screen :global(.chitti-screen__phone) {
+    display: none;
+  }
+
+  @media (max-width: 620px) {
+    .chitti-screen :global(.chitti-screen__desk) {
+      display: none;
+    }
+
+    .chitti-screen :global(.chitti-screen__phone) {
+      display: block;
+      width: min(280px, 100%);
+      margin-inline: auto;
+    }
+
+    .chitti-screen :global(.chitti-screen__phone .shot) {
+      border-radius: 28px;
+    }
+  }
+</style>

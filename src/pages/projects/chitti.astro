@@ -1,165 +1,245 @@
 ---
+// Chitti as a post: why I made my own, how the first version fell apart, and how each part
+// was worked out after that. The app pictures are the real app with made-up data.
 import Links from "../../components/story/Links.astro";
 import Mark from "../../components/story/Mark.astro";
 import StoryLayout from "../../layouts/StoryLayout.astro";
 import Call from "../../stories/chitti/Call.astro";
-import Crew from "../../stories/chitti/Crew.astro";
-import Digest from "../../stories/chitti/Digest.astro";
-import Memory from "../../stories/chitti/Memory.astro";
+import Cards from "../../stories/chitti/Cards.astro";
+import Endings from "../../stories/chitti/Endings.astro";
+import Face from "../../stories/chitti/Face.astro";
+import Handoff from "../../stories/chitti/Handoff.astro";
+import Jobs from "../../stories/chitti/Jobs.astro";
+import Kept from "../../stories/chitti/Kept.astro";
+import Looks from "../../stories/chitti/Looks.astro";
+import Pay from "../../stories/chitti/Pay.astro";
 import Phone from "../../stories/chitti/Phone.astro";
-import States from "../../stories/chitti/States.astro";
-import TakeOver from "../../stories/chitti/TakeOver.astro";
-import Team from "../../stories/chitti/Team.astro";
-import Thread from "../../stories/chitti/Thread.astro";
-import Tools from "../../stories/chitti/Tools.astro";
+import Screen from "../../stories/chitti/Screen.astro";
+import Window from "../../stories/chitti/Window.astro";
 import "../../stories/chitti/chitti.css";
 ---
 
 <StoryLayout slug="chitti">
-  <header class="ch-open">
-    <div class="ch-open__top">
+  <header class="wide chitti-open">
+    <div class="chitti-name">
       <Mark slug="chitti" size={44} />
-      <p><b>Chitti</b> <span>Live on the web and Android, self-hosted on a Mac</span></p>
-      <Links slug="chitti" />
+      <h1>Chitti</h1>
     </div>
-    <h1>My Mac mini has&nbsp;a&nbsp;staff</h1>
-    <Crew />
+    <p>Chitti is my own team of AI bots. They live on my Mac mini and do real work for me, like email, school and errands. I text or call them from my laptop or my phone.</p>
+    <Links slug="chitti" />
   </header>
+  <div class="wide chitti-window">
+    <Window />
+    <p class="chitti-caption">The app on my <span class="chitti-desk">laptop</span><span class="chitti-phone">phone</span>. The infra bot wants to renew a website name, and it's waiting for my yes. The messages in these pictures are made up.</p>
+  </div>
 
-  <section class="ch-sides ch-intro">
-    <div class="ch-mine">
-      <h2 class="ch-h">What I see</h2>
-      <p class="ch-big">Six contacts. I text them, I call them, and one of them is always behind my phone's power button.</p>
-      <p class="ch-p">I wanted Grok Bot, but on a computer I own. So I built my own and named it after the robot in the Tamil film Enthiran. That one gets out of hand. Mine has to ask first.</p>
-    </div>
-    <div class="ch-theirs">
-      <h2 class="ch-h">What happens behind&nbsp;it</h2>
-      <p class="ch-big">A Mac that never sleeps. Each bot has a manager, helpers, a short memory and its own Chrome.</p>
-      <p class="ch-p">Claude usually manages and GPT usually helps, on plans I already pay for. This page is split the same way. My side is the lighter one.</p>
-    </div>
+  <section class="text st-prose chitti-part">
+    <h2>I wanted a Grok Bot on my own computer</h2>
+    <p>Grok Bot is a team of AI agents. An <strong>agent</strong> is an AI that does a job for you instead of only talking about it. I wanted that, but on a computer I own, so my chats and logins stay with me.</p>
+    <p>I tried the open source ones and didn't really like them. So I made my own, for personal use, and named it after the robot in the Tamil movie Enthiran. Each bot has one job.</p>
+  </section>
+  <div class="wide chitti-figure"><Jobs /></div>
+
+  <section class="text st-prose chitti-part">
+    <h2>I vibecoded it, and it worked for a bit</h2>
+    <p>Vibecoding is when you tell an AI what you want and let it write the code, without planning much. I had a first version the same day, with bots, chats and cards to approve things. The Android app came that night.</p>
+    <p>Then I started using it, and it kept breaking. The worst were the cards. A <strong>card</strong> is how a bot stops and asks me something, like whether it can pay. Old cards stayed open, and some showed up twice. I got that fixed four separate times, and each time it broke somewhere else.</p>
   </section>
 
-  <Team />
-  <Phone />
-  <Tools />
-  <Call />
-  <Memory />
-  <Digest />
-  <TakeOver />
-  <Thread />
-  <States />
+  <section class="text st-prose chitti-part">
+    <h2>So I sat down and designed it properly</h2>
+    <p>The problem wasn't any one bug. Nine different places in the code could close a card, and the only way to close one was to save an answer. So when a card timed out, Chitti saved an answer I never gave.</p>
+    <p>AI wrote every one of those places, and nobody had decided how they fit together. To me that's proof we still need engineers.</p>
+    <p>So before any more code, I worked out the rules. A card has one status, only one piece of code can close it, and it has to say why.</p>
+  </section>
+  <div class="text chitti-figure"><Endings /></div>
+  <section class="text st-prose chitti-after">
+    <p>I also started using <strong>TLA+</strong>, a language for writing down the rules of a system. A program then tries every order things can happen in, like me pressing Stop while a bot is in the middle of something. Chitti has 34 of these models now. Writing the one for phone control turned up two bugs in the Stop button before I released it.</p>
+    <p>Here's that card today. Paying always waits for my tap.</p>
+  </section>
+  <div class="text chitti-figure"><Pay /></div>
+  <section class="text st-prose chitti-after">
+    <p>I've redone the rest of Chitti the same way, one part at a time.</p>
+  </section>
 
-  <p class="ch-end ch-mine">
-    <a href="https://github.com/kausthubh-coder/chitti" target="_blank" rel="noreferrer">The code is public, so you can hire your own staff&nbsp;<span aria-hidden="true">&nearr;</span></a>
-  </p>
+  <section class="text st-prose chitti-part">
+    <h2 class="chitti-h"><Face color="purple" blob={1} face="thinking" size={40} />One manager talks to me</h2>
+    <p>At first, a small program looked at the words in each message and sent it to either Claude or Codex, the two AIs I pay for. When it switched, the new one hadn't seen what I'd told the other.</p>
+    <p>So I gave every bot a <strong>manager</strong>, one AI that reads and writes every message. It could hand jobs to <strong>workers</strong>, which are more AIs running next to it. But I told it to hand off almost everything, and that was slow. Every small step needed a brief, a report and another reply. Now the manager does the work itself.</p>
+  </section>
+  <div class="wide chitti-figure"><Handoff /></div>
+
+  <section class="text st-prose chitti-part">
+    <h2 class="chitti-h"><Face color="blue" face="reading" size={40} />Its memory was too big</h2>
+    <p>An AI forgets everything between chats, so Chitti hands it notes each time. At first there was room for 60. A bot with a lot of notes about my courses could push out my rule about payments. So I gave it all of them, and another AI to take more.</p>
+    <p>That was worse. Every request carried about 45,000 tokens of Chitti's own text before it got to my message. A <strong>token</strong> is a bit less than a word. About half of it was instructions for its <strong>tools</strong>, the actions a bot can take, like searching my mail. Old guesses also kept coming back as facts.</p>
+    <p>I learned that keeping bad notes out matters more than keeping good ones in. Now each bot has one short list, and searches old chats for the rest. It took a small test bot down to about 9,400 tokens.</p>
+  </section>
+  <div class="text chitti-figure"><Kept /></div>
+
+  <section class="text st-prose chitti-part">
+    <h2 class="chitti-h"><Face color="green" face="working" size={40} />It took three tries to get a browser right</h2>
+    <p>A lot of what I want done is on websites, so every bot has its own Chrome on the Mac. I can watch it live, and take the mouse when a site wants something only I can do.</p>
+  </section>
+  <div class="wide chitti-figure"><Screen /></div>
+  <section class="text st-prose chitti-after">
+    <p>First I used a ready-made browser tool. Then I switched to the one inside the ChatGPT app. But a manager and its workers all shared one connection to it, so each one kept cutting off the others. In one run, 22 steps failed across four workers.</p>
+    <p>I gave each one its own connection, and that worked until ChatGPT updated itself and locked my bots out completely. So now Chitti has its own browser tools that talk straight to Chrome. In a test, a manager and three workers filled in four forms at once, and nobody lost a page. To use other Mac apps, it still goes through ChatGPT.</p>
+  </section>
+
+  <section class="text st-prose chitti-part">
+    <h2 class="chitti-h"><Face color="orange" blob={2} face="need" size={40} />Some answers don't fit in a message</h2>
+    <p>Comparing five things in a chat bubble doesn't work, so I tried a lot of other ways. I started with cards built from blocks, like tables, charts and questions. Wide tables were hard to read on a phone, so those turn into lists now. Places got a map.</p>
+    <p>Then I let the bots design their own cards. They pick what goes where, and Chitti picks the fonts and sizes. It measures the card against a phone screen, and if something doesn't fit, it sends it back and says what to change.</p>
+  </section>
+  <div class="wide chitti-figure"><Cards /></div>
+
+  <section class="text st-prose chitti-part">
+    <h2 class="chitti-h"><Face color="purple" blob={1} face="speaking" size={40} />I can call them, and they can call me</h2>
+    <p>The voice on a call has to answer right away, but real work takes minutes. So the voice only talks. It passes what I said to the manager and keeps chatting while the work happens.</p>
+  </section>
+  <div class="text chitti-figure"><Call /></div>
+  <section class="text st-prose chitti-after">
+    <p>Calls were the cards all over again. About 50 loose values kept track of each call, and any part of the code could change them. If I updated Chitti in the middle of a call, it hung up on me. I rebuilt it around one list of states a call can be in, and now a call survives a restart.</p>
+    <p>The voice also used to talk about its "workers on the Mac". I want it to feel like talking to one person, so now it never explains how it's built.</p>
+  </section>
+
+  <section class="text st-prose chitti-part">
+    <h2 class="chitti-h"><Face color="teal" blob={1} face="listening" size={40} />Then it took over my phone's assistant</h2>
+    <p>On my Android phone, Chitti replaces the normal assistant. I open it over any app, slide to a bot and talk. It can set alarms, read my texts, and now use the phone's other apps too. Before it sends or pays for anything, it asks.</p>
+  </section>
+  <div class="wide chitti-figure">
+    <Phone />
+    <p class="chitti-caption chitti-caption--mid">Slide the faces to change bots, or tap something to ask. It moves the same way as the real one.</p>
+  </div>
+
+  <section class="text st-prose chitti-part">
+    <h2>I keep redoing how it looks</h2>
+    <p>I tried glass buttons, and in Firefox they could turn the whole page blank. I made a Today page with everything that was waiting on me, and didn't like it. The chat also read like a log, with a line for every little thing a bot did. Now it's supposed to feel like texting a coworker.</p>
+  </section>
+  <div class="wide chitti-figure"><Looks /></div>
+
+  <section class="text st-prose chitti-part">
+    <h2>I'm redoing it one more time</h2>
+    <p>I'm rebuilding Chitti again with everything I learned from this one, and I might launch it.</p>
+    <p>Until then, this version is on GitHub, 70 releases in. I made it for one person, so there's no setup guide. You'd need a Mac that stays on and your own Claude or ChatGPT plan. The Android app only works with a Chitti you run yourself.</p>
+    <Links slug="chitti" class="chitti-links" />
+  </section>
 </StoryLayout>
 
-<style>
-  .ch-open {
-    display: grid;
-    grid-template-rows: auto auto minmax(0, 1fr);
-    min-height: 100svh;
-    overflow: clip;
+<style is:global>
+  /* Figtree (OFL), from Chitti's wordmark, cut down to Latin. */
+  @font-face {
+    font-family: Figtree;
+    src: url("../../stories/chitti/figtree.woff2") format("woff2");
+    font-weight: 300 900;
+    font-display: swap;
   }
 
-  .ch-open__top {
-    display: flex;
-    align-items: center;
-    gap: var(--s-3);
-    padding: var(--s-6) var(--gutter) 0 calc(var(--gutter) + 160px);
+  .story[data-story="chitti"] {
+    --t-h2: 1.5rem;
+    --w-medium: 600;
+    --w-bold: 700;
+    --measure: 600px;
+    font-family: Figtree, Sora, sans-serif;
   }
 
-  .ch-open__top p {
-    flex: 1;
-    font-size: var(--t-sm);
-  }
-
-  .ch-open__top b {
-    font-weight: var(--w-bold);
-  }
-
-  .ch-open__top span {
-    margin-left: var(--s-2);
+  .story[data-story="chitti"] :is(figcaption, .chitti-caption) {
+    max-width: 34rem;
+    margin-top: var(--s-4);
     color: var(--muted);
-  }
-
-  .ch-open h1 {
-    margin-top: clamp(16px, 4svh, 56px);
-    padding-inline: var(--gutter);
-    font-size: min(8.3vw, 18svh);
-    font-weight: var(--w-bold);
-    letter-spacing: -0.055em;
-    line-height: 0.98;
-  }
-
-  .ch-intro > * {
-    min-height: 78svh;
-  }
-
-  .ch-big {
-    max-width: 24ch;
-    margin-top: auto;
-    font-size: var(--t-h2);
-    font-weight: var(--w-medium);
-    letter-spacing: -0.03em;
-    line-height: 1.25;
+    font-size: var(--t-sm);
+    line-height: 1.5;
     text-wrap: pretty;
   }
 
-  .ch-intro > * {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-6);
-  }
-
-  .ch-intro .ch-h {
-    color: var(--muted);
-  }
-
-  .ch-end {
-    padding: clamp(72px, 16svh, 160px) var(--edge) clamp(24px, 6svh, 64px);
-    font-size: min(6.4vw, 96px);
-    font-weight: var(--w-bold);
-    letter-spacing: -0.05em;
-    line-height: 1.04;
+  .story[data-story="chitti"] .chitti-caption--mid {
+    margin: var(--s-6) auto 0;
+    text-align: center;
     text-wrap: balance;
   }
+</style>
 
-  @media (hover: hover) {
-    .ch-end a:hover {
-      color: var(--muted);
+<style>
+  .chitti-open {
+    display: grid;
+    gap: var(--s-3);
+    padding-top: 80px;
+  }
+
+  .chitti-name {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+  }
+
+  h1 {
+    font-size: var(--t-xl);
+    font-weight: var(--w-bold);
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+  }
+
+  .chitti-open > p {
+    max-width: 34rem;
+    font-size: var(--t-lg);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .chitti-window {
+    padding-top: var(--s-4);
+  }
+
+  .chitti-phone {
+    display: none;
+  }
+
+  .chitti-part {
+    padding-top: var(--s-24);
+  }
+
+  .chitti-figure,
+  .chitti-after {
+    padding-top: var(--s-8);
+  }
+
+  .chitti-h {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+  }
+
+  .st-prose > p {
+    max-width: none;
+  }
+
+  /* The face hangs in the margin, so headings line up with the text. */
+  @media (min-width: 900px) {
+    .chitti-h {
+      margin-left: calc(-40px - var(--s-3));
     }
   }
 
-  @media (max-width: 899px) {
-    .ch-end {
-      font-size: var(--t-hero);
+  @media (max-width: 620px) {
+    .chitti-desk {
+      display: none;
     }
 
-    .ch-intro > * {
-      min-height: 0;
+    .chitti-phone {
+      display: inline;
     }
 
-    .ch-big {
-      margin-top: var(--s-4);
-    }
-  }
-
-  @media (max-width: 700px) {
-    .ch-open__top {
-      flex-wrap: wrap;
-      padding: var(--s-16) var(--gutter) 0;
+    .chitti-open {
+      padding-top: 72px;
     }
 
-    .ch-open__top span {
-      display: block;
-      margin: 0;
-      font-size: var(--t-xs);
+    .chitti-open > p {
+      font-size: 1.125rem;
     }
 
-    .ch-open h1 {
-      margin-top: var(--s-6);
-      font-size: calc(var(--t-hero) * 1.42);
+    .chitti-part {
+      padding-top: var(--s-16);
     }
   }
 </style>

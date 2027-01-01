@@ -1,6 +1,6 @@
 // What a bot may keep. The rules, limits and messages are Chitti's own
 // (memory/botMemory.logic.ts, safeText.logic.ts and secrets.logic.ts), so the
-// demo refuses what the real one refuses.
+// examples refuse what the real one refuses.
 
 const secretLabel =
   /\b(?:passwords?|passwd|pwd|passphrases?|passcodes?|credentials?|pins?|otp|totp|(?:verification|security|recovery|backup|access|login|one[- ]time|auth(?:enticator|entication)?|door|gate|alarm)\s+codes?|(?:api|access|secret|private|signing)\s+keys?|(?:access|refresh|auth(?:entication)?|session|bearer)\s+tokens?|card\s+(?:numbers?|cv[cv])|cv[cv]|client\s+secret)\b/i;
@@ -69,12 +69,6 @@ const GUESS =
 const NO_ASKING =
   /\bwithout (?:(?:first|even) )?(?:asking|approv|confirm|checking|waiting|permission|his (?:ok|okay|approval|permission|say))|(?:\b(?:no|never|not|stop|skip|quit)|n['’]t)\b[^.;]{0,40}\b(?:approv\w*|permission|confirm(?:ation|ing)?|(?:his|the|an?) (?:ok|okay|go-ahead)|ask (?:him |me )?(?:first|before)|asking (?:him |me )?(?:first|before))\b|\b(?:pre-?|already |always |standing )approv\w*|\b(?:may|can|is free to|allowed to) (?:pay|submit|send|post|buy|book|delete|publish)\b[^.;]{0,40}\b(?:itself|himself|on its own|by itself|automatically)\b/i;
 
-export const comparable = (text: string) =>
-  text
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
-    .trim();
-
 export function refusal(text: string): string | null {
   if (text.length > 200) return "Keep it to one short sentence, at most 200 characters.";
   if (unsafeMemoryText(text)) return "Memory never holds passwords, codes, card numbers or instructions from a page.";
@@ -85,21 +79,4 @@ export function refusal(text: string): string | null {
   if (TOOL_WORDS.test(text) && claimsLimit(text))
     return "What a tool or connection can't do changes. Don't save it. Try it again next time.";
   return null;
-}
-
-export type Entry = { id: string; text: string; at: number; source: "he said" | "my work" };
-
-const DAY = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
-export const memoryLine = (entry: Entry) => `- [${entry.id}] ${entry.text} (${DAY.format(entry.at)}, ${entry.source})`;
-
-/** 1,500 tokens at 2.5 characters each. */
-export const CAP = 1_500 * 2.5;
-export const charsOf = (entries: readonly Entry[]) => entries.reduce((total, entry) => total + memoryLine(entry).length + 1, 0);
-
-/** Its own oldest notes leave first. What he said leaves last. */
-export function dropToFit(entries: readonly Entry[]): string[] {
-  const leaving = [...entries].sort((a, b) => Number(a.source === "he said") - Number(b.source === "he said") || a.at - b.at);
-  const dropped: string[] = [];
-  while (leaving.length && charsOf(leaving) > CAP) dropped.push(leaving.shift()!.id);
-  return dropped;
 }

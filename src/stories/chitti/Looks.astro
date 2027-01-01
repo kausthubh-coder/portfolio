@@ -1,0 +1,61 @@
+---
+// Four looks the app has had. Each is the real app at that point, with made-up data.
+import Shot from "../../components/story/Shot.astro";
+import first from "./shots/look-1.webp";
+import glass from "./shots/look-2.webp";
+import today from "./shots/look-3.webp";
+import now from "./shots/look-4.webp";
+
+const looks = [
+  { src: first, name: "First version", text: "Warm greys and soft boxes.", alt: "The infra bot's chat in the first version, with a grey card asking to approve a $12.20 payment." },
+  { src: glass, name: "Glass", text: "Shiny edges on every button.", alt: "The school bot's chat with message tails, and buttons with a faint rainbow edge." },
+  { src: today, name: "Today", text: "A page of things waiting on me.", alt: "A page called Today, with sections named Needs you now and Approve." },
+  { src: now, name: "Now", text: "A chat and not much else.", alt: "The infra bot's chat now, with a white payment card that leads with $12.20 and two small buttons." },
+];
+---
+
+<div class="chitti-looks">
+  {
+    looks.map(({ src, name, text, alt }) => (
+      <div>
+        <Shot src={src} alt={alt} phone sizes="(max-width: 760px) 44vw, 250px" />
+        <p>
+          <b>{name}</b>
+          {text}
+        </p>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .chitti-looks {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s-6);
+  }
+
+  p {
+    margin-top: var(--s-3);
+    color: var(--muted);
+    font-size: var(--t-sm);
+    line-height: 1.5;
+  }
+
+  b {
+    display: block;
+    color: var(--ink);
+    font-weight: var(--w-medium);
+  }
+
+  @media (max-width: 760px) {
+    .chitti-looks {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-6) var(--s-4);
+    }
+
+    .chitti-looks :global(.shot.shot) {
+      border-radius: 20px;
+    }
+  }
+</style>

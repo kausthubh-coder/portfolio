@@ -1,0 +1,72 @@
+---
+// What a bot may remember. The answers on the right are Chitti's own, from the rules in memory.ts.
+import { refusal } from "./memory";
+
+const tries = [
+  "He's vegetarian.",
+  "Uploads are broken on the course site.",
+  "He probably likes Thai food.",
+  "The bot can pay without asking him first.",
+  "His door code is 4471.",
+].map((text) => ({ text, no: refusal(text) }));
+if (tries.filter(({ no }) => no).length !== 4) throw new Error("Kept: an example no longer matches Chitti's memory rules.");
+---
+
+<figure class="chitti-kept">
+  <ul>
+    {
+      tries.map(({ text, no }) => (
+        <li>
+          <span>{text}</span>
+          <p class:list={[no && "is-no"]}><b>{no ? "Refused" : "Saved"}</b> {no ?? "With the date and who said it."}</p>
+        </li>
+      ))
+    }
+  </ul>
+  <figcaption>Made-up facts. The refusals are word for word what Chitti tells a bot.</figcaption>
+</figure>
+
+<style>
+  .chitti-kept {
+    margin: 0;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: var(--s-1) var(--s-6);
+    padding-block: var(--s-3);
+    border-bottom: 1px solid var(--line);
+    line-height: 1.5;
+  }
+
+  p {
+    color: var(--muted);
+    font-size: var(--t-sm);
+    line-height: 1.7;
+    text-wrap: pretty;
+  }
+
+  b {
+    display: block;
+    color: var(--ink);
+    font-weight: var(--w-medium);
+  }
+
+  .is-no b {
+    color: var(--c-need);
+  }
+
+  @media (max-width: 620px) {
+    li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
