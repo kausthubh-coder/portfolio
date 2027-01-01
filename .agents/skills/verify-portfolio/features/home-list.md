@@ -7,7 +7,7 @@ Home is three lines, one per `stage` in the yaml: "I've shipped…", "I'm playin
 - `list-read` every row of the open line shows its name and one-liner as visible text.
 - `list-stage` clicking a closed line (its icons too) flies its icons out into a list and folds the open one back up; clicking the open title closes it. A second click mid-flight carries on from there. Playing icons jiggle, shelved ones are faded. Closed lists are `inert`. The open line is remembered in `sessionStorage["kausthubh:stage"]`.
 - `list-hover` the hovered row gets a surface, its logo goes from grey to colour and moves, and the other rows dim.
-- `list-peek` on desktop with a mouse, a card follows the cursor over the list and plays that project's clip (`public/peeks/<slug>.mp4`). Phone apps get a tall card. It flips above the cursor near the bottom of the window. Jaal has no peek.
+- `list-peek` on desktop with a mouse, a card follows the cursor over the list and plays that project's clip (`public/peeks/<slug>.mp4`). Phone apps get a tall card. It flips above the cursor near the bottom of the window. A project without a clip (Jaal) shows its first screenshot.
 - `list-keys` `j`/`k` (anywhere) and the arrow keys (inside the list) move focus between rows, opening the next line when they cross into it.
 - `list-return` coming back from a project page opens its line and flashes that project's row once.
 - `copy-email` the copy button in "say hi" puts the email on the clipboard and briefly reads "copied".
