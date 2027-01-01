@@ -5,50 +5,43 @@ stage: playing
 logo: ./krida/logo.png
 angle: 6
 description: A private app for watching movies and shows with friends, in sync
-platforms: Web, Android, Windows, Mac and Samsung TV
+platforms: Web, iPhone (added to the Home Screen), Android, Windows, Mac and Samsung TV
 summary: >-
-  Krida is a streaming app I made for me and a few friends. A watch party keeps everyone's play, pause and seek in
-  sync and waits for whoever is buffering. The whole app moves around one floating glass dock, drawn by Bubli, a
-  bubble UI kit I wrote for it.
+  Krida is a movie app I made for me and my friends. We can be in different cities and still watch a film together.
+  When one of us pauses, it pauses for everyone, and if someone's wifi drops, the film waits for them.
 links:
   - label: Open Krida
     href: https://krida-tv.vercel.app/
 previews:
-  - src: ./krida/07-home-dock.webp
-    alt: Krida home on a laptop with a show's banner, continue watching, and a glass dock with a separate round search bubble centered at the bottom
-    title: One dock everywhere
-    caption: The nav is one glass bubble at the bottom of every page, with search as its own bubble beside it.
-  - src: ./krida/09-phone-search.webp
-    alt: Krida search on a phone, stretched open from its bubble into a field, with browse and three recent searches above it
-    title: Search
-    caption: Tap the bubble and it stretches into the search field.
-    mobile: true
-  - src: ./krida/08-phone-home.webp
-    alt: Krida home on a phone with a continue watching banner, a resume button, and the glass tab bar with a round search bubble at the bottom
+  - src: ./krida/home.webp
+    alt: Krida's Home on a laptop, with a big picture from Sintel, a row of films to carry on with, and a round dock at the bottom
+    title: Home
+    caption: The buttons sit in one round dock at the bottom of every page, with search beside it.
+  - src: ./krida/party.webp
+    alt: Krida on a laptop playing Sintel, with the party's chat open beside the film
+    title: Watch party on a laptop
+    caption: Who's watching and the chat sit beside the film.
+  - src: ./krida/phone-party.webp
+    alt: The same second of Sintel in Krida on a phone, with round glass buttons over the film
+    title: Watch party on a phone
+    caption: Both screens stay at the same second.
+  - src: ./krida/phone-home.webp
+    alt: Krida's Home on a phone, with the dock at the bottom of the screen
     title: On your phone
     caption: The same dock, within reach of your thumb.
     mobile: true
-  - src: ./krida/11-title-dock.webp
-    alt: Krida title page for Sintel with scores, play, trailer, plan to watch and rate, and the dock centered at the bottom
-    title: A title
-    caption: Watch together sits right next to Play.
+  - src: ./krida/search.webp
+    alt: Krida's search field stretched open, with matching films listed above it
+    title: Search
+    caption: Press the round button and it stretches into the search field.
+  - src: ./krida/together.webp
+    alt: A row in Krida called For you and Bo, with both people's initials on every film
+    title: Picks for two
+    caption: A row of films you'd both like.
   - src: ./krida/06-player-sideways.webp
     alt: Krida player on a phone held sideways, Sintel paused on the dragon, a finger on the timeline showing a preview picture at 0:30
     title: The player, sideways
     caption: Hold the timeline, and a picture from that moment shows above your finger.
-  - src: ./krida/10-phone-party.webp
-    alt: Krida party panel on a phone with Sintel paused, How to Train Your Dragon up next, and a short chat between two friends
-    title: The party
-    caption: Who's watching, what's up next, and the chat.
-    mobile: true
-  - src: ./krida/01-watch-party.webp
-    alt: Krida player showing a dragon from Sintel, with the party panel open beside it, an up next title and a short chat
-    title: Watch party on a laptop
-    caption: The party sits beside the player, with who's watching, what's up next and the chat.
-  - src: ./krida/04-wrapped.webp
-    alt: Krida wrapped reading 27 hours in other worlds over a wall of posters
-    title: Wrapped
-    caption: A Wrapped of everything you've watched, whenever you want it.
 features:
   - title: Watch parties that stay in sync
     body: Play, pause and seek land for everyone. The party waits for whoever is buffering, with a shared queue, chat and meme sound reactions. A friend without a profile can join from a one-use link.
@@ -61,7 +54,7 @@ features:
 story:
   - I wanted one place where a friend and I could pick something and actually watch it together, without counting down "3, 2, 1, play" over a call.
   - Convex ended up reading about three times what its free plan allows, mostly copies of the same public data. So I moved everything that's the same for everyone onto Vercel and kept each profile's data in the browser.
-  - You spend most of your time in the player, so that's where most of the work went. Next is the bigger version, with party sync built in, apps on every platform, and plugins.
+  - You spend most of your time in the player, so that's where most of the work went. It started as a website and is now on phones, computers and the TV. Next is a real iPhone app.
 stack:
   - name: React
     icon: siReact
@@ -85,7 +78,7 @@ stack:
     why: Search, art, trending and similar titles, with ratings from MDBList on top.
 architecture:
   - title: One clock for the room
-    body: The party keeps a single playback state on the server. Each player follows it, and nobody resumes until everyone has buffered.
+    body: The party keeps a single playback state on the server. Each player follows it. When someone's film stops to load, everybody waits for them, for 20 seconds at most.
   - title: One title, one ID
     body: An anime has an IMDb ID and a Kitsu ID. Krida treats them as one title, so a save, a rating or a status lands once and nothing shows up twice.
   - title: Only what changed

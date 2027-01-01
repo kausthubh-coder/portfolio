@@ -1,0 +1,96 @@
+---
+// Krida's three player buttons, to press. Engine.astro has the physics.
+import { Image } from "astro:assets";
+import still from "./clips/still-dragons.jpg";
+import Engine from "./Engine.astro";
+import Icon from "./Icon.astro";
+---
+
+<Engine />
+<figure class="kr-bubbles" data-bubbles>
+  <div class="kr-stage">
+    <Image src={still} alt="" widths={[640, 1080, 1600]} sizes="(max-width: 1100px) 100vw, 1080px" />
+    <div class="row">
+      <button type="button" class="side" data-bubble="clear" aria-label="Back ten seconds bubble"><Icon name="recent" /></button>
+      <button type="button" class="mid" data-bubble="clear" data-mid aria-label="Play bubble"><Icon name="play" /></button>
+      <button type="button" class="side" data-bubble="clear" aria-label="Forward ten seconds bubble"><Icon name="forward" /></button>
+    </div>
+  </div>
+  <figcaption>Press one, or hold it. These are the player's buttons, much bigger than in the app.</figcaption>
+</figure>
+
+<style>
+  .kr-stage {
+    height: 400px;
+  }
+
+  .kr-stage > :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.6);
+  }
+
+  .row {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(20px, 7vw, 88px);
+  }
+
+  .row button {
+    display: grid;
+    place-items: center;
+    width: clamp(76px, 12vw, 132px);
+    aspect-ratio: 1;
+    padding: 0;
+    font-size: clamp(28px, 4vw, 44px);
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .row .mid {
+    width: clamp(112px, 18vw, 196px);
+    font-size: clamp(40px, 6vw, 66px);
+  }
+
+  @media (max-width: 620px) {
+    .kr-stage {
+      height: 260px;
+    }
+  }
+</style>
+
+<script is:inline>
+  document.addEventListener("DOMContentLoaded", () => {
+    const root = document.querySelector("[data-bubbles]");
+    const mid = root.querySelector("[data-mid]");
+    let touched = false;
+    root.querySelectorAll("button").forEach((button) => {
+      const film = kr.bubble(button);
+      button.addEventListener("pointerdown", () => (touched = true));
+      button.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        touched = true;
+        film.press();
+      });
+      for (const type of ["keyup", "blur"]) button.addEventListener(type, () => film.release());
+    });
+    // One press by itself the first time it's on screen, so it's clear they move.
+    let shown = false;
+    kr.seen(root, (on) => {
+      if (!on || shown || kr.still) return;
+      shown = true;
+      setTimeout(() => {
+        if (touched) return;
+        kr.bubble(mid).press();
+        setTimeout(() => kr.bubble(mid).release(), 220);
+      }, 600);
+    });
+  });
+</script>
