@@ -1,0 +1,41 @@
+name: Jaal
+order: 0
+year: 2026
+stage: playing
+logo: ./jaal/logo.png
+angle: 6
+description: A browser for Windows that sorts your tabs and answers questions
+platforms: Windows, as an early alpha
+license: GPL-3.0
+summary: >-
+  Jaal is a free, open source browser for Windows. It keeps your tabs down the side, sorts them in one click, and
+  lets you ask AI about the page you're on. The pages are drawn by Chrome's engine and everything around
+  them is written in Rust.
+links:
+  - label: Download for Windows
+    href: https://github.com/jaal-browser/jaal/releases/download/0.1.0-alpha.5/jaal-browser-alpha-Setup.exe
+  - label: Website
+    href: https://jaal-site.vercel.app/
+  - label: GitHub
+    href: https://github.com/jaal-browser/jaal
+  - label: Demo video
+    href: https://kausthubh.dev/videos/jaal.mp4
+previews:
+  - src: ./jaal/01-window.webp
+    alt: Jaal's window, with tabs and folders in a pink sidebar on the left and a Wikipedia page about Mamallapuram on the right
+    title: The window
+    caption: Tabs and folders sit down the side. The page gets the rest.
+features:
+  - title: Tabs that sort themselves
+    body: Clean up moves your open tabs into folders in one click, and one more click undoes it. Making new folders for you is on GitHub, not in the alpha yet.
+  - title: Ask about the page
+    body: Ctrl+J asks AI about the page you're on, using the ChatGPT or Claude plan you already have.
+story:
+  - I was using Zen and didn't like that it was built on Firefox. Nobody was making a fast Chrome-based browser for more than the Mac with the AI features I wanted, so I started one.
+stack:
+  - name: Rust
+    icon: siRust
+    why: The sidebar, the search bar and everything else around the page.
+  - name: Chromium
+    icon: siGooglechrome
+    why: The engine that draws the pages.

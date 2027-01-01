@@ -1,0 +1,26 @@
+---
+// Every place to get Jaal, from the yaml. The demo plays over the page instead of opening a bare video file.
+import { getProjects } from "../../lib/projects";
+
+type Props = { class?: string };
+const project = (await getProjects()).find((entry) => entry.slug === "jaal")!;
+const [download, ...rest] = project.links;
+const isVideo = (href: string) => href.endsWith(".mp4");
+---
+
+<div class:list={["st-links", Astro.props.class]}>
+  <a class="button" href={download.href}>{download.label} <span aria-hidden="true">&darr;</span></a>
+  {
+    rest.map((link) =>
+      isVideo(link.href) ? (
+        <a class="link" href={new URL(link.href).pathname} data-jaal-demo aria-haspopup="dialog">
+          {link.label}
+        </a>
+      ) : (
+        <a class="link" href={link.href} target="_blank" rel="noreferrer">
+          {link.label}
+        </a>
+      ),
+    )
+  }
+</div>

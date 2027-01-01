@@ -1,0 +1,75 @@
+/* Shared by every part of the Jaal page. Fonts and colors are from Jaal's own site and icon. */
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("./instrument-sans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+/* Only the letters of the name. */
+@font-face {
+  font-family: "Fraunces Jaal";
+  src: url("./fraunces-jaal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+.story[data-story="jaal"] {
+  --jaal-accent: #ab4322;
+  --jaal-clay: #ab4322;
+  --jaal-on-clay: #fff;
+  --jaal-edge: oklch(0 0 0 / 0.1);
+  --t-h2: 1.5rem;
+  --w-medium: 600;
+  --w-bold: 700;
+  /* About 72 characters of Instrument Sans. */
+  --measure: 540px;
+  font-family: "Instrument Sans", Sora, sans-serif;
+}
+
+:root[data-theme="dark"] .story[data-story="jaal"] {
+  --jaal-accent: #ff8a5c;
+  --jaal-clay: #ff8a5c;
+  --jaal-on-clay: #15131d;
+  --jaal-edge: oklch(1 0 0 / 0.12);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .story[data-story="jaal"] {
+    --jaal-accent: #ff8a5c;
+    --jaal-clay: #ff8a5c;
+    --jaal-on-clay: #15131d;
+    --jaal-edge: oklch(1 0 0 / 0.12);
+  }
+}
+
+.story[data-story="jaal"] figcaption {
+  max-width: 30rem;
+  margin-top: var(--s-4);
+  color: var(--muted);
+  font-size: var(--t-sm);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.story[data-story="jaal"] .st-links .link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  text-decoration-color: var(--jaal-accent);
+}
+
+@media (max-width: 620px) {
+  .story[data-story="jaal"] .st-links .link {
+    min-height: 44px;
+  }
+
+  /* The button gets its own line, so the links stay together. */
+  .story[data-story="jaal"] .st-links {
+    gap: var(--s-1) var(--s-4);
+  }
+
+  .story[data-story="jaal"] .st-links .button {
+    margin-right: 40%;
+  }
+}

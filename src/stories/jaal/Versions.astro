@@ -1,0 +1,156 @@
+---
+// The three test browsers. Rust parts are in Jaal's clay, parts drawn by the web engine are grey.
+// Memory: bakeoff/results/2026-11-09-Mac.md in the jaal repo, median of five runs.
+const versions = [
+  { side: "web", page: "web", name: "Web page controls", how: "The sidebar is a web page too.", mb: 581 },
+  { side: "rust", page: "web", name: "Rust controls, normal page", how: "Chrome draws the page right in the window.", mb: 524, won: true },
+  { side: "rust", page: "pic", name: "Rust draws everything", how: "The page is a picture, and Rust passes on every click and key.", mb: 556 },
+];
+const by = { web: "web page", rust: "Rust" };
+const pageBy = { web: "Chrome", pic: "a picture" };
+---
+
+<figure class="jaal-versions">
+  <ol>
+    {
+      versions.map((version) => (
+        <li class:list={[version.won && "is-won"]}>
+          <div class="jaal-mini" aria-hidden="true">
+            <span data-by={version.side}>
+              Sidebar <b>{by[version.side as "web"]}</b>
+            </span>
+            <span data-by={version.page}>
+              Page <b>{pageBy[version.page as "web"]}</b>
+            </span>
+          </div>
+          <div class="jaal-words">
+            <h3>{version.name}</h3>
+            <p>{version.how}</p>
+            <p class="jaal-mb">
+              <strong>{version.mb} MB</strong>
+              {version.won && "I kept this one"}
+            </p>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+  <figcaption>The same tiny browser, built three ways. Memory is with ten test pages open on my Mac mini, the middle of five runs.</figcaption>
+</figure>
+
+<style>
+  ol {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .jaal-mini {
+    display: grid;
+    grid-template-columns: 38% 1fr;
+    gap: 6px;
+    height: 148px;
+    padding: 6px;
+    border-radius: var(--r-md);
+    background: var(--surface-2);
+  }
+
+  .jaal-mini span {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    border-radius: 7px;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+
+  .jaal-mini span[data-by="rust"] {
+    background: var(--jaal-clay);
+    box-shadow: none;
+    color: var(--jaal-on-clay);
+  }
+
+  .jaal-mini b {
+    font-weight: var(--w-medium);
+  }
+
+  .jaal-mini span:not([data-by="rust"]) b {
+    color: var(--ink);
+  }
+
+  .jaal-mini span[data-by="pic"] {
+    background: none;
+    box-shadow: none;
+    outline: 1.5px dashed var(--jaal-accent);
+    outline-offset: -2px;
+  }
+
+  .jaal-words {
+    display: grid;
+    align-content: start;
+    gap: var(--s-1);
+    padding-top: var(--s-4);
+    font-size: var(--t-sm);
+    line-height: 1.5;
+  }
+
+  h3 {
+    font-size: var(--t-md);
+    font-weight: var(--w-medium);
+    line-height: 1.35;
+  }
+
+  p {
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  .jaal-mb {
+    padding-top: var(--s-1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .jaal-mb strong {
+    margin-right: var(--s-2);
+    color: var(--ink);
+    font-weight: var(--w-medium);
+  }
+
+  .is-won .jaal-mb {
+    color: var(--jaal-accent);
+  }
+
+  @media (max-width: 760px) {
+    ol {
+      grid-template-columns: 1fr;
+      gap: var(--s-6);
+    }
+
+    li {
+      display: grid;
+      grid-template-columns: 148px 1fr;
+      gap: var(--s-4);
+    }
+
+    .jaal-mini {
+      height: 104px;
+      align-self: start;
+      grid-template-columns: 46% 1fr;
+      gap: 4px;
+      padding: 4px;
+    }
+
+    .jaal-mini span {
+      font-size: var(--t-xs);
+    }
+
+    .jaal-words {
+      padding-top: 0;
+    }
+  }
+</style>
