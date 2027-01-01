@@ -6,19 +6,6 @@ import inter from "./inter.woff2?url";
 ---
 
 <link rel="preload" href={inter} as="font" type="font/woff2" crossorigin />
-<script is:inline>
-  // The shared Runtime can ask a clip on the first screen to play just before it gives the clip
-  // its file, and setting the file cancels that. So a clip that's on screen starts once it can.
-  if (document.documentElement.hasAttribute("data-motion"))
-    document.addEventListener(
-      "loadeddata",
-      ({ target }) => {
-        const box = target.getBoundingClientRect();
-        if (target.dataset.src && target.paused && box.top < innerHeight && box.bottom > 0) target.play().catch(() => {});
-      },
-      true,
-    );
-</script>
 <style is:global>
   @font-face {
     font-family: "Krida Inter";

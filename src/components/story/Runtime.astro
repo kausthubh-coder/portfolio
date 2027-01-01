@@ -36,12 +36,17 @@
       all("[data-play]").forEach((element) => play.observe(element));
     }
 
+    // Either observer can fire first, and setting a clip's src stops it. So both load it here, once.
+    const load = (video) => {
+      if (video.src) return;
+      video.src = video.dataset.src;
+      if (still) video.controls = true;
+    };
     const near = new IntersectionObserver(
       (entries) => {
         for (const { isIntersecting, target } of entries) {
           if (!isIntersecting) continue;
-          target.src = target.dataset.src;
-          if (still) target.controls = true;
+          load(target);
           near.unobserve(target);
         }
       },
@@ -49,6 +54,7 @@
     );
     const watch = new IntersectionObserver((entries) => {
       for (const { isIntersecting, target } of entries) {
+        if (isIntersecting) load(target);
         if (isIntersecting && !still) target.play().catch(() => {});
         else if (!isIntersecting) target.pause();
       }
