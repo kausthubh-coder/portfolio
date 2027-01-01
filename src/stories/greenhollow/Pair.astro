@@ -1,0 +1,46 @@
+---
+// The same view twice, so the difference is the only thing to look at.
+import type { ImageMetadata } from "astro";
+import Shot from "../../components/story/Shot.astro";
+
+type Side = { src: ImageMetadata; alt: string; label: string };
+type Props = { left: Side; right: Side; caption: string };
+const { left, right, caption } = Astro.props;
+---
+
+<figure class="gh-pair" data-reveal>
+  <div>
+    {
+      [left, right].map((side) => (
+        <div>
+          <p>{side.label}</p>
+          <Shot src={side.src} alt={side.alt} sizes="(max-width: 700px) 100vw, 530px" />
+        </div>
+      ))
+    }
+  </div>
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<style>
+  .gh-pair {
+    margin: 0;
+  }
+
+  .gh-pair > div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-4);
+  }
+
+  .gh-pair p {
+    margin-bottom: var(--s-2);
+    font-weight: var(--w-medium);
+  }
+
+  @media (max-width: 699px) {
+    .gh-pair > div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
