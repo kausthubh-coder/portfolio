@@ -1,6 +1,5 @@
 ---
 import { siClaude, siConvex, siGithub, siGmail, siInstagram, siNextdotjs, siVercel, siX, siYoutube } from "simple-icons";
-import jaalIcon from "../assets/jaal.svg?url";
 import IntroSequence from "../components/IntroSequence.astro";
 import ThemeToggle from "../components/ThemeToggle.astro";
 import { emailHref, site } from "../data/site";
@@ -12,23 +11,19 @@ const projects = await getProjects();
 // Home is three lines, one per stage. The open one lists its projects; the others
 // keep theirs as a strip of icons, so everything is always in view. The counts come
 // from the projects, and a stage with nothing in it doesn't show.
-const jaal = {
-  name: "Jaal",
-  description: "A browser for Mac and Windows, built for you and your agents. It uses 20% less RAM than Chrome and draws at 300 fps.",
-  href: "https://jaal-site.vercel.app/",
-};
+// Jaal's row also says its numbers and keeps its own links.
+const jaalLine = "A browser for Mac and Windows, built for you and your agents. It uses 20% less RAM than Chrome and draws at 300 fps.";
 const words = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 const count = (n: number) => words[n] ?? String(n);
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const inStage = (stage: string) => projects.filter((project) => project.stage === stage);
 const stages = [
   { id: "shipped", projects: inStage("shipped"), title: (n: number) => `I've shipped ${count(n)} ${n === 1 ? "thing" : "things"}` },
-  // Jaal has its own site instead of a page here, so it isn't in src/content/projects.
-  { id: "playing", projects: inStage("playing"), title: (n: number) => `I'm playing with ${count(n)}`, extra: jaal },
+  { id: "playing", projects: inStage("playing"), title: (n: number) => `I'm playing with ${count(n)}` },
   { id: "shelved", projects: inStage("shelved"), title: (n: number) => (n === 1 ? "One's on the shelf" : `${capital(count(n))} are on the shelf`) },
 ]
-  .map((stage) => ({ ...stage, title: stage.title(stage.projects.length + (stage.extra ? 1 : 0)) }))
-  .filter((stage) => stage.projects.length > 0 || stage.extra);
+  .map((stage) => ({ ...stage, title: stage.title(stage.projects.length) }))
+  .filter((stage) => stage.projects.length > 0);
 
 const socials = [
   { label: "X", handle: "@KausthubhOS", href: "https://x.com/KausthubhOS", icon: siX },
@@ -68,36 +63,10 @@ const skills = ["/optimize", "/init-project", "critly"];
               </button>
             </h2>
             <ol class="work-list" id={`stage-${stage.id}`} inert={index !== 0}>
-              {stage.extra && (
-                <li>
-                  <a class="work-row work-row--wrap" href={stage.extra.href} target="_blank" rel="noreferrer" style="--tilt: 6deg;">
-                    <span class="work-row__mark">
-                      <img class="work-row__logo" src={jaalIcon} alt="" width="40" height="40" />
-                    </span>
-                    <span class="work-row__text">
-                      <span class="work-row__name">
-                        {stage.extra.name}
-                        <span class="work-row__arrow" aria-hidden="true">
-                          &nearr;
-                        </span>
-                      </span>
-                      <span class="work-row__line">{stage.extra.description}</span>
-                    </span>
-                  </a>
-                  <div class="work-row__links">
-                    <a class="link" href="https://github.com/jaal-browser/jaal" target="_blank" rel="noreferrer">
-                      GitHub ↗
-                    </a>
-                    <a class="link" href="/videos/jaal.mp4" data-jaal-video aria-haspopup="dialog">
-                      Watch video
-                    </a>
-                  </div>
-                </li>
-              )}
               {stage.projects.map((project) => (
                 <li>
                   <a
-                    class="work-row"
+                    class:list={["work-row", project.slug === "jaal" && "work-row--wrap"]}
                     href={`/projects/${project.slug}/`}
                     data-slug={project.slug}
                     data-peek={project.peekSrc}
@@ -123,9 +92,19 @@ const skills = ["/optimize", "/init-project", "critly"];
                           &rarr;
                         </span>
                       </span>
-                      <span class="work-row__line">{project.description}</span>
+                      <span class="work-row__line">{project.slug === "jaal" ? jaalLine : project.description}</span>
                     </span>
                   </a>
+                  {project.slug === "jaal" && (
+                    <div class="work-row__links">
+                      <a class="link" href="https://github.com/jaal-browser/jaal" target="_blank" rel="noreferrer">
+                        GitHub ↗
+                      </a>
+                      <a class="link" href="/videos/jaal.mp4" data-jaal-video aria-haspopup="dialog">
+                        Watch video
+                      </a>
+                    </div>
+                  )}
                 </li>
               ))}
             </ol>
@@ -446,8 +425,6 @@ const skills = ["/optimize", "/init-project", "critly"];
     };
 
     rows.forEach((row) => {
-      // Jaal has no peek.
-      if (!row.dataset.peek) return;
       row.addEventListener("pointerenter", () => {
         window.clearTimeout(closeTimer);
         load(row);
