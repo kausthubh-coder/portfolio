@@ -1,0 +1,72 @@
+---
+// Two real Amy screens, side by side, cropped to the part the text is about. The "first
+// version" ones came from running release 1.0.0 again (Expo web, 412px wide, Roboto).
+import type { ImageMetadata } from "astro";
+import Shot from "../../components/story/Shot.astro";
+
+type Side = { src: ImageMetadata; alt: string; label?: string };
+type Props = { left: Side; right: Side; caption: string };
+const { left, right, caption } = Astro.props;
+const sizes = "(max-width: 700px) 100vw, 480px";
+---
+
+<figure class="pair" data-reveal>
+  <div class="pair__sides">
+    {
+      [left, right].map((side) => (
+        <div class="pair__side">
+          {side.label && <p>{side.label}</p>}
+          <Shot src={side.src} alt={side.alt} sizes={sizes} />
+        </div>
+      ))
+    }
+  </div>
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<style>
+  .pair {
+    margin: 0;
+  }
+
+  .pair__sides {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-6);
+  }
+
+  .pair__sides p {
+    margin-bottom: var(--s-3);
+    font-weight: var(--w-medium);
+  }
+
+  .pair__side:first-child {
+    rotate: -1.5deg;
+  }
+
+  .pair__side:last-child {
+    rotate: 1deg;
+  }
+
+  .pair :global(.shot) {
+    border-radius: 28px;
+  }
+
+  .pair > figcaption {
+    margin-top: var(--s-6);
+  }
+
+  @media (max-width: 699px) {
+    .pair__sides {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pair__side:nth-child(n) {
+      rotate: none;
+    }
+
+    .pair :global(.shot) {
+      border-radius: 24px;
+    }
+  }
+</style>
