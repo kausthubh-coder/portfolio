@@ -1,0 +1,170 @@
+---
+// A payment card that works. It stops and waits, and the bot's face answers with you.
+// Once it's answered it turns into two messages, as it does in the app.
+import Face from "./Face.astro";
+---
+
+<figure class="chitti-pay">
+  <div class="chitti-pay__chat cx" data-pay>
+    <p class="cx-msg">It expires Thursday. A year costs $12.20 on the Visa in 1Password.</p>
+    <div class="cx-card chitti-pay__card" data-card>
+      <p class="chitti-pay__sum">$12.20</p>
+      <p class="cx-title">Renew kausthubh.dev?</p>
+      <dl>
+        <div><dt>Card</dt><dd>Visa ending 4242</dd></div>
+        <div><dt>For</dt><dd>kausthubh.dev, 1 year</dd></div>
+      </dl>
+      <div class="cx-acts">
+        <button class="cx-btn" type="button" data-say="no">Don't pay</button>
+        <button class="cx-btn cx-btn--yes" type="button" data-say="yes">Pay $12.20</button>
+      </div>
+    </div>
+    <div class="chitti-pay__after" data-after hidden>
+      <p class="cx-msg">Renew kausthubh.dev for $12.20?</p>
+      <p class="cx-msg cx-msg--me" data-mine></p>
+      <p class="cx-msg" data-theirs></p>
+    </div>
+    <div class="chitti-pay__foot">
+      <Face color="teal" blob={1} face="need" size={40} />
+      <button class="cx-btn" type="button" data-again hidden>Ask me again</button>
+    </div>
+    <p class="chitti-pay__live" aria-live="polite" data-live></p>
+  </div>
+  <figcaption>Try it, nothing gets charged. Watch the bot's face when you answer.</figcaption>
+</figure>
+
+<style>
+  .chitti-pay {
+    margin: 0;
+  }
+
+  .chitti-pay__chat {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 348px;
+    padding: var(--s-6);
+    border-radius: var(--r-lg);
+    background: var(--c-bg);
+    box-shadow: 0 0 0 1px var(--c-line);
+  }
+
+  .chitti-pay__card {
+    width: min(330px, 100%);
+  }
+
+  .chitti-pay__sum {
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 40px;
+  }
+
+  dl {
+    display: grid;
+    gap: 6px;
+    margin: 12px 0 0;
+  }
+
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  dt {
+    color: var(--c-ink2);
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  .chitti-pay__after:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  html[data-motion] .chitti-pay__after > * {
+    animation: pay-in 260ms var(--c-out) backwards;
+  }
+
+  html[data-motion] .chitti-pay__after > :last-child {
+    animation-delay: 420ms;
+  }
+
+  @keyframes pay-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+
+  .chitti-pay__foot {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: auto;
+  }
+
+  .cx-btn {
+    cursor: pointer;
+  }
+
+  .cx .cx-btn:focus-visible {
+    outline: 2px solid var(--c-ink);
+    outline-offset: 2px;
+  }
+
+  .chitti-pay__live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  @media (max-width: 620px) {
+    .chitti-pay__chat {
+      padding: var(--s-4);
+    }
+
+    .cx .cx-btn {
+      min-height: 44px;
+      padding-inline: 18px;
+      border-radius: 22px;
+    }
+  }
+</style>
+
+<script>
+  import { faceOf } from "./faces";
+  const box = document.querySelector<HTMLElement>("[data-pay]")!;
+  const one = <T extends HTMLElement>(name: string) => box.querySelector<T>(`[data-${name}]`)!;
+  const [card, after, again] = [one("card"), one("after"), one("again")];
+  const face = faceOf(box.querySelector<HTMLElement>(".face")!);
+
+  for (const button of box.querySelectorAll<HTMLButtonElement>("[data-say]"))
+    button.addEventListener("click", () => {
+      const yes = button.dataset.say === "yes";
+      const reply = yes ? "Done. It's yours for another year." : "OK, I won't renew it.";
+      one("mine").textContent = button.textContent;
+      one("theirs").textContent = reply;
+      one("live").textContent = reply;
+      card.hidden = true;
+      after.hidden = false;
+      again.hidden = false;
+      again.focus({ preventScroll: true });
+      face.show(yes ? "finished" : "resting");
+    });
+
+  again.addEventListener("click", () => {
+    card.hidden = false;
+    after.hidden = true;
+    again.hidden = true;
+    one("live").textContent = "";
+    box.querySelector<HTMLElement>("[data-say]")!.focus({ preventScroll: true });
+    face.show("need");
+  });
+</script>

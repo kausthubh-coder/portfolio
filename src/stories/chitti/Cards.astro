@@ -1,0 +1,76 @@
+---
+// Real cards from the app, with made-up content.
+import Themed from "./Themed.astro";
+import budgetDark from "./shots/card-budget-dark.webp";
+import budgetLight from "./shots/card-budget-light.webp";
+import choicesDark from "./shots/card-choices-dark.webp";
+import choicesLight from "./shots/card-choices-light.webp";
+import placesDark from "./shots/card-places-dark.webp";
+import placesLight from "./shots/card-places-light.webp";
+import statsDark from "./shots/card-stats-dark.webp";
+import statsLight from "./shots/card-stats-light.webp";
+import tableDark from "./shots/card-table-dark.webp";
+import tableLight from "./shots/card-table-light.webp";
+import weatherDark from "./shots/card-weather-dark.webp";
+import weatherLight from "./shots/card-weather-light.webp";
+
+const columns = [
+  [
+    { light: placesLight, dark: placesDark, alt: "A map with three numbered pins, and three Thai restaurants listed below with their ratings and walking times." },
+    { light: tableLight, dark: tableDark, alt: "A table of three laptop stands with price, whether each fits a 14 inch laptop and whether it folds." },
+  ],
+  [
+    { light: weatherLight, dark: weatherDark, alt: "A weather card for Lisbon: 61 degrees, rain from 3 PM, take a jacket." },
+    { light: choicesLight, dark: choicesDark, alt: "A question, Unsubscribe from which, with answers A to F to tap." },
+  ],
+  [
+    { light: budgetLight, dark: budgetDark, alt: "A budget card: $180 left, a bar showing $320 of $500 spent, and a line of daily spending." },
+    { light: statsLight, dark: statsDark, alt: "A card called Your week so far, with four numbers and three bars." },
+  ],
+];
+---
+
+<figure class="chitti-cards">
+  <div>
+    {columns.map((column) => <div>{column.map((card) => <Themed {...card} sizes="(max-width: 760px) 92vw, 340px" />)}</div>)}
+  </div>
+  <figcaption>The weather and the budget use the newer kind, where a bot picks the layout itself.</figcaption>
+</figure>
+
+<style>
+  .chitti-cards {
+    margin: 0;
+  }
+
+  .chitti-cards > div {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--s-4);
+  }
+
+  .chitti-cards > div > div {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  .chitti-cards :global(.shot) {
+    border-radius: 18px;
+  }
+
+  @media (max-width: 760px) {
+    /* Six in a row is a lot of scrolling, so a phone gets four. */
+    .chitti-cards > div > :not(:nth-child(2)) > :global(:nth-child(n + 3)) {
+      display: none;
+    }
+
+    .chitti-cards > div {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+    }
+
+    .chitti-cards > div > div {
+      width: min(340px, 100%);
+    }
+  }
+</style>

@@ -1,0 +1,61 @@
+---
+// Who the six bots are and what each one does.
+import Face from "./Face.astro";
+import { BOTS } from "./bots";
+---
+
+<ul class="chitti-jobs">
+  {
+    BOTS.map((bot) => (
+      <li>
+        <Face color={bot.color} blob={bot.blob} face={bot.face} size={48} />
+        <p>
+          <b>{bot.id}</b>
+          {bot.does}
+        </p>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .chitti-jobs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-8) var(--s-12);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    gap: var(--s-4);
+  }
+
+  p {
+    color: var(--muted);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  b {
+    display: block;
+    color: var(--ink);
+    font-weight: var(--w-medium);
+  }
+
+  @media (max-width: 899px) {
+    .chitti-jobs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-6) var(--s-8);
+    }
+  }
+
+  @media (max-width: 620px) {
+    .chitti-jobs {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-4);
+    }
+  }
+</style>

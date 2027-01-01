@@ -1,0 +1,107 @@
+---
+// The first picture: the app on my laptop, with the six bots sitting on top of it.
+// On a phone it's the phone's own screen. They look at the pointer.
+import Face from "./Face.astro";
+import Themed from "./Themed.astro";
+import { BOTS } from "./bots";
+import appDark from "./shots/app-dark.webp";
+import appLight from "./shots/app-light.webp";
+import phoneDark from "./shots/phone-dark.webp";
+import phoneLight from "./shots/phone-light.webp";
+---
+
+<div class="chitti-win" data-win>
+  <div class="chitti-win__crew" aria-hidden="true">
+    {BOTS.map((bot) => <Face color={bot.color} blob={bot.blob} face={bot.face} />)}
+  </div>
+  <Themed
+    light={appLight}
+    dark={appDark}
+    class="chitti-win__desk"
+    sizes="(max-width: 1160px) 94vw, 1080px"
+    alt="Chitti on a laptop. Six bots are listed on the left, each with a round face. In the infra bot's chat, a card asks to pay $12.20 to renew kausthubh.dev, with the buttons Don't pay and Pay $12.20."
+  />
+  <Themed
+    light={phoneLight}
+    dark={phoneDark}
+    class="chitti-win__phone"
+    sizes="94vw"
+    alt="Chitti on a phone. The infra bot asks to pay $12.20 at the top, and the other five bots are listed below."
+  />
+  <script is:inline>
+    // All four pictures are lazy, so only the one on show loads. This one is wanted right away.
+    for (const img of document.querySelectorAll("[data-win] img")) if (img.offsetWidth) img.loading = "eager";
+  </script>
+</div>
+
+<style>
+  .chitti-win__crew {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--s-3);
+    padding-right: var(--s-8);
+  }
+
+  .chitti-win__crew :global(.face) {
+    width: 64px;
+    height: 64px;
+    margin-bottom: -7px;
+  }
+
+  .chitti-win :global(.chitti-win__phone) {
+    display: none;
+  }
+
+  @media (max-width: 620px) {
+    .chitti-win__crew {
+      justify-content: space-between;
+      gap: var(--s-1);
+      padding-inline: var(--s-4);
+    }
+
+    .chitti-win__crew :global(.face) {
+      width: 44px;
+      height: 44px;
+      margin-bottom: -5px;
+    }
+
+    .chitti-win :global(.chitti-win__desk.chitti-win__desk) {
+      display: none;
+    }
+
+    :global(:root:not([data-theme="dark"])) .chitti-win :global(.chitti-win__phone.ch-light),
+    :global(:root[data-theme="dark"]) .chitti-win :global(.chitti-win__phone.ch-dark) {
+      display: block;
+    }
+
+    .chitti-win :global(.chitti-win__phone .shot) {
+      border-radius: 24px;
+    }
+  }
+
+  @media (max-width: 620px) and (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme])) .chitti-win :global(.chitti-win__phone.ch-light) {
+      display: none;
+    }
+
+    :global(:root:not([data-theme])) .chitti-win :global(.chitti-win__phone.ch-dark) {
+      display: block;
+    }
+  }
+</style>
+
+<script>
+  import { faceOf } from "./faces";
+  const crew = document.querySelector<HTMLElement>("[data-win] .chitti-win__crew")!;
+  const faces = [...crew.querySelectorAll<HTMLElement>(".face")];
+  let last = 0;
+  document.addEventListener("pointermove", (event) => {
+    if (event.pointerType === "touch" || event.timeStamp - last < 120 || crew.getBoundingClientRect().bottom < 0) return;
+    last = event.timeStamp;
+    for (const face of faces) {
+      const box = face.getBoundingClientRect();
+      faceOf(face).look(event.clientX - box.left - box.width / 2, event.clientY - box.top - box.height / 2);
+    }
+  });
+  for (const face of faces) face.addEventListener("click", () => faceOf(face).poke());
+</script>

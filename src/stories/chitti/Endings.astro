@@ -1,0 +1,69 @@
+---
+// Three ways a card can end, and what Chitti wrote down for each, before and after.
+// The statuses are the real ones (docs/design/card-ledger.md in Chitti's repo).
+const ends = [
+  { what: "I tap Pay", after: "Answered", ok: true },
+  { what: "Time runs out", after: "Expired" },
+  { what: "I press Stop", after: "Withdrawn" },
+];
+---
+
+<figure class="chitti-ends">
+  <table>
+    <thead>
+      <tr><th scope="col">How the card ends</th><th scope="col">It used to say</th><th scope="col">Now it says</th></tr>
+    </thead>
+    <tbody>
+      {
+        ends.map(({ what, after, ok }) => (
+          <tr>
+            <th scope="row">{what}</th>
+            <td class:list={[!ok && "is-wrong"]}>Answered</td>
+            <td><b>{after}</b></td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  <figcaption>I never gave the two crossed out answers.</figcaption>
+</figure>
+
+<style>
+  .chitti-ends {
+    margin: 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--t-md);
+  }
+
+  th,
+  td {
+    padding: var(--s-3) var(--s-3) var(--s-3) 0;
+    border-bottom: 1px solid var(--line);
+    font-weight: var(--w-regular);
+    text-align: left;
+  }
+
+  thead th {
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+
+  td b {
+    font-weight: var(--w-medium);
+  }
+
+  .is-wrong {
+    color: var(--muted);
+    text-decoration: line-through var(--c-need) 2px;
+  }
+
+  @media (max-width: 620px) {
+    table {
+      font-size: var(--t-sm);
+    }
+  }
+</style>

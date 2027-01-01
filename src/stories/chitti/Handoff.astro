@@ -1,0 +1,129 @@
+---
+// Who reads a message and who answers it: the first version, then this one.
+import Face from "./Face.astro";
+---
+
+<figure class="chitti-hands">
+  <div class="chitti-hands__row">
+    <h3>First version</h3>
+    <ol>
+      <li class="chitti-hands__box">My message</li>
+      <li class="chitti-hands__box"><b>Router</b> Picks an AI from the words in it</li>
+      <li class="chitti-hands__fork">
+        <span class="chitti-hands__box"><b>Claude</b></span>
+        <span class="chitti-hands__or">or</span>
+        <span class="chitti-hands__box"><b>Codex</b></span>
+      </li>
+    </ol>
+    <p>Each one only knew its own half of the chat.</p>
+  </div>
+  <div class="chitti-hands__row">
+    <h3>Now</h3>
+    <ol>
+      <li class="chitti-hands__box">My message</li>
+      <li class="chitti-hands__box chitti-hands__box--lead"><Face color="purple" blob={1} face="thinking" size={36} /><span><b>Manager</b> Knows the whole chat, does the work and answers me</span></li>
+      <li class="chitti-hands__fork">
+        {["Checks shop 1", "Checks shop 2", "Checks shop 3"].map((job) => <span class="chitti-hands__box"><b>Worker</b> {job}</span>)}
+      </li>
+    </ol>
+    <p>Workers only come in when parts of a job can happen at the same time.</p>
+  </div>
+</figure>
+
+<style>
+  .chitti-hands {
+    display: grid;
+    gap: var(--s-12);
+    margin: 0;
+  }
+
+  h3 {
+    font-size: var(--t-md);
+    font-weight: var(--w-medium);
+  }
+
+  ol {
+    display: grid;
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-12);
+    margin: var(--s-3) 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    position: relative;
+  }
+
+  .chitti-hands__row > p {
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+
+  .chitti-hands__box {
+    display: block;
+    padding: var(--s-4);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  .chitti-hands__box b {
+    display: block;
+    color: var(--ink);
+    font-weight: var(--w-medium);
+  }
+
+  .chitti-hands__box--lead {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+  }
+
+  .chitti-hands__fork {
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  .chitti-hands__fork .chitti-hands__box {
+    padding-block: var(--s-2);
+  }
+
+  .chitti-hands__or {
+    color: var(--muted);
+    font-size: var(--t-sm);
+    text-align: center;
+  }
+
+  /* The arrow between two steps. */
+  li + li::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: calc(var(--s-12) * -0.5 - 6px);
+    width: 9px;
+    height: 9px;
+    border: solid var(--muted);
+    border-width: 2px 2px 0 0;
+    transform: translateY(-50%) rotate(45deg);
+  }
+
+  @media (max-width: 760px) {
+    ol {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-8);
+    }
+
+    .chitti-hands__box {
+      padding: var(--s-3) var(--s-4);
+    }
+
+    li + li::before {
+      top: -23px;
+      left: 50%;
+      transform: translateX(-50%) rotate(135deg);
+    }
+  }
+</style>
