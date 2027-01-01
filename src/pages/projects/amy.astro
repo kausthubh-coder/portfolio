@@ -24,8 +24,7 @@ import Today from "../../stories/amy/Today.astro";
   <header class="text amy-open">
     <h1><Mark slug="amy" size={48} class="amy-mark" /> Write what you ate and Amy counts it</h1>
     <p class="amy-lead">
-      Amy is my calorie tracker for Android. Put one food on each line, and the calories show up
-      next to it.
+      Amy is my calorie tracker for Android. Put one food on each line, and the calories show up next to it. There's no account and no ads, and it remembers your usual foods.
     </p>
     <Links slug="amy" />
   </header>
@@ -141,8 +140,7 @@ import Today from "../../stories/amy/Today.astro";
 
   <section class="text st-prose">
     <p>
-      It got better over time, but I had to do a bunch of manual fixes. I've put out ten more versions since that one, and
-      most of what's in them is fixing. Here are a few:
+      It got better over time, but I had to do a bunch of manual fixes. I put out ten more versions, and most of what's in them is fixing. Here are a few:
     </p>
     <ul>
       <li>The keyboard covered the boxes you were supposed to type in.</li>
@@ -158,7 +156,7 @@ import Today from "../../stories/amy/Today.astro";
   <section class="text st-prose">
     <h2>Then I had another AI read the whole app</h2>
     <p>
-      After version 1.0.10, I asked a different AI model to go through all of Amy and look for problems. The one automatic
+      I asked a different AI model to go through all of Amy and look for problems. The one automatic
       check Amy had was passing, but that check only catches broken code. It can't tell you a number is wrong. The new
       model came back with a long list, and five things on it could lose your food or log it wrong.
     </p>
@@ -168,7 +166,7 @@ import Today from "../../stories/amy/Today.astro";
       again. Asking about your latte once came out of that.
     </p>
     <p>
-      I had most of the list fixed for version 1.0.11, along with Amy's first real tests, which
+      I fixed most of the list in the next version, and gave Amy its first real tests, which
       check the answers and not just the code. These are two of the worst things it found.
     </p>
   </section>
@@ -235,19 +233,14 @@ import Today from "../../stories/amy/Today.astro";
   </section>
 
   <section class="text st-prose">
-    <h2>It's out now, and it's free</h2>
+    <h2>I got the download from 98 MB to 25 MB</h2>
     <p>
-      Amy is on version 1.0.12, and it's been downloaded 160 times from GitHub. It's open source under GPL-3.0, with no
-      account, no ads and no tracking. It needs Android 7 or newer on a 64-bit (arm64) phone.
+      Amy used to be a 98 MB download, and now it's about a quarter of that. You install the APK, which is
+      the app as a file, straight from GitHub. It runs on Android 7 or newer, on a 64-bit (arm64) phone.
     </p>
     <p>
-      For now you install the APK, which is the app as a file, straight from GitHub. Next I want to get it on IzzyOnDroid, a
-      catalog of open-source Android apps, so you can get updates there. Getting ready for that took the download from 98 MB
-      to 25 MB.
-    </p>
-    <p>
-      The widgets, camera and dictation still need testing on more phones. If something breaks on
-      yours, <a href="https://github.com/kausthubh-coder/amy/issues">tell me on GitHub</a>.
+      I made Amy because the apps I tried were bad, and now I have the one I wanted. It's free and open source under GPL-3.0,
+      with no account, no ads and no tracking.
     </p>
     <Links slug="amy" class="amy-links" />
   </section>

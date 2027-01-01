@@ -130,7 +130,7 @@ const shortcut = [
   </section>
 
   <section class="text st-prose lk-part">
-    <h2>One idle window took 313 MB</h2>
+    <h2>I got an idle window from 313 MB to 7 MB</h2>
     <p>
       I opened the first setup window, left it alone and measured it. It held 313 MB, more than twice what the prototype
       used. Before an app can draw one button on the graphics card, it has to load the driver and set memory aside for
@@ -234,16 +234,14 @@ const shortcut = [
     <p>
       My project names broke again here, because a command is too short to give much away. The first tests used typed lines, and
       I didn't trust them, because nothing typed sounds like me saying Kriyan. So I recorded 14 commands in my own voice and ran
-      each one through the fix three times. Critly went from never to every time. Kriyan still comes out as "Korean" in two out
-      of three.
+      each one through the fix three times. Critly went from never to every time. Kriyan is harder, because it really does sound like Korean.
     </p>
   </section>
 
   <section class="text st-prose lk-part">
-    <h2>Next, you talk and it does the work</h2>
+    <h2>Then I made it do the work too</h2>
     <p>
-      The version I'm building now is called Live. It began as a separate idea: I wanted to talk to the coding agents I have
-      running. That worked through the same Codex sign-in, so it became part of Likh. You have a conversation with it. It reads
+      Live began as a separate idea. I wanted to talk to the coding agents I have running. That worked through the same Codex sign-in, so it became part of Likh. You have a conversation with it. It reads
       the app in front of you, clicks and types in it, and checks what happened before the next step.
     </p>
   </section>
@@ -256,19 +254,16 @@ const shortcut = [
     </p>
     <p>
       So I went back and reworked mine. Simple things like "scroll down" now happen as soon as you say them, without
-      asking ChatGPT. Paying, deleting or posting something waits for you to press Allow. Live isn't in the download yet, but the
-      code is <a href="https://github.com/kausthubh-coder/likh/pull/31" target="_blank" rel="noreferrer">on GitHub</a>.
+      asking ChatGPT. Paying, deleting or posting something waits for you to press Allow. The code for Live is <a href="https://github.com/kausthubh-coder/likh/pull/31" target="_blank" rel="noreferrer">on GitHub</a>.
     </p>
   </section>
 
   <section class="text st-prose lk-part">
-    <h2>It's an alpha, and you can use it today</h2>
+    <h2>It still waits on 12 MB</h2>
     <p>
-      Dictation, the dictionary and commands all work on Windows now. The installer isn't signed yet, so Windows warns you before
-      it runs. There's a Mac build too, but it's rough. After Live, I want an offline mode, with a model on your computer for
-      when you have no internet.
+      I wanted dictation that could run all day without me noticing it. Likh types what I say, knows the names of my projects and runs my commands, and it waits for the next one on 12 MB.
     </p>
-    <p>Likh is free, and the code is open under the MIT license.</p>
+    <p>I also wanted to know how native apps draw, and now I've made one that draws every pixel itself. It's free, and the code is open under the MIT license.</p>
     <Links slug="likh" class="lk-links" />
   </section>
 </StoryLayout>

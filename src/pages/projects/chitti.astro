@@ -55,7 +55,7 @@ import "../../stories/chitti/chitti.css";
   </section>
   <div class="text chitti-figure"><Endings /></div>
   <section class="text st-prose chitti-after">
-    <p>I also started using <strong>TLA+</strong>, a language for writing down the rules of a system. A program then tries every order things can happen in, like me pressing Stop while a bot is in the middle of something. Chitti has 34 of these models now. Writing the one for phone control turned up two bugs in the Stop button before I released it.</p>
+    <p>I also started using <strong>TLA+</strong>, a language for writing down the rules of a system. A program then tries every order things can happen in, like me pressing Stop while a bot is in the middle of something. Chitti has more than 30 of these models. Writing the one for phone control turned up two bugs in the Stop button before I released it.</p>
     <p>Here's that card today. Paying always waits for my tap.</p>
   </section>
   <div class="text chitti-figure"><Pay /></div>
@@ -71,7 +71,7 @@ import "../../stories/chitti/chitti.css";
   <div class="wide chitti-figure"><Handoff /></div>
 
   <section class="text st-prose chitti-part">
-    <h2 class="chitti-h"><Face color="blue" face="reading" size={40} />Its memory was too big</h2>
+    <h2 class="chitti-h"><Face color="blue" face="reading" size={40} />It read 45,000 tokens before my message</h2>
     <p>An AI forgets everything between chats, so Chitti hands it notes each time. At first there was room for 60. A bot with a lot of notes about my courses could push out my rule about payments. So I gave it all of them, and another AI to take more.</p>
     <p>That was worse. Every request carried about 45,000 tokens of Chitti's own text before it got to my message. A <strong>token</strong> is a bit less than a word. About half of it was instructions for its <strong>tools</strong>, the actions a bot can take, like searching my mail. Old guesses also kept coming back as facts.</p>
     <p>I learned that keeping bad notes out matters more than keeping good ones in. Now each bot has one short list, and searches old chats for the rest. It took a small test bot down to about 9,400 tokens.</p>
@@ -121,9 +121,9 @@ import "../../stories/chitti/chitti.css";
   <div class="wide chitti-figure"><Looks /></div>
 
   <section class="text st-prose chitti-part">
-    <h2>I'm redoing it one more time</h2>
-    <p>I'm rebuilding Chitti again with everything I learned from this one, and I might launch it.</p>
-    <p>Until then, this version is on GitHub, 70 releases in. I made it for one person, so there's no setup guide. You'd need a Mac that stays on and your own Claude or ChatGPT plan.</p>
+    <h2>70 releases, for one person</h2>
+    <p>I made Chitti for me. It reads my mail, watches my courses, runs my coding agents and answers when I call, and it can't spend a dollar until I tap Pay. It got this far because I kept using it, finding what broke and working out why.</p>
+    <p>All of the code is on GitHub. To run your own, you need a Mac that stays on and your own Claude or ChatGPT plan.</p>
     <Links slug="chitti" class="chitti-links" />
   </section>
 </StoryLayout>

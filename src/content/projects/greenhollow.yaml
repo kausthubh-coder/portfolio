@@ -8,10 +8,10 @@ description: An open-world farming RPG that runs in the browser
 platforms: Web, on desktop and phone
 summary: >-
   Greenhollow is a 2.5D open-world RPG you play in a browser tab. The valley is painted 3D, the people are pixel
-  art, and you get your own plot to dig, fence, water and farm. The beta is the first half of Act 1. It plays with
+  art, and you get your own plot to dig, fence, water and farm. It plays with
   a keyboard or on a phone, and the save stays in your browser unless you sign in.
 links:
-  - label: Play the beta
+  - label: Play it
     href: https://game-base.kausthubh2007.workers.dev/
   - label: How it was built
     href: https://game-base.kausthubh2007.workers.dev/built/

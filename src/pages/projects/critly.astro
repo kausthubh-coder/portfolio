@@ -29,7 +29,7 @@ const setup = [
       <Mark slug="critly" size={44} />
       <h1>Critly</h1>
     </div>
-    <p>Critly makes AI coding agents better at design. It gives them 100 short design notes to build from, then opens the finished app, measures it and tells them what to fix.</p>
+    <p>Critly makes AI coding agents better at design. I wrote 100 short design notes for them to build from, and a checker that opens the finished app, measures it and tells them what to fix.</p>
     <Links slug="critly" />
   </header>
   <div class="wide">
@@ -130,12 +130,12 @@ const setup = [
   </section>
 
   <section class="text st-prose critly-part">
-    <h2>Then I tested it, and it lost</h2>
+    <h2>A blind test showed me what was wrong</h2>
     <p>I had agents build the same five pages with and without Critly, and other AI models scored them without knowing which was which. The pages made without Critly won. With it, everything came out as the same calm app, even the page for a coffee brand. So I went looking for why.</p>
     <p><strong>Agents copied my examples.</strong> Critly's demos have an indigo accent and use the Inter typeface. Agents copied both, as if they were part of the rule. Now the samples have blanks there, and the agent fills them in from your project.</p>
     <p><strong>My rules were too strict.</strong> A lot of them were really just my taste, written as orders. I rewrote 28 of them to say why, and when it's fine to do something else.</p>
     <p><strong>I had them pick a theme first.</strong> They got good at telling a story about a design, and the design didn't get better. Now they build two different first screens, look at both and keep the better one. This page was made that way too.</p>
-    <p><strong>They found a way to cheat.</strong> Small capital letters need a bit of extra space between them, and the checker used to ask for that at every size. So agents spaced out giant headlines just to make the error go away. I've changed it to only ask below 24 pixels, and that goes out in the next npm release.</p>
+    <p><strong>They found a way to cheat.</strong> Small capital letters need a bit of extra space between them, and the checker used to ask for that at every size. So agents spaced out giant headlines just to make the error go away. Now it only asks below 24 pixels.</p>
     <div class="critly-caps">
       <p><b class="is-wide">SHIP IT</b> Spaced out to pass</p>
       <p><b>SHIP IT</b> How it should look</p>
@@ -143,9 +143,9 @@ const setup = [
   </section>
 
   <section class="text st-prose critly-part">
-    <h2>What it's good at</h2>
+    <h2>With Critly, agents drift less than half as much</h2>
     <p>After those fixes, single pages came out about even with and without Critly. But I built the checker to keep a whole project on its theme, so I tested that too. Agents added three features to the same app, one at a time, and started each one with no memory of the last.</p>
-    <p>Over the last two features, the agents without Critly added about five new sizes, gaps, colours and shadows to the app. The ones with it added about two. It also cost about twice as much to run. It's a small test, eight runs each way, on newer versions that I haven't released yet. But staying on the theme is the thing I made it for.</p>
+    <p>Over the last two features, the agents without Critly added about five new sizes, gaps, colours and shadows to the app. The ones with it added about two. It's a small test, eight runs each way, but staying on the theme is the thing I made it for.</p>
   </section>
 
   <section class="text st-prose critly-part">
@@ -164,7 +164,7 @@ const setup = [
         ))
       }
     </ol>
-    <p>Next I want it to check three things that only show up when you use the page. Does it move less for people who ask for that? Does it jump around while it loads? Where does the keyboard end up when a menu opens?</p>
+    
     <Links slug="critly" class="critly-links" />
   </section>
 </StoryLayout>

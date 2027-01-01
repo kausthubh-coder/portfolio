@@ -1,6 +1,6 @@
 # Project stories
 
-Each project page is a post Kausthubh wrote about something he made: part launch announcement, part blog. It says what the thing is, why he made it, how it works, what went wrong and what's next, in that order, in his words. Someone who has never heard of it should understand it from the first screen and never have to work anything out.
+Each project page is a post Kausthubh wrote about something he made: part launch announcement, part blog. It says what the thing is, why he made it, how it works, what went wrong and what came of it, in that order, in his words. Someone who has never heard of it should understand it from the first screen and never have to work anything out.
 
 A story is `src/pages/projects/<slug>.astro`, plus its images and components in `src/stories/<slug>/`. It replaces the shared `[slug].astro` template as soon as the file exists.
 
@@ -26,7 +26,7 @@ On Dec 31, 2026 he asked for pages that are much easier to understand, and said 
 2. **Why he made it.** The personal reason, early and in full. It's the best part of the post.
 3. **How it works.** The two to four ideas that matter, each explained before it's shown. Say what a word means the first time it's used.
 4. **What went wrong, and what he changed.** Real bugs, wrong turns and redesigns, with what he learned.
-5. **Where it is now and what's next,** then the links again.
+5. **What came of it,** then the links again. End on a result or on what he got out of it, never on a to-do list.
 
 - **It's a post, so it reads like one.** One column of text you go down, with pictures that break out of it. No sticky stages, no scroll-driven scenes, no split screens to decode.
 - **A page is branded by its product.** Use the product's own typeface, accent, icon, voice and real screens, and one small thing that belongs only to it (Amy's cat, Likh's pill, Critly's red pen). Put two pages side by side with the logos hidden and you should still know which is which.
@@ -44,6 +44,8 @@ On Dec 31, 2026 he asked for pages that are much easier to understand, and said 
 
 ## What makes a good one
 
+- **Timeless.** On Jan 1, 2027 he said these pages are there to show people what he built and prove he's exceptional, while staying authentic. So nothing on a page can go out of date: no "not in the beta yet", "next release", "still has bugs", "I'm working on", version numbers or download counts. Products keep improving and the page shouldn't have to. A bug belongs here only as a story with an ending, told in the past tense with the fix.
+- **Lead with results.** When there's a number, put it in the heading or the first line ("I got an idle window from 313 MB to 7 MB"), with what it was before. Say how it was measured beside it if it was a small test. Never stretch one.
 - **Tell it as a story, not a feature list.** "I tried these, they annoyed me like this, so I did this, and then this broke." Features turn up inside the story, where they were needed.
 - **Show how it changed, and how he solved things.** The page is about him as much as the product. Read his past T3 threads on the project (both machines) for what the first version was, what he dropped, and the problems he worked through. Let the decisions make the case; never praise him. Threads are private, so retell what happened without quotes, names or links.
 - **Explain the hard parts properly.** The technical bits are interesting when they're explained from the start: the problem, the obvious fix, why it failed, what worked.

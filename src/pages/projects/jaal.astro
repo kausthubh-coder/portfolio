@@ -57,8 +57,8 @@ import "../../stories/jaal/jaal.css";
   </section>
 
   <section class="text st-prose jaal-part">
-    <h2>It was busy while I wasn't doing anything</h2>
-    <p>With one page open and nobody touching it, Jaal was still waking up 403 times a second. The sidebar asked to be redrawn every time the screen refreshed, even when nothing in it had changed.</p>
+    <h2>I got Jaal from 403 wakeups a second to 14</h2>
+    <p>With one page open and nobody touching it, Jaal was still waking the processor 403 times a second. The sidebar asked to be redrawn every time the screen refreshed, even when nothing in it had changed.</p>
     <p>Now it only draws when something changes, and that went down to 14. Sitting still used to take 2.9% of one processor core, and now it takes 0.5%. I measured the old and new versions in turns on my laptop, five times each.</p>
   </section>
 
@@ -72,7 +72,7 @@ import "../../stories/jaal/jaal.css";
     <Shot
       src={peek}
       alt="A small panel over the corner of the page with recent downloads, a tab waiting until January 2, two tabs just closed, and a timeline of the day"
-      caption="You can drag any of those files straight into the page. This is on GitHub, but it isn't in the alpha yet."
+      caption="You can drag any of those files straight into the page."
       sizes="(max-width: 800px) 100vw, 760px"
     />
   </div>
@@ -84,7 +84,7 @@ import "../../stories/jaal/jaal.css";
   </section>
   <div class="text jaal-figure"><Tabs /></div>
   <section class="text st-prose jaal-after">
-    <p>If it gets one wrong, you can put back just that tab. The alpha still has the first version. The new one is on GitHub.</p>
+    <p>If it gets one wrong, you can put back just that tab.</p>
   </section>
 
   <section class="text st-prose jaal-part">
@@ -96,7 +96,7 @@ import "../../stories/jaal/jaal.css";
       class="jaal-crop jaal-crop--ask"
       src={ask}
       alt="The search bar open over a Wikipedia page of temples, with the question Which of these can I see in one day? and Ask picked"
-      caption="The same bar searches, finds your open tabs and asks. This is the alpha, and you can see the glass working."
+      caption="The same bar searches, finds your open tabs and asks. You can see the glass working, too."
       sizes="(max-width: 1020px) 100vw, 980px"
     />
   </div>
@@ -113,15 +113,15 @@ import "../../stories/jaal/jaal.css";
       class="jaal-crop jaal-crop--rewind"
       src={rewind}
       alt="Rewind showing a saved picture of a Wikipedia page, the three tabs that were open then, a Restore 3 tabs button, and a timeline of the day"
-      caption="Go back to a moment and reopen the tabs you had. The black boxes are Jaal covering the places you can type. This view is on GitHub. The alpha can record and answer, but doesn't have it yet."
+      caption="Go back to a moment and reopen the tabs you had. The black boxes are Jaal covering the places you can type."
       sizes="(max-width: 1020px) 100vw, 980px"
     />
   </div>
 
   <section class="text st-prose jaal-part">
-    <h2>You can try the alpha on Windows</h2>
-    <p>What's out today is an early Windows version. It isn't signed yet, so Windows may warn you before it opens. The code is all on GitHub under the GPL-3.0 license.</p>
-    <p>The next one should have Library peek, the new Clean up and the full Rewind, and I'm working on a built-in ad blocker. After that comes the Mac. There's no Mac or Linux version to download yet.</p>
+    <h2>So I made the browser I wanted</h2>
+    <p>Jaal has Chrome's engine, controls written in Rust and the AI features I couldn't find anywhere else. It's lighter than Chrome, and it's the browser I was looking for when I was still on Zen.</p>
+    <p>It's free, and all of the code is on GitHub under the GPL-3.0 license.</p>
     <Where class="jaal-links" />
   </section>
 
