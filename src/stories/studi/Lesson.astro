@@ -1,0 +1,272 @@
+---
+// A cut-down lesson you can take: the tutor asks, you answer, and the name of the idea comes last.
+// The untouched state is the first question, with the ball at the top.
+---
+
+<figure class="studi-lesson" data-lesson>
+  <div class="studi-lesson__app">
+    <div class="studi-lesson__scene">
+      <div class="studi-lesson__drop" aria-hidden="true"><i data-ball></i></div>
+      <div class="studi-lesson__bars">
+        <p>Height</p>
+        <div class="studi-lesson__bar studi-lesson__bar--height"><i data-height></i></div>
+        <p>Speed</p>
+        <div class="studi-lesson__bar studi-lesson__bar--speed"><i data-speed></i></div>
+        <button type="button" data-drop>Drop the ball</button>
+      </div>
+    </div>
+    <div class="studi-lesson__chat">
+      <p class="studi-lesson__you" data-you>Why does a ball speed up when it falls?</p>
+      <p class="studi-lesson__tutor" data-tutor aria-live="polite">Guess first. You let go of a ball. Where is it moving fastest?</p>
+      <div class="studi-lesson__picks" data-picks>
+        <button type="button" data-to="wrongPlace">At the top</button>
+        <button type="button" data-to="wrongPlace">Halfway down</button>
+        <button type="button" data-to="bars">Right before it lands</button>
+      </div>
+    </div>
+  </div>
+  <figcaption>A short lesson made for this page. Pick an answer, and try a wrong one too. The name of the idea comes last.</figcaption>
+</figure>
+
+<style>
+  .studi-lesson {
+    margin: 0;
+  }
+
+  /* The tutor's own colours. It only had a light theme. */
+  .studi-lesson__app {
+    --st-ink: #221509;
+    --st-red: #d9522f;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    border: 1px solid #ecd9cb;
+    border-radius: 18px;
+    overflow: clip;
+    background: #fff8f1;
+    color: var(--st-ink);
+    color-scheme: light;
+  }
+
+  .studi-lesson__scene {
+    display: grid;
+    grid-template-columns: 108px minmax(0, 1fr);
+    gap: var(--s-6);
+    align-items: center;
+    padding: var(--s-6);
+    background: #fdebe1;
+  }
+
+  .studi-lesson__drop {
+    position: relative;
+    height: 232px;
+    border-radius: 10px;
+    border-bottom: 10px solid var(--st-ink);
+    background: #fff;
+  }
+
+  .studi-lesson__drop i {
+    position: absolute;
+    top: 8px;
+    left: calc(50% - 15px);
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--st-red);
+    transform: translateY(calc(var(--y, 0) * 184px));
+  }
+
+  .studi-lesson__bars p {
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+
+  .studi-lesson__bar {
+    height: 18px;
+    margin-bottom: var(--s-4);
+    border-radius: 6px;
+    overflow: clip;
+    background: #fff;
+  }
+
+  .studi-lesson__bar i {
+    display: block;
+    height: 100%;
+    background: #2f9e87;
+    transform: scaleX(var(--v, 1));
+    transform-origin: 0 50%;
+  }
+
+  .studi-lesson__bar--speed i {
+    --v: 0;
+    background: #e9a02c;
+  }
+
+  .studi-lesson :global(button) {
+    min-height: 44px;
+    padding: 0 18px;
+    border: 2px solid var(--st-ink);
+    border-radius: 22px;
+    background: #fff;
+    color: var(--st-ink);
+    font: 700 1rem/1.2 var(--studi-sans);
+    cursor: pointer;
+  }
+
+  @media (hover: hover) {
+    .studi-lesson :global(button):hover {
+      background: #ffe3d6;
+    }
+  }
+
+  .studi-lesson :global(button):active {
+    transform: translateY(1px);
+  }
+
+  .studi-lesson :global(button):focus-visible {
+    outline: 3px solid var(--st-red);
+    outline-offset: 2px;
+  }
+
+  /* As tall as its longest step, so nothing below it moves. */
+  .studi-lesson__chat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+    min-height: 290px;
+    padding: var(--s-6);
+  }
+
+  .studi-lesson__you {
+    align-self: flex-end;
+    max-width: 90%;
+    padding: 9px 15px;
+    border-radius: 14px;
+    background: #c9431f;
+    color: #fff;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .studi-lesson__tutor {
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .studi-lesson__picks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin-top: auto;
+  }
+
+  @media (max-width: 760px) {
+    .studi-lesson__app {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .studi-lesson__scene {
+      grid-template-columns: 76px minmax(0, 1fr);
+      gap: var(--s-4);
+      padding: var(--s-4);
+    }
+
+    .studi-lesson__drop {
+      height: 190px;
+    }
+
+    .studi-lesson__drop i {
+      transform: translateY(calc(var(--y, 0) * 142px));
+    }
+
+    .studi-lesson__bar {
+      margin-bottom: var(--s-3);
+    }
+
+    .studi-lesson__chat {
+      min-height: 318px;
+      padding: var(--s-4);
+    }
+  }
+</style>
+
+<script>
+  type Step = { say: string; picks: [string, string][]; drop?: boolean };
+  const places: [string, string][] = [
+    ["At the top", "wrongPlace"],
+    ["Halfway down", "wrongPlace"],
+    ["Right before it lands", "bars"],
+  ];
+  const steps: Record<string, Step> = {
+    start: { say: "Guess first. You let go of a ball. Where is it moving fastest?", picks: places },
+    wrongPlace: { say: "Let's check. Watch the speed bar while it falls. Where is the bar longest?", picks: places, drop: true },
+    bars: {
+      say: "Yes. Now watch both bars. What goes down while the speed goes up?",
+      picks: [["Its weight", "wrongBar"], ["Its height", "name"]],
+      drop: true,
+    },
+    wrongBar: {
+      say: "It's the same ball the whole way down, so its weight stays the same. Which bar got shorter?",
+      picks: [["Speed", "wrongBar"], ["Height", "name"]],
+      drop: true,
+    },
+    name: {
+      say: "Right. The ball trades height for speed, and you worked that out. It's called conservation of energy.",
+      picks: [["Start again", "start"]],
+    },
+  };
+
+  const root = document.querySelector<HTMLElement>("[data-lesson]")!;
+  const find = (name: string) => root.querySelector<HTMLElement>(`[data-${name}]`)!;
+  const [ball, height, speed, you, tutor, picks] = ["ball", "height", "speed", "you", "tutor", "picks"].map(find);
+  const question = you.textContent!;
+  let frame = 0;
+
+  // t is time through the fall: speed grows with it, and distance with its square.
+  const draw = (t: number) => {
+    ball.style.setProperty("--y", String(t * t));
+    height.style.setProperty("--v", String(1 - t * t));
+    speed.style.setProperty("--v", String(t));
+  };
+
+  const drop = () => {
+    cancelAnimationFrame(frame);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return draw(1);
+    let began = 0;
+    const tick = (now: number) => {
+      began ||= now;
+      // A beat at the top, then the fall.
+      const t = Math.min(Math.max((now - began - 200) / 1300, 0), 1);
+      draw(t);
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+  };
+
+  const go = (to: string, answer: string, byKey: boolean) => {
+    const step = steps[to];
+    you.textContent = to === "start" ? question : answer;
+    tutor.textContent = step.say;
+    picks.replaceChildren(
+      ...step.picks.map(([label, next]) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        button.dataset.to = next;
+        return button;
+      }),
+    );
+    if (byKey) picks.querySelector("button")!.focus();
+    if (step.drop) drop();
+    if (to === "start") {
+      cancelAnimationFrame(frame);
+      draw(0);
+    }
+  };
+
+  picks.addEventListener("click", (event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>("[data-to]");
+    if (button) go(button.dataset.to!, button.textContent!, event.detail === 0);
+  });
+  find("drop").addEventListener("click", drop);
+</script>

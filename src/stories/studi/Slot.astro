@@ -1,0 +1,102 @@
+---
+// Where the school's page landed in the app window, before and after.
+const frames = [
+  { name: "Before", line: "The app guessed a spot", kind: "guess" },
+  { name: "After", line: "The app measures the gap", kind: "fit" },
+];
+---
+
+<figure class="studi-slot">
+  <div class="studi-slot__two">
+    {
+      frames.map(({ name, line, kind }) => (
+        <div>
+          <p><strong>{name}.</strong> {line}.</p>
+          <div class="studi-slot__window">
+            <span class="studi-slot__title">Your assignment</span>
+            <span class="studi-slot__gap" />
+            <span class="studi-slot__chat">Inky</span>
+            <span class:list={["studi-slot__school", `studi-slot__school--${kind}`]}>School's page</span>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+  <figcaption>The school's page is a second browser on top of the app. Before, it covered part of the app and left a hole. After, it fills the gap the app leaves for it.</figcaption>
+</figure>
+
+<style>
+  .studi-slot {
+    margin: 0;
+  }
+
+  .studi-slot__two {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s-8);
+  }
+
+  .studi-slot p {
+    margin-bottom: var(--s-3);
+    color: var(--muted);
+  }
+
+  .studi-slot strong {
+    color: var(--ink);
+    font-weight: 800;
+  }
+
+  .studi-slot__window {
+    position: relative;
+    aspect-ratio: 1.5;
+    border: 2px solid var(--line-strong);
+    border-radius: 12px;
+    overflow: clip;
+    background: var(--surface);
+    font-weight: 700;
+  }
+
+  .studi-slot__window span {
+    position: absolute;
+    border-radius: 6px;
+  }
+
+  .studi-slot__title {
+    top: 6%;
+    left: 4%;
+  }
+
+  .studi-slot__gap {
+    inset: 24% 34% 6% 4%;
+    border: 2px dashed var(--faint);
+  }
+
+  .studi-slot__chat {
+    inset: 24% 4% 6% 69%;
+    display: grid;
+    place-items: center;
+    background: var(--surface-2);
+  }
+
+  .studi-slot__school {
+    display: grid;
+    place-items: center;
+    background: var(--studi-sky);
+    color: var(--studi-ink);
+  }
+
+  .studi-slot__school--guess {
+    inset: 44% 22% -4% 12%;
+  }
+
+  .studi-slot__school--fit {
+    inset: 24% 34% 6% 4%;
+  }
+
+  @media (max-width: 620px) {
+    .studi-slot__two {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-6);
+    }
+  }
+</style>

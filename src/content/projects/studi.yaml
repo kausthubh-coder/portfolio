@@ -12,12 +12,14 @@ summary: >-
   front of you. You can take over whenever you want, and by default it stops before submitting, so you're the one
   who hands it in.
 links:
-  - label: Join the waitlist
+  - label: Website
     href: https://getstudi.com/
   - label: Changelog
     href: https://getstudi.com/changelog
-  - label: GitHub
+  - label: Inky on GitHub
     href: https://github.com/kausthubh-coder/inky
+  - label: The tutor on GitHub
+    href: https://github.com/kausthubh-coder/studi
 numbers:
   - value: "11"
     label: Beta releases in September

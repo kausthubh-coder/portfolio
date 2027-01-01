@@ -1,6 +1,5 @@
-/* Studi's own look (desktop/src/app/app.css in the app), for Inky and for pictures of
-   the app only. The page around them is this site's greys. The app has one light
-   theme, so these don't follow the page's. */
+/* Studi's own typefaces and colours (desktop/src/app/app.css in the app), and how Inky
+   moves. The page itself is this site's greys; yellow and sky only mark things on it. */
 @font-face {
   font-family: "Shantell Sans";
   font-weight: 700;
@@ -17,71 +16,10 @@
 
 :root {
   --studi-ink: #3b342c;
-  --studi-muted: #7d746a;
-  --studi-paper: #fbf7ee;
-  --studi-panel: #fffdf6;
   --studi-sky: #8ab8e8;
   --studi-yellow: #f7c948;
-  --studi-coral: #f28b6f;
-  --studi-mint: #8fcbaa;
-  --studi-lavender: #b7a3dd;
   --studi-hand: "Shantell Sans", "Comic Sans MS", cursive;
   --studi-sans: "Nunito Sans", system-ui, sans-serif;
-  /* The wobbly pill every button in the app has. */
-  --studi-pill: 255px 15px 225px 15px / 15px 225px 15px 255px;
-}
-
-/* A thing Inky says. */
-.studi-say {
-  width: max-content;
-  max-width: min(260px, 60vw);
-  padding: 9px 14px 10px;
-  border: 2px solid var(--studi-ink);
-  border-radius: 18px 15px 20px 16px;
-  background: var(--studi-panel);
-  color: var(--studi-ink);
-  font-family: var(--studi-hand);
-  font-size: 1.0625rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
-  text-wrap: balance;
-}
-
-.studi-press {
-  min-height: 44px;
-  padding: 0 16px;
-  border: 2px solid var(--studi-ink);
-  border-radius: var(--studi-pill);
-  background: var(--studi-panel);
-  box-shadow: 2px 2px 0 var(--studi-ink);
-  color: var(--studi-ink);
-  font-family: var(--studi-sans);
-  font-size: 0.875rem;
-  font-weight: 800;
-  letter-spacing: 0;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.studi-press--go {
-  background: var(--studi-sky);
-}
-
-.studi-press:active {
-  transform: translate(2px, 2px);
-  box-shadow: none;
-}
-
-/* On a dark page the ink edge would vanish, so his things get a pale one outside it. */
-:root[data-theme="dark"] :is(.studi-say, .studi-press) {
-  outline: 1.5px solid oklch(1 0 0 / 0.16);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) :is(.studi-say, .studi-press) {
-    outline: 1.5px solid oklch(1 0 0 / 0.16);
-  }
 }
 
 /* His outline is nearly the dark page's colour, so there he gets a pale edge, like a
@@ -94,11 +32,6 @@
   :root:not([data-theme="light"]) .studi-inky {
     filter: var(--studi-edge, drop-shadow(1px 1px 0 #cfc8bb) drop-shadow(-1px -1px 0 #cfc8bb));
   }
-}
-
-.studi-press:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 3px;
 }
 
 /* ---- how he moves ------------------------------------------------------- */

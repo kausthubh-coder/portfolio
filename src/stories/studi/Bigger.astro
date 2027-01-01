@@ -1,0 +1,78 @@
+---
+// The plan, in order.
+const steps = [
+  "Inky does homework, and word spreads",
+  "Students pay for it",
+  "I show investors the bigger Studi",
+  "Studi teaches you, and keeps proof of what you can do",
+  "Employers hire you from that proof",
+];
+---
+
+<figure class="studi-bigger">
+  <ol>
+    {steps.map((step, i) => <li class:list={[i > 2 && "is-big"]}>{step}</li>)}
+  </ol>
+  <figcaption>The plan, in order. The last two steps, in yellow, are the bigger Studi.</figcaption>
+</figure>
+
+<style>
+  .studi-bigger {
+    margin: 0;
+  }
+
+  ol {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 28px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    position: relative;
+    display: grid;
+    align-content: center;
+    min-height: 124px;
+    padding: var(--s-4);
+    border-radius: 14px;
+    background: var(--surface-2);
+    font-weight: 600;
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+
+  li.is-big {
+    background: var(--studi-yellow);
+    color: var(--studi-ink);
+  }
+
+  li + li::before {
+    position: absolute;
+    top: calc(50% - 5px);
+    left: -20px;
+    width: 9px;
+    height: 9px;
+    border: solid var(--muted);
+    border-width: 2px 2px 0 0;
+    content: "";
+    rotate: 45deg;
+  }
+
+  @media (max-width: 860px) {
+    ol {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    li {
+      min-height: 0;
+    }
+
+    li + li::before {
+      top: -21px;
+      left: calc(50% - 5px);
+      rotate: 135deg;
+    }
+  }
+</style>

@@ -1,234 +1,388 @@
 ---
-// Studi's landing page. The first screen is a page on a school's site with Inky on it, so
-// the idea is something you can grab before it's something you read.
+// Studi as a post: the belief, the tutor, what I built for it, losing interest, Inky, the bigger plan, and stopping.
+import Links from "../../components/story/Links.astro";
+import Shot from "../../components/story/Shot.astro";
 import StoryLayout from "../../layouts/StoryLayout.astro";
-import Desks from "../../stories/studi/Desks.astro";
-import Homework from "../../stories/studi/Homework.astro";
+import Bigger from "../../stories/studi/Bigger.astro";
+import Checks from "../../stories/studi/Checks.astro";
+import Faces from "../../stories/studi/Faces.astro";
 import Inky from "../../stories/studi/Inky.astro";
-import Photo from "../../stories/studi/Photo.astro";
-import Refuse from "../../stories/studi/Refuse.astro";
-import Scan from "../../stories/studi/Scan.astro";
-import School from "../../stories/studi/School.astro";
-import TwoWheels from "../../stories/studi/TwoWheels.astro";
+import Lesson from "../../stories/studi/Lesson.astro";
+import Open from "../../stories/studi/Open.astro";
+import Rules from "../../stories/studi/Rules.astro";
+import Slot from "../../stories/studi/Slot.astro";
+import chalkyPhone from "../../stories/studi/shots/chalky-phone.webp";
+import chalky from "../../stories/studi/shots/chalky.webp";
+import codeSpark from "../../stories/studi/shots/code-spark.webp";
+import lab from "../../stories/studi/shots/lab.webp";
+import review from "../../stories/studi/shots/review.webp";
+import weekPhone from "../../stories/studi/shots/week-phone.webp";
+import week from "../../stories/studi/shots/week.webp";
 import "../../stories/studi/studi.css";
 ---
 
 <StoryLayout slug="studi">
-  <Homework />
+  <Open />
 
-  <section class="studi-why">
-    <h2>AI homework tools want you to paste your work into a box. I wanted the page to stay in front of you.</h2>
+  <section class="text st-prose">
+    <h2>I thought AI could make learning 100x more efficient</h2>
+    <p>Studi was my first real project. I started it before Claude Opus 4.5 came out.</p>
     <p>
-      So Studi is a browser with someone in it. You sign in to your school yourself, and the work happens on the real
-      page, where you can read each word as it goes in. Your classes and drafts are saved on your computer. Inky runs on
-      your own ChatGPT account.
+      I think people learn best one-on-one, with someone who tells them quickly when they're wrong. The internet made
+      knowledge accessible. I thought AI could make it graspable.
     </p>
-  </section>
-
-  <section class="studi-block">
-    <header class="studi-lead">
-      <h2>He won't press Submit</h2>
-      <p>
-        Inky has one way to click, and it reads the button first. If the label says submit, turn in or hand in, the click
-        fails. So does any button that would send the form, apart from Save draft. That's a check in the code, not a line
-        in his instructions. You can set a rule that lets him submit. There isn't one until you make it.
-      </p>
-    </header>
-    <Refuse />
-  </section>
-
-  <section class="studi-block">
-    <header class="studi-lead">
-      <h2>Only one of you can drive</h2>
-      <p>
-        There's one browser, and the code always knows who has it: Inky, you or nobody. Take over and he stops in the
-        middle of whatever he was doing. The four cards are what he knows about the page. Any change to the page wipes
-        them, even his own, and he can't act without them. So when you hand it back he has to read it again, because you
-        might have rewritten half of it.
-      </p>
-    </header>
-    <TwoWheels />
-  </section>
-
-  <Scan />
-
-  <section class="studi-block">
-    <header class="studi-lead">
-      <h2>I built him a fake school</h2>
-      <p>
-        It has six courses and 39 activities, all invented, so he can get things wrong without touching a real class. One
-        test hands him nine pieces of homework and asks which ones he should start. He used to say all nine.
-      </p>
-    </header>
-    <School />
-    <p class="studi-after">
-      Being careful is slower. In one timed scan of the fake school, the old version stopped part way at 90 seconds. The
-      new one took 140 and finished.
-    </p>
-  </section>
-
-  <section class="studi-block studi-block--pile">
-    <header class="studi-lead">
-      <h2>Fifteen desks</h2>
-      <p>
-        I mocked up the place Inky works fifteen ways: a classroom at night, a clipboard, a drawer, a desk where he sits
-        across from you. I kept the plain one on top, with the school page in the middle and the talking off to the side.
-      </p>
-    </header>
-    <Desks />
-  </section>
-
-  <section class="studi-block">
-    <header class="studi-lead">
-      <h2>Picture day</h2>
-      <p>I wanted Inky to feel like a person, so you can tell what he's up to by looking at him. He has ten faces. Pick one.</p>
-    </header>
-    <Photo />
-  </section>
-
-  <section class="studi-end">
-    <h2>It's a private beta, and it's early</h2>
     <p>
-      Inky has had a lot of practice at the fake school and much less at real ones, so some school sites will still trip
-      him up. A tutor that teaches you the thing instead is next. Right now that's an open pull request, not something in
-      the app. And if a class bans this kind of help, don't run him there.
+      So I wanted to build a tutor that gave you the most "aha" moments for the time you put in. I believed that could make
+      learning 100x more efficient.
     </p>
-    <div class="studi-join" data-play>
-      <a href="https://getstudi.com/">Join the waitlist</a>
-      <div>
-        <Inky state="waiting" />
-        <p class="studi-say">This one's yours.</p>
-      </div>
+  </section>
+
+  <section class="text st-prose">
+    <h2>It asks, and you come up with the idea</h2>
+    <p>
+      Studi didn't show you the answer. It asked you a question, you took a guess, and it asked the next one. I wanted you
+      to come up with the idea yourself. Only then would it tell you what the idea is called.
+    </p>
+  </section>
+  <div class="studi-fig studi-mid"><Lesson /></div>
+
+  <section class="text st-prose">
+    <h2>Sparks were for when text wasn't enough</h2>
+    <p>
+      Some ideas are hard to get across in text. So the tutor could put something you can play with right in the chat. I
+      called those Sparks. The falling ball is one. Others were graphs, quizzes, flash cards and small coding exercises.
+    </p>
+    <p>
+      The tutor decided when you needed a Spark, and a second AI built it. Studi checked what came back before showing it to
+      you. If it was broken, the AI got a chance to fix it.
+    </p>
+  </section>
+
+  <section class="text st-prose">
+    <h2>Labs went from a whole computer to two buttons</h2>
+    <p>
+      To learn to code, you have to write some. So I built labs. A lab was a computer in the cloud, with your files, a code
+      editor and a terminal next to the chat.
+    </p>
+    <p>
+      I switched the service they ran on and fixed a terminal that kept reconnecting. Then I took labs out to make Studi
+      simpler, and later tried them again. The version that stayed was a small coding exercise inside the chat, with a Run button and
+      a Test button.
+    </p>
+  </section>
+  <div class="wide studi-fig studi-labs">
+    <Shot
+      src={lab}
+      alt="An early Studi lab, with the chat on the left, a list of project files in the middle, and a code editor above a terminal on the right."
+      sizes="(max-width: 760px) 100vw, 528px"
+      caption="An early lab. The chat, the files, an editor and a terminal are all on one screen."
+    />
+    <Shot
+      src={codeSpark}
+      alt="A code Spark called Fix the add function, with a few lines of code, a Run button and a Test button."
+      sizes="(max-width: 760px) 100vw, 528px"
+      caption="What replaced it. One broken function to fix, then Run or Test."
+    />
+  </div>
+
+  <section class="text st-prose">
+    <h2>Live captions broke the voice lessons</h2>
+    <p>
+      You could also talk to the tutor out loud, and it talked back. I had the chat highlight each word as it was spoken,
+      and that made the chat a mess.
+    </p>
+    <p>
+      So I took it out. When you or the tutor finished talking, that turn went into the chat as a normal message. You
+      listened during the lesson, and you could read it after.
+    </p>
+  </section>
+
+  <section class="text st-prose">
+    <h2>The tutor kept giving away the answer</h2>
+    <p>
+      You were supposed to work it out yourself. But my instructions told the AI to be "concise, clear, and step-by-step",
+      so it explained everything in order.
+    </p>
+    <p>
+      I rewrote the instructions around asking. I also added tests that fail if one of the new rules goes missing. They only
+      check that the rules are there, not that people learn more.
+    </p>
+  </section>
+  <div class="studi-fig studi-mid"><Rules /></div>
+
+  <section class="text st-prose">
+    <h2>I set up the <span class="studi-whole">sign-in</span>, payments and backend myself</h2>
+    <p>I learned a lot from that, and one bug shows why.</p>
+    <p>
+      You could only get one answer at a time, and the check for that ran in your browser. Sometimes the browser still thought the tutor was answering when it had already finished, so the
+      Send button stayed off until you reloaded the page.
+    </p>
+    <p>
+      I moved the check to the server, which knows when an answer is really done. It also knows who has paid, so paid
+      accounts could have several lessons going at once.
+    </p>
+  </section>
+
+  <section class="text st-prose">
+    <div class="studi-turn" data-play>
+      <h2>Then I lost interest, and brought it back as Inky</h2>
+      <Inky state="hello" />
     </div>
+    <p>
+      The second Studi was a different app. It did your college assignments, with a little agent called Inky.
+    </p>
+    <p>
+      You sign into your school's site in a browser inside the app. Inky finds what's due, opens an assignment, and works on
+      it by clicking and typing on the page like you would. That's called computer use. You can watch him, and take over
+      whenever you want.
+    </p>
+  </section>
+  <div class="wide studi-fig">
+    <Shot
+      src={week}
+      alt="Inky's home screen, with a finished school check at the top and four assignments laid out from Monday to Thursday."
+      sizes="(max-width: 1100px) 100vw, 1080px"
+      caption="Your week, after Inky has read every class. This is the real app with made-up classes."
+      class="studi-big"
+    />
+    <Shot
+      src={weekPhone}
+      alt="Inky's home screen, with a finished school check at the top and four assignments laid out from Monday to Thursday."
+      sizes="100vw"
+      caption="Your week, after Inky has read every class. This is the real app with made-up classes."
+      class="studi-small"
+    />
+  </div>
+  <div class="studi-fig studi-mid studi-apart"><Faces /></div>
+  <section class="text st-prose studi-after">
+    <p>
+      When he's done, you check the work and hand it in. He isn't allowed to press Submit unless you ask him to or set a
+      rule for it.
+    </p>
+    <p>
+      He runs on your own ChatGPT account. His memory, your classes and your drafts are saved on your computer.
+    </p>
+  </section>
+  <div class="studi-fig studi-mid studi-desk">
+    <Shot
+      src={review}
+      alt="A writing assignment in Inky. The answer is typed into the school's page on the left. On the right, Inky says Your work is ready, above a Review assignment button."
+      sizes="(max-width: 860px) 100vw, 860px"
+      caption="Inky has typed an answer into the school's page and stopped. The yellow button is for you to check it."
+    />
+  </div>
+
+  <section class="text st-prose">
+    <h2>Inky missed instructions and lined up finished homework</h2>
+    <p>
+      Before he starts, Inky reads your classes and lines up what's left to do. At first he missed instructions that were in
+      attached files like PDFs. He also lined up work that was already submitted, graded or locked.
+    </p>
+    <p>
+      I built a made-up school to test him on. Then I had him open the attachments, and save what the school says about an
+      assignment apart from what he's done on it. If the school says it's submitted, he can't start it.
+    </p>
+  </section>
+  <div class="text studi-fig"><Checks /></div>
+  <section class="text st-prose studi-after">
+    <p>It isn't faster. Reading everything took 140 seconds in one timed run, and the old version took 90 but didn't finish.</p>
+  </section>
+
+  <section class="text st-prose">
+    <h2>It worked in the preview and broke in the real app</h2>
+    <p>
+      I checked a new design in a quick preview in my browser. The preview can't open a real school site, so it shows a fake
+      one. Everything looked fine.
+    </p>
+    <p>
+      The real app had four bugs. Opening a second assignment could hide the school's page. One assignment's chat could show
+      up on another. Starting a new one while Inky was busy changed his list before it failed. And the school's page could
+      land in the wrong place.
+    </p>
+  </section>
+  <div class="studi-fig studi-mid"><Slot /></div>
+  <section class="text st-prose studi-after">
+    <p>I fixed all four, and the preview stopped counting as proof. Someone has to open the real app.</p>
+  </section>
+
+  <section class="text st-prose">
+    <h2>I was putting the tutor back in</h2>
+    <p>
+      I also wanted Studi to help you study for tests. Chalky is the tutor for that. He asks a question on a whiteboard, and
+      if you get it wrong, he crosses out your answer and asks something smaller. He's in a draft on GitHub and never made it
+      into a release.
+    </p>
+  </section>
+  <div class="studi-fig studi-mid">
+    <Shot
+      src={chalky}
+      alt="A lesson with Chalky, a purple character with glasses. A graph shows a slope getting close to a number. The answer 7 is crossed out, and Chalky says Not yet, then asks where the numbers are heading."
+      sizes="(max-width: 860px) 100vw, 860px"
+      caption="The wrong answer, 7, is crossed out. Chalky says what 7 means and points at the next clue, without giving the answer."
+      class="studi-big"
+    />
+    <Shot
+      src={chalkyPhone}
+      alt="A lesson with Chalky, a purple character with glasses. A graph shows a slope getting close to a number. The answer 7 is crossed out, and Chalky says Not yet, then asks where the numbers are heading."
+      sizes="100vw"
+      caption="The wrong answer, 7, is crossed out. Chalky says what 7 means and points at the next clue, without giving the answer."
+      class="studi-small"
+    />
+  </div>
+
+  <section class="text st-prose">
+    <h2>Homework was the way to the bigger Studi</h2>
+    <p>
+      I thought an app that does homework would spread faster than a tutor. It would bring in users and money, and then I'd
+      go to investors and tell them about the bigger Studi.
+    </p>
+    <p>
+      The bigger Studi would replace college. You'd learn with it, and it would build up evidence of what you can do for
+      employers. I believed it could be a billion dollar company.
+    </p>
+  </section>
+  <div class="wide studi-fig"><Bigger /></div>
+
+  <section class="text st-prose">
+    <div class="studi-turn" data-play>
+      <h2>Then I stopped</h2>
+      <Inky state="sleep" />
+    </div>
+    {/* If Kausthubh gives a reason for stopping, it goes right after this sentence. */}
+    <p>I got paying users, like 200 dollars, and then I stopped.</p>
+    <p>
+      Studi is on the shelf now. The website and Inky's waitlist are still up, and the code for both versions is on GitHub.
+    </p>
+    <Links slug="studi" class="studi-end" />
   </section>
 </StoryLayout>
 
-<style>
-  .studi-why,
-  .studi-block,
-  .studi-end {
-    width: min(1080px, 100% - var(--gutter) * 2);
-    margin-inline: auto;
-    padding-top: clamp(96px, 14vw, 176px);
+<style is:global>
+  .story[data-story="studi"] {
+    --t-h2: 1.5rem;
+    font-family: var(--studi-sans);
   }
 
-  .studi-why h2 {
-    max-width: 21ch;
-    font-size: clamp(1.875rem, 5vw, 4rem);
-    letter-spacing: -0.04em;
-    line-height: 1.08;
+  .story[data-story="studi"] :is(h1, h2) {
+    font-family: var(--studi-hand);
+    font-weight: 700;
+    line-height: 1.25;
   }
 
-  .studi-why p {
-    max-width: 35rem;
+  .story[data-story="studi"] > .text:not(.studi-fig, .studi-after) {
+    margin-top: var(--s-24);
+  }
+
+  .story[data-story="studi"] > .studi-open + .text {
+    margin-top: 72px;
+  }
+
+  .story > .studi-fig {
     margin-top: var(--s-8);
-    margin-left: auto;
-    color: var(--muted);
-    font-size: var(--t-lg);
-    line-height: 1.6;
-    text-wrap: pretty;
   }
 
-  .studi-lead {
+  .story > .studi-mid {
+    width: min(100% - var(--gutter) * 2, 860px);
+    margin-inline: auto;
+  }
+
+  .story > .studi-apart {
+    margin-top: var(--s-12);
+  }
+
+  .studi-whole {
+    white-space: nowrap;
+  }
+
+  /* On a phone these two are a closer crop of the same picture. */
+  .studi-small {
+    display: none;
+  }
+
+  /* As round as the app's own window, so its corners don't show. */
+  @media (min-width: 761px) {
+    .studi-desk .shot,
+    .studi-desk img {
+      border-radius: 24px;
+    }
+  }
+
+  .story > .studi-after {
+    margin-top: var(--s-8);
+  }
+
+  .story[data-story="studi"] figcaption {
+    max-width: 56ch;
+    font-size: var(--t-sm);
+  }
+
+  .studi-labs {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: var(--s-4) var(--s-12);
-    margin-bottom: var(--s-12);
+    gap: var(--s-6);
   }
 
-  .studi-lead h2,
-  .studi-end h2 {
-    max-width: 12ch;
-    font-size: clamp(1.75rem, 3.6vw, 3rem);
-    letter-spacing: -0.035em;
-    line-height: 1.05;
-  }
-
-  .studi-lead p,
-  .studi-after,
-  .studi-end p:not(.studi-say) {
-    max-width: 35rem;
-    color: var(--muted);
-    line-height: 1.7;
-    text-wrap: pretty;
-  }
-
-  .studi-after {
-    margin-top: var(--s-12);
-    margin-left: auto;
-    width: calc(50% - var(--s-6));
-  }
-
-  .studi-block--pile {
+  /* One height for both, so the small one doesn't look like the big one. */
+  .studi-labs img {
     width: 100%;
+    height: auto;
+    aspect-ratio: 1.14;
+    object-fit: cover;
+    object-position: 50% 0;
   }
 
-  .studi-block--pile .studi-lead {
-    width: min(1080px, 100% - var(--gutter) * 2);
-    margin-inline: auto;
-  }
-
-  .studi-end h2 {
-    max-width: 16ch;
-  }
-
-  .studi-end > p {
-    margin-top: var(--s-6);
-  }
-
-  .studi-join {
+  .studi-turn {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-6) var(--s-8);
     align-items: center;
-    margin-top: var(--s-12);
+    justify-content: space-between;
+    gap: var(--s-4);
   }
 
-  .studi-join a {
-    padding: 0.5em 0.8em 0.54em;
-    border-radius: 0.32em;
-    background: var(--ink);
-    color: var(--bg);
-    font-size: clamp(2rem, 6vw, 4.5rem);
-    font-weight: var(--w-bold);
-    letter-spacing: -0.045em;
-    line-height: 1.05;
-    white-space: nowrap;
-    transition: transform 160ms var(--ease-out);
+  .studi-turn .studi-inky {
+    width: 88px;
+    height: 88px;
   }
 
-  .studi-join a:active {
-    transform: scale(0.97);
+  /* The links are 21px tall on their own. This makes them 45px to hit. */
+  .story[data-story="studi"] .st-links .link {
+    position: relative;
   }
 
-  .studi-join a:focus-visible {
-    outline: 3px solid var(--ink);
-    outline-offset: 4px;
+  .story[data-story="studi"] .st-links .link::after {
+    position: absolute;
+    inset: -12px -6px;
+    content: "";
   }
 
-  .studi-join div {
-    display: flex;
-    gap: var(--s-3);
-    align-items: center;
+  .studi-end {
+    margin-top: var(--s-3);
   }
 
-  .studi-join :global(.studi-inky) {
-    width: 116px;
-    aspect-ratio: 1;
-  }
-
-  @media (max-width: 899px) {
-    .studi-lead {
-      grid-template-columns: 1fr;
-      margin-bottom: var(--s-8);
+  @media (max-width: 760px) {
+    .studi-big {
+      display: none;
     }
 
-    .studi-why p {
-      font-size: 1.0625rem;
+    .studi-small {
+      display: block;
     }
 
-    .studi-after {
-      width: auto;
+    .studi-labs {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 620px) {
+    .story[data-story="studi"] > .text:not(.studi-fig, .studi-after) {
+      margin-top: 72px;
+    }
+
+    .story[data-story="studi"] > .studi-open + .text {
+      margin-top: var(--s-12);
+    }
+
+    .st-links.studi-end {
+      row-gap: 0;
     }
   }
 </style>
