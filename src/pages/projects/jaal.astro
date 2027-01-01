@@ -1,0 +1,193 @@
+---
+// Jaal as a post: why I started it, the first try, the test that picked Rust, what broke, and the
+// parts I'm proud of. The screenshots are the real browser on an empty test profile.
+import Shot from "../../components/story/Shot.astro";
+import StoryLayout from "../../layouts/StoryLayout.astro";
+import Demo from "../../stories/jaal/Demo.astro";
+import Glass from "../../stories/jaal/Glass.astro";
+import Kolam from "../../stories/jaal/Kolam.astro";
+import Open from "../../stories/jaal/Open.astro";
+import Tabs from "../../stories/jaal/Tabs.astro";
+import Versions from "../../stories/jaal/Versions.astro";
+import Where from "../../stories/jaal/Where.astro";
+import ask from "../../stories/jaal/shots/ask.webp";
+import peek from "../../stories/jaal/shots/peek.webp";
+import rewind from "../../stories/jaal/shots/rewind.webp";
+import "../../stories/jaal/jaal.css";
+---
+
+<StoryLayout slug="jaal">
+  <Open />
+
+  <section class="text st-prose jaal-part">
+    <h2>I didn't want a browser built on Firefox</h2>
+    <p>I was using Zen, which is built on Firefox, and I didn't like that. Every browser has an <strong>engine</strong>, the part that turns a website's code into the page you see. Firefox has its own. Chrome's engine is called <strong>Chromium</strong>. It's open source, so anyone can build a browser on it.</p>
+    <p>The Mac was getting a bunch of cool open source browsers on Chromium, like Ardia. They were faster and lighter. But nobody was making one that also ran on other systems and had the AI features I wanted. So I started Jaal.</p>
+    <div class="jaal-meaning">
+      <Kolam />
+      <p>Jaal means net in Hindi. The icon is a kolam, a pattern drawn around a grid of dots with one line that never breaks.</p>
+    </div>
+  </section>
+
+  <section class="text st-prose jaal-part">
+    <h2>My first try could only change half the browser</h2>
+    <p>The first version was called Loka. I took Helium, an open source browser that's already built on Chromium, and added my own sidebar as an extension, the same kind of add-on as an ad blocker.</p>
+    <p>It worked until I wanted to change anything outside the sidebar. An extension can't touch the window, the title bar or the row of tabs on top. I kept finding ways around that, and every one of them ended up rewritten inside the browser itself.</p>
+    <p>So the next one had to be a real browser, with all the controls built in.</p>
+  </section>
+
+  <section class="text st-prose jaal-part">
+    <h2>I built the same small browser three times</h2>
+    <p>The easy way to draw a browser's controls is with web pages, because the engine is already there. But then the sidebar costs memory like one more tab. The other way is to write them in <strong>Rust</strong>, a programming language for fast programs that don't use much memory.</p>
+    <p>I didn't want to guess, so I made three tiny test browsers and measured them.</p>
+  </section>
+  <div class="wide jaal-figure"><Versions /></div>
+  <section class="text st-prose jaal-after">
+    <p>Rust around a normal Chrome page won. It used the least memory, and your clicks and keys go straight to the page instead of through my code first. Since the pages are still Chrome's, Chrome extensions work too.</p>
+  </section>
+
+  <section class="text st-prose jaal-part">
+    <h2>Then the glass wouldn't blur</h2>
+    <p>Jaal's search bar floats over the page like frosted glass. You should see the colors behind it, but not the words. Windows has a blur that apps can ask for, so I asked. I got a solid box.</p>
+  </section>
+  <div class="text jaal-figure"><Glass /></div>
+  <section class="text st-prose jaal-after">
+    <p>A see-through bar worked, but then the page behind it was so sharp that you couldn't read the bar. What fixed it was not asking Windows at all. Websites blur things all the time, so Chrome's engine already knows how. Now the engine blurs that piece of the page, and Rust draws the bar on top with a clear background.</p>
+    <p>Typing broke as well. Every letter showed up twice. The engine and my Rust side both turn a key press into a letter, and now they shared one window, so both of them did it. I made the Rust side stop.</p>
+  </section>
+
+  <section class="text st-prose jaal-part">
+    <h2>It was busy while I wasn't doing anything</h2>
+    <p>With one page open and nobody touching it, Jaal was still waking up 403 times a second. The sidebar asked to be redrawn every time the screen refreshed, even when nothing in it had changed.</p>
+    <p>Now it only draws when something changes, and that went down to 14. Sitting still used to take 2.9% of one processor core, and now it takes 0.5%. I measured the old and new versions in turns on my laptop, five times each.</p>
+  </section>
+
+  <section class="text st-prose jaal-part">
+    <h2>I wanted to drag a file, and the Library was in the way</h2>
+    <p>People keep tabs open because they might need them later. So in Jaal, a tab you close goes to an archive, and you can send one away until the weekend. Both wait in the <strong>Library</strong>, with your history and your downloads.</p>
+    <p>Then I downloaded a file and wanted to drag it into a page. I had to open the Library, then click Downloads, and by then the Library was covering the page I wanted to drop it on.</p>
+    <p>My first designs for fixing that only showed downloads. But I wanted everything that close, so now the whole Library opens as a small panel next to the sidebar. I call it Library peek.</p>
+  </section>
+  <div class="jaal-figure jaal-peek">
+    <Shot
+      src={peek}
+      alt="A small panel over the corner of the page with recent downloads, a tab waiting until January 2, two tabs just closed, and a timeline of the day"
+      caption="You can drag any of those files straight into the page. This is on GitHub, but it isn't in the alpha yet."
+      sizes="(max-width: 800px) 100vw, 760px"
+    />
+  </div>
+
+  <section class="text st-prose jaal-part">
+    <h2>I pressed Clean up and nothing happened</h2>
+    <p><strong>Clean up</strong> is a button that sorts your open tabs. The first version moved them into spaces and folders you'd already made. I had one space and no folders, so I pressed it and it told me there was nothing to move.</p>
+    <p>A button like that should always do something. Now it makes the folders itself, with pages from the same site together. It also puts away second copies and tabs you haven't used in a while, but never the one you're on or one that's playing sound.</p>
+  </section>
+  <div class="text jaal-figure"><Tabs /></div>
+  <section class="text st-prose jaal-after">
+    <p>If it gets one wrong, you can put back just that tab. The alpha still has the first version. The new one is on GitHub.</p>
+  </section>
+
+  <section class="text st-prose jaal-part">
+    <h2>I can ask about the page I'm on</h2>
+    <p>Press Ctrl+J and type a question. Jaal sends the page along with it, using the ChatGPT or Claude plan you already have. The answer opens in the sidebar next to your tabs, so you can come back to it.</p>
+  </section>
+  <div class="wide jaal-figure">
+    <Shot
+      class="jaal-crop jaal-crop--ask"
+      src={ask}
+      alt="The search bar open over a Wikipedia page of temples, with the question Which of these can I see in one day? and Ask picked"
+      caption="The same bar searches, finds your open tabs and asks. This is the alpha, and you can see the glass working."
+      sizes="(max-width: 1020px) 100vw, 980px"
+    />
+  </div>
+  <section class="text st-prose jaal-after">
+    <p>It can use the browser for you too, in its own tabs. Before it sends a form, it stops and shows you, and you can take over whenever you want. If you don't want any AI, you can turn it off and Jaal is still a whole browser.</p>
+  </section>
+
+  <section class="text st-prose jaal-part">
+    <h2>I can go back to a page I forgot to save</h2>
+    <p>You read something, and a week later you can't remember where. <strong>Rewind</strong> keeps the pages you've seen, so you can ask for one again. It's off until you turn it on, and everything it keeps stays on your computer.</p>
+  </section>
+  <div class="wide jaal-figure">
+    <Shot
+      class="jaal-crop jaal-crop--rewind"
+      src={rewind}
+      alt="Rewind showing a saved picture of a Wikipedia page, the three tabs that were open then, a Restore 3 tabs button, and a timeline of the day"
+      caption="Go back to a moment and reopen the tabs you had. The black boxes are Jaal covering the places you can type. This view is on GitHub. The alpha can record and answer, but doesn't have it yet."
+      sizes="(max-width: 1020px) 100vw, 980px"
+    />
+  </div>
+
+  <section class="text st-prose jaal-part">
+    <h2>You can try the alpha on Windows</h2>
+    <p>What's out today is an early Windows version. It isn't signed yet, so Windows may warn you before it opens. The code is all on GitHub under the GPL-3.0 license.</p>
+    <p>The next one should have Library peek, the new Clean up and the full Rewind, and I'm working on a built-in ad blocker. After that comes the Mac. There's no Mac or Linux version to download yet.</p>
+    <Where class="jaal-links" />
+  </section>
+
+  <Demo />
+</StoryLayout>
+
+<style>
+  .jaal-part {
+    padding-top: var(--s-24);
+  }
+
+  .jaal-figure,
+  .jaal-after {
+    padding-top: var(--s-8);
+  }
+
+  .st-prose > p {
+    max-width: none;
+  }
+
+  .jaal-meaning {
+    display: flex;
+    align-items: center;
+    gap: var(--s-6);
+    padding-top: var(--s-4);
+  }
+
+  .jaal-peek {
+    width: min(760px, 100% - var(--gutter) * 2);
+    margin-inline: auto;
+  }
+
+  .st-prose :global(.jaal-links) {
+    padding-top: var(--s-2);
+  }
+
+  @media (max-width: 620px) {
+    .jaal-part {
+      padding-top: var(--s-16);
+    }
+
+    /* A wide window is too small to read on a phone, so show the part the text is about. */
+    :global(.jaal-crop .shot img) {
+      height: 100%;
+      object-fit: cover;
+    }
+
+    :global(.jaal-crop--ask .shot) {
+      aspect-ratio: 1.25;
+    }
+
+    :global(.jaal-crop--ask .shot img) {
+      object-position: 72% 0;
+    }
+
+    :global(.jaal-crop--rewind .shot) {
+      aspect-ratio: 0.9;
+    }
+
+    :global(.jaal-crop--rewind .shot img) {
+      object-position: 100% 0;
+    }
+
+    .jaal-meaning {
+      align-items: start;
+      gap: var(--s-4);
+    }
+  }
+</style>
