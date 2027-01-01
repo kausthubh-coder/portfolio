@@ -1,7 +1,7 @@
 ---
 // Amy's today screen, rebuilt from src/screens/TodayScreen.tsx at its real sizes, with
 // a small built-in food list where the model would be. It types a few lines on its own
-// until someone takes over. Everything it knows is in foods.ts; nothing leaves the page.
+// until someone takes over, and it's complete before that. Everything it knows is in foods.ts; nothing leaves the page.
 import { Image } from "astro:assets";
 import logo from "../../content/projects/amy/logo.png";
 import "./amy.css";
@@ -9,12 +9,11 @@ import Cat from "./Cat.astro";
 
 // The finished state, so the picture is complete before (or without) script.
 const lines = [
-  { text: "oatmeal with banana", cal: "260 cal" },
+  { text: "2 eggs", cal: "215 cal" },
   { text: "turkey sandwich", cal: "360 cal" },
   { text: "latte 190 cal", cal: "190 cal" },
   { text: "some pasta", cal: "~300 cal", low: true },
 ];
-const tries = ["2 bananas", "pad thai", "big dinner 1,200 cal", "black coffee", "call mom"];
 const icons = {
   mic: '<path d="M12 19v3M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>',
   camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',
@@ -31,10 +30,7 @@ const dock = [
 ];
 ---
 
-<div class="today" data-today>
-  <div class="today__start"><slot name="start" /></div>
-  <div class="today__more"><slot name="more" /></div>
-  <div class="handset">
+<div class="handset" data-today>
   <Cat class="amy-cat--phone" paws />
   <div class="phone amy" data-play>
     <div class="screen">
@@ -68,6 +64,7 @@ const dock = [
             enterkeyhint="enter"
           >{lines.map((line) => line.text).join("\n") + "\n"}</textarea>
           <div class="measure" data-measure aria-hidden="true"></div>
+          <p class="hint" data-hint aria-hidden="true" hidden>Try typing a food</p>
         </div>
         <div class="rail">
           <div data-rail>
@@ -79,7 +76,7 @@ const dock = [
       <p class="toast" data-toast role="status"></p>
 
       <div class="dock">
-        <span class="pill dock__total"><span aria-hidden="true">🔥</span><span data-total>1,110</span><span class="unseen"> calories today</span></span>
+        <span class="pill dock__total"><span aria-hidden="true">🔥</span><span data-total>1,065</span><span class="unseen"> calories today</span></span>
         {
           dock.map((item) => (
             <button class="pill dock__button" type="button" aria-label={item.label} data-says={item.says} style={`color: ${item.color}`}>
@@ -113,60 +110,25 @@ const dock = [
       </form>
     </div>
   </div>
-  </div>
-
-  <div class="side">
-    <div class="tries" role="group" aria-label="Lines to try">
-      <p>Type in the phone, or add one of these.</p>
-      <div>
-        {tries.map((line) => <button type="button" data-try={line}>{line}</button>)}
-      </div>
-    </div>
-    <div class="why" data-why aria-live="polite">
-      <p class="why__line" data-why-line>some pasta</p>
-      <p class="why__what" data-why-what>A shaky estimate</p>
-      <p class="why__how" data-why-how>Assumed 1 cup of spaghetti with marinara. "Some" could be anything, so the number gets a ~ and turns orange.</p>
-    </div>
-    <p class="side__note">
-      This is a demo of the real screen. It knows 30 foods, with the calories I test Amy's estimates against. Nothing
-      you type leaves the page.
-    </p>
-  </div>
 </div>
 
 <style>
-  .today {
-    display: grid;
-    grid-template:
-      "start phone side" auto
-      "more phone side" 1fr / minmax(0, 1fr) 400px minmax(0, 1fr);
-    gap: var(--s-6) var(--s-16);
-  }
-
-  .today__start {
-    grid-area: start;
-  }
-
-  .today__more {
-    grid-area: more;
-  }
-
   /* The cat hangs over the top of the phone: head behind it, paws in front. */
   .handset {
+    --row: 32px;
     position: relative;
-    grid-area: phone;
-    margin-top: 168px;
+    margin-top: 124px;
   }
 
   .handset :global(.amy-cat--phone) {
     position: absolute;
-    top: -146px;
-    left: 92px;
-    width: 216px;
+    top: -108px;
+    left: 116px;
+    width: 160px;
   }
 
   .handset :global(.amy-cat--phone .amy-cat__paws) {
-    top: 142px;
+    top: 105px;
     margin: 0;
   }
 
@@ -188,7 +150,7 @@ const dock = [
     position: relative;
     display: flex;
     flex-direction: column;
-    height: 720px;
+    height: 540px;
     overflow: hidden;
     border-radius: 44px;
     background: var(--amy-bg);
@@ -220,7 +182,7 @@ const dock = [
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin: 20px 14px 22px;
+    margin: 12px 14px 18px;
   }
 
   .top :global(.top__logo) {
@@ -273,7 +235,7 @@ const dock = [
     margin: 0;
     padding: 0;
     border: 0;
-    font: 500 24px/32px Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font: 500 24px/var(--row) Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
     letter-spacing: 0;
     overflow-wrap: break-word;
     white-space: pre-wrap;
@@ -308,6 +270,27 @@ const dock = [
     pointer-events: none;
   }
 
+  /* On the next empty line, so it's clear this phone takes typing. */
+  .hint {
+    position: absolute;
+    inset: 0 0 auto;
+    margin: 0;
+    color: var(--amy-dim);
+    font: 500 24px/var(--row) Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .hint::before {
+    display: inline-block;
+    width: 2px;
+    height: 24px;
+    margin-right: 5px;
+    background: var(--amy-purple);
+    content: "";
+    vertical-align: -3px;
+  }
+
   .rail {
     overflow: hidden;
     margin-inline: -20px -6px;
@@ -319,7 +302,7 @@ const dock = [
     display: flex;
     align-items: flex-start;
     justify-content: flex-end;
-    min-height: 32px;
+    min-height: var(--row);
   }
 
   [data-rail] :global(.cal),
@@ -327,7 +310,7 @@ const dock = [
     color: var(--amy-dim);
     font-size: 24px;
     font-weight: 700;
-    line-height: 32px;
+    line-height: var(--row);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
@@ -341,7 +324,7 @@ const dock = [
     position: relative;
     display: grid;
     place-items: center end;
-    min-height: 32px;
+    min-height: var(--row);
     padding: 0;
     border: 0;
     border-radius: 8px;
@@ -362,7 +345,7 @@ const dock = [
     color: var(--amy-dim);
     font-size: 12px;
     font-weight: 700;
-    line-height: 32px;
+    line-height: var(--row);
   }
 
   [data-rail] :global(.lands) {
@@ -598,125 +581,34 @@ const dock = [
     cursor: pointer;
   }
 
-  /* ---- beside the phone: what Amy just did ---- */
-
-  .side {
-    display: grid;
-    grid-area: side;
-    align-content: start;
-    gap: var(--s-8);
-  }
-
-  .tries p {
-    color: var(--muted);
-    font-size: var(--t-sm);
-  }
-
-  .tries div {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-2);
-    margin-top: var(--s-3);
-  }
-
-  .tries button {
-    min-height: 44px;
-    padding: 0 var(--s-3);
-    border: 1px solid var(--line-strong);
-    border-radius: 99px;
-    background: none;
-    color: var(--ink);
-    font: inherit;
-    font-size: var(--t-sm);
-    cursor: pointer;
-    transition: transform 100ms ease-out;
-  }
-
-  @media (hover: hover) {
-    .tries button:hover {
-      background: var(--surface);
-    }
-  }
-
-  .tries button:active {
-    transform: scale(0.97);
-  }
-
-  .why {
-    display: grid;
-    align-content: start;
-    gap: var(--s-2);
-    min-height: 190px;
-  }
-
-  .why__line {
-    font-size: var(--t-lg);
-    font-weight: var(--w-bold);
-    letter-spacing: -0.025em;
-    line-height: 1.15;
-    overflow-wrap: anywhere;
-  }
-
-  .why__what {
-    margin-top: var(--s-2);
-    font-weight: var(--w-medium);
-  }
-
-  .why__how,
-  .side__note {
-    color: var(--muted);
-    line-height: 1.6;
-    text-wrap: pretty;
-  }
-
-  .side__note {
-    font-size: var(--t-xs);
-  }
-
-  /* Room for it, the phone stands beside the headline: both are the first thing you
-     see. The wrapper steps aside so its two halves sit on the page's own grid. */
-  @media (max-width: 1139px) {
-    .today {
-      grid-template:
-        "start start" auto
-        "phone side" auto
-        "phone more" 1fr / 400px minmax(0, 1fr);
-      gap: var(--s-6) var(--s-12);
-    }
-
-    .side {
-      padding-top: 116px;
-    }
-  }
-
+  /* Rows are 32px in the app. On a phone here they grow so each number is easy to tap. */
   @media (max-width: 899px) {
-    .today {
-      grid-template:
-        "start" auto
-        "phone" auto
-        "side" auto
-        "more" auto / minmax(0, 420px);
-      gap: var(--s-8);
-      justify-content: center;
-    }
-
     .handset {
-      margin-top: 100px;
+      --row: 44px;
+      margin-top: 104px;
     }
 
     .handset :global(.amy-cat--phone) {
-      top: -121px;
-      right: 28px;
+      top: -96px;
+      right: 24px;
       left: auto;
-      width: 180px;
+      width: 144px;
     }
 
     .handset :global(.amy-cat--phone .amy-cat__paws) {
-      top: 117px;
+      top: 94px;
+    }
+
+    .bar {
+      display: none;
+    }
+
+    .top {
+      margin: 14px 12px 16px;
     }
 
     .screen {
-      height: 560px;
+      height: 440px;
     }
 
     /* A phone this narrow has no room for a centred day beside the streak. */
@@ -724,19 +616,6 @@ const dock = [
       position: static;
       margin: 0 6px 0 auto;
       transform: none;
-    }
-
-    .side {
-      gap: var(--s-6);
-      padding-top: 0;
-    }
-
-    .why {
-      min-height: 168px;
-    }
-
-    .why__line {
-      font-size: var(--t-lg);
     }
   }
 
@@ -766,6 +645,7 @@ const dock = [
   const note = $<HTMLTextAreaElement>("note");
   const measure = $("measure");
   const rail = $("rail");
+  const hint = $("hint");
   const toast = $("toast");
   const sheet = $<HTMLFormElement>("sheet");
   const calInput = $<HTMLInputElement>("cal");
@@ -774,10 +654,10 @@ const dock = [
   const yours = new Map<string, number>();
   const statuses = new Map<string, Status>();
   const drawn = new WeakMap<Element, string>();
-  let about = ""; // the last line answered, the one the panel is about
   let commitLast = false;
   let editing: { norm: string; text: string } | null = null;
   let toastTimer = 0;
+  let hintTop = 0;
   let autoplay = !still;
 
   const number = (value: number) => value.toLocaleString("en-US");
@@ -794,46 +674,13 @@ const dock = [
     toastTimer = window.setTimeout(() => delete toast.dataset.show, 3200);
   }
 
-  /** The panel beside the phone: what Amy did with the last line, and why. */
-  function explain(text: string, status: Answer) {
-    let what = "";
-    let how = "";
-    if (status.kind === "yours") {
-      what = "Your number";
-      how =
-        status.times === 1
-          ? `You set ${number(status.per)} for "${status.name}", so that's what it is. Amy doesn't ask the model about foods you've corrected.`
-          : `You set ${number(status.per)} for "${status.name}". Amy takes off the plural and does ${status.times} × ${number(status.per)}. No model needed.`;
-    } else if (status.kind === "typed") {
-      what = "You typed the number";
-      how = "The calories are already in the line, so there's nothing to look up. It logs at once, with or without a connection.";
-    } else if (status.kind === "not-food") {
-      what = "Probably not food";
-      how = "It stays in the note and logs nothing. In the app you can tap the chip if Amy got it wrong.";
-    } else if (status.kind === "unknown") {
-      what = "Amy won't guess";
-      how = "The demo has no number for this, so it does what Amy does without an AI key. Tap + cal, put one in, and it will know next time.";
-    } else if (status.sure < 0.6) {
-      what = "A shaky estimate";
-      how = `${status.assumed} That's vague enough that the number gets a ~ and turns orange.`;
-    } else {
-      what = status.sure >= 0.8 ? "A confident estimate" : "An estimate";
-      how = `${status.assumed} Tap the number if that's not what you had.`;
-    }
-    $("why-line").textContent = text.trim();
-    $("why-what").textContent = what;
-    $("why-how").textContent = how;
-  }
-
   function resolve(row: Row) {
     const found = answer(row.text, yours);
     const settle = () => {
       statuses.set(row.norm, found);
-      if (about === row.norm) explain(row.text, found);
       document.dispatchEvent(new CustomEvent("amy:logged", { detail: found.kind !== "unknown" }));
       render(row.norm);
     };
-    about = row.norm;
     // Your own numbers land at once. The model takes a moment, so the demo does too.
     if (found.kind !== "estimate") return settle();
     statuses.set(row.norm, { busy: true });
@@ -889,23 +736,14 @@ const dock = [
       return sum + (status && "cal" in status ? status.cal : 0);
     }, 0);
     $("total").textContent = number(total);
+    hint.hidden = autoplay || !note.value || list[list.length - 1].text !== "" || document.activeElement === note;
+    hintTop = heights.slice(0, -1).reduce((sum, height) => sum + height, 0);
     follow();
   }
   const follow = () => {
     rail.style.transform = `translateY(${-note.scrollTop}px)`;
+    hint.style.transform = `translateY(${hintTop - note.scrollTop}px)`;
   };
-
-  function add(line: string) {
-    const text = note.value.replace(/\s+$/, "");
-    note.value = `${text ? `${text}\n` : ""}${line}\n`;
-    commitLast = false;
-    about = normalize(line);
-    const status = statuses.get(about);
-    if (status && !status.busy) explain(line, status);
-    render();
-    note.scrollTop = note.scrollHeight;
-    follow();
-  }
 
   // ---- the edit sheet ----
   function open(row: Row) {
@@ -958,7 +796,6 @@ const dock = [
     // Anything else in today's note that this answers ("2 lattes") is worked out again.
     for (const [key, status] of statuses) if (!status.busy && (key === norm || status.kind === "unknown" || status.kind === "yours")) statuses.delete(key);
     render(norm);
-    explain(text, statuses.get(norm) as Answer);
     close();
     say(adding ? `Logged ${number(Math.round(cal))} cal. Amy will remember "${text}".` : `Saved. Amy will reuse this for "${text}".`);
   });
@@ -976,23 +813,11 @@ const dock = [
   });
 
   root.querySelectorAll<HTMLElement>("[data-says]").forEach((button) => button.addEventListener("click", () => say(button.dataset.says!, "info")));
-  root.querySelectorAll<HTMLElement>("[data-try]").forEach((button) =>
-    button.addEventListener("click", () => {
-      takeOver();
-      add(button.dataset.try!);
-    }),
-  );
 
   // ---- typing ----
   note.addEventListener("input", () => {
     commitLast = false;
     render();
-    // A line it already knows isn't looked up again, but the panel still follows it.
-    const last = rows().filter((row) => row.done && loggable(row.text)).at(-1);
-    if (!last || last.norm === about) return;
-    about = last.norm;
-    const status = statuses.get(about);
-    if (status && !status.busy) explain(last.text, status);
   });
   note.addEventListener("scroll", follow, { passive: true });
   note.addEventListener("focus", () => {
@@ -1022,6 +847,7 @@ const dock = [
     if (!autoplay) return;
     if (line >= script.length) {
       autoplay = false;
+      render();
       return;
     }
     const text = script[line];
@@ -1035,19 +861,18 @@ const dock = [
   for (const line of script) statuses.set(normalize(line), answer(line, yours));
   if (autoplay) {
     started = true;
-    note.value = `${script[0]}\n`;
-    for (const line of script.slice(1)) statuses.delete(normalize(line));
-    explain(script[0], answer(script[0], yours));
+    note.value = `${script.slice(0, 2).join("\n")}\n`;
+    for (const line of script.slice(2)) statuses.delete(normalize(line));
     const seen = new IntersectionObserver(
       (entries) => {
         const entry = entries[entries.length - 1];
         if (!entry.isIntersecting) return;
         seen.disconnect();
-        if (autoplay) timer = window.setTimeout(() => type(1, 1), 1200);
+        if (autoplay) timer = window.setTimeout(() => type(2, 1), 1200);
       },
       { threshold: 0.45 },
     );
     seen.observe(root.querySelector(".phone")!);
-  } else explain(script[script.length - 1], answer(script[script.length - 1], yours));
+  }
   render();
 </script>

@@ -1,419 +1,506 @@
 ---
-// Amy's announcement post: a title, a paragraph that says what it is, then the news.
-// The cat turns up on whatever edge it can find.
+// Amy's post: what it is, why he wanted it, how it works, then what AI got wrong and
+// what he fixed. The cat turns up three times, always holding on to something.
 import Links from "../../components/story/Links.astro";
 import Mark from "../../components/story/Mark.astro";
 import Shot from "../../components/story/Shot.astro";
-import barcode from "../../content/projects/amy/05-barcode.webp";
+import line from "../../content/projects/amy/02-line.webp";
 import widgets from "../../content/projects/amy/06-widgets.webp";
 import StoryLayout from "../../layouts/StoryLayout.astro";
 import Cat from "../../stories/amy/Cat.astro";
 import Days from "../../stories/amy/Days.astro";
-import Diary from "../../stories/amy/Diary.astro";
+import barcode from "../../stories/amy/img/barcode.webp";
+import firstDamaged from "../../stories/amy/img/first-damaged.webp";
+import firstList from "../../stories/amy/img/first-list.webp";
+import nowDamaged from "../../stories/amy/img/now-damaged.webp";
+import nowList from "../../stories/amy/img/now-list.webp";
+import week from "../../stories/amy/img/week.webp";
+import Pair from "../../stories/amy/Pair.astro";
 import Receipt from "../../stories/amy/Receipt.astro";
 import Today from "../../stories/amy/Today.astro";
 ---
 
 <StoryLayout slug="amy">
-  <article class="amy-post">
-    <header class="amy-in amy-open">
-      <h1><Mark slug="amy" size={80} class="amy-mark" /> Amy counts calories from a list</h1>
-      <Today>
-        <div slot="start" class="amy-first">
-          <p>
-            Amy is my calorie tracker for Android. You write down what you ate, one food per line, and the calories show
-            up next to it.
-          </p>
-          <Links slug="amy" />
-        </div>
-        <div slot="more" class="st-prose amy-why">
-          <p>
-            In most calorie apps, one coffee is a small job. You search, tap a result, fix the serving, confirm, and close
-            an offer for the paid plan.
-          </p>
-          <p>
-            There's an iPhone app, also called Amy, where you just type into a note. I wanted that on Android, so I built
-            one.
-          </p>
-          <p>It's open source under GPL-3.0. There's no account and no ads, and your diary stays on your phone.</p>
-        </div>
-      </Today>
-    </header>
+  <header class="text amy-open">
+    <h1><Mark slug="amy" size={48} class="amy-mark" /> Write what you ate and Amy counts it</h1>
+    <p class="amy-lead">
+      Amy is my calorie tracker for Android. Put one food on each line, and the calories show up
+      next to it.
+    </p>
+    <Links slug="amy" />
+  </header>
 
-    <section class="amy-in amy-once">
-      <Days />
-      <div class="st-prose" data-reveal>
-        <h2>It only asks about your latte once</h2>
-        <p>
-          Write "latte" on Monday and Amy asks what's in it. You say 190. On Tuesday you write "2 lattes" and get 380
-          straight away, with nothing sent anywhere.
-        </p>
-        <p>
-          You can add an AI key for the rest. Then only the lines your phone can't answer go out, and shaky estimates come
-          back orange with&nbsp;a&nbsp;~.
-        </p>
-      </div>
-    </section>
+  <figure class="wide amy-hero">
+    <div class="amy-hero__phones">
+      <Shot
+        phone
+        eager
+        sizes="250px"
+        src={line}
+        alt="Two eggs and toast opened up in Amy, split into fried eggs at 180 calories and sourdough toast at 210"
+      />
+      <Today />
+      <Shot
+        phone
+        eager
+        sizes="250px"
+        src={widgets}
+        alt="An Android home screen with Amy's two widgets, showing today's food and 1,105 calories"
+      />
+    </div>
+    <figcaption>
+      The phone with the cat on it works. Type a food and press Enter. It's a demo that knows about 30 foods, and nothing you type leaves this
+      page.<span class="amy-hero__sides"> On the left is a line opened up, and on the right are the home screen widgets.</span>
+    </figcaption>
+  </figure>
 
-    <section class="amy-in amy-made">
-      <div class="st-prose" data-reveal>
-        <h2>It doesn't make numbers up anymore</h2>
-        <p>
-          It used to. Up to version 1.0.10, if you had no key or the request failed, Amy filled in a number anyway. Most
-          things were 520. Anything with "chick" in it was 1,150, so chickpeas were too.
-        </p>
-        <p>
-          I deleted that function. Now you get <strong>Retry</strong>, or a <strong>+ cal</strong> button to put in your
-          own number. A gap is easy to fix. A wrong number you never notice isn't.
-        </p>
-      </div>
+  <section class="text st-prose amy-first">
+    <h2>I'm losing weight, and the apps I tried were bad</h2>
+    <p>
+      I wanted an easy way to log calories, so I tried the open-source apps and the paid ones. They were all kind of
+      bad. In most of them, one coffee is a small job. You search, tap a result, fix the serving, confirm,
+      and close an offer for the paid plan.
+    </p>
+    <p>
+      Then I found a cool one. It's called <a href="https://amyfoodjournal.com/">Amy Food Journal</a>, and you just type
+      what you ate, like a note. But it's only on iPhone, and I wanted it on Android.
+    </p>
+    <p>
+      So I decided to see if AI could clone it. This was back in the GPT-5 Sol days, and I was pushing to see how far it
+      could go. My Amy is a separate app with its own code, but the idea, the name, the layout and the cat all started with
+      theirs.
+    </p>
+  </section>
+
+  <section class="text st-prose">
+    <h2>It only asks about your latte once</h2>
+    <p>When you finish a line, Amy looks for the calories in three places, in this order:</p>
+    <ol>
+      <li>
+        <strong>Numbers you've given it before.</strong> Say a latte is 190 once, and it's 190 every time. Write "2 lattes"
+        and you get 380. This happens on your phone, so it works with no internet.
+      </li>
+      <li><strong>A number in the line.</strong> "Protein bar 210 cal" is 210.</li>
+      <li>
+        <strong>AI, if you turn it on.</strong> You add your own key from OpenRouter, a service that sells access to AI
+        models. Amy sends the foods it doesn't know, tells you what it assumed, and puts a ~ on the ones it isn't sure about.
+      </li>
+    </ol>
+    <p>If none of those work, it asks you. It doesn't guess.</p>
+  </section>
+
+  <figure class="wide amy-days">
+    <Days />
+    <figcaption>
+      The green numbers are the ones you gave it. By Wednesday, pad thai is the only thing Amy has to ask the AI about.
+    </figcaption>
+  </figure>
+
+  <section class="text st-prose">
+    <p>
+      If the food has a barcode, you can scan it. Those numbers come from Open Food Facts, a free food database that anyone
+      can add to, so you don't need a key.
+    </p>
+    <p>
+      You can also say what you ate, take a photo of it, or save a meal you eat a lot. It all ends up as a line in the same
+      list, and the list adds up into your week.
+    </p>
+  </section>
+
+  <div class="wide amy-figure">
+    <Pair
+      left={{ src: barcode, alt: "A scanned energy bar in Amy, 250 calories for one bar, with a button to log it" }}
+      right={{ src: week, alt: "A week in Amy, with a bar for each day's calories next to a goal of 2,200 a day" }}
+      caption="A scanned energy bar, where you pick how many you had and log it, and a week of calories against the daily goal."
+    />
+  </div>
+
+  <section class="text st-prose">
+    <h2>The AI's first version did an okay job</h2>
+    <p>
+      I gave it screenshots and a video of the iPhone app, and the plan was to "build a close Android recreation". It worked.
+      It had the list, the streak and the cat, and you could log a whole day in it. Then you look at the numbers.
+    </p>
+  </section>
+
+  <div class="wide amy-figure">
+    <Pair
+      left={{
+        label: "The first version",
+        src: firstList,
+        alt: "The first version of Amy. A latte, yogurt, a banana and a protein bar are all 520 calories, and the numbers sit one row too high after the yogurt",
+      }}
+      right={{
+        label: "Amy now",
+        src: nowList,
+        alt: "The same five foods in Amy now, with five different numbers, each beside its own food",
+      }}
+      caption="The same five foods. The first version says almost everything is 520, even the protein bar with 210 typed next to it. The yogurt takes up two rows, so every number after it is next to the wrong food."
+    />
+  </div>
+
+  <section class="text st-prose">
+    <p>
+      It got better over time, but I had to do a bunch of manual fixes. I've put out ten more versions since that one, and
+      most of what's in them is fixing. Here are a few:
+    </p>
+    <ul>
+      <li>The keyboard covered the boxes you were supposed to type in.</li>
+      <li>
+        I asked for changes to the home screen widget, and the new one stopped showing what I'd eaten. Two versions later I
+        put the old one back.
+      </li>
+      <li>"Big dinner 1,200 cal" got logged as 1 calorie.</li>
+      <li>If you changed a line to a different food, it kept the old food's calories.</li>
+    </ul>
+  </section>
+
+  <section class="text st-prose">
+    <h2>Then I had another AI read the whole app</h2>
+    <p>
+      After version 1.0.10, I asked a different AI model to go through all of Amy and look for problems. The one automatic
+      check Amy had was passing, but that check only catches broken code. It can't tell you a number is wrong. The new
+      model came back with a long list, and five things on it could lose your food or log it wrong.
+    </p>
+    <p>
+      Then I asked about the part you use every day, how accurate Amy is and how logging feels. That's how I found out it
+      forgot every correction. You could change a protein shake to 160, and the next time you typed it, Amy would ask the AI
+      again. Asking about your latte once came out of that.
+    </p>
+    <p>
+      I had most of the list fixed for version 1.0.11, along with Amy's first real tests, which
+      check the answers and not just the code. These are two of the worst things it found.
+    </p>
+  </section>
+
+  <section class="text st-prose">
+    <h2>It was making numbers up</h2>
+    <p>
+      Those 520s weren't bad estimates. If you had no AI key, or the AI didn't answer, Amy filled in a number anyway.
+      Almost everything was 520. Anything with "egg" in it was 390, so eggplant was too. Anything
+      with "chick" in it was 1,150, because that's a Chick-fil-A meal. Chickpeas also have "chick" in them.
+    </p>
+  </section>
+
+  <figure class="amy-receipt" data-reveal>
+    <div class="amy-receipt__paper">
+      <Cat mood="away" class="amy-cat--sorry" paws />
       <Receipt />
-      <Cat mood="away" class="amy-cat--sorry" />
-    </section>
+    </div>
+    <figcaption>
+      What Amy used to log for these foods with no key. The last line is yours, so try your own lunch.
+    </figcaption>
+  </figure>
 
-    <section class="amy-in amy-diary">
-      <div class="amy-diary__top" data-reveal>
-        <h2>Your diary survives a crash</h2>
-        <p>The pie goes in the case before it goes on the menu. Amy saves your diary the same way.</p>
-      </div>
-      <Diary />
-      <div class="amy-diary__notes st-prose" data-reveal>
-        <p>
-          Everything used to sit in one row of storage. If Amy couldn't read that row, it opened an empty diary and saved
-          it over yours.
-        </p>
-        <p>
-          Now every month has its own row, and the index that lists them is written last. If something still can't be read,
-          Amy stops, tells you, and lets you copy your data out.
-        </p>
-      </div>
-    </section>
+  <section class="text st-prose">
+    <p>
+      That's gone. Now if Amy doesn't have a number, you see a{" "}
+      <span class="amy amy-inline"><span class="amy-chip">+ cal</span></span> button to put in your own. If the AI didn't answer, you
+      get a{" "}
+      <span class="amy amy-inline"><span class="amy-chip amy-chip--retry">Retry</span></span> button. A gap is easy to fix. A wrong number
+      you never notice isn't.
+    </p>
+  </section>
 
-    <section class="amy-in amy-end">
-      <div class="amy-end__phones" data-reveal>
-        <Shot phone src={widgets} alt="Android home screen with Amy's two widgets showing today's lines and calories" />
-        <Shot phone src={barcode} alt="Barcode result for an energy bar with servings and a log button" />
-      </div>
-      <div class="st-prose" data-reveal>
-        <h2>Next is IzzyOnDroid</h2>
-        <p>
-          Then you can install Amy from an F-Droid app and get updates there. Getting ready took the download from 98 MB to
-          25 MB.
-        </p>
-        <p>
-          The widgets, camera and dictation need more testing on real phones. If something breaks on
-          yours, <a href="https://github.com/kausthubh-coder/amy/issues">tell me on GitHub</a>.
-        </p>
-      </div>
-      <Cat mood="asleep" class="amy-cat--end" paws />
-    </section>
-  </article>
+  <section class="text st-prose">
+    <h2>One bad save could wipe your diary</h2>
+    <p>
+      There's no account, so your diary only lives on your phone. Amy used to keep the whole thing in one piece, every food
+      from every day. If it couldn't read that piece when it opened, it made a new empty diary and saved it over yours.
+    </p>
+  </section>
+
+  <div class="wide amy-figure">
+    <Pair
+      left={{
+        label: "The first version",
+        src: firstDamaged,
+        alt: "The first version of Amy showing its welcome screen, Set your target, as if the person had never used it",
+      }}
+      right={{
+        label: "Amy now",
+        src: nowDamaged,
+        alt: "Amy now, saying it could not open the diary, that nothing has been deleted, with buttons to try again or copy the raw data",
+      }}
+      caption="The same diary, damaged on purpose and opened in both. The first version welcomes you like a new user, and your old food is already gone. Amy now stops, tells you, and lets you copy your data out."
+    />
+  </div>
+
+  <section class="text st-prose">
+    <p>
+      Now each month is saved on its own, and the list of months is saved last. If your phone dies halfway through a save,
+      the list never points at a month that isn't there. And if something still can't be read, Amy leaves it alone until you
+      decide.
+    </p>
+  </section>
+
+  <section class="text st-prose">
+    <h2>It's out now, and it's free</h2>
+    <p>
+      Amy is on version 1.0.12, and it's been downloaded 160 times from GitHub. It's open source under GPL-3.0, with no
+      account, no ads and no tracking. It needs Android 7 or newer on a 64-bit (arm64) phone.
+    </p>
+    <p>
+      For now you install the APK, which is the app as a file, straight from GitHub. Next I want to get it on IzzyOnDroid, a
+      catalog of open-source Android apps, so you can get updates there. Getting ready for that took the download from 98 MB
+      to 25 MB.
+    </p>
+    <p>
+      The widgets, camera and dictation still need testing on more phones. If something breaks on
+      yours, <a href="https://github.com/kausthubh-coder/amy/issues">tell me on GitHub</a>.
+    </p>
+    <Links slug="amy" class="amy-links" />
+  </section>
+
+  <div class="text amy-end">
+    <Cat mood="asleep" class="amy-cat--end" paws />
+  </div>
 </StoryLayout>
 
 <style>
-  .amy-post {
+  :global(.story[data-story="amy"]) {
+    --t-h2: 1.5rem;
+    --amy-mark: light-dark(#6e5bff, #9083ff);
     overflow-x: clip;
   }
 
-  .amy-in {
-    position: relative;
-    width: min(1120px, 100% - var(--gutter) * 2);
-    margin-inline: auto;
-  }
-
-  /* ---- opening: a centred title, then the phone between two columns of text ---- */
+  /* ---- first screen: the title, the links, then three phones and the cat ---- */
   .amy-open {
-    padding-top: var(--s-16);
+    display: grid;
+    gap: var(--s-4);
+    padding-top: 72px;
   }
 
   h1 {
-    max-width: 14ch;
-    margin: 0 auto;
-    font-size: calc(var(--t-hero) * 1.5);
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    font-size: var(--t-xl);
     font-weight: var(--w-bold);
-    letter-spacing: -0.045em;
-    line-height: 0.98;
-    text-align: center;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
   }
 
   h1 :global(.amy-mark) {
-    display: inline-block;
-    width: 0.86em;
-    height: 0.86em;
-    margin-right: 0.02em;
-    vertical-align: -0.1em;
     rotate: -7deg;
   }
 
-  .amy-first {
-    display: grid;
-    gap: var(--s-6);
-    padding-top: var(--s-12);
-  }
-
-  .amy-first p {
+  .amy-lead {
     font-size: var(--t-lg);
     line-height: 1.5;
     text-wrap: pretty;
   }
 
-  .amy-why {
-    padding-top: var(--s-12);
-  }
-
-  .amy-open :global(.side) {
-    padding-top: var(--s-12);
-  }
-
-  /* ---- the news ---- */
-  .amy-post h2 {
-    font-size: calc(var(--t-h2) * 1.5);
-    letter-spacing: -0.035em;
-    line-height: 1.04;
-  }
-
-  .st-prose {
-    gap: var(--s-6);
-  }
-
-  .st-prose a {
-    color: var(--ink);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-
-  .amy-once {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    gap: var(--s-24);
+  .amy-open :global(.st-links .link),
+  .text :global(.amy-links .link) {
+    display: inline-flex;
     align-items: center;
-    margin-top: calc(var(--s-24) * 1.5);
+    min-height: 24px;
   }
 
-  .amy-made {
+  .amy-hero {
+    margin: 0;
+  }
+
+  .amy-hero__phones {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 420px;
-    gap: var(--s-24);
-    align-items: start;
-    margin-top: calc(var(--s-24) * 1.5);
-    padding-right: var(--s-12);
-  }
-
-  .amy-made .st-prose {
-    max-width: 500px;
-    padding-top: var(--s-12);
-  }
-
-  .amy-made :global(.receipt) {
-    z-index: 1;
-  }
-
-  .amy-made :global(.amy-cat--sorry) {
-    position: absolute;
-    bottom: -150px;
-    left: calc(50% - 50vw - 84px);
-    width: 260px;
-    rotate: 32deg;
-  }
-
-  .amy-diary {
-    margin-top: calc(var(--s-24) * 2);
-  }
-
-  .amy-diary__top {
-    display: grid;
-    gap: var(--s-4);
-    justify-items: center;
-    text-align: center;
-  }
-
-  .amy-diary__top h2 {
-    font-size: calc(var(--t-hero) * 1.1);
-  }
-
-  .amy-diary__top p {
-    max-width: 44ch;
-    color: var(--muted);
-    font-size: var(--t-lg);
-    line-height: 1.5;
-    text-wrap: balance;
-  }
-
-  .amy-diary__notes {
-    grid-template-columns: repeat(2, minmax(0, 400px));
-    gap: var(--s-6) var(--s-16);
-    justify-content: center;
-    margin-top: var(--s-16);
-  }
-
-  .amy-end {
-    display: grid;
-    grid-template-columns: 520px minmax(0, 1fr);
-    gap: var(--s-24);
-    align-items: center;
-    margin-top: calc(var(--s-24) * 1.5);
-    padding-bottom: var(--s-24);
-    border-bottom: 1px solid var(--line-strong);
-  }
-
-  .amy-end .st-prose {
-    max-width: 440px;
-    padding-bottom: calc(var(--s-24) * 1.5);
-  }
-
-  .amy-end__phones {
-    display: flex;
+    grid-template-columns: 250px 400px 250px;
+    gap: var(--s-12);
     align-items: end;
-    margin-left: -64px;
+    justify-content: center;
   }
 
-  .amy-end__phones :global(figure:first-child) {
-    width: 320px;
-    flex: none;
-    rotate: -5deg;
+  .amy-hero__phones > :global(.st-shot) {
+    width: 250px;
   }
 
-  .amy-end__phones :global(figure:last-child) {
-    width: 220px;
-    flex: none;
-    margin: 0 0 -40px -24px;
+  .amy-hero__phones > :global(.st-shot:first-child) {
+    rotate: -4deg;
+  }
+
+  .amy-hero__phones > :global(.st-shot:last-child) {
     rotate: 4deg;
   }
 
-  .amy-end :global(.amy-cat--end) {
+  .amy-hero figcaption,
+  .amy-days figcaption,
+  .amy-receipt figcaption,
+  .amy-figure :global(.pair > figcaption) {
+    max-width: 35rem;
+    margin-inline: auto;
+    font-size: var(--t-sm);
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .amy-hero figcaption {
+    margin-top: var(--s-8);
+  }
+
+  /* ---- the post ---- */
+  section.text {
+    margin-top: var(--s-16);
+  }
+
+  section.text h2 {
+    margin-bottom: var(--s-1);
+  }
+
+  .amy-figure + section.text:not(:has(h2)),
+  .amy-days + section.text,
+  .amy-receipt + section.text {
+    margin-top: var(--s-12);
+  }
+
+  .st-prose a:not(.button, .link) {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--amy-mark);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  ol,
+  ul {
+    display: grid;
+    gap: var(--s-3);
+    margin: 0;
+    padding-left: var(--s-6);
+  }
+
+  ul {
+    list-style: disc;
+  }
+
+  ol {
+    list-style: decimal;
+  }
+
+  li {
+    padding-left: var(--s-1);
+  }
+
+  li::marker {
+    color: var(--amy-mark);
+    font-weight: var(--w-bold);
+  }
+
+  .amy-inline {
+    display: inline-flex;
+    border-radius: 99px;
+    background: var(--amy-bg);
+    margin-inline: 2px;
+    vertical-align: baseline;
+  }
+
+  .amy-inline .amy-chip {
+    min-width: 0;
+    height: 22px;
+  }
+
+  .amy-days {
+    margin: var(--s-12) 0 0;
+  }
+
+  .amy-days figcaption {
+    margin-top: var(--s-8);
+  }
+
+  .amy-figure {
+    width: min(100%, 960px);
+    margin: var(--s-12) auto 0;
+  }
+
+  /* ---- the receipt, with the cat that knows what it did ---- */
+  .amy-receipt {
+    margin: 0;
+    padding-inline: var(--gutter);
+  }
+
+  .amy-receipt__paper {
+    position: relative;
+    width: min(380px, 100%);
+    margin: 132px auto 0;
+  }
+
+  .amy-receipt__paper :global(.amy-cat--sorry) {
     position: absolute;
-    right: 40px;
-    bottom: -14px;
-    width: 220px;
+    top: -106px;
+    left: 36px;
+    width: 156px;
+  }
+
+  .amy-receipt__paper :global(.amy-cat--sorry .amy-cat__paws) {
+    top: 102px;
+    margin: 0;
+  }
+
+  /* Over her face, under her paws. */
+  .amy-receipt__paper :global(.receipt) {
+    position: relative;
+    z-index: 1;
+  }
+
+  .amy-receipt figcaption {
+    margin-top: var(--s-8);
+  }
+
+  /* ---- the end: she sleeps on the last line ---- */
+  .text :global(.amy-links) {
+    margin-top: var(--s-2);
+  }
+
+  .amy-end {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: var(--s-8);
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .amy-end :global(.amy-cat--end) {
+    width: 150px;
+    margin: 0 var(--s-6) -8px 0;
   }
 
   .amy-end :global(.amy-cat--end .amy-cat__paws) {
-    top: calc(100% - 18px);
+    top: calc(100% - 12px);
   }
 
   :global(.story[data-story="amy"] > .site-foot) {
-    margin-top: 0;
-    padding-top: var(--s-6);
+    margin-top: var(--s-12);
   }
 
-  @media (max-width: 1139px) {
-    .amy-open :global(.side) {
-      padding-top: 116px;
+  @media (max-width: 1080px) {
+    .amy-hero__phones {
+      grid-template-columns: minmax(0, 400px);
     }
 
-    .amy-why {
-      padding-top: 0;
-    }
-
-    .amy-once,
-    .amy-made {
-      gap: var(--s-12);
-    }
-
-    .amy-end {
-      grid-template-columns: 420px minmax(0, 1fr);
-      gap: var(--s-12);
-    }
-
-    .amy-end__phones {
-      margin-left: -20px;
-    }
-
-    .amy-end__phones :global(figure:first-child) {
-      width: 260px;
-    }
-
-    .amy-end__phones :global(figure:last-child) {
-      width: 190px;
+    .amy-hero__phones > :global(.st-shot),
+    .amy-hero__sides {
+      display: none;
     }
   }
 
   @media (max-width: 899px) {
+    :global(.story[data-story="amy"]) {
+      --gutter: var(--s-4);
+    }
+
     .amy-open {
-      padding-top: calc(var(--s-16) + var(--s-6));
+      gap: var(--s-3);
     }
 
-    .amy-first {
-      padding-top: var(--s-6);
+    .amy-lead {
+      font-size: var(--t-md);
     }
 
-    .amy-open :global(.side) {
-      padding-top: 0;
+    .st-prose a:not(.button, .link) {
+      padding-block: var(--s-3);
     }
 
-    .amy-once,
-    .amy-made,
-    .amy-end {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--s-12);
-      padding-right: 0;
-    }
-
-    .amy-once,
-    .amy-made,
-    .amy-diary,
-    .amy-end {
-      margin-top: var(--s-24);
-    }
-
-    .amy-once .st-prose {
-      order: -1;
-    }
-
-    .amy-made .st-prose {
-      padding-top: 0;
-    }
-
-    .amy-made :global(.receipt) {
-      width: min(340px, 100%);
-      margin-left: auto;
-    }
-
-    .amy-made :global(.amy-cat--sorry) {
-      bottom: -124px;
-      left: -76px;
-      width: 180px;
-    }
-
-    .amy-diary {
-      margin-top: calc(var(--s-24) * 1.75);
-    }
-
-    .amy-diary__notes {
-      grid-template-columns: minmax(0, 1fr);
-      margin-top: var(--s-12);
-    }
-
-    .amy-end .st-prose {
-      padding-bottom: 80px;
-    }
-
-    .amy-end__phones {
-      margin-bottom: 40px;
-      margin-left: -28px;
-    }
-
-    .amy-end__phones :global(figure:first-child) {
-      width: 236px;
-    }
-
-    .amy-end__phones :global(figure:last-child) {
-      width: 170px;
-    }
-
-    .amy-end :global(.amy-cat--end) {
-      right: 8px;
-      width: 150px;
-    }
-
-    .amy-end :global(.amy-cat--end .amy-cat__paws) {
-      top: calc(100% - 10px);
-    }
-  }
-
-  @media (max-width: 620px) {
-    h1 {
-      text-align: left;
+    .amy-open :global(.st-links .link),
+    .text :global(.amy-links .link) {
+      min-height: 44px;
     }
   }
 </style>
