@@ -309,86 +309,45 @@
     krida: {
       size: [1120, 700],
       bg: "#000000",
-      duration: 13400,
+      duration: 10400,
       build(P) {
-        // 1. The dock on a laptop (captures 1440 wide, CSS pixels): hover along the bubbles,
-        // then press search and it stretches out of its bubble while the panel grows above it.
-        const f = 1120 / 1440;
-        const cam = (W, cx, cy) => frame(f, W, cx, cy);
-        const desk = (n) => shot("krida", `desk-${String(n).padStart(2, "0")}.webp`);
-        const close = cam(700, 720, 750);
-        const wide = cam(1080, 720, 553);
-        const g0 = P.group([
-          { t: 0, o: 1, ...close },
-          { t: 2150, ...close },
-          { t: 3500, ...wide, e: "inOut" },
-          { t: 5900, ...cam(1060, 720, 553), o: 1 },
-          { t: 6300, o: 0 },
-          { t: 12600, o: 0, ...close },
-          { t: 13400, o: 1, e: "out" },
+        // A real watch party, recorded on two screens at once: Ana's laptop and Bo's phone.
+        // Bo's film stops loading, Ana's waits for it, and they go on together. The film is
+        // Sintel, one of Blender Studio's open films. Recordings: src/stories/krida/clips/.
+        const clip = (name) => `../../src/stories/krida/clips/hold-${name}.mp4`;
+        const start = 900;
+        const length = 10400;
+        // Both screens, with the laptop's top bar off the stage and the phone in front of it.
+        const phone = { x: 250, y: 300, w: 620 };
+        const screens = (at, parent) => {
+          P.video(clip("laptop"), { w: 1120, at, parent, style: "top:-50px" });
+          P.video(clip("phone"), {
+            w: phone.w,
+            at,
+            parent,
+            style: `left:${phone.x}px;top:${phone.y}px;border-radius:36px;box-shadow:0 0 0 7px #0e0c0b,0 0 0 9px rgba(255,255,255,.28),0 30px 60px -10px rgba(0,0,0,.8)`,
+          });
+        };
+        const cam = (s, cx, cy) => ({ s, x: 560 - cx * s, y: 350 - cy * s });
+        const live = P.group([
+          { t: 0, ...cam(1, 560, 350) },
+          { t: 2000 },
+          { t: 2900, ...cam(1.5, 560, 424), e: "inOut" },
+          { t: 4500 },
+          { t: 5400, ...cam(1.5, 430, 234), e: "inOut" },
+          { t: 7700 },
+          { t: 8500, ...cam(1, 560, 350), e: "inOut" },
+          { t: length },
         ]);
-        const open = [];
-        for (let n = 5; n <= 27; n++) open.push({ src: desk(n), t: 2150 + (n - 5) * 52 });
-        P.states(
-          [
-            { src: desk(1), t: 0 },
-            { src: desk(2), t: 620 },
-            { src: desk(3), t: 1180 },
-            { src: desk(4), t: 1720 },
-            ...open,
-            { src: desk(28), t: 3500 },
-            { src: desk(29), t: 4300 },
-            { src: desk(1), t: 12000 },
-          ],
-          { w: 1120, parent: g0, fade: 90 },
-        );
-        // The pointer rides the camera, so it's drawn half size to look normal at 2x.
-        const pt = (x, y) => ({ x: x * f, y: y * f });
-        P.cursor(
-          [
-            { t: 0, ...pt(980, 620), o: 0 },
-            { t: 200, o: 1 },
-            { t: 560, ...pt(656, 852) },
-            { t: 1120, ...pt(768, 852) },
-            { t: 1660, ...pt(844, 852) },
-            { t: 2300 },
-            { t: 2700, ...pt(900, 760), o: 0 },
-          ],
-          [2100],
-          { parent: g0, size: 0.5 },
-        );
+        screens((t) => start + Math.min(t, length - 20), live);
+        // The first frame comes back over the last one, so the loop is seamless.
+        screens(() => start, P.group([{ t: 0, o: 0 }, { t: length - 500 }, { t: length, o: 1, e: "soft" }]));
 
-        // 2. The player on a phone held sideways (captures 2532 wide): scrub, then the party.
-        const O = 6600;
-        const land = (n) => shot("krida", `land-0${n}.webp`);
-        const lw = 1120;
-        const ly = (700 - (lw * 1170) / 2532) / 2;
-        const la = (n) => (n * lw) / 2532;
-        const g1 = P.group([
-          { t: 0, o: 0, x: 0, y: ly, s: 1 },
-          { t: O - 300 },
-          { t: O + 100, o: 1, e: "out" },
-          { t: O + 5800 },
-          { t: O + 6200, o: 0 },
-        ]);
-        P.states(
-          [
-            { src: land(1), t: 0 },
-            { src: land(2), t: O + 1100 },
-            { src: land(1), t: O + 2900 },
-            { src: land(3), t: O + 3700 },
-          ],
-          { w: lw, parent: g1, fade: 200 },
-        );
-        P.tap(la(1380), la(849), O + 900, { parent: g1, size: 72 });
-        P.tap(la(4950 / 2), la(103), O + 3500, { parent: g1, size: 72 });
-
-        const top = "top:24px;bottom:auto";
         const low = "bottom:14px";
-        P.caption("The nav is one glass bubble", 250, 2000, top);
-        P.caption("Search stretches out of it", 2300, 5800, top);
-        P.caption("Hold the timeline to see that moment", O + 200, O + 2950, low);
-        P.caption("Watch together, with a queue and chat", O + 3700, O + 5700, low);
+        P.caption("Two screens, the same second", 250, 2000, low);
+        P.caption("Bo's wifi drops", 2300, 4500, low);
+        P.caption("So the film waits for Bo", 4900, 7800, low);
+        P.caption("And you go on together", 8500, 9950, low);
       },
     },
 
