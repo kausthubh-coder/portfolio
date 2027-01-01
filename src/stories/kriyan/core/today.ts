@@ -30,49 +30,6 @@ export interface DayItem {
   proposed?: boolean;
 }
 
-export type TimelineEntry =
-  | { kind: "anchor"; anchor: "wind"; time: number }
-  | { kind: "item"; item: DayItem; time: number; length: number }
-  | { kind: "gap"; from: number; to: number; now: boolean };
-
-/** A free stretch shorter than this isn't worth a row. */
-const MIN_GAP = 15;
-
-/** What's left of the day from now to Wind down, with the free stretches between. */
-export function timeline(items: DayItem[], dayEnd: number, now: number): TimelineEntry[] {
-  type Entry = { time: number; anchor?: "wind"; item?: DayItem };
-  const entries: Entry[] = [
-    { time: dayEnd, anchor: "wind" },
-    ...items.filter((i) => i.time !== null).map((item) => ({ time: item.time!, item })),
-  ];
-  const order = (e: Entry) => (e.anchor === "wind" ? 1e6 : e.time);
-  entries.sort((a, b) => order(a) - order(b) || (a.item?.title ?? "").localeCompare(b.item?.title ?? ""));
-  const out: TimelineEntry[] = [];
-  let cursor = now;
-  for (const e of entries) {
-    if (e.time - cursor >= MIN_GAP) out.push({ kind: "gap", from: cursor, to: e.time, now: cursor === now });
-    if (e.anchor) out.push({ kind: "anchor", anchor: e.anchor, time: e.time });
-    else out.push({ kind: "item", item: e.item!, time: e.time, length: e.item!.length ?? 0 });
-    cursor = Math.max(cursor, e.time + (e.item?.length ?? 0));
-  }
-  return out;
-}
-
-/** The lengths Fill offers for a stretch: never more than it holds, never a guess. */
-export const fillLengths = (room: number) => [30, 45, 60, 90, 120].filter((x) => x <= room);
-
-export const STEP = 15;
-
-/** Where a dragged task would land, as the ghost and the free stretch under it say it. */
+/** When a block runs: its start, and its end when it has a length. */
 export const landingText = (minutes: number, length: number | null) =>
   length ? `${formatClock(minutes)}–${formatClock(minutes + length)}` : formatClock(minutes);
-
-/**
- * Where in a stretch a drop lands: the stretch's top is its start, its foot its end, on the
- * quarter hour, and never so late that a task with a length runs past the end.
- */
-export function slotMinutes(from: number, to: number, share: number, length: number | null): number {
-  const latest = Math.max(from, to - Math.max(length ?? 0, STEP));
-  const at = Math.round((from + Math.min(1, Math.max(0, share)) * (to - from)) / STEP) * STEP;
-  return Math.min(latest, Math.max(from, at));
-}

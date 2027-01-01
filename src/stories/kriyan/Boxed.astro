@@ -1,0 +1,121 @@
+---
+// What timeboxing means: the same four tasks as a list, and with a slot each.
+import { icon } from "./icons.ts";
+import "./kriyan.css";
+
+const tasks = [
+  { title: "Finish problem set 4", at: "10:00", to: "11:30", min: 90, color: "purple" },
+  { title: "Call home", at: "12:00", to: "12:30", min: 30, color: "orange" },
+  { title: "Physics reading", at: "14:00", to: "15:00", min: 60, color: "teal" },
+  { title: "Fix the sign-in bug", at: "15:00", to: "16:00", min: 60, color: "blue" },
+];
+const free: Record<string, string> = { "Call home": "30 min", "Physics reading": "1 h 30" };
+---
+
+<figure class="kriyan-boxed">
+  <div class="kriyan-boxed__two">
+    <div>
+      <p class="kriyan-boxed__label">A to-do list</p>
+      <ul class="kr kr-frame kriyan-boxed__list">
+        {tasks.map((t) => <li data-color={t.color}><span class="kr-box" />{t.title}</li>)}
+      </ul>
+    </div>
+    <span class="kriyan-boxed__to" set:html={icon("arrow-right", 24)} />
+    <div>
+      <p class="kriyan-boxed__label">The same list, timeboxed</p>
+      <ol class="kr kr-frame kriyan-boxed__day">
+        {
+          tasks.map((t) => (
+            <>
+              {free[t.title] && (
+                <li class="kr-row">
+                  <span class="kr-hour" />
+                  <div class="kr-gap">
+                    <span>
+                      <b>{free[t.title]}</b> free
+                    </span>
+                  </div>
+                </li>
+              )}
+              <li class="kr-row">
+                <span class="kr-hour">{t.at}</span>
+                <div class="kr-block" data-color={t.color} style={`--min:${t.min}`}>
+                  <div class="kr-block__head">
+                    <span class="kr-box" />
+                    <span class="kr-title">{t.title}</span>
+                  </div>
+                  <p class="kr-meta">
+                    {t.at}–{t.to}
+                  </p>
+                </div>
+              </li>
+            </>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+  <figcaption>
+    The list looks short. The day shows that it's four hours of work, where each hour goes, and how much is still free.
+  </figcaption>
+</figure>
+
+<style>
+  .kriyan-boxed__two {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.25fr);
+    gap: var(--s-8);
+    align-items: center;
+  }
+
+  .kriyan-boxed__label {
+    margin-bottom: var(--s-3);
+    font-weight: var(--w-medium);
+  }
+
+  .kriyan-boxed__to {
+    display: flex;
+    margin-top: 32px;
+    color: var(--muted);
+  }
+
+  .kriyan-boxed__list {
+    padding: 8px 20px;
+  }
+
+  .kriyan-boxed__list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.16px;
+  }
+
+  .kriyan-boxed__list li + li {
+    border-top: 1px solid var(--kr-line);
+  }
+
+  .kriyan-boxed__day {
+    --ppm: 0.95;
+    padding: 12px 16px 12px 0;
+  }
+
+  @media (max-width: 760px) {
+    .kriyan-boxed__two {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-4);
+    }
+
+    .kriyan-boxed__to {
+      justify-self: center;
+      margin: 0;
+      rotate: 90deg;
+    }
+
+    .kriyan-boxed__day {
+      --ppm: 0.8;
+    }
+  }
+</style>

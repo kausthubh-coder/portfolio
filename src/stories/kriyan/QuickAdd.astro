@@ -1,13 +1,13 @@
 ---
-// The add sheet, over the day it adds to. Kriyan's own parser reads the sentence (quick.ts).
-import { still } from "./quick.ts";
+// The app's add sheet. Kriyan's own parser reads the sentence (quick.ts).
+import { EXAMPLES, still } from "./quick.ts";
 import "./kriyan.css";
 
 const first = still();
 ---
 
-<div class="kriyan-qa">
-  <div class="kriyan-qa__sheet">
+<figure class="kriyan-demo" data-quick>
+  <div class="kr kr-frame kriyan-qa">
     <div class="kriyan-qa__field">
       <div class="kriyan-qa__mirror" aria-hidden="true" data-mirror set:html={first.mirror} />
       <textarea rows="1" aria-label="Type a task" placeholder="Type a task" spellcheck="false" autocomplete="off" autocapitalize="off" enterkeyhint="done">{first.text}</textarea>
@@ -18,22 +18,24 @@ const first = still();
       <button type="button" class="kriyan-qa__add" data-add>Add</button>
     </div>
   </div>
-</div>
+  <div class="kriyan-qa__try">
+    <span>Try</span>
+    {EXAMPLES.slice(1).map((e, i) => <button type="button" data-example={i + 1}>{e.name}</button>)}
+  </div>
+  <figcaption>This is the app's own code, running on this page, so you can type your own. Nothing you type is saved or sent.</figcaption>
+</figure>
+
+<script>
+  import { mountQuick } from "./quick.ts";
+  mountQuick(document.querySelector<HTMLElement>("[data-quick]")!);
+</script>
 
 <style is:global>
   .kriyan-qa {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-  }
-
-  .kriyan-qa__sheet {
-    border-radius: 28px 28px 0 0;
-    background: var(--kr-overlay);
-    box-shadow: 0 0 0 1px var(--kr-line), 0 -16px 48px oklch(0% 0 0 / 0.14);
     display: flex;
     flex-direction: column;
+    /* Held at its usual height, so the page stays put as sentences change. */
+    min-height: 292px;
     padding: 28px 24px 20px;
   }
 
@@ -153,13 +155,45 @@ const first = still();
     cursor: default;
   }
 
-  @media (max-width: 899px) {
-    .kriyan-qa__sheet {
+  .kriyan-qa__try {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2);
+    margin-top: var(--s-4);
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+
+  .kriyan-qa__try button {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: 22px;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .kriyan-qa__try button:active {
+    background: var(--surface-2);
+  }
+
+  @media (hover: hover) {
+    .kriyan-qa__try button:hover {
+      background: var(--surface);
+    }
+  }
+
+  @media (max-width: 620px) {
+    .kriyan-qa {
+      min-height: 372px;
       padding: 20px 20px 16px;
     }
 
-    .kriyan-qa__chips {
-      margin: 16px 0;
+    .kr .kriyan-qa__chip {
+      min-height: 44px;
     }
   }
 </style>

@@ -3,34 +3,39 @@ import { bannerHtml, planHtml, startPlan } from "./plan.ts";
 import "./kriyan.css";
 ---
 
-<div class="kriyan-plan" data-plan-demo>
-  <p class="kriyan-day__name kriyan-plan__name">Sat</p>
+<figure class="kriyan-demo">
+<div class="kr kr-frame kriyan-plan" data-plan-demo>
+  <p class="kriyan-plan__name">Sat<i class="kriyan-dot" aria-hidden="true"></i></p>
   <div class="kriyan-plan__banner" data-banner aria-live="polite" set:html={bannerHtml(3)} />
   <ol data-plan aria-label="Saturday, with Claude's blocks" set:html={planHtml(startPlan())} />
   <div class="kriyan-plan__card" role="dialog" aria-label="A suggested block" data-card hidden></div>
 </div>
+  <figcaption>This works like the app does, with a made-up Saturday. Dashed blocks are Claude's. Solid ones are on the plan.</figcaption>
+</figure>
+
+<script>
+  import { mountPlan } from "./plan.ts";
+  mountPlan(document.querySelector<HTMLElement>("[data-plan-demo]")!);
+</script>
 
 <style is:global>
+  /* The two working pieces of the app, one width. */
+  .kriyan-demo {
+    width: min(100%, 540px);
+    margin-inline: auto;
+  }
+
   .kriyan-plan {
-    --ppm: 0.8;
-    height: 100%;
+    --ppm: 0.85;
     padding: 24px 20px 20px 8px;
   }
 
-  @media (max-height: 860px), (max-width: 899px) {
-    .kriyan-plan {
-      --ppm: 0.6;
-      --least: 48px;
-      --pad: 5px;
-    }
-
-    .kriyan-plan .kr-gap {
-      min-height: 32px;
-    }
-  }
-
   .kriyan-plan__name {
-    margin: 0 0 12px 16px;
+    margin: 0 0 16px 16px;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 40px;
+    letter-spacing: -1px;
   }
 
   .kriyan-plan__banner {
@@ -75,8 +80,18 @@ import "./kriyan.css";
     cursor: pointer;
   }
 
+  /* 44px to hit. A tap anywhere on the block opens it too. */
+  .kriyan-plan button.kr-title {
+    margin-block: -11px;
+    padding-block: 11px;
+  }
+
   .kriyan-plan .kr-block {
     transition: background-color 260ms;
+  }
+
+  .kriyan-plan > * {
+    transition: opacity 200ms var(--kr-ease);
   }
 
   .is-asking > :not(.kriyan-plan__card) {
@@ -140,13 +155,9 @@ import "./kriyan.css";
     color: var(--kr-on-ink);
   }
 
-  @media (max-width: 899px) {
+  @media (max-width: 620px) {
     .kriyan-plan {
       padding: 16px 12px 12px 0;
-    }
-
-    .kriyan-plan__name {
-      display: none;
     }
 
     /* The line under the title says it already, and the title needs the room. */

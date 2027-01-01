@@ -1,19 +1,17 @@
-// Quick add, live: Kriyan's own parser reads the sentence, and the same reading is shown the
-// way the app, the command line and an agent's call would have it.
+// Quick add, live: Kriyan's own parser reads the sentence, and the chips say what it understood.
 
 import { formatClock } from "./core/dates.ts";
-import { describeReminder, describeRepeat, dueWhen, formatDate, formatDay, formatDue, formatDuration, formatTimeRange } from "./core/format.ts";
+import { describeReminder, describeRepeat, formatDay, formatDue, formatDuration } from "./core/format.ts";
 import { parseTask, type ParsedTask, type SpanKind } from "./core/parse.ts";
 import type { SpaceColor } from "./core/today.ts";
 import { icon, type IconName } from "./icons.ts";
 import { esc } from "./render.ts";
 
 export const EXAMPLES = [
-  "Lab report fri 5pm for 1h30 #school/physics remind 1h before",
-  "Calculus every tue and thu 9am until 11 dec",
-  "Rent every month on the 1st remind day before at 20:00",
-  "Problem set 4 due thu 23:59 #school/calculus",
-  "Run every 2 days after done",
+  { name: "", text: "Lab report fri 5pm for 1h30 #school/physics remind 1h before" },
+  { name: "A class", text: "Calculus every tue and thu 9am for 1h15 #school/calculus" },
+  { name: "Homework", text: "Problem set 4 due thu 23:59 #school/calculus" },
+  { name: "A habit", text: "Run every 2 days after done" },
 ];
 
 /** The spaces this made-up person already has. */
@@ -57,26 +55,6 @@ export function marked(text: string, p: ParsedTask): string {
   return `${out}${esc(text.slice(at))}\n`;
 }
 
-/** What `kriyan add` prints: packages/cli/src/run.ts. */
-export function printed(text: string, p: ParsedTask, today: string): string {
-  const day = (date: string) => {
-    const [word, full] = [formatDay(date, today), formatDate(date, today)];
-    return word === full ? full : `${word}, ${full}`;
-  };
-  const lines: [string, string][] = [];
-  if (p.date) lines.push(["Date", day(p.date)]);
-  if (p.time !== undefined) lines.push(["Time", formatTimeRange(p.time, p.length)]);
-  else if (p.length !== undefined) lines.push(["Length", formatDuration(p.length)]);
-  if (p.deadline) lines.push(["Due", p.dueTime === undefined ? day(p.deadline) : dueWhen(p.deadline, p.dueTime, today)]);
-  if (p.spaceName) lines.push(["Space", p.spaceName]);
-  if (p.repeat) lines.push(["Repeats", describeRepeat(p.repeat, p.date ?? today, today)]);
-  if (p.reminders.length) lines.push([p.reminders.length === 1 ? "Reminder" : "Reminders", p.reminders.map(describeReminder).join(", ")]);
-  const title = p.title || text;
-  if (!lines.length) return `Added "${title}" to your inbox.`;
-  const width = Math.max(...lines.map(([k]) => k.length));
-  return [`Added "${title}"`, ...lines.map(([k, v]) => `  ${k.padEnd(width)}  ${v}`)].join("\n");
-}
-
 const localToday = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -89,8 +67,6 @@ export function mountQuick(root: HTMLElement) {
   const calm = !document.documentElement.hasAttribute("data-motion");
   const today = localToday();
   let typing = 0;
-  let mine = false;
-  let typed = false;
 
   const draw = () => {
     const text = field.value;
@@ -105,10 +81,6 @@ export function mountQuick(root: HTMLElement) {
         for (const c of box.children)
           if (!had.has(c.textContent)) c.animate([{ opacity: 0, transform: "scale(0.9)" }, { opacity: 1, transform: "none" }], { duration: 180, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
     }
-    const quoted = text.trim() ? text.trim().replace(/"/g, '\\"') : "...";
-    $("[data-cli]").innerHTML = `<b>$</b> kriyan add "${esc(quoted)}"`;
-    $("[data-out]").textContent = text.trim() ? printed(text.trim(), p, today) : "";
-    $("[data-mcp]").textContent = `{ "text": "${quoted}" }`;
     add.disabled = !text.trim();
   };
 
@@ -128,7 +100,6 @@ export function mountQuick(root: HTMLElement) {
 
   field.addEventListener("pointerdown", () => clearInterval(typing));
   field.addEventListener("input", () => {
-    mine = true;
     clearInterval(typing);
     field.value = field.value.replace(/\n/g, " ");
     draw();
@@ -142,13 +113,11 @@ export function mountQuick(root: HTMLElement) {
     const target = event.target as Element;
     const example = target.closest<HTMLElement>("[data-example]");
     if (example) {
-      mine = true;
-      return type(EXAMPLES[Number(example.dataset.example)]!);
+      return type(EXAMPLES[Number(example.dataset.example)]!.text);
     }
     const kind = target.closest<HTMLElement>("[data-kind]")?.dataset.kind;
     if (kind) {
       // As in the app, taking a chip off takes its words out of the sentence.
-      mine = true;
       clearInterval(typing);
       const spans = parseTask(field.value, today).spans.filter((sp) => sp.kind === kind).reverse();
       for (const sp of spans) field.value = field.value.slice(0, sp.start) + field.value.slice(sp.end);
@@ -157,7 +126,6 @@ export function mountQuick(root: HTMLElement) {
       return field.focus({ preventScroll: true });
     }
     if (target.closest("[data-add]")) {
-      mine = true;
       clearInterval(typing);
       const p = parseTask(field.value, today);
       $("[data-said]").textContent = `Added "${p.title || field.value.trim()}"`;
@@ -169,17 +137,12 @@ export function mountQuick(root: HTMLElement) {
   });
 
   draw();
-  if (calm) return;
-  root.addEventListener("kriyan:at", (event) => {
-    if ((event as CustomEvent<number>).detail !== 1 || typed) return;
-    typed = true;
-    if (!mine && document.activeElement !== field) window.setTimeout(() => !mine && type(EXAMPLES[0]!), 500);
-  });
 }
 
 /** What the page is built with, so the picture is whole before any script runs. */
 export function still() {
   const today = localToday();
-  const p = parseTask(EXAMPLES[0]!, today);
-  return { text: EXAMPLES[0]!, mirror: marked(EXAMPLES[0]!, p), chips: chips(p, today), out: printed(EXAMPLES[0]!, p, today) };
+  const { text } = EXAMPLES[0]!;
+  const p = parseTask(text, today);
+  return { text, mirror: marked(text, p), chips: chips(p, today) };
 }

@@ -1,0 +1,101 @@
+---
+// The duplicate bug: what a second sync did before, and what it does now.
+import "./kriyan.css";
+---
+
+<figure class="kriyan-again">
+  <div class="kr">
+  <div class="kriyan-again__row">
+    <p class="kriyan-again__when">Before</p>
+    <div class="kriyan-again__step">
+      <p>First sync</p>
+      <div class="kriyan-again__task" data-color="purple">Calculus lecture</div>
+    </div>
+    <div class="kriyan-again__step">
+      <p>Second sync</p>
+      <div class="kriyan-again__task" data-color="purple">Calculus lecture</div>
+      <div class="kriyan-again__task is-extra" data-color="purple">Calculus lecture <b>added again</b></div>
+    </div>
+  </div>
+  <div class="kriyan-again__row">
+    <p class="kriyan-again__when">Now</p>
+    <div class="kriyan-again__step">
+      <p>First sync</p>
+      <div class="kriyan-again__task" data-color="purple">Calculus lecture <code>id: calc-101</code></div>
+    </div>
+    <div class="kriyan-again__step">
+      <p>Second sync</p>
+      <div class="kriyan-again__task" data-color="purple">Calculus lecture <code>id: calc-101</code></div>
+      <p class="kriyan-again__same">Same id, so Kriyan updates the one it has.</p>
+    </div>
+  </div>
+  </div>
+  <figcaption>The agent sends the same id every time it syncs, so there's only ever one Calculus lecture.</figcaption>
+</figure>
+
+<style>
+  .kr {
+    background: none;
+    font-size: var(--t-md);
+  }
+
+  .kriyan-again__row {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s-4);
+    padding-block: var(--s-4);
+    border-top: 1px solid var(--line);
+  }
+
+  .kriyan-again__when {
+    font-weight: var(--w-medium);
+  }
+
+  .kriyan-again__step {
+    display: grid;
+    gap: var(--s-2);
+    align-content: start;
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+
+  .kriyan-again__task {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px 12px;
+    min-height: 44px;
+    padding: 8px 14px;
+    border-radius: 14px;
+    background: var(--tint);
+    color: var(--kr-ink);
+    font-weight: 600;
+  }
+
+  .kriyan-again__task code {
+    color: var(--kr-ink2);
+    font: 12px/16px ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  .kriyan-again__task.is-extra {
+    outline: 2px solid var(--kr-now);
+    outline-offset: -2px;
+  }
+
+  .kriyan-again__task b {
+    color: var(--kr-now);
+    font-size: 12px;
+  }
+
+  @media (max-width: 620px) {
+    .kriyan-again__row {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--s-3);
+    }
+
+    .kriyan-again__when {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

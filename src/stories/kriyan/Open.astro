@@ -1,0 +1,174 @@
+---
+// The first screen: what Kriyan is, where to get it, and the real app taking a plan from Claude.
+import { getImage } from "astro:assets";
+import Links from "../../components/story/Links.astro";
+import Mark from "../../components/story/Mark.astro";
+import clip from "./shots/plan.mp4?url";
+import still from "./shots/phone-plan.webp";
+import "./kriyan.css";
+
+const poster = await getImage({ src: still, width: 780, format: "webp" });
+---
+
+<header class="kriyan-open">
+  <div class="kriyan-open__text">
+    <div class="kriyan-open__name">
+      <Mark slug="kriyan" size={56} />
+      <h1>Kriyan<i class="kriyan-dot" aria-hidden="true"></i></h1>
+    </div>
+    <p class="kriyan-open__what">
+      A day planner that the AI you already use can fill in. Tell Claude or ChatGPT what you have to do, and it finds
+      a time for each thing.
+    </p>
+    <Links slug="kriyan" />
+    <p class="kriyan-open__free">Free and open source, on the web and Android.</p>
+  </div>
+  <figure class="kriyan-open__show">
+    <p class="kriyan-open__ask"><span>You, to Claude</span>Plan my Friday. I have to finish the problem set and start on physics.</p>
+    <div class="kriyan-open__phone">
+      <video
+        data-src={clip}
+        poster={poster.src}
+        muted
+        loop
+        playsinline
+        width="780"
+        height="1688"
+        aria-label="Kriyan on a phone. Claude's three suggested blocks appear in Friday's free time with dashed outlines, then turn solid as they're accepted."
+      ></video>
+    </div>
+  </figure>
+</header>
+
+<style>
+  .kriyan-open {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s-16);
+    align-items: start;
+    overflow: clip;
+    background: var(--surface);
+    padding-inline: max(var(--gutter), (100vw - 1080px) / 2);
+  }
+
+  /* Centred in the window, not in the band, which is as tall as the phone. */
+  .kriyan-open__text {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-4);
+    padding-top: clamp(112px, 50svh - 176px, 380px);
+  }
+
+  .kriyan-open__name {
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  h1 {
+    font-size: var(--t-xl);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+  }
+
+  .kriyan-open__what {
+    max-width: 30rem;
+    font-size: var(--t-lg);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  .kriyan-open__free {
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+
+  .kriyan-open__show {
+    justify-self: center;
+    width: min(372px, 100%);
+    margin: 0;
+    padding-top: 40px;
+  }
+
+  .kriyan-open__ask {
+    margin-bottom: 20px;
+    padding: 12px 18px;
+    border-radius: 20px 20px 20px 6px;
+    background: var(--bg);
+    box-shadow: 0 0 0 1px var(--line);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  .kriyan-open__ask span {
+    display: block;
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+
+  /* The phone runs off the bottom of the band. */
+  .kriyan-open__phone {
+    overflow: clip;
+    padding: 28px 8px 0;
+    border-radius: 44px 44px 0 0;
+    background: #000;
+    box-shadow: 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 0.16)), var(--shadow);
+  }
+
+  video {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  @media (max-width: 760px) {
+    .kriyan-open {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-4);
+      padding-inline: var(--gutter);
+    }
+
+    .kriyan-open__text {
+      gap: var(--s-3);
+      padding-top: 76px;
+    }
+
+    .kriyan-open__name {
+      grid-auto-flow: column;
+      align-items: center;
+    }
+
+    .kriyan-open__what {
+      font-size: var(--t-md);
+    }
+
+    .kriyan-open__text :global(.st-links) {
+      row-gap: 0;
+    }
+
+    /* Said again at the end, and the plan needs the room. */
+    .kriyan-open__free {
+      display: none;
+    }
+
+    .kriyan-open__show {
+      width: 100%;
+      padding: 0;
+    }
+
+    .kriyan-open__ask {
+      margin-bottom: var(--s-3);
+      padding: 10px 16px;
+    }
+
+    .kriyan-open__phone {
+      padding-top: 12px;
+      border-radius: 32px 32px 0 0;
+    }
+
+    /* Starts at the afternoon, where Claude's blocks land. */
+    video {
+      margin-top: -59.8%;
+    }
+  }
+</style>

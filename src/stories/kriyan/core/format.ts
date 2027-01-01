@@ -32,21 +32,6 @@ export const MONTH_SHORT = [
   "Dec",
 ] as const;
 
-export const MONTH_LONG = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-] as const;
-
 /** "Tue 13 Oct", with the year only when it isn't this year. */
 export function formatDate(date: CivilDate, today?: CivilDate): string {
   const [y, m, d] = parts(date);
@@ -63,8 +48,6 @@ export function formatDay(date: CivilDate, today: CivilDate): string {
   return formatDate(date, today);
 }
 
-export const formatTime = formatClock;
-
 /** When something is due: "Fri 30 Oct, 23:55", or "Tomorrow" when there's no due time. */
 export function dueWhen(deadline: CivilDate, dueTime: number | null | undefined, today: CivilDate): string {
   const day = formatDay(deadline, today);
@@ -74,10 +57,6 @@ export function dueWhen(deadline: CivilDate, dueTime: number | null | undefined,
 /** "Due Fri 30 Oct, 23:55". */
 export function formatDue(deadline: CivilDate, dueTime: number | null | undefined, today: CivilDate): string {
   return `Due ${dueWhen(deadline, dueTime, today)}`;
-}
-
-export function formatTimeRange(start: number, length: number | undefined): string {
-  return length ? `${formatClock(start)}–${formatClock(start + length)}` : formatClock(start);
 }
 
 /** "15m", "1h", "1h 30m", as B2 writes them. */
