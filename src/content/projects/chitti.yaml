@@ -11,18 +11,20 @@ summary: >-
   school, email and my servers. Each bot has its own chat, memory and Chrome, and it asks me before it pays for
   anything. I use it from the web app on my laptop and from my Android phone, where it's my default assistant.
 links:
-  - label: Run your own
+  - label: See the code on GitHub
     href: https://github.com/kausthubh-coder/chitti
+  - label: Android app
+    href: https://github.com/kausthubh-coder/chitti/releases/latest
 clipCaption: Made for a post on X, from the Android assistant's real design and a made-up course.
 clipShape: square
 numbers:
-  - value: "66"
+  - value: "70"
     label: Releases since October 24
 previews:
-  - src: ./chitti/01-today.webp
-    alt: Chitti's Today page with a Duo check from the school bot, an approval to pay $12.20, two bots working and five routines coming up
-    title: Today
-    caption: What's waiting on me, what's running and what's coming up, on one page.
+  - src: ./chitti/01-app.webp
+    alt: Chitti's web app with six bots on the left and a card from the infra bot asking to pay $12.20
+    title: The app
+    caption: Every bot has its own chat. The ones that need me come first.
   - src: ./chitti/02-live-browser.webp
     alt: The research bot's Chrome streamed live inside Chitti, open on a Wikipedia page, with a Take over button below
     title: Live browser
