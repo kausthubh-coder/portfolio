@@ -1,0 +1,94 @@
+---
+// Two screens of the same party, recorded at the same moment in two real copies of Krida:
+// Ana's laptop, with Bo's phone in front of it. The phone's clip follows the laptop's,
+// the way Krida does it: a little drift changes the speed, a lot of it jumps.
+import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+type Props = {
+  laptop: { clip: string; still: ImageMetadata; alt: string };
+  phone: { clip: string; still: ImageMetadata; alt: string };
+  /** In the first screen: load now. */
+  eager?: boolean;
+};
+const { laptop, phone, eager = false } = Astro.props;
+const poster = async (src: ImageMetadata, width: number) => (await getImage({ src, width, format: "webp", quality: 82 })).src;
+const [wide, small] = await Promise.all([poster(laptop.still, 1920), poster(phone.still, 1266)]);
+---
+
+<div class="kr-two" data-two>
+  {eager && <link rel="preload" href={wide} as="image" fetchpriority="high" />}
+  <div class="kr-frame laptop">
+    <video data-src={laptop.clip} poster={wide} muted loop playsinline width="1920" height="990" aria-label={laptop.alt}></video>
+  </div>
+  <div class="kr-frame phone">
+    <video data-src={phone.clip} poster={small} muted loop playsinline width="1266" height="586" aria-label={phone.alt}></video>
+  </div>
+</div>
+
+<style>
+  .kr-two {
+    position: relative;
+    padding-bottom: 72px;
+  }
+
+  .laptop {
+    aspect-ratio: 1920 / 990;
+  }
+
+  /* Between the two groups of buttons on the laptop, so nothing of it is hidden. */
+  .phone {
+    position: absolute;
+    bottom: 0;
+    left: 27.5%;
+    width: 41%;
+    aspect-ratio: 1266 / 586;
+    border-radius: 28px;
+    box-shadow:
+      0 0 0 5px oklch(0.16 0.004 60),
+      0 0 0 6px oklch(1 0 0 / 0.22),
+      0 10px 20px -10px oklch(0 0 0 / 0.55);
+  }
+
+  /* One under the other, and the laptop closer in on the party, so both can be read. */
+  @media (max-width: 620px) {
+    .kr-two {
+      display: grid;
+      justify-items: center;
+      padding-bottom: 0;
+    }
+
+    .laptop {
+      width: 100%;
+      aspect-ratio: 1.56;
+    }
+
+    .laptop video {
+      object-position: 100% 50%;
+    }
+
+    .phone {
+      position: relative;
+      left: 0;
+      width: calc(100% - 24px);
+      margin-top: -40px;
+      border-radius: 24px;
+    }
+  }
+</style>
+
+<script is:inline>
+  if (!window.__krTwo) {
+    window.__krTwo = true;
+    document.addEventListener("DOMContentLoaded", () =>
+      document.querySelectorAll("[data-two]").forEach((root) => {
+        const [lead, follow] = root.querySelectorAll("video");
+        lead.addEventListener("timeupdate", () => {
+          const drift = follow.currentTime - lead.currentTime;
+          if (Math.abs(drift) > 0.4) follow.currentTime = lead.currentTime;
+          follow.playbackRate = Math.abs(drift) > 0.04 && Math.abs(drift) <= 0.4 ? (drift > 0 ? 0.9 : 1.1) : 1;
+        });
+      }),
+    );
+  }
+</script>

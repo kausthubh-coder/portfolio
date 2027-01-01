@@ -1,0 +1,123 @@
+---
+// The first screen: what Krida is, where it is, and a party on two devices.
+import Links from "../../components/story/Links.astro";
+import Mark from "../../components/story/Mark.astro";
+import laptop from "./clips/party-laptop.mp4?url";
+import laptopStill from "./clips/party-laptop.jpg";
+import phone from "./clips/party-phone.mp4?url";
+import phoneStill from "./clips/party-phone.jpg";
+import Two from "./Two.astro";
+---
+
+<header class="kr-open">
+  <div class="text">
+    <div class="title">
+      <Mark slug="krida" size={56} />
+      <h1>Krida, a movie app for me and my friends</h1>
+    </div>
+    <p class="what">
+      We can watch a film together from different cities. When one of us pauses, it pauses for everyone. It runs on the
+      web, phones, computers and TV.
+    </p>
+    <div class="where">
+      <Links slug="krida" />
+      <p class="status">It's only for my friends, so it opens on a sign-in page.</p>
+    </div>
+  </div>
+
+  <figure class="wide">
+    <Two
+      eager
+      laptop={{ clip: laptop, still: laptopStill, alt: "Krida on Ana's laptop, playing Sintel at 3:35, with the party's chat open beside the film" }}
+      phone={{ clip: phone, still: phoneStill, alt: "Krida on Bo's phone, playing the same second of Sintel, with round glass buttons over the film" }}
+    />
+    <figcaption>One party, recorded on Ana's laptop and Bo's phone. Both are at the same second of the film.</figcaption>
+  </figure>
+</header>
+
+<style>
+  .kr-open {
+    display: grid;
+    grid-template-columns: subgrid;
+    padding-top: var(--s-12);
+  }
+
+  .kr-open > .text {
+    display: grid;
+    grid-column: text;
+    gap: var(--s-4);
+  }
+
+  .kr-open > .wide {
+    grid-column: wide;
+    justify-self: center;
+    /* Shorter windows get a smaller picture, so the phone in front of it still shows. */
+    width: min(100%, max(820px, (100svh - 330px) * 1.94));
+    margin-top: var(--s-8);
+  }
+
+  .title {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+  }
+
+  h1 {
+    font-size: var(--t-xl);
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .what {
+    max-width: 36.5rem;
+    font-size: var(--t-md);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .where {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3) var(--s-4);
+  }
+
+  .status {
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+
+  @media (max-width: 860px) {
+    .kr-open > .wide {
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .kr-open {
+      padding-top: 76px;
+    }
+
+    .title {
+      align-items: start;
+    }
+
+    h1 {
+      font-size: 1.625rem;
+    }
+
+    .kr-open > .text {
+      gap: var(--s-3);
+    }
+
+    .what {
+      line-height: 1.5;
+    }
+
+    .kr-open > .wide {
+      margin-top: var(--s-6);
+    }
+  }
+</style>

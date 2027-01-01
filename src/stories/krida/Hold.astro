@@ -1,0 +1,39 @@
+---
+// What happens when someone's connection runs dry, recorded in a real party: Bo's video was
+// held back on purpose. The button jumps both clips to just before it happens.
+import laptop from "./clips/hold-laptop.mp4?url";
+import laptopStill from "./clips/hold-laptop.jpg";
+import phone from "./clips/hold-phone.mp4?url";
+import phoneStill from "./clips/hold-phone.jpg";
+import Two from "./Two.astro";
+---
+
+<figure data-hold>
+  <Two
+    laptop={{ clip: laptop, still: laptopStill, alt: "Ana's laptop. The film is stopped, and a note over it says Waiting for Bo to catch up" }}
+    phone={{ clip: phone, still: phoneStill, alt: "Bo's phone. The film is stopped, and a note over it says Loading, everyone's waiting for you" }}
+  />
+  <div class="again"><button type="button" class="kr-key" data-cut>Cut Bo's wifi</button></div>
+  <figcaption>A real party, recorded. Bo's phone runs out of film, and a moment later Ana's laptop stops too. They go on together.</figcaption>
+</figure>
+
+<style>
+  .again {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--s-6);
+  }
+</style>
+
+<script is:inline>
+  document.querySelectorAll("[data-hold]").forEach((root) => {
+    const clips = [...root.querySelectorAll("video")];
+    root.querySelector("[data-cut]").addEventListener("click", () =>
+      clips.forEach((clip) => {
+        if (!clip.src) clip.src = clip.dataset.src;
+        clip.currentTime = 2;
+        clip.play().catch(() => {});
+      }),
+    );
+  });
+</script>

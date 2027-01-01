@@ -1,0 +1,63 @@
+---
+// Three waits, before and after, each against its own before.
+const rows = [
+  { name: "A trailer on Home starts", before: [3.9, "3.9 s"], after: [0.55, "0.55 s"] },
+  { name: "A press on the TV remote shows", before: [123, "123 ms"], after: [29, "29 ms"] },
+  { name: "Home comes back from your library", before: [150, "150 ms"], after: [71, "71 ms"] },
+] as const;
+---
+
+<figure class="kr-fast">
+  <ul>
+    {
+      rows.map(({ name, before, after }) => (
+        <li>
+          <p>{name}</p>
+          <div class="bar"><i style="--w: 1" /><span>{before[1]} before</span></div>
+          <div class="bar now"><i style={`--w: ${(after[0] / before[0]).toFixed(3)}`} /><span>{after[1]} now</span></div>
+        </li>
+      ))
+    }
+  </ul>
+  <figcaption>
+    Median times, measured in Chrome on a computer. For the last two I slowed its processor down, six times for the TV and
+    four for Home, to act like a weaker machine.
+  </figcaption>
+</figure>
+
+<style>
+  ul {
+    display: grid;
+    gap: var(--s-6);
+  }
+
+  p {
+    font-weight: 600;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    margin-top: var(--s-2);
+    color: var(--muted);
+    font-size: var(--t-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bar i {
+    flex: none;
+    width: calc((100% - 124px) * var(--w));
+    height: 14px;
+    border-radius: 4px;
+    background: var(--line-strong);
+  }
+
+  .now {
+    color: var(--ink);
+  }
+
+  .now i {
+    background: var(--ink);
+  }
+</style>

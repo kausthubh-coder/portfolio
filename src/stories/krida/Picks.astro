@@ -1,0 +1,125 @@
+---
+// How a row of picks gets made, left to right, and then a real one.
+import { Image } from "astro:assets";
+import wide from "./clips/together-laptop.jpg";
+import phone from "./clips/together-phone.jpg";
+const steps = [
+  { title: "Start with you", body: "What you watched, saved and rated. Older things count less." },
+  { title: "Look around it", body: "What people who liked those also like, and films by the same people." },
+  { title: "Take some out", body: "What you've seen, and anything under 6 on IMDb." },
+  { title: "Keep it mixed", body: "One film from each series, in the languages and decades you watch." },
+];
+---
+
+<figure class="kr-picks">
+  <ol>
+    {steps.map((step) => (
+      <li>
+        <h3>{step.title}</h3>
+        <p>{step.body}</p>
+      </li>
+    ))}
+  </ol>
+  <div class="kr-frame row">
+    <Image src={wide} alt="A row in Krida called For you and Bo, with both people's initials on every film" widths={[1080, 2160]} sizes="1080px" class="is-wide" />
+    <Image src={phone} alt="A row in Krida called For you and Bo, with both people's initials on every film" widths={[390, 780, 1170]} sizes="100vw" class="is-phone" />
+  </div>
+  <figcaption>When two people use Krida, it does this for both and keeps what they'd both like.</figcaption>
+</figure>
+
+<style>
+  ol {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s-8);
+    margin-bottom: var(--s-8);
+  }
+
+  li {
+    position: relative;
+    padding-top: var(--s-6);
+    border-top: 2px solid var(--line-strong);
+  }
+
+  /* The line runs on to the next step, with a point where it starts. */
+  li::before {
+    position: absolute;
+    top: -6px;
+    left: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--ink);
+    content: "";
+  }
+
+  li:not(:last-child)::after {
+    position: absolute;
+    top: -2px;
+    left: 100%;
+    width: var(--s-8);
+    height: 2px;
+    background: var(--line-strong);
+    content: "";
+  }
+
+  h3 {
+    font-size: var(--t-md);
+    font-weight: 600;
+  }
+
+  p {
+    margin-top: var(--s-1);
+    color: var(--muted);
+    font-size: var(--t-sm);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .kr-frame.row {
+    aspect-ratio: 1280 / 318;
+  }
+
+  .row :global(.is-phone) {
+    display: none;
+  }
+
+  @media (max-width: 760px) {
+    ol {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    li {
+      padding: 0 0 var(--s-6) var(--s-6);
+      border-top: 0;
+      border-left: 2px solid var(--line-strong);
+    }
+
+    li::before {
+      top: 7px;
+      left: -6px;
+    }
+
+    li:not(:last-child)::after {
+      display: none;
+    }
+
+    li:last-child {
+      padding-bottom: 0;
+      border-color: transparent;
+    }
+
+    .kr-frame.row {
+      aspect-ratio: 390 / 280;
+    }
+
+    .row :global(.is-wide) {
+      display: none;
+    }
+
+    .row :global(.is-phone) {
+      display: block;
+    }
+  }
+</style>

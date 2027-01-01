@@ -1,77 +1,300 @@
 ---
-// Krida as a landing page: the app fills the first screen, then one full scene
-// for each thing it does, and the engineering in small print at the end.
+// Krida as a post: what it is, why I made it, the parts I'm proud of with the problem behind
+// each one, what broke, and where it is now. The pictures are the real app, run with Blender
+// Studio's open films and two made-up people, Ana and Bo.
 import Links from "../../components/story/Links.astro";
 import StoryLayout from "../../layouts/StoryLayout.astro";
-import Devices from "../../stories/krida/Devices.astro";
-import Discover from "../../stories/krida/Discover.astro";
-import Engine from "../../stories/krida/Engine.astro";
-import Notes from "../../stories/krida/Notes.astro";
-import Opening from "../../stories/krida/Opening.astro";
-import Party from "../../stories/krida/Party.astro";
-import Player from "../../stories/krida/Player.astro";
+import Bill from "../../stories/krida/Bill.astro";
+import Bubbles from "../../stories/krida/Bubbles.astro";
+import Clip from "../../stories/krida/Clip.astro";
+import poster from "../../stories/krida/clips/poster.mp4?url";
+import posterStill from "../../stories/krida/clips/poster.jpg";
+import search from "../../stories/krida/clips/search.mp4?url";
+import searchStill from "../../stories/krida/clips/search.jpg";
+import Fast from "../../stories/krida/Fast.astro";
+import Hold from "../../stories/krida/Hold.astro";
+import Home from "../../stories/krida/Home.astro";
+import Look from "../../stories/krida/Look.astro";
+import Open from "../../stories/krida/Open.astro";
+import Picks from "../../stories/krida/Picks.astro";
+import Timeline from "../../stories/krida/Timeline.astro";
+
+const places = [
+  { name: "Web", how: "Where it started." },
+  { name: "iPhone", how: "You add the site to your Home Screen, and it opens like an app. The player turns itself sideways." },
+  { name: "Android", how: "An app around the same website, so it updates when the website does." },
+  { name: "Windows and Mac", how: "An app around the same Krida, with a separate video player called mpv inside it." },
+  { name: "Samsung TV", how: "Its own app, written for the TV. Your phone can be the remote." },
+];
 ---
 
 <StoryLayout slug="krida">
-  <Engine />
-  <Opening />
-  <Devices />
-  <Discover />
-  <Player />
-  <Party />
-  <Notes />
-  <section class="kr-end">
-    <p class="kr-end__big">I built Krida so my friends and I could stop counting down "3, 2, 1, play" over a call.</p>
-    <div class="kr-end__side">
-      <p>It's private, for me and a few friends, and I'm still building it. It runs on the web, Android, Windows, Mac and Samsung TV. The bubbles come from Bubli, a UI kit I wrote for it.</p>
-      <Links slug="krida" />
-      <p class="kr-end__credit">
-        The films are <a class="link" href="https://studio.blender.org/films/" target="_blank" rel="noreferrer">Blender Studio's open films</a>, shared under CC BY.
-      </p>
-    </div>
+  <Look />
+  <Open />
+
+  <section class="text st-prose kr-part">
+    <h2>We were at different universities</h2>
+    <p>
+      Krida started so I could watch movies with my friend. We were at different universities, and I wanted one place where
+      we could pick something and watch it together, without counting down "3, 2, 1, play" over a call.
+    </p>
+    <p>
+      The app I was using was ugly and a pain to use. I thought I could do better. I also wanted to see if I could vibecode it,
+      which means you say what you want and an AI writes the code. GPT-5.5 got it on the first go. That version was a small
+      website for the two of us, where play, pause and skip happened on both sides.
+    </p>
+    <p>
+      Then I kept building it more and more, and it's crazy how good it has gotten. I think it's better than most streaming
+      sites now. These are the parts I'm proud of, and what went wrong on the way.
+    </p>
+  </section>
+
+  <section class="text st-prose kr-part">
+    <h2>If your wifi drops, the film waits for you</h2>
+    <p>
+      A watch party has one job, which is to keep everyone at the same second. Krida's server keeps one small note: where the
+      film was, at what time, and whether it's playing. Every screen works out from that note where it should be right now. If
+      yours is a little off, it plays 5% faster or slower until it's back in line. If it's far off, it jumps.
+    </p>
+    <p>
+      Bad wifi was the hard part. When one person's film stopped to load, Krida told the other person it was waiting. But under
+      that message, their film kept playing. So when the first person came back, they skipped everything they'd missed. I tested
+      it with two browsers, and one of them jumped from 0:14 to 0:49.
+    </p>
+    <p>
+      Now everybody's picture stops, and the film goes on about half a second after you're back. It only waits for 20 seconds,
+      so one bad connection can't hold up the whole night.
+    </p>
+  </section>
+  <div class="wide kr-figure"><Hold /></div>
+  <section class="text st-prose kr-after">
+    <p>
+      The same code had a funny bug. I was watching alone, and Krida told me everyone was waiting for me. My first fix took the
+      wait out, and then the film skipped ahead after every stall. So the wait is still there. If you're alone, it just doesn't
+      say anything.
+    </p>
+  </section>
+
+  <section class="text st-prose kr-part">
+    <h2>You can see where you're skipping to</h2>
+    <p>
+      When you point at the timeline, you should see the scene you'd land on. At first I had one picture for every minute and a
+      half. You could move along a whole minute of film and look at the same picture, so you couldn't find anything with it.
+    </p>
+    <p>
+      Making more pictures normally means running through the entire film, and a film is a huge file. But a video already has
+      complete pictures inside it. There's one every few seconds, called a keyframe, and everything between two of them is stored
+      as changes. So I wrote a small program that runs on Cloudflare and takes out only those.
+    </p>
+    <p>Now there's a picture about every ten seconds. One 4K film gave 670 of them in about a minute.</p>
+  </section>
+  <div class="wide kr-figure"><Timeline /></div>
+
+  <section class="text st-prose kr-part">
+    <h2>Rest on a poster and it starts playing</h2>
+    <p>
+      On Home, if you leave the pointer on a poster, it opens into the trailer, and the rest of the row moves over to make room.
+    </p>
+    <p>
+      The trailers used to come from YouTube's player. It puts its own title and pause button on top for about three seconds, and
+      there's no setting to turn that off. So I hid the trailer until they were gone, and you waited almost four seconds. For
+      about nine in ten titles there's also a plain video file of the trailer, and now Krida plays that. It starts in about half a
+      second.
+    </p>
+  </section>
+  <div class="wide kr-figure">
+    <Clip
+      clip={poster}
+      still={posterStill}
+      width={1920}
+      height={780}
+      focus="4%"
+      alt="A row of posters on Krida's Home. The pointer rests on Sintel, which widens into its trailer while the others move right"
+      caption="The pointer stops on Sintel. Nothing gets covered, because the row makes space for it."
+    />
+  </div>
+
+  <section class="text st-prose kr-part">
+    <h2>It works out what we'd both like</h2>
+    <p>I wrote my own recommendations. They go through four steps, and there's a row made for two people.</p>
+  </section>
+  <div class="wide kr-figure"><Picks /></div>
+  <section class="text st-prose kr-after">
+    <p>
+      It knows more if you connect Simkl, a site that keeps track of what you've watched. Krida reads your history from there and
+      sends back what you watch and rate. That broke in an annoying way at first. You could clear a rating and it came back,
+      because an old copy arrived late.
+    </p>
+    <p>
+      Twice a week, Claude also picks some of the rows for us. It can get things wrong, so every pick is checked. The film has to
+      exist, you can't have seen it, and it has to be rated well enough. If Claude's picks don't work out, you get mine.
+    </p>
+  </section>
+
+  <section class="text st-prose kr-part">
+    <h2>The buttons are bubbles</h2>
+    <p>
+      I wanted glass buttons over the film. My first try bent the page behind each one, like a real lens. On real pages I couldn't
+      see the difference, so I dropped it.
+    </p>
+    <p>
+      Then I made them bubbles. Each one has its own little physics, so it swells when you press it and wobbles when you let go. I
+      turned that into its own kit, called Bubli.
+    </p>
+  </section>
+  <div class="wide kr-figure"><Bubbles /></div>
+  <section class="text st-prose kr-after">
+    <p>
+      Menus grow out of the button you pressed, and search stretches out of its own bubble. At first every bubble drifted a little
+      all the time, and that meant drawing them 180 times a second while nothing was going on. Now a bubble only draws when
+      something touches it. The glass is still a beta you turn on in settings.
+    </p>
+  </section>
+  <div class="text kr-figure">
+    <Clip
+      clip={search}
+      still={searchStill}
+      width={1400}
+      height={860}
+      alt="Krida's search button stretching into a search field, with matching films listed above it as cam is typed"
+      caption="Search is a round button until you press it. The rainbow edges are the glass."
+    />
+  </div>
+
+  <section class="text st-prose kr-part">
+    <h2>I kept finding work it didn't need to do</h2>
+    <p>
+      That's how most of it got fast. On a TV, every press on the remote made the browser restyle about 1,200 things, only to
+      move the highlight by one poster. Now it marks the one row and the one poster you're on.
+    </p>
+  </section>
+  <div class="text kr-figure"><Fast /></div>
+  <section class="text st-prose kr-after">
+    <p>
+      The database was worse. One day it switched off and took everything with it. The free plan lets you read 1 GB a month, and
+      my projects had read almost 7. I looked at what Krida was reading, and giving one film a rating read your whole history
+      again, three times.
+    </p>
+    <p>Now your browser keeps its own copy and asks only for what changed.</p>
+  </section>
+  <div class="wide kr-figure"><Bill /></div>
+
+  <section class="text st-prose kr-part">
+    <h2>It went from a website to the TV</h2>
+    <p>It was only a website at first. Now it's on phones, computers and the TV.</p>
+    <dl class="kr-places">
+      {
+        places.map(({ name, how }) => (
+          <div>
+            <dt>{name}</dt>
+            <dd>{how}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+  <figure class="wide kr-figure">
+    <Home />
+    <figcaption>The same Home on a laptop and a phone. The row of buttons stays at the bottom, where your thumb is.</figcaption>
+  </figure>
+
+  <section class="text st-prose kr-part">
+    <h2>It stays private, and I'm still building it</h2>
+    <p>
+      Krida is for me and my friends, and it's staying that way. Next I want a real iPhone app, and a way to say you're in for a film
+      before the party starts.
+    </p>
+    <Links slug="krida" class="kr-links" />
+    <p class="kr-credit">
+      The films in these pictures are <a href="https://studio.blender.org/films/" target="_blank" rel="noreferrer"
+        >Blender Studio's open films</a
+      >, shared under CC BY. Ana and Bo are made up.
+    </p>
   </section>
 </StoryLayout>
 
-<style is:global>
-  .story[data-story="krida"] {
-    --back-ink: oklch(0.95 0.005 60 / 0.85);
-    --t-hero: clamp(2.25rem, 5.2vw, 4.75rem);
-  }
-</style>
-
 <style>
-  .kr-end {
-    display: grid;
-    gap: var(--s-12);
-    padding: clamp(96px, 20svh, 200px) var(--gutter) 0;
+  .kr-part {
+    padding-top: var(--s-24);
   }
 
-  .kr-end__big {
-    max-width: 17ch;
-    font-size: var(--t-hero);
-    font-weight: var(--w-bold);
-    letter-spacing: -0.04em;
-    line-height: 1.04;
-    text-wrap: balance;
+  .kr-after,
+  .kr-figure {
+    margin-top: var(--s-8);
   }
 
-  .kr-end__side {
+  .kr-part h2 {
+    font-size: 1.5rem;
+    font-weight: 650;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+  }
+
+  .st-prose p {
+    max-width: 36.5rem;
+  }
+
+  .kr-places {
+    margin-top: var(--s-2);
+  }
+
+  .kr-places > div {
     display: grid;
-    gap: var(--s-6);
-    max-width: 42ch;
+    grid-template-columns: 160px minmax(0, 1fr);
+    gap: var(--s-4);
+    padding-block: var(--s-3);
+    border-top: 1px solid var(--line);
+  }
+
+  .kr-places dt {
+    font-weight: 600;
+  }
+
+  .kr-places dd {
+    margin: 0;
     color: var(--muted);
     line-height: 1.6;
-    text-wrap: pretty;
   }
 
-  .kr-end__credit {
-    font-size: var(--t-xs);
+  :global(.kr-links) {
+    margin-top: var(--s-2);
   }
 
-  @media (min-width: 900px) {
-    .kr-end {
-      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-      align-items: end;
+  .st-prose .kr-credit {
+    margin-top: var(--s-4);
+    font-size: var(--t-sm);
+    max-width: 32rem;
+  }
+
+  .kr-credit a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 620px) {
+    .kr-part {
+      padding-top: 72px;
+    }
+
+    .kr-after,
+    .kr-figure {
+      margin-top: var(--s-6);
+    }
+
+    .kr-places > div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .kr-credit a {
+      position: relative;
+    }
+
+    .kr-credit a::after {
+      position: absolute;
+      inset: -12px;
+      content: "";
     }
   }
 </style>
