@@ -1,13 +1,11 @@
 ---
-// One square per megabyte: what the same idle window costs, drawn four ways. Private memory,
+// One square per megabyte: what the same idle window costs, drawn both ways. Private memory,
 // release builds, Windows 11, from docs/plan.md (Measured so far).
 const rows = [
-  { mb: 313, label: "Drawn by the GPU, with DirectX 12" },
-  { mb: 229, label: "Drawn by the GPU, with Vulkan" },
-  { mb: 7, label: "Drawn by the CPU", kept: true },
-  { mb: 2, label: "Window closed, waiting in the tray", kept: true },
+  { mb: 313, label: "Drawn by the graphics card" },
+  { mb: 7, label: "Drawn by the processor", kept: true },
 ];
-const COLS = 20;
+const COLS = 28;
 const PITCH = 12;
 const SIZE = 10;
 // They pile up from the bottom, left to right.
@@ -37,13 +35,16 @@ const squares = (count: number) => {
       ))
     }
   </ol>
-  <figcaption>Each square is 1 MB that only Likh uses, measured with nobody touching the app. The 12 MB further up also counts what it shares with other apps.</figcaption>
+  <figcaption>
+    One square is 1 MB. It's the same window both times, left alone. This only counts memory that belongs to Likh. The 12&nbsp;MB
+    at the top of the page is Likh waiting with no window open, and includes what it shares with other apps.
+  </figcaption>
 </figure>
 
 <style>
   ol {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: auto auto;
     gap: 0 var(--s-8);
     margin: 0;
@@ -98,20 +99,9 @@ const squares = (count: number) => {
     letter-spacing: -0.015em;
   }
 
-  .lk-memory figcaption {
-    max-width: 440px;
-    margin-top: var(--s-6);
-  }
-
   @media (max-width: 620px) {
     ol {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-template-rows: none;
-      gap: 0 var(--s-6);
-    }
-
-    li:nth-child(n + 3) {
-      margin-top: var(--s-6);
+      gap: 0 var(--s-4);
     }
   }
 </style>

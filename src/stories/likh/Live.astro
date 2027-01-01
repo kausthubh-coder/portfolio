@@ -1,0 +1,85 @@
+---
+// Likh Live, in its own pixels: rendered by the app's drawing code on feature/likh-2-live
+// (cargo test -p likh save_native_frames -- --ignored). Sam is made up.
+import { Image } from "astro:assets";
+import listening from "./live-listening.png";
+import sending from "./live-sending.png";
+---
+
+<figure class="lk-live">
+  <div class="scene">
+    <div class="turn">
+      <p>You say</p>
+      <blockquote>Tell Sam I'll be there at five, and to save me a seat.</blockquote>
+      <Image src={listening} width={106} alt="Likh Live's pill, listening, with a stop button" />
+    </div>
+    <div class="turn">
+      <p>Likh writes it in Slack, then waits</p>
+      <Image class="big" src={sending} width={416} densities={[1, 2]} alt="Likh Live's pill reading: Going in 4. Sending to Sam in Slack: I'll be there at five, save me a seat. With Cancel and Now buttons." />
+    </div>
+  </div>
+  <figcaption>These are drawn by Live's own code. A message to one person goes after a five second countdown, so there's time to press Cancel.</figcaption>
+</figure>
+
+<style>
+  .scene {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: var(--s-12);
+    padding: var(--s-12);
+    border-radius: 20px;
+    background: var(--lk-accent);
+    color: var(--lk-on-accent);
+  }
+
+  .turn {
+    display: grid;
+    align-content: space-between;
+    justify-items: start;
+    gap: var(--s-4);
+  }
+
+  .turn p {
+    font-size: var(--t-sm);
+    font-weight: 500;
+  }
+
+  blockquote {
+    margin: 0;
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+    margin: -5px -8px;
+  }
+
+  .big {
+    align-self: center;
+    width: 100%;
+    max-width: 460px;
+  }
+
+  @media (max-width: 760px) {
+    .scene {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-8);
+      margin-inline: calc(var(--gutter) * -1);
+      padding: var(--s-6) var(--gutter) var(--s-8);
+      border-radius: 0;
+    }
+
+    blockquote {
+      font-size: var(--t-lg);
+    }
+
+    .big {
+      width: calc(100% + 16px);
+      max-width: none;
+    }
+  }
+</style>

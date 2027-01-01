@@ -1,0 +1,97 @@
+---
+// The pill in four states, over the two backgrounds it has to survive. docs/brand/BRAND.md, Pill states.
+const states = [
+  { id: "listening", name: "Listening", line: "The bars follow your voice." },
+  { id: "handsfree", name: "Hands-free", line: "Tap the keys instead of holding them, and it adds a stop button." },
+  { id: "quiet", name: "You've gone quiet", line: "The ring empties, then it stops by itself." },
+  { id: "thinking", name: "Writing it down", line: "The bars go grey while the words come back." },
+];
+---
+
+<figure class="lk-pills" data-pills>
+  <ol>
+    {
+      states.map(({ id, name, line }) => (
+        <li>
+          <canvas data-state={id} aria-hidden="true" />
+          <p>
+            <b>{name}</b>
+            {line}
+          </p>
+        </li>
+      ))
+    }
+  </ol>
+  <figcaption>Drawn by the same rules as the app, at twice its real size.</figcaption>
+</figure>
+
+<style>
+  ol {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    overflow: clip;
+    border-radius: 20px;
+    background: var(--surface);
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    aspect-ratio: 135 / 80;
+    background: #fbfbfc;
+  }
+
+  li:nth-child(n + 3) canvas {
+    background: #2a2c35;
+  }
+
+  p {
+    padding: var(--s-4) var(--s-6) var(--s-6);
+    color: var(--muted);
+    font-size: var(--t-sm);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  b {
+    display: block;
+    color: var(--ink);
+  }
+
+  @media (max-width: 760px) {
+    ol {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    p {
+      padding: var(--s-3) var(--s-4) var(--s-6);
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const voice = likh.speech("Can we move the demo to Thursday? I still have to fix the shortcut, and then I'll send it.");
+    const now = () => performance.now() / 1000;
+    const still = likh.still();
+    for (const canvas of document.querySelectorAll("[data-pills] canvas")) {
+      const name = canvas.dataset.state;
+      const pill = likh.pill(canvas, {
+        crop: [135, 80],
+        lift: 22,
+        close: true,
+        keep: true,
+        voice: () => (name === "quiet" ? 0 : voice.loudness(now() % (voice.length + 0.5))),
+      });
+      const show = () =>
+        pill.show(name, {
+          now: still,
+          left: 4,
+          after: 5,
+          levels: !still ? undefined : name === "quiet" ? [0, 0, 0, 0] : [0.95, 0.6, 0.85, 0.4],
+        });
+      show();
+      if (name === "quiet" && !still) setInterval(() => !document.hidden && show(), 4600);
+    }
+  })();
+</script>

@@ -9,13 +9,17 @@ platforms: Windows, with Mac in alpha
 license: MIT
 summary: >-
   Likh is a dictation app for Windows. Hold Ctrl + Space, talk and let go, and the words paste wherever you're
-  typing. It transcribes on the ChatGPT plan you already pay for, through the Codex sign-in, or on a free Groq key,
-  so there's no new subscription.
+  typing. It's made to run all day in the background, so it waits on 12 MB. It transcribes on the ChatGPT plan you
+  already pay for, through the Codex sign-in, or on a free Groq key.
 links:
-  - label: Download Likh
+  - label: Download for Windows
+    href: https://likh.kausthubh.dev/#download
+  - label: Website
     href: https://likh.kausthubh.dev/
   - label: GitHub
     href: https://github.com/kausthubh-coder/likh
+  - label: Latest release
+    href: https://github.com/kausthubh-coder/likh/releases
 numbers:
   - value: 12 MB
     label: Memory while it waits
@@ -59,9 +63,9 @@ features:
   - title: Built to sit there all day
     body: It draws its own UI on the CPU with no browser engine inside, so it sits at 12 MB and 0% CPU until you use it.
 story:
-  - I looked at Wispr Flow and didn't want another subscription. The open-source ones run local models, so they're big and slow, and they sat at hundreds of MB doing nothing.
-  - So Likh is native Rust with no browser engine inside, and it reuses the ChatGPT plan I already pay for. Early tests had the GPU renderer idling at over 200 MB, so the GPU went, and so did the fancy glass.
-  - Next up is an offline model, so it works without the internet.
+  - A dictation app runs all day in the background, so it has to be light. The ones I tried weren't. Wispr Flow is reported at around 800 MB, and the open-source one I used held 1.1 GB with its speech model loaded.
+  - So Likh is native Rust with no browser engine inside, and it uses the ChatGPT plan I already pay for. One idle window drawn on the GPU took 313 MB and the same one drawn on the CPU took 7 MB, so the GPU went, and so did the fancy glass.
+  - Next is Live, where you talk and it does the work on your computer. After that, an offline model.
 stack:
   - name: Rust
     icon: siRust

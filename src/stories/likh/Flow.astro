@@ -1,0 +1,154 @@
+---
+// A flat diagram: each row is one way of doing a thing, read left to right. A step with
+// `skip` is an empty gap, so a row that leaves something out is visibly shorter on work.
+// `mark` puts the page's coral on the step that matters.
+type Step = { text: string; mark?: boolean } | { skip: true };
+type Props = { rows: { name: string; steps: Step[]; note?: string }[]; caption: string };
+const { rows, caption } = Astro.props;
+---
+
+<figure class="lk-flow">
+  <ol>
+    {
+      rows.map(({ name, steps, note }) => (
+        <li>
+          <p class="name">{name}</p>
+          <ol class="steps" style={`--n: ${steps.length}`}>
+            {steps.map((step) =>
+              "skip" in step ? <li class="skip" aria-hidden="true" /> : <li class:list={[step.mark && "mark"]}><span>{step.text}</span></li>,
+            )}
+          </ol>
+          {note && <p class="note">{note}</p>}
+        </li>
+      ))
+    }
+  </ol>
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<style>
+  .lk-flow > ol {
+    display: grid;
+    gap: var(--s-8);
+  }
+
+  .name {
+    font-weight: 500;
+  }
+
+  .note {
+    margin-top: var(--s-3);
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    margin-top: var(--s-3);
+  }
+
+  .steps li {
+    position: relative;
+    display: grid;
+    align-items: center;
+    padding-right: 32px;
+  }
+
+  .steps li:last-child {
+    padding-right: 0;
+  }
+
+  .steps span {
+    position: relative;
+    display: grid;
+    align-items: center;
+    height: 100%;
+    min-height: 72px;
+    padding: var(--s-3) var(--s-4);
+    border-radius: var(--r-md);
+    background: var(--surface-2);
+    font-size: var(--t-sm);
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+
+  .mark span {
+    background: var(--lk-accent);
+    color: var(--lk-on-accent);
+    font-weight: 500;
+  }
+
+  /* The line runs from the box to the next one, straight across a skipped step. */
+  .steps li:not(:last-child)::before {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    width: 32px;
+    height: 2px;
+    background: var(--line-strong);
+    content: "";
+  }
+
+  .steps li.skip::before {
+    width: 100%;
+  }
+
+  .steps li:not(:last-child):not(:has(+ .skip))::after {
+    position: absolute;
+    top: 50%;
+    right: 3px;
+    width: 8px;
+    height: 8px;
+    border: solid var(--line-strong);
+    border-width: 2px 2px 0 0;
+    content: "";
+    transform: translateY(-3px) rotate(45deg);
+  }
+
+  @media (max-width: 760px) {
+    .steps {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .steps li,
+    .steps li:last-child {
+      padding: 0 0 24px;
+    }
+
+    .steps li:last-child {
+      padding-bottom: 0;
+    }
+
+    .steps li.skip {
+      display: none;
+    }
+
+    .steps span {
+      min-height: 48px;
+    }
+
+    .steps li:not(:last-child)::before {
+      top: auto;
+      right: auto;
+      bottom: 0;
+      left: 24px;
+      width: 2px;
+      height: 24px;
+    }
+
+    .steps li:not(:last-child):not(.skip):nth-child(n)::after {
+      position: absolute;
+      top: auto;
+      right: auto;
+      bottom: 5px;
+      left: 20px;
+      width: 8px;
+      height: 8px;
+      border: solid var(--line-strong);
+      border-width: 2px 2px 0 0;
+      content: "";
+      transform: rotate(135deg);
+    }
+  }
+</style>
