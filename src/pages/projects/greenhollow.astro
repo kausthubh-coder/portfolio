@@ -1,181 +1,436 @@
 ---
-// Greenhollow's launch page, which turns into a devlog. One held view of the valley sits
-// behind all of it, and a day passes as you scroll: dawn at the top, stars near the end.
+// Greenhollow's post: what it is, why he wanted it, then the four times it was wrong and what
+// changed. The gold diamond before a heading is the game's own quest marker.
 import Links from "../../components/story/Links.astro";
 import Mark from "../../components/story/Mark.astro";
+import Shot from "../../components/story/Shot.astro";
+import night from "../../content/projects/greenhollow/04-night.webp";
 import StoryLayout from "../../layouts/StoryLayout.astro";
-import { url } from "../../stories/greenhollow/day";
+import Box from "../../stories/greenhollow/Box.astro";
 import Dig from "../../stories/greenhollow/Dig.astro";
-import Governor from "../../stories/greenhollow/Governor.astro";
-import "../../stories/greenhollow/greenhollow.css";
+import frog1 from "../../stories/greenhollow/img/frog-1.webp";
+import frog2 from "../../stories/greenhollow/img/frog-2.webp";
+import frog3 from "../../stories/greenhollow/img/frog-3.webp";
+import levelHigh from "../../stories/greenhollow/img/level-high.webp";
+import levelLow from "../../stories/greenhollow/img/level-low.webp";
+import lookBefore from "../../stories/greenhollow/img/look-before.webp";
+import lookNow from "../../stories/greenhollow/img/look-now.webp";
+import moss1 from "../../stories/greenhollow/img/moss-1.webp";
+import moss2 from "../../stories/greenhollow/img/moss-2.webp";
+import moss3 from "../../stories/greenhollow/img/moss-3.webp";
+import slow1 from "../../stories/greenhollow/img/slow-1.webp";
+import slow2 from "../../stories/greenhollow/img/slow-2.webp";
+import slow3 from "../../stories/greenhollow/img/slow-3.webp";
+import tickwright from "../../stories/greenhollow/img/tickwright.webp";
+import walkPoster from "../../stories/greenhollow/img/walk-poster.webp";
 import walk from "../../stories/greenhollow/img/walk.mp4";
-import Levels from "../../stories/greenhollow/Levels.astro";
-import Peel from "../../stories/greenhollow/Peel.astro";
-import Stars from "../../stories/greenhollow/Stars.astro";
-import World from "../../stories/greenhollow/World.astro";
-
-const poster = await url("walk-poster");
-const things = Array.from({ length: 15 }, (_, i) => i);
+import Pair from "../../stories/greenhollow/Pair.astro";
+import Strip from "../../stories/greenhollow/Strip.astro";
 ---
 
 <StoryLayout slug="greenhollow">
-  <article class="gh-day">
-    <World><h1 slot="title" class="gh-name">Greenhollow</h1></World>
+  <header class="text gh-open">
+    <h1><Mark slug="greenhollow" size={64} /> Greenhollow is a free farming game you play in a browser tab</h1>
+    <p class="gh-lead">
+      It's my try at making my dream game. You play on your own, on a computer or a phone, with a bit of land to dig, water and
+      farm and a story to follow. AI agents wrote most of it.
+    </p>
+    <Links slug="greenhollow" />
+  </header>
 
-    <header class="gh-open">
-      <div class="gh-open__top">
-        <Mark slug="greenhollow" size={56} />
-        <p>An open-world farming RPG that runs in a browser tab</p>
-      </div>
-      <div class="gh-open__foot">
-        <Links slug="greenhollow" />
-        <p>In beta, on desktop and phone</p>
-      </div>
-    </header>
+  <figure class="wide gh-hero">
+    <video
+      data-src={walk}
+      poster={walkPoster.src}
+      muted
+      loop
+      playsinline
+      width="1120"
+      height="700"
+      aria-label="The hero walking through the town at dusk, past lamp posts, townsfolk and a giant oak"></video>
+    <figcaption>The game, running in a browser. The town and the trees are 3D, and the people are pixel art.</figcaption>
+  </figure>
 
-    <section class="gh-panel gh-lead">
-      <p class="gh-big">
-        The town gives you a plot of ground nobody wanted. You dig it, water it and farm it. In between you walk into town,
-        talk to people, and try to work out why one door stays shut.
-      </p>
-      <video
-        data-src={walk}
-        poster={poster}
-        muted
-        loop
-        playsinline
-        width="1120"
-        height="700"
-        aria-label="The hero walks through the town green at dusk, past townsfolk, lanterns and a great oak."></video>
-      <div class="gh-text">
-        <p>
-          The best Minecraft farms chain together rules that were never meant to meet. I wanted that in an RPG with a story
-          and its own look, where you work a farm out instead of copying one. And I wanted it to open from a link.
-        </p>
-      </div>
-    </section>
+  <section class="text st-prose">
+    <h2>AI got good at 3D, so I tried to make my dream game</h2>
+    <p>
+      AI had gotten really good at 3D, and I wanted to see what it could make. I also knew what game I wanted. In Minecraft,
+      people work out how water and animals behave, and use that to build farms that run on their own. You feel smart when
+      yours works. I wanted a whole open world around that feeling, with a story. It had to look and feel good, and it had to
+      run fast, in a browser tab, on cheap computers.
+    </p>
+    <p>
+      This was my second go. The first was Tickwright, a block game you could play with friends. It ran fine, but I
+      didn't like how it looked.
+    </p>
+    <Shot
+      src={tickwright}
+      alt="Tickwright, a flat green island of blocks with a few round trees, glowing cubes and two small players"
+      caption="Tickwright. You could bend the rules of the island, but it's a flat green field with a few trees on it."
+    />
+    <p>
+      So this time I tested the art before anything else. I can't make 3D models, so the whole idea depended on AI being able
+      to. I gave two AI models the same job, building a small 3D scene in the browser, and had others draw pixel characters.
+      One scene came out much better than the other, and the characters looked good walking. I put the two together, pixel
+      people in a 3D world, and that became the look.
+    </p>
+  </section>
 
-    <section class="gh-gap" data-hours="0.262,0.37">
-      <div class="gh-gap__say">
-        <h2 class="gh-sky-title">Water goes where you dig</h2>
-        <p>It runs ten tiles along flat ground, then it stops. Dropping down a step starts the count again.</p>
-      </div>
-    </section>
+  <section class="text st-prose">
+    <h2>The first version worked, but the world was empty</h2>
+    <p>
+      I went to sleep and the agents worked through the night. By morning there was a game I could play. I played it, and it
+      felt empty. There were no shadows, there wasn't much to look at, and too much of it was copied from Minecraft.
+    </p>
+    <p>
+      The obvious fix is nicer light and shading. But a flat field with five trees and better shading is still a flat field
+      with five trees. Next to a picture of Genshin Impact, you can see what's missing. That one has grass at your feet, then
+      trees, then a river, then town walls, then cliffs. Mine had the ground and the sky.
+    </p>
+    <p>
+      So the things to look at came first, and the shading second: hills, trees in groups, a town across the water. I turned
+      down a few looks before one felt right, then had it put across the whole map.
+    </p>
+  </section>
 
-    <section class="gh-panel gh-panel--flush">
-      <Dig />
-      <div class="gh-text gh-after">
-        <p>
-          That's the water rule from the game, copied out of its code. In the first quest you dig from a pond to a dry field
-          with it.
-        </p>
-      </div>
-      <div class="gh-quote" data-reveal>
-        <blockquote>&ldquo;how does one fence make a mob farm? &hellip; thats so stupid, we need a better farming system&rdquo;</blockquote>
-        <p>Me, to an agent, after playing my own game</p>
-      </div>
-      <div class="gh-text">
-        <h2>One fence post counted as a farm</h2>
-        <p>
-          My first animal farms checked for a shape. If a stone was already damp and in the shade, one fence post finished the
-          shape, and the game told you well done.
-        </p>
-        <p>
-          So the shapes went. Water, shade and slope now follow the same rules everywhere, and creatures go where they like it.
-          The game finds a farm by counting what comes out of it. Twelve different farms run on those rules in my test lab.
-        </p>
-      </div>
-    </section>
+  <div class="wide gh-figure">
+    <Pair
+      left={{ label: "The old look", src: lookBefore, alt: "The hero by a river in the old look, on green steps of square blocks with two trees and a grey town fading into fog" }}
+      right={{ label: "Now", src: lookNow, alt: "The same spot now, with rolling painted grass, full trees, a town with people across the river, hills and a tall cloud" }}
+      caption="The same spot in the game. Look past the river: the grey shapes turned into a town, with hills behind it. The ground is still blocks underneath, so you can still dig it."
+    />
+  </div>
 
-    <Peel />
+  <section class="text st-prose">
+    <h2>One fence post counted as a farm</h2>
+    <p>
+      Then I got stuck on the first farm in my own game. A tree and a rock were in the way of the fence it wanted me to place.
+      And when I thought about it, how does one fence make a farm?
+    </p>
+    <p>
+      It doesn't. The game was only checking for a shape. If a stone was already damp and in the shade, one fence post finished
+      the shape, and the game called it a farm. That's the opposite of feeling smart.
+    </p>
+    <p>
+      So I had that replaced with real rules. Now nothing you place makes anything on its own. You change the land, and if something
+      likes it there, it moves in:
+    </p>
+    <ul>
+      <li><strong>Water</strong> follows a ditch, level or downhill, for ten tiles. If it drops a step, it gets ten more.</li>
+      <li><strong>Shade</strong> comes from trees and roofs.</li>
+      <li>
+        <strong>Wet stone in the shade</strong> grows moss. The moss brings a Mossling, a small mossy animal that leaves tufts
+        you can pick up.
+      </li>
+    </ul>
+  </section>
 
-    <section class="gh-panel gh-short">
-      <p class="gh-big">
-        Keeping the rules apart from the picture is why I could repaint the whole valley without touching how it plays.
-      </p>
-    </section>
+  <div class="wide gh-figure">
+    <Strip
+      shots={[
+        { src: moss1, alt: "The hero digging a side ditch from a stream toward a pale, dry stone under a tree", text: "You dig from the stream toward a dry stone in the shade." },
+        { src: moss2, alt: "Water filling the side ditch and the stone beside it turning dark and wet", text: "The water reaches it, and the stone goes dark and wet." },
+        { src: moss3, alt: "The stone covered in green moss, with tufts of moss sitting on it", text: "Moss grows, a Mossling stops by, and there are tufts to pick up." },
+      ]}
+      caption="An agent also tried the old trick. It put a fence post by the dry stone and waited 20 seconds. Nothing grew."
+    />
+  </div>
 
-    <section class="gh-gap" data-hours="0.62,0.725">
-      <div class="gh-gap__say">
-        <h2 class="gh-sky-title">It has to run on a cheap Chromebook</h2>
-        <p>A Celeron and 4 GB of memory, at 60 frames a second. That's the target.</p>
-      </div>
-    </section>
+  <section class="text st-prose">
+    <p>
+      Here's the water rule on its own. The pond is on high ground, and the wheat is down below. This ditch runs out after ten
+      tiles, so half the wheat stays dry. Can you dig a better one?
+    </p>
+  </section>
 
-    <section class="gh-panel gh-panel--flush">
-      <Levels />
-      <div class="gh-text gh-after">
-        <p>
-          This is one corner of town at four levels. Low keeps about a fifth of the grass, swaps houses for their fakes
-          sooner and draws the 3D at three quarters of the size. The text and menus stay sharp at every level.
-        </p>
-      </div>
-      <div class="gh-text">
-        <h2>The game turns itself down</h2>
-        <p>
-          You shouldn't need a settings menu to make a game playable, so it watches its own frame rate. Under 50 for two
-          seconds, it gives something up, picture size first and effects second. Over 58 for four seconds, it takes that back.
-          If the step up was too much, it waits twice as long before the next try.
-        </p>
-        <p>Steam engines had a part for this, called a governor. So does my code.</p>
-      </div>
-      <div class="gh-machine"><Governor /></div>
-      <div class="gh-text">
-        <p>
-          The slow computer in that machine is pretend. The limits and the waits are the real ones. I haven't timed a real
-          Chromebook yet, so 60 is still a target and not a promise.
-        </p>
-      </div>
-    </section>
+  <div class="wide gh-figure">
+    <Dig />
+  </div>
 
-    <Stars />
+  <section class="text st-prose">
+    <h2>It had to run on a cheap laptop</h2>
+    <p>
+      I aimed for a cheap Chromebook at 60 frames a second, which is when movement looks smooth. I haven't tested it on
+      one yet, so that's a target, not a result.
+    </p>
+    <p>
+      Everything in 3D is made of little triangles, and a computer slows down when it has to draw too many. So on the lowest
+      setting, a view can use 150,000 of them at most. The heaviest one we measured, the bridge into town, uses 149,000.
+    </p>
+    <p>
+      Most of the saving is far away from you. Up close, a house is a full model. Far off, it's swapped for a simple shape of a
+      few dozen triangles, with pictures of the real house on its sides. Far trees are just flat pictures.
+    </p>
+  </section>
 
-    <section class="gh-panel gh-agents">
-      <div class="gh-text">
-        <h2>The agents play it too</h2>
-        <p>
-          The game has a door for them. Through it an agent reads the whole game as plain data, presses keys, jumps across the
-          map and sets the clock. It can play a quest, find the bug and prove the fix. Every picture on this page came
-          through that door, including the one behind it.
-        </p>
-        <p>
-          Reading data isn't the same as seeing, though. So I showed a model one screenshot of the farm and asked it what 15
-          things in it were. Then I redrew what it got wrong and asked a fresh one.
-        </p>
-      </div>
-      <div class="gh-named" data-reveal>
-        {
-          [
-            [8, "Before"],
-            [14, "After"],
-          ].map(([right, label]) => (
-            <div>
-              <p>
-                <strong>{right}</strong> of 15
-              </p>
-              <div aria-hidden="true">
-                {things.map((i) => (
-                  <i class:list={[i < Number(right) && "is-right"]} />
-                ))}
-              </div>
-              <p>{label}</p>
-            </div>
-          ))
-        }
-      </div>
-      <p class="gh-big gh-bill">
-        All of it took 360 messages from me. The agents added 143,532 lines, and at API prices that's $7,029.
-      </p>
-    </section>
+  <div class="wide gh-figure">
+    <Pair
+      left={{ label: "Lowest setting", src: levelLow, alt: "The town at dusk on the lowest setting. The nearest house has lit windows, and the houses behind it are plain shapes with dark windows" }}
+      right={{ label: "High", src: levelHigh, alt: "The same view on high, with every house a full model, lit windows, more grass and a well in the square" }}
+      caption="On the lowest setting, most of these houses are the simple version. You can tell because their windows don't light up."
+    />
+  </div>
 
-    <section class="gh-gap gh-end" data-hours="0.95,1.24">
-      <div class="gh-gap__say">
-        <h2 class="gh-sky-title">The beta stops at the lamp gallery</h2>
-        <p>That's the first half of Act 1. The rest isn't finished. Your save stays in your browser unless you sign in.</p>
-        <a class="gh-play" href="https://game-base.kausthubh2007.workers.dev/" target="_blank" rel="noreferrer">
-          Play the beta <span aria-hidden="true">&nearr;</span>
-        </a>
-      </div>
-    </section>
-  </article>
+  <section class="text st-prose">
+    <p>If it's still too slow on your computer, the game turns itself down while you play, one step at a time.</p>
+  </section>
+
+  <div class="wide gh-figure">
+    <Strip
+      shots={[
+        { src: slow1, alt: "A close crop of two houses and a well, sharp and detailed", text: "1. It starts sharp. If it stays under 50 frames a second for two seconds, it takes a step down." },
+        { src: slow2, alt: "The same crop, slightly softer", text: "2. First it draws a smaller picture and stretches it to fit. It's a bit softer, and much less work." },
+        { src: slow3, alt: "The same crop with simpler houses and dark windows", text: "3. If that's not enough, it goes down to medium, then low, with simpler houses and less grass." },
+      ]}
+      caption="Zoomed in so you can see it. After four seconds above 58 it goes back up a step. If that makes it slow again, it waits twice as long before the next try, so it doesn't keep flickering between two looks."
+    />
+  </div>
+
+  <section class="text st-prose">
+    <h2>A lesson worked in the code, and nobody could finish it</h2>
+    <p>
+      The agents play the game too, to test it. They have two ways in. One is a back door, where an agent can ask the game
+      where everything is and tell it what to do. The other is only a keyboard and a mouse, like you have.
+    </p>
+    <p>
+      The game teaches you farming with that mossy stone, and the lesson worked through the back door. Tell the game to dig that tile, and it digs. With a real mouse, it
+      was impossible. Every tree has an invisible box around it so you can click on it, and one oak's box covered the tile you
+      had to dig.
+    </p>
+  </section>
+
+  <div class="wide gh-figure">
+    <Box />
+  </div>
+
+  <section class="text st-prose">
+    <p>
+      The back door skips the part a person does, which is pointing at the tile. Now a spade looks past the leaves to the
+      ground. After that, an agent played from a new game through the first eight quests with only the keyboard
+      and mouse.
+    </p>
+  </section>
+
+  <section class="text st-prose">
+    <h2>Sometimes you turn into a frog</h2>
+    <p>
+      I kept saying that the hero turns into someone else for a moment when he walks. One agent found him flickering between
+      his front and side drawings, and fixed that. Another found him going dark on slopes, and fixed that. I still saw it. So I
+      sent another screen recording, and there it was.
+    </p>
+  </section>
+
+  <div class="wide gh-figure">
+    <Strip
+      shots={[
+        { src: frog1, alt: "The hero seen from behind, walking through grass", text: "He's walking." },
+        { src: frog2, alt: "The same spot a moment later, with a brown frog and pieces of other frogs where the hero was", text: "He's a frog, and some bits of other frogs." },
+        { src: frog3, alt: "The hero again, still walking", text: "He's walking again." },
+      ]}
+      caption="Three moments from that recording, a fraction of a second apart."
+      tight
+    />
+  </div>
+
+  <section class="text st-prose">
+    <p>
+      Every character's drawings are packed onto one big sheet, because that's faster to draw. The hero's walk is six drawings,
+      and the next ones on the sheet are the frog's. When the walk started over, a tiny rounding error could ask for a
+      seventh drawing. That's the frog. If he was digging, he turned into a fox. The agents hadn't seen it, because it didn't happen
+      on the computer they were testing on.
+    </p>
+    <p>The fix is written, but it isn't in the beta yet. So if you turn into a frog, that's why.</p>
+  </section>
+
+  <section class="text st-prose">
+    <h2>What I did, and what the agents did</h2>
+    <p>
+      Agents wrote most of this game, and made the models and the drawings. I started 38 threads, which are long
+      chats with an agent, and sent 360 messages. Those agents started 487 helpers of their own.
+    </p>
+    <p>
+      My part was deciding what to make, playing it, and saying what was wrong. The empty world, the one-fence farm
+      and the frog all came from me playing it.
+    </p>
+    <p>
+      If you want to see how it went, <a href="https://game-base.kausthubh2007.workers.dev/built/">every thread is on the Built page</a>,
+      with which AI did what.
+    </p>
+  </section>
+
+  <section class="text st-prose">
+    <h2>It's on the shelf now, and you can still play it</h2>
+    <p>
+      The beta is the first half of Act 1. You get your land, meet the town, and go as far as the Lamp Gallery. The rest of the
+      story isn't made. It works with a keyboard and mouse or by touch, and your save stays in your browser unless you sign in.
+    </p>
+  </section>
+
+  <div class="wide gh-figure">
+    <Shot src={night} sizes="(max-width: 700px) 100vw, 1080px" alt="The town square at night, with lanterns lit and townsfolk around the hero" caption="The day runs on a clock. Stay until dark and the lanterns come on." />
+  </div>
+
+  <div class="text gh-end">
+    <Links slug="greenhollow" />
+  </div>
 </StoryLayout>
+
+<style is:global>
+  /* The game's own typefaces (both OFL). */
+  @font-face {
+    font-family: Fraunces;
+    src: url("../../stories/greenhollow/fraunces.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: Nunito;
+    src: url("../../stories/greenhollow/nunito.woff2") format("woff2");
+    font-weight: 200 1000;
+    font-display: swap;
+  }
+
+  .story[data-story="greenhollow"] {
+    /* The gold of the game's quest markers. Marks only, never text. */
+    --gh-gold: #d9a63a;
+    --t-h2: 1.5rem;
+    --w-medium: 650;
+    --w-bold: 700;
+    font-family: Nunito, Sora, sans-serif;
+  }
+
+  .story[data-story="greenhollow"] :is(h1, h2) {
+    font-family: Fraunces, Georgia, serif;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+
+  .story[data-story="greenhollow"] figcaption {
+    max-width: 29rem;
+    font-size: var(--t-sm);
+  }
+
+  .story[data-story="greenhollow"] .st-links {
+    font-size: var(--t-md);
+  }
+
+  .story[data-story="greenhollow"] .st-links .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+</style>
+
+<style>
+  .gh-open {
+    display: grid;
+    gap: var(--s-4);
+    padding-top: 72px;
+  }
+
+  h1 {
+    display: flex;
+    gap: var(--s-4);
+    align-items: center;
+    font-size: var(--t-xl);
+    text-wrap: balance;
+  }
+
+  .gh-lead {
+    font-size: var(--t-lg);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .gh-hero {
+    margin: var(--s-6) 0 0;
+  }
+
+  .gh-hero video {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--r-md);
+    background: var(--surface);
+    /* A little less sky, so the people are higher up. */
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: 50% 100%;
+  }
+
+  section.text {
+    margin-top: var(--s-16);
+  }
+
+  @media (max-width: 640px) {
+    .gh-open {
+      padding-top: 72px;
+    }
+
+    h1 {
+      gap: var(--s-3);
+      font-size: 1.625rem;
+    }
+  }
+
+  .gh-figure {
+    margin-top: var(--s-8);
+  }
+
+  .gh-figure + section.text:not(:has(h2)) {
+    margin-top: var(--s-8);
+  }
+
+  .gh-figure :global(figure) {
+    margin: 0;
+  }
+
+  .gh-figure :global(.gh-box) {
+    margin-inline: auto;
+  }
+
+  h2::before {
+    content: "";
+    display: inline-block;
+    width: 0.42em;
+    height: 0.42em;
+    margin: 0 0.6em 0.14em 0.1em;
+    background: var(--gh-gold);
+    rotate: 45deg;
+  }
+
+  /* With room beside the column it hangs there, and the words line up with the text. */
+  @media (min-width: 760px) {
+    h2::before {
+      margin-left: -1.02em;
+    }
+  }
+
+  .st-prose :global(.st-shot) {
+    margin: var(--s-4) 0;
+  }
+
+  .st-prose a {
+    color: var(--ink);
+    text-decoration: underline var(--gh-gold) 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  ul {
+    display: grid;
+    gap: var(--s-3);
+    margin: 0;
+    padding-left: var(--s-6);
+    list-style: disc;
+  }
+
+  li::marker {
+    color: var(--gh-gold);
+  }
+
+  .gh-end {
+    margin-top: var(--s-8);
+  }
+</style>

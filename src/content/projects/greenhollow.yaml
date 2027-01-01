@@ -15,6 +15,8 @@ links:
     href: https://game-base.kausthubh2007.workers.dev/
   - label: How it was built
     href: https://game-base.kausthubh2007.workers.dev/built/
+  - label: GitHub
+    href: https://github.com/kausthubh-coder/game-base
 numbers:
   - value: "30"
     label: Days from the first thread to the beta
@@ -26,7 +28,7 @@ previews:
   - src: ./greenhollow/01-title.webp
     alt: Greenhollow title screen for Act 1, The Mark, with a begin button beside a vine-covered shop door by a harbour
     title: The start
-    caption: The beta is Act 1, up to the lamp gallery. The later chapters aren't done yet.
+    caption: The beta is the first half of Act 1, up to the lamp gallery.
   - src: ./greenhollow/02-town.webp
     alt: The hero on a cobbled path by the river at sunset, with townsfolk, lamp posts and timber houses behind
     title: The town
@@ -59,7 +61,7 @@ features:
 story:
   - Agents built most of it. I started 38 threads, they sent off 487 helpers to design, draw, test and check, and the Built page puts all of it on a timeline.
   - It's aimed at a cheap Chromebook, not my Mac. There are four graphics levels, and low and high each have a budget for draw calls and triangles. When the frame rate drops, the game steps down on its own.
-  - "Classmates play a separate playtest copy, so new story code can't break the main game. Next is the rest of Act 1: the seed vault, the rootworks and the stag."
+  - "Classmates play a separate playtest copy, so new story code can't break the main game. The project is on the shelf now, with the first half of Act 1 done."
 stack:
   - name: Three.js
     icon: siThreedotjs

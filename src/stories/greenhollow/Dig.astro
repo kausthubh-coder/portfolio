@@ -3,9 +3,10 @@
 // ground, wheat and hero. It opens on a ditch that falls short, and the rest is up to you.
 import heroSheet from "./img/hero.png";
 import wheatSheet from "./img/wheat.png";
-import { url } from "./day";
+import grass from "./img/grass.webp";
+import soil from "./img/soil.webp";
 
-const art = JSON.stringify({ grass: await url("grass"), soil: await url("soil"), hero: heroSheet.src, wheat: wheatSheet.src });
+const art = JSON.stringify({ grass: grass.src, soil: soil.src, hero: heroSheet.src, wheat: wheatSheet.src });
 ---
 
 <div class="gh-dig" data-gh-dig data-art={art}>
@@ -18,8 +19,8 @@ const art = JSON.stringify({ grass: await url("grass"), soil: await url("soil"),
     <p class="gh-dig__said" id="gh-dig-said" data-said aria-live="polite">Four of the eight plants have water.</p>
     <p class="gh-dig__how">Drag from the pond or a ditch to dig. Tap a ditch to fill it in.</p>
     <div class="gh-buttons">
-      <button type="button" class="gh-solid" data-clear>Start over</button>
-      <button type="button" class="gh-quiet" data-show>Show me one way</button>
+      <button type="button" data-clear>Start over</button>
+      <button type="button" class="gh-solid" data-show>Show me one way</button>
     </div>
   </div>
 </div>
@@ -29,7 +30,8 @@ const art = JSON.stringify({ grass: await url("grass"), soil: await url("soil"),
     display: block;
     width: 100%;
     height: var(--h, 74svh);
-    background: oklch(0.8 0.17 130);
+    border-radius: var(--r-md);
+    background: #8fc43c;
     cursor: crosshair;
     touch-action: pan-y;
     user-select: none;
@@ -47,9 +49,7 @@ const art = JSON.stringify({ grass: await url("grass"), soil: await url("soil"),
     grid-template-columns: 1fr auto;
     gap: var(--s-1) var(--s-8);
     align-items: center;
-    max-width: 1080px;
-    margin-inline: auto;
-    padding: var(--s-6) var(--gutter) 0;
+    padding-top: var(--s-4);
   }
 
   .gh-dig__said {
@@ -64,8 +64,38 @@ const art = JSON.stringify({ grass: await url("grass"), soil: await url("soil"),
   }
 
   .gh-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
     grid-row: 1 / 3;
     grid-column: 2;
+  }
+
+  .gh-buttons button {
+    min-height: 44px;
+    padding: 0 var(--s-4);
+    border: 0;
+    border-radius: 99px;
+    background: var(--surface-2);
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--t-sm);
+    font-weight: var(--w-medium);
+    cursor: pointer;
+  }
+
+  .gh-buttons .gh-solid {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  .gh-buttons button:active {
+    transform: scale(0.97);
+  }
+
+  .gh-buttons button:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
   }
 
   @media (max-width: 699px) {
@@ -308,7 +338,7 @@ const art = JSON.stringify({ grass: await url("grass"), soil: await url("soil"),
     // Foam where it falls a step, and the count of level tiles since the pond or that fall.
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = `600 ${Math.round(cell * 0.25)}px Sora, "Sora Variable", sans-serif`;
+    ctx.font = `600 ${Math.round(cell * 0.25)}px Nunito, sans-serif`;
     tiles.forEach((tile, i) => {
       if (tile.kind !== "ditch" || !state.water[i] || fill[i] < 0.9) return;
       const [x, y] = centre(i);
