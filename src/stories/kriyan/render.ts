@@ -1,8 +1,7 @@
 // The app's rows as strings, so the page's first paint and every later one come from the same
 // markup. Sizes and wording are features/today/Blocks.tsx in Kriyan.
 
-import { formatClock } from "./core/dates.ts";
-import { formatSpan, landingText, type DayItem, type TimelineEntry } from "./core/today.ts";
+import { landingText, type DayItem } from "./core/today.ts";
 import { icon } from "./icons.ts";
 
 export const esc = (text: string) =>
@@ -24,15 +23,3 @@ export function block(item: DayItem, extra = "", attrs = ""): string {
     <p class="kr-meta">${esc(meta)}</p>
   </div>`;
 }
-
-export const anchor = (entry: Extract<TimelineEntry, { kind: "anchor" }>) =>
-  row(
-    entry.anchor,
-    formatClock(entry.time),
-    `<div class="kr-thin" data-color="purple"><span style="color:var(--dot);display:flex">${icon("moon", 20, 2.25)}</span>Wind down</div>`,
-  );
-
-export const gapLabel = (gap: { from: number; to: number; now: boolean }) =>
-  gap.now
-    ? `<span><b>Now</b>, ${formatSpan(gap.to - gap.from)} free until ${formatClock(gap.to)}</span>`
-    : `<span><b>${formatSpan(gap.to - gap.from)}</b> free</span>`;

@@ -19,12 +19,9 @@
   --kr-on-ink: light-dark(#fff, oklch(15% 0.004 286));
   --kr-line: light-dark(oklch(0% 0 0 / 0.09), oklch(100% 0 0 / 0.08));
   --kr-line-strong: light-dark(oklch(0% 0 0 / 0.16), oklch(100% 0 0 / 0.15));
-  --kr-hover: light-dark(oklch(0% 0 0 / 0.04), oklch(100% 0 0 / 0.05));
   --kr-now: light-dark(oklch(55% 0.19 29), oklch(68% 0.19 27));
-  --kr-now-fill: light-dark(oklch(55% 0.19 29 / 0.08), oklch(68% 0.19 27 / 0.16));
   --kr-parse: light-dark(oklch(53% 0.18 255), oklch(72% 0.14 250));
   --kr-parse-fill: light-dark(oklch(53% 0.18 255 / 0.1), oklch(72% 0.14 250 / 0.16));
-  --kr-head: light-dark(oklch(13% 0.003 286), oklch(19% 0.004 286));
   --kr-ease: cubic-bezier(0.23, 1, 0.32, 1);
 
   position: relative;
@@ -217,58 +214,4 @@
 .kr-gap b {
   color: var(--kr-ink2);
   font-weight: 600;
-}
-
-.kr-gap i {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 12px;
-  background: var(--kr-sunken);
-  color: var(--kr-ink2);
-}
-
-.kr .kr-gap.is-now,
-.kr .kr-gap.is-now b {
-  outline-color: var(--kr-now);
-  color: var(--kr-now);
-}
-
-.kr .kr-gap.is-open,
-.kr .kr-gap.is-open b {
-  outline-color: var(--kr-parse);
-  color: var(--kr-parse);
-}
-
-.kr-gap.is-open i {
-  background: var(--kr-parse-fill);
-  color: var(--kr-parse);
-}
-
-.kr .kr-gap.is-over {
-  background: var(--kr-parse-fill);
-  outline-color: var(--kr-parse);
-  color: var(--kr-parse);
-  font-weight: 600;
-}
-
-.kr-gap:focus-visible {
-  outline: 2px solid var(--kr-ink);
-  border-radius: 12px;
-}
-
-.kr-thin {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 40px;
-  padding: 0 16px;
-  color: var(--kr-ink2);
-}
-
-@media (hover: hover) {
-  .kr-gap:hover {
-    background: var(--kr-hover);
-  }
 }

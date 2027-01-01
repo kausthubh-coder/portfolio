@@ -1,145 +1,220 @@
 ---
-// Three first screens, as a pile that turns over while the text goes past.
-import { Image } from "astro:assets";
-import Step from "../../components/story/Step.astro";
-import Steps from "../../components/story/Steps.astro";
-import day from "./shots/day.webp";
+// The four designs before this one, each beside what it got wrong, then the one he kept.
+import Shot from "../../components/story/Shot.astro";
+import quiet from "../../content/projects/kriyan/01-today.webp";
 import garden from "./shots/garden.webp";
 import nowDark from "./shots/now-dark.webp";
 import now from "./shots/now.webp";
+import phone from "./shots/phone-today.webp";
+import tabs from "./shots/tabs.webp";
+import timeline from "./shots/timeline.webp";
 
-const sizes = "(max-width: 899px) 100vw, 620px";
-const widths = [420, 840, 1240];
+// On a phone each picture is a closer crop (see the styles), so it needs more pixels than it's wide.
+const sizes = "(max-width: 760px) 860px, 680px";
+const nowAlt =
+  "Kriyan now: the day's name set large with a red dot, one line to add a task, three things to fit in, and the day's blocks below.";
 ---
 
-<Steps class="kriyan-pile" label="Three versions of Kriyan's first screen">
-  <div class="kriyan-pile__stage" slot="stage">
-    <div class="kriyan-pile__card" data-n="0">
-      <Image src={garden} widths={widths} sizes={sizes} alt="The first prototype. Tasks on white cards scattered over a beige page, grouped under Kitchen, The house, Letters and Studio. One group reads Nothing planted." />
+<div class="kriyan-past">
+  <article>
+    <Shot src={garden} sizes={sizes} alt="The first design. Tasks on white cards scattered over a beige page, grouped under Kitchen, The house, Letters and Studio." />
+    <div class="kriyan-past__text">
+      <h3>1. A garden</h3>
+      <p>
+        I wanted something that wasn't a grid. So you planted tasks as cards around a page, in spaces like Kitchen and
+        Studio.
+      </p>
+      <p>
+        <strong>What was wrong:</strong> I couldn't scan it. Only a few tasks fit on a screen, and today was a thin strip in
+        the middle. I tried more versions, and they were all the same design moved around.
+      </p>
     </div>
-    <div class="kriyan-pile__card" data-n="1">
-      <Image src={day} widths={widths} sizes={sizes} alt="The second version, dark, in three columns: a task list, the day's timeline, and a week chart with deadlines and goals. Red text says Thursday is over capacity." />
+  </article>
+
+  <article>
+    <Shot src={timeline} sizes={sizes} alt="The second design, dark, in three columns: a task list, the day's timeline, and a week chart with deadlines and goals." />
+    <div class="kriyan-past__text">
+      <h3>2. A timeline</h3>
+      <p>This one put time first, and it's the first one I shipped.</p>
+      <p>
+        <strong>What was wrong:</strong> once I used it, it felt slow. It loaded again every time I went to the next day, and it had
+        too many lines and too much text explaining things that didn't need it.
+      </p>
     </div>
-    <div class="kriyan-pile__card" data-n="2">
-      <Image class="for-light" src={now} widths={widths} sizes={sizes} alt="Kriyan now, with test data. The day's name set large with a red dot, one line to add a task, three things to fit in and the day's blocks below." />
-      <Image class="for-dark" src={nowDark} widths={widths} sizes={sizes} alt="" />
+  </article>
+
+  <article>
+    <Shot src={quiet} sizes={sizes} alt="The third design, almost black. The next task in large type, habits and anytime tasks below, and a narrow schedule on the right." />
+    <div class="kriyan-past__text">
+      <h3>3. Quiet and dark</h3>
+      <p>I started the app over. I wanted it to be fast, and something I'd actually use.</p>
+      <p>
+        <strong>What was wrong:</strong> it only worked when the day went to plan. When I fell behind, moving what I'd missed
+        took too many steps.
+      </p>
     </div>
-  </div>
-  <Step>
-    <h3>The first screen was a garden</h3>
-    <p>
-      You didn't add a task, you planted one. Tasks lay around a beige page in patches with names like Kitchen and
-      Studio. A screen held about eight of them, and you couldn't scan it.
-    </p>
-  </Step>
-  <Step>
-    <h3>The second one worked, then it got busy</h3>
-    <p>
-      I shipped this one. It put a task list, the timeline, a week chart, deadlines and goals on one screen. When a day
-      held too much it told you so in red.
-    </p>
-  </Step>
-  <Step>
-    <h3>So I emptied the repo and started again</h3>
-    <p>
-      I built three prototypes with the same week in each and compared them side by side. What came out has one screen and
-      no tabs. Today is the app. The big day name, the red dot and the one-sentence summary come from Joi, a planner on
-      the App Store that shows you where you are before you've read anything.
-    </p>
-  </Step>
-</Steps>
+  </article>
 
-<style is:global>
-  .kriyan-pile .kriyan-pile__stage {
-    position: relative;
-    aspect-ratio: 1.45;
-    width: 100%;
+  <article>
+    <Shot src={tabs} sizes={sizes} alt="The fourth design, light. The day's name in a black card, a week strip, a list of tasks, and a sidebar with Today, Week, Goals and habits, and Ask Kriyan." />
+    <div class="kriyan-past__text">
+      <h3>4. Four tabs</h3>
+      <p>
+        I built three working prototypes of the same week and picked the one that borrowed from apps I like, mainly Joi. Then
+        I ran <a class="link" href="/projects/critly/">Critly</a>, my design checker, on it. It found 206 errors across eight
+        screens. I got that to zero by fixing the pale text and small buttons, and kept the look.
+      </p>
+      <p>
+        <strong>What was wrong:</strong> my day was split over Today, Week, Goals and Ask, and Today was split again into a list
+        and a timeline.
+      </p>
+    </div>
+  </article>
+
+  <article class="kriyan-past__now">
+    <p class="kriyan-past__line"><span>Now</span></p>
+    <div class="kriyan-past__text">
+      <h3>5. One screen, and it's today</h3>
+      <p>
+        There are no tabs. A longer task is a taller block, and free time says how much of it there is. Things with no time
+        yet wait in a short list at the top, and I drag them into a gap. If I miss something, one tap moves it, and Undo puts
+        it back. I'm happy with this one.
+      </p>
+    </div>
+    <Shot class="for-light" src={now} sizes="(max-width: 1128px) 100vw, 1080px" alt={nowAlt} />
+    <Shot class="for-dark" src={nowDark} sizes="(max-width: 1128px) 100vw, 1080px" alt={nowAlt} />
+    <Shot class="for-phone" src={phone} phone alt="Kriyan now, on a phone: one column with the day's name, what still needs a time, and the day's blocks." />
+  </article>
+</div>
+
+<style>
+  .kriyan-past,
+  .kriyan-past article {
+    display: grid;
+    gap: var(--s-16);
   }
 
-  .kriyan-pile__card {
-    position: absolute;
-    inset: 9% 0 0;
-    transition:
-      transform 620ms var(--ease-out),
-      opacity 420ms var(--ease-out);
+  .kriyan-past article {
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    gap: var(--s-8);
+    align-items: center;
   }
 
-  .kriyan-pile__card img {
-    width: 100%;
-    height: auto;
-    border-radius: var(--r-md);
-    outline: 1px solid light-dark(oklch(0 0 0 / 0.1), oklch(1 0 0 / 0.12));
-    outline-offset: -1px;
-    box-shadow: var(--shadow);
+  .kriyan-past__text {
+    display: grid;
+    gap: var(--s-3);
   }
 
-  /* What's been left behind stays in the pile, further back. */
-  .kriyan-pile__card[data-n="1"],
-  .kriyan-pile__card[data-n="2"] {
-    opacity: 0;
-    transform: translateY(18%);
+  h3 {
+    font-size: var(--t-lg);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
   }
 
-  .kriyan-pile[data-active="1"] .kriyan-pile__card[data-n="0"],
-  .kriyan-pile[data-active="2"] .kriyan-pile__card[data-n="1"] {
-    transform: translateY(-5.5%) scale(0.94);
+  .kriyan-past__text p {
+    max-width: 35rem;
+    color: var(--muted);
+    line-height: 1.6;
+    text-wrap: pretty;
   }
 
-  .kriyan-pile[data-active="2"] .kriyan-pile__card[data-n="0"] {
-    transform: translateY(-11%) scale(0.88);
+  strong,
+  .kriyan-past__text a {
+    color: var(--ink);
+    font-weight: var(--w-medium);
   }
 
-  .kriyan-pile[data-active="1"] .kriyan-pile__card[data-n="1"],
-  .kriyan-pile[data-active="2"] .kriyan-pile__card[data-n="1"],
-  .kriyan-pile[data-active="2"] .kriyan-pile__card[data-n="2"] {
-    opacity: 1;
+  .kriyan-past .kriyan-past__now {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-6);
   }
 
-  .kriyan-pile[data-active="1"] .kriyan-pile__card[data-n="1"],
-  .kriyan-pile[data-active="2"] .kriyan-pile__card[data-n="2"] {
-    transform: none;
+  /* Kriyan's own now line, on the version that's live. */
+  .kriyan-past__line {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    color: var(--kriyan-now);
+    font-weight: 600;
   }
 
-  :root .kriyan-pile .for-dark,
-  :root[data-theme="dark"] .kriyan-pile .for-light {
+  .kriyan-past__line::before,
+  .kriyan-past__line::after {
+    content: "";
+    order: -1;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .kriyan-past__line::after {
+    flex: 1;
+    order: 1;
+    height: 2px;
+    border-radius: 1px;
+  }
+
+  .kriyan-past :global(:is(.for-dark, .for-phone)) {
     display: none;
   }
 
-  :root[data-theme="dark"] .kriyan-pile .for-dark {
+  :global(:root[data-theme="dark"]) .kriyan-past :global(.for-light) {
+    display: none;
+  }
+
+  :global(:root[data-theme="dark"]) .kriyan-past :global(.for-dark) {
     display: block;
   }
 
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .kriyan-pile .for-light {
+    :global(:root:not([data-theme="light"])) .kriyan-past :global(.for-light) {
       display: none;
     }
 
-    :root:not([data-theme="light"]) .kriyan-pile .for-dark {
+    :global(:root:not([data-theme="light"])) .kriyan-past :global(.for-dark) {
       display: block;
     }
   }
 
-  .kriyan-pile .st-step h3 {
-    font-size: var(--t-lg);
-    font-weight: var(--w-medium);
-    letter-spacing: -0.01em;
-    line-height: 1.3;
-  }
+  @media (max-width: 760px) {
+    .kriyan-past {
+      gap: var(--s-12);
+    }
 
-  .kriyan-pile .st-step p {
-    margin-top: var(--s-3);
-    color: var(--muted);
-    line-height: 1.7;
-    text-wrap: pretty;
-  }
+    .kriyan-past article {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-4);
+    }
 
-  html:not([data-motion]) .kriyan-pile__card {
-    transition: none;
-  }
+    /* Closer in, so there's something to read. A tap opens the whole screen. */
+    .kriyan-past article:not(.kriyan-past__now) :global(.shot) {
+      aspect-ratio: 1.15;
+    }
 
-  @media (max-width: 899px) {
-    .kriyan-pile .kriyan-pile__stage {
-      align-self: center;
+    .kriyan-past article:not(.kriyan-past__now) :global(.shot img) {
+      width: 210%;
+      max-width: none;
+      translate: var(--crop, 0) 0;
+    }
+
+    .kriyan-past article:nth-child(2) {
+      --crop: -27%;
+    }
+
+    .kriyan-past article:nth-child(3),
+    .kriyan-past article:nth-child(4) {
+      --crop: -18%;
+    }
+
+    .kriyan-past .kriyan-past__now :global(:is(.for-light, .for-dark)) {
+      display: none !important;
+    }
+
+    .kriyan-past :global(.for-phone) {
+      display: block;
+      justify-self: center;
     }
   }
 </style>

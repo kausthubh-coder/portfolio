@@ -1,636 +1,206 @@
 ---
-// Kriyan's landing page. One window of the app holds the first screen and stays with the reader:
-// a day to plan, then the add sheet over it, then Claude's plan, then the week. See
-// src/stories/kriyan/run.ts for what moves it.
+// Kriyan as a post: what it is, why I made it, how it works, the five designs, what broke, what's next.
 import Links from "../../components/story/Links.astro";
-import Mark from "../../components/story/Mark.astro";
 import StoryLayout from "../../layouts/StoryLayout.astro";
-import { getProjects } from "../../lib/projects";
-import Day from "../../stories/kriyan/Day.astro";
-import Desk from "../../stories/kriyan/Desk.astro";
-import Elsewhere from "../../stories/kriyan/Elsewhere.astro";
+import Again from "../../stories/kriyan/Again.astro";
+import Boxed from "../../stories/kriyan/Boxed.astro";
+import Open from "../../stories/kriyan/Open.astro";
 import Plan from "../../stories/kriyan/Plan.astro";
 import QuickAdd from "../../stories/kriyan/QuickAdd.astro";
 import Versions from "../../stories/kriyan/Versions.astro";
-import Waiting from "../../stories/kriyan/Waiting.astro";
-import Week from "../../stories/kriyan/Week.astro";
-
-const project = (await getProjects()).find((entry) => entry.slug === "kriyan")!;
-const github = project.links.find((link) => link.label === "GitHub")!.href;
-const apk = project.links.find((link) => link.label === "Android APK")!.href;
 ---
 
 <StoryLayout slug="kriyan">
-  <div class="kriyan-run" data-run data-at="0" data-beat="0">
-    <header class="kriyan-open" data-part>
-      <h1>A list never tells you the day is full</h1>
-      <div class="kriyan-open__side">
-        <Waiting />
-        <div class="kriyan-open__app">
-          <Mark slug="kriyan" size={56} />
-          <div>
-            <p class="kriyan-open__what"><b>Kriyan</b> is a planner that does. Live on web and Android, free.</p>
-            <Links slug="kriyan" />
-          </div>
-        </div>
-      </div>
-    </header>
+  <Open />
 
-    <div class="kriyan-stage">
-      <div class="kr kriyan-win">
-        <div class="kriyan-screen" data-on="0"><Day /></div>
-        <div class="kriyan-screen" data-on="1" inert><QuickAdd /></div>
-        <div class="kriyan-screen" data-on="2" inert><Plan /></div>
-        <div class="kriyan-screen" data-on="3" inert><Week /></div>
-      </div>
-    </div>
-
-    <section class="kriyan-part kriyan-part--add" data-part>
-      <div class="kriyan-part__text st-prose">
-        <h2>One sentence is the whole form</h2>
-        <p>Type what you'd say, and the words Kriyan understood turn blue. This is its real parser, running on this page.</p>
-        <Elsewhere />
-      </div>
-    </section>
-
-    <section class="kriyan-part kriyan-part--plan" data-part>
-      <div class="kriyan-part__text st-prose">
-        <h2>Claude plans my week, and I say yes or no</h2>
-        <p class="for-wide">
-          I already talk to Claude, so I didn't want one more AI inside one more app. Kriyan has none of its own. Claude
-          connects to it, reads the week and sends back blocks.
-        </p>
-        <p>Claude's blocks arrive dashed. Nothing is on my plan until I accept it, one block at a time or all at once.</p>
-      </div>
-    </section>
-
-    <section class="kriyan-part kriyan-part--week" data-part>
-      <div class="kriyan-part__text">
-        <h2>Thursday looks fine until you add it up</h2>
-        <div class="kriyan-beats">
-          <p>As a calendar, every day of this made-up week has white space in it.</p>
-          <p>Stacked up, Thursday is 9 h 15. Your usual is 7 hours unless you change it, so Kriyan says you're 2 h 15 past it.</p>
-          <p>Move the lab report to Friday and both days fit.</p>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <section class="kriyan-gate">
-    <Desk caption="Accept lets the waiting blocks down into the day. Not now puts them in the tray, which is Recently deleted, where they stay for 30 days.">
-      <h2>A suggestion never rings</h2>
-      <p>
-        Everything Claude proposes has Claude's name on it, and Kriyan sets no reminder while the name is there. Accepting
-        takes the name off and sets them.
-      </p>
-    </Desk>
+  <section class="text st-prose">
+    <h2>I didn't like any of the planners I tried</h2>
+    <p>
+      I made Kriyan to be more productive. I had tried a lot of apps first, like Notion, TickTick and the notes app that came
+      on my phone, and I didn't like any of them.
+    </p>
+    <p>
+      I was already talking to Claude. It can use a browser, it can do some things on my computer, and it can gather my
+      context, like what I'm working on and what's due. So I wanted it to plan my day too. I'd talk to any agent, it would
+      find a time for everything, and I'd stay more consistent with my goals.
+    </p>
+    <p>
+      I built two other apps called Kriyan before this one, and both had their own AI inside. This one has none. I already
+      had an AI that knew me, so the planner only had to be something it could use.
+    </p>
   </section>
 
-  <section class="kriyan-past">
-    <h2>It took three first screens</h2>
-    <Versions />
+  <section class="text st-prose">
+    <h2>Every task gets a slot on the clock</h2>
+    <p>
+      That's called timeboxing. A to-do list says what you have to do. A timeboxed day also says when you'll do it, and for
+      how long.
+    </p>
+    <p>
+      I need the second part. If I have to choose what to do next every time, I can always find an excuse. When the day is
+      already planned, I'm more likely to do the work.
+    </p>
+  </section>
+  <div class="kriyan-fig"><Boxed /></div>
+
+  <section class="text st-prose">
+    <h2>Claude suggests the day, and I say yes or no</h2>
+    <p>
+      Kriyan connects to your AI through MCP, which is a standard way for an AI to use another app. You add Kriyan's address
+      to Claude or ChatGPT and sign in. Then it can read your week and add to it. Codex and Cursor work too.
+    </p>
+    <p>
+      When Claude plans a day, its blocks arrive with dashed outlines. They're only suggestions until you accept them. Tap
+      one here, or accept them all.
+    </p>
+  </section>
+  <div class="kriyan-fig"><Plan /></div>
+  <section class="text st-prose kriyan-after">
+    <p>
+      Small changes, like moving one task, happen right away. Kriyan lists each one with the agent's name and an Undo
+      button.
+    </p>
   </section>
 
-  <section class="kriyan-under">
-    <div class="st-prose">
-      <h2>No length is an answer</h2>
-      <p>
-        If a planner needs a length for everything, you make one up, and then the day is made up too. Kriyan lets you
-        leave the length out and never fills one in. The cost is that a task without a length counts as zero minutes, so a day
-        can look lighter than it is.
-      </p>
-    </div>
-    <div class="st-prose">
-      <h2>The inbox that stopped at 500</h2>
-      <p>
-        The inbox asked for its first 500 tasks, then threw away the finished ones. Finish 500 and that page is all old
-        work. New tasks still saved, and never showed up. Now the index skips whatever is done.
-      </p>
-    </div>
-    <div class="st-prose">
-      <h2>One set of rules</h2>
-      <p>
-        The parser you typed into is the same file in the app, the command line and the server Claude talks to. Nothing
-        gets its own version of what "every month on the 1st" means.
-      </p>
-    </div>
+  <section class="text st-prose">
+    <h2>Adding something yourself takes one sentence</h2>
+    <p>
+      Sometimes it's quicker to type it. Write a task the way you'd say it, and Kriyan picks out the day, the time, how long
+      it takes and where it belongs. The words it understood turn blue.
+    </p>
+  </section>
+  <div class="kriyan-fig"><QuickAdd /></div>
+  <section class="text st-prose kriyan-after">
+    <p>
+      If you don't say how long something takes, Kriyan leaves the length empty. It never guesses one, and agents are told
+      not to either.
+    </p>
   </section>
 
-  <section class="kriyan-get">
-    <h2>Plan tomorrow with it</h2>
-    <ul>
-      <li>
-        <a href="https://app.kriyan.app/" target="_blank" rel="noreferrer"><b>In the browser</b><span>app.kriyan.app</span></a>
-      </li>
-      <li>
-        <a href={apk}><b>On Android</b><span>APK, 74 MB, Android 7 or later</span></a>
-      </li>
-      <li>
-        <a href="https://kriyan.app/docs" target="_blank" rel="noreferrer"><b>From Claude or ChatGPT</b><span>Add kriyan.app/mcp as a connector</span></a>
-      </li>
-      <li>
-        <a href={github} target="_blank" rel="noreferrer"><b>From source</b><span>GitHub, {project.license}</span></a>
-      </li>
-    </ul>
-    <p>Kriyan is Sanskrit for action.</p>
+  <section class="text st-prose">
+    <h2>This is the fifth design</h2>
+    <p>I redesigned Kriyan until I got to one I was happy with. Here are all five, and what was wrong with the first four.
+      Tap any picture to see it large.</p>
+  </section>
+  <div class="wide kriyan-fig"><Versions /></div>
+
+  <section class="text st-prose">
+    <h2>An agent added my class again every time it synced</h2>
+    <p>
+      I had an agent put my school work into Kriyan. It made 31 separate calls to add things. It wrote due times into the
+      titles. And every time it synced, it added the same class again.
+    </p>
+    <p>
+      Kriyan hadn't given it a better way. There was no field for a due time, no way to add a lot at once, and no way to say
+      "this is the same class as last time". Now there's all three. An agent can send up to 100 items in one call, and it
+      gives each one an id. If Kriyan has seen that id before, it updates the task it already has. If I deleted that task, it
+      stays deleted.
+    </p>
+  </section>
+  <div class="text kriyan-fig"><Again /></div>
+  <section class="text st-prose kriyan-after">
+    <p>I can also undo everything an agent did in one run.</p>
+  </section>
+
+  <section class="text st-prose">
+    <h2>Google sign-in worked, then showed an error</h2>
+    <p>
+      On Android, you'd sign in with Google and land on a page that said "Unmatched Route". You were signed in the whole
+      time.
+    </p>
+    <p>
+      When Google is done, it sends you back to the app with a link, and two parts of the app were reading that link. One
+      signed you in. The other picks which screen to show, so it looked for a screen with that name, and there isn't one. Now
+      the sign-in part handles the link, and the other part never sees it.
+    </p>
+  </section>
+
+  <section class="text st-prose">
+    <h2>Where it is now</h2>
+    <p>
+      Kriyan is live on the web and on Android 7 or later. On an iPhone, open the web app in Safari and add it to your home
+      screen. It's free, and the code is on GitHub under the MIT license.
+    </p>
+    <p>
+      I'm fixing a few bugs next. Some edits get lost, and changing one day of a repeating task can change all of them. I'm
+      also cutting what the web app downloads the first time, from 2.1 MB to 1.1 MB.
+    </p>
+    <p>
+      After that I want it to be simpler. Kriyan has 13 kinds of thing in it today. I have a design that gets that down to
+      three: a to-do, a repeat and a goal.
+    </p>
+    <Links slug="kriyan" class="kriyan-end" />
   </section>
 </StoryLayout>
 
-<script>
-  import { mountDay } from "../../stories/kriyan/day.ts";
-  import { mountPlan } from "../../stories/kriyan/plan.ts";
-  import { mountQuick } from "../../stories/kriyan/quick.ts";
-  import { mountRun } from "../../stories/kriyan/run.ts";
-
-  const run = document.querySelector<HTMLElement>("[data-run]")!;
-  mountDay(run);
-  mountQuick(run);
-  mountPlan(run.querySelector<HTMLElement>("[data-plan-demo]")!);
-  mountRun(run);
-</script>
-
-<style>
-  /* One side margin for the whole page, so the way back lines up with the headline. */
-  :global(.story[data-story="kriyan"]) {
-    --gutter: max(var(--s-6), (100vw - 1320px) / 2);
+<style is:global>
+  .story[data-story="kriyan"] {
+    --t-h2: 1.5rem;
+    --kriyan-now: light-dark(oklch(55% 0.19 29), oklch(68% 0.19 27));
+    font-family: "Inter Kriyan", system-ui, sans-serif;
   }
 
-  /* ---- the run: text goes past, the window stays --------------------------- */
-
-  .kriyan-run {
-    --edge: var(--gutter);
-    --top: 184px;
-    /* The window's place on the stage, one set for each part of the page. */
-    --w: calc(56vw - var(--edge));
-    --h: calc(100svh - var(--top) - 32px);
-    --x: calc(100vw - var(--edge) - var(--w));
-    --y: var(--top);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto;
-    background: var(--surface);
+  .story[data-story="kriyan"] > .text:not(.kriyan-fig, .kriyan-after) {
+    margin-top: var(--s-24);
   }
 
-  .kriyan-run[data-at="1"] {
-    --w: 408px;
-    --h: min(100svh - 64px, 780px);
-    --x: calc(max(var(--edge), 50vw - 408px - 120px));
-    --y: calc((100svh - var(--h)) / 2);
+  .story[data-story="kriyan"] > .kriyan-open + .text {
+    margin-top: 72px;
   }
 
-  .kriyan-run[data-at="2"] {
-    --w: 500px;
-    --h: min(100svh - 64px, 790px);
-    --x: calc(min(100vw - var(--edge) - 500px, 50vw + 40px));
-    --y: calc((100svh - var(--h)) / 2);
+  .story > .kriyan-fig {
+    margin-top: var(--s-8);
   }
 
-  .kriyan-run[data-at="3"] {
-    --w: calc(100vw - var(--edge) * 2);
-    --h: calc(100svh - 212px);
-    --x: var(--edge);
-    --y: 188px;
+  .story > .kriyan-fig:not(.wide, .text) {
+    width: min(100% - var(--gutter) * 2, 860px);
+    margin-inline: auto;
   }
 
-  .kriyan-stage {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    grid-area: 1 / 1 / -1 / 1;
-    grid-row: 1 / span 4;
-    align-self: start;
-    height: 100svh;
-    overflow: clip;
-    pointer-events: none;
+  .story > .kriyan-after {
+    margin-top: var(--s-6);
   }
 
-  .kriyan-win {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: var(--w);
-    height: var(--h);
-    overflow: clip;
-    contain: layout paint;
-    border-radius: 28px;
-    box-shadow: 0 0 0 1px var(--kr-line), var(--shadow);
-    transform: translate(var(--x), var(--y));
-    pointer-events: auto;
+  .story[data-story="kriyan"] figcaption {
+    font-size: var(--t-sm);
   }
 
-  :global(html[data-motion]) .kriyan-run.is-live .kriyan-win {
-    transition:
-      transform 720ms cubic-bezier(0.32, 0.72, 0, 1),
-      width 720ms cubic-bezier(0.32, 0.72, 0, 1),
-      height 720ms cubic-bezier(0.32, 0.72, 0, 1);
-  }
-
-  .kriyan-screen {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    transition: opacity 240ms var(--ease-out);
-  }
-
-  .kriyan-run[data-at="0"] [data-on~="0"],
-  .kriyan-run[data-at="1"] [data-on~="1"],
-  .kriyan-run[data-at="2"] [data-on~="2"],
-  .kriyan-run[data-at="3"] [data-on~="3"] {
-    opacity: 1;
-  }
-
-  /* On a short laptop screen a full day is taller than the window, so it scrolls in it. */
-  @media (min-width: 900px) {
-    [data-on="0"] {
-      overflow-y: auto;
-    }
-  }
-
-  /* The day stays under the add sheet, as it does in the app. */
-  .kriyan-run[data-at="1"] [data-on="0"] {
-    opacity: 0.4;
-  }
-
-  [data-on="1"] {
-    pointer-events: none;
-    transform: translateY(40%);
-    transition:
-      opacity 240ms var(--ease-out),
-      transform 520ms cubic-bezier(0.32, 0.72, 0, 1);
-  }
-
-  .kriyan-run[data-at="1"] [data-on="1"] {
-    transform: none;
-  }
-
-  [data-on="1"] > :global(*) {
-    pointer-events: auto;
-  }
-
-  :global(html:not([data-motion])) .kriyan-screen {
-    transition: none;
-  }
-
-  /* ---- the opening --------------------------------------------------------- */
-
-  .kriyan-open {
-    grid-area: 1 / 1;
-    min-height: 100svh;
-    padding: 84px var(--edge) var(--s-8);
-  }
-
-  .kriyan-open h1 {
-    font-size: var(--t-hero);
-    font-weight: var(--w-bold);
-    letter-spacing: -0.04em;
-    line-height: 1.04;
-    text-wrap: balance;
-  }
-
-  .kriyan-open__side {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: var(--s-8);
-    width: calc(44vw - var(--edge) - var(--s-12));
-    min-height: calc(100svh - var(--top) - 32px);
-    margin-top: calc(var(--top) - 84px - var(--t-hero) * 1.04);
-  }
-
-  .kriyan-open__app {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--s-4);
-  }
-
-  /* The links are 21px tall on their own; this makes them 45px to hit. */
-  .kriyan-open__app :global(.link) {
+  /* The links are 21px tall on their own. This makes them 45px to hit. */
+  .story[data-story="kriyan"] .st-links .link {
     position: relative;
   }
 
-  .kriyan-open__app :global(.link)::after {
+  .story[data-story="kriyan"] .st-links .link::after {
     position: absolute;
     inset: -12px -6px;
     content: "";
   }
 
-  .kriyan-open__app :global(.button) {
-    min-height: 44px;
+  /* The red dot after the day's name in the app. */
+  .kriyan-dot {
+    display: inline-block;
+    width: 0.25em;
+    height: 0.25em;
+    margin-left: 0.14em;
+    border-radius: 50%;
+    background: var(--kriyan-now);
   }
 
-  .kriyan-open__what {
-    margin-bottom: var(--s-3);
-    color: var(--muted);
-    line-height: 1.5;
-    text-wrap: pretty;
+  .kriyan-end {
+    margin-top: var(--s-3);
   }
 
-  .kriyan-open__what b {
-    color: var(--ink);
-    font-weight: var(--w-medium);
-  }
-
-  /* ---- the parts ------------------------------------------------------------ */
-
-  .kriyan-part {
-    grid-column: 1;
-    min-height: 180svh;
-    padding: 32svh var(--edge) 30svh;
-  }
-
-  .kriyan-part__text {
-    position: sticky;
-    top: 16svh;
-    transition: opacity 280ms var(--ease-out);
-  }
-
-  /* Words show while the window is showing what they're about. */
-  .kriyan-run.is-live:not([data-at="1"]) .kriyan-part--add .kriyan-part__text,
-  .kriyan-run.is-live:not([data-at="2"]) .kriyan-part--plan .kriyan-part__text,
-  .kriyan-run.is-live:not([data-at="3"]) .kriyan-part--week .kriyan-part__text {
-    opacity: 0;
-  }
-
-  @media (min-width: 900px) {
-    .kriyan-open {
-      transition: opacity 280ms var(--ease-out);
+  @media (max-width: 620px) {
+    .story[data-story="kriyan"] > .text:not(.kriyan-fig, .kriyan-after) {
+      margin-top: 72px;
     }
 
-    .kriyan-run.is-live:not([data-at="0"]) .kriyan-open {
-      opacity: 0;
-    }
-  }
-
-  :global(html:not([data-motion])) :is(.kriyan-part__text, .kriyan-open, .kriyan-beats p) {
-    transition: none;
-  }
-
-  .kriyan-part--add .kriyan-part__text {
-    width: min(480px, 50vw - var(--edge) + 60px);
-    margin-left: calc(max(var(--edge), 50vw - 528px) + 408px + var(--s-16) - var(--edge));
-  }
-
-  .kriyan-part--plan .kriyan-part__text {
-    top: 28svh;
-    width: min(440px, 50vw - var(--edge) - var(--s-8));
-    margin-left: max(0px, 50vw - var(--edge) - 528px);
-  }
-
-  .kriyan-part .for-wide + p {
-    color: var(--ink);
-  }
-
-  .kriyan-part--week {
-    min-height: 400svh;
-    padding-block: 0;
-  }
-
-  .kriyan-part--week .kriyan-part__text {
-    top: 0;
-    /* In place when the window gets there, at 0.62 in run.ts. */
-    margin-top: -63svh;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: var(--s-16);
-    align-content: start;
-    /* As tall as the window's stage, so the two leave together. */
-    height: 100svh;
-    padding-top: 64px;
-  }
-
-  .kriyan-beats {
-    display: grid;
-    color: var(--muted);
-    font-size: var(--t-lg);
-    line-height: 1.45;
-  }
-
-  .kriyan-beats p {
-    grid-area: 1 / 1;
-    opacity: 0;
-    transition: opacity 260ms var(--ease-out);
-  }
-
-  .kriyan-run[data-beat="0"] .kriyan-beats p:nth-child(1),
-  .kriyan-run[data-beat="1"] .kriyan-beats p:nth-child(2),
-  .kriyan-run[data-beat="2"] .kriyan-beats p:nth-child(3) {
-    opacity: 1;
-  }
-
-  /* ---- after the window ----------------------------------------------------- */
-
-  .kriyan-gate,
-  .kriyan-past,
-  .kriyan-under,
-  .kriyan-get {
-    --edge: var(--gutter);
-    padding-inline: var(--edge);
-  }
-
-  .kriyan-gate {
-    margin-top: 160px;
-  }
-
-  .kriyan-gate h2,
-  .kriyan-past h2,
-  .kriyan-get h2 {
-    font-size: var(--t-hero);
-    letter-spacing: -0.04em;
-    line-height: 1.04;
-  }
-
-  .kriyan-gate h2 {
-    font-size: var(--t-display);
-  }
-
-  .kriyan-gate p {
-    margin-top: var(--s-6);
-    color: var(--muted);
-    line-height: 1.7;
-    text-wrap: pretty;
-  }
-
-  .kriyan-past {
-    margin-top: 160px;
-  }
-
-  .kriyan-under {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--s-16);
-    margin-top: 160px;
-  }
-
-  .kriyan-under > div {
-    align-content: start;
-  }
-
-  .kriyan-under h2 {
-    font-size: var(--t-lg);
-  }
-
-  .kriyan-get {
-    margin-top: 160px;
-  }
-
-  .kriyan-get ul {
-    margin-top: var(--s-12);
-    border-top: 1px solid var(--ink);
-  }
-
-  .kriyan-get a {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0 var(--s-6);
-    padding-block: var(--s-6);
-    border-bottom: 1px solid var(--line);
-    transition: padding 200ms var(--ease-out);
-  }
-
-  .kriyan-get b {
-    font-size: var(--t-h2);
-    font-weight: var(--w-medium);
-    letter-spacing: -0.025em;
-  }
-
-  .kriyan-get span {
-    color: var(--muted);
-  }
-
-  .kriyan-get a:is(:hover, :focus-visible) b {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.2em;
-  }
-
-  .kriyan-get p {
-    margin-top: var(--s-6);
-    color: var(--muted);
-    font-size: var(--t-sm);
-  }
-
-  /* ---- phone: the window rises from the bottom edge, the text goes past above it */
-
-  @media (max-width: 899px) {
-    .kriyan-run {
-      --stage-h: max(100svh, var(--day-h, 700px) + 16px);
-      --w: calc(100vw - 16px);
-      --h: var(--day-h, 700px);
-      --x: 8px;
-      --y: calc(var(--stage-h) - var(--h) - 8px);
-      grid-template-rows: auto auto;
+    .story[data-story="kriyan"] > .kriyan-open + .text {
+      margin-top: var(--s-12);
     }
 
-    .kriyan-run[data-at="1"] {
-      --w: calc(100vw - 16px);
-      --h: min(100svh - 300px, 520px);
-      --x: 8px;
-      --y: calc(var(--stage-h) - var(--h) - 8px);
-    }
-
-    .kriyan-run[data-at="2"] {
-      --w: calc(100vw - 16px);
-      --h: min(100svh - 236px, 580px);
-      --x: 8px;
-      --y: calc(var(--stage-h) - var(--h) - 8px);
-    }
-
-    .kriyan-run[data-at="3"] {
-      --w: calc(100vw - 16px);
-      --h: calc(100svh - 260px);
-      --x: 8px;
-      --y: calc(var(--stage-h) - var(--h) - 8px);
-    }
-
-    .kriyan-open {
-      display: grid;
-      min-height: 0;
-      padding: 84px var(--gutter) var(--s-6);
-    }
-
-    .kriyan-open__side {
-      width: auto;
-      min-height: 0;
-      margin-top: var(--s-6);
-      gap: var(--s-6);
-    }
-
-    .kriyan-open__app {
-      order: -1;
-    }
-
-    /* Docs and GitHub are in the list at the end. */
-    .kriyan-open__app :global(.link:nth-child(n + 3)) {
-      display: none;
-    }
-
-    .kriyan-stage {
-      grid-row: 2 / span 4;
-      top: calc(100svh - var(--stage-h));
-      height: var(--stage-h);
-    }
-
-    .kriyan-part {
-      min-height: 170svh;
-      padding: 0 var(--gutter);
-    }
-
-    .kriyan-part--add {
-      grid-row: 3;
-    }
-
-    .kriyan-part--week {
-      min-height: 340svh;
-    }
-
-    .kriyan-run::before {
-      grid-area: 2 / 1;
-      height: var(--stage-h);
-      content: "";
-    }
-
-    .kriyan-part .kriyan-part__text,
-    .kriyan-part--week .kriyan-part__text {
-      top: 0;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--s-3);
-      width: auto;
-      height: auto;
-      /* In place at the top by the time the window makes room, which is at 0.55 in run.ts. */
-      margin: -56svh 0 0;
-      padding-top: var(--s-8);
-    }
-
-    .kriyan-part--week .kriyan-part__text {
-      align-content: start;
-      height: 100svh;
-    }
-
-    .kriyan-beats {
-      font-size: var(--t-md);
-      line-height: 1.6;
-    }
-
-    .kriyan-part .for-wide {
-      display: none;
-    }
-
-    .kriyan-gate,
-    .kriyan-past,
-    .kriyan-under,
-    .kriyan-get {
-      margin-top: 112px;
-    }
-
-    .kriyan-under {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .kriyan-under {
-      gap: var(--s-12);
+    .st-links.kriyan-end {
+      row-gap: 0;
     }
   }
 </style>
