@@ -28,6 +28,10 @@ import phoneLight from "./shots/phone-light.webp";
     sizes="94vw"
     alt="Chitti on a phone. The infra bot asks to pay $12.20 at the top, and the other five bots are listed below."
   />
+  <script is:inline>
+    // All four pictures are lazy, so only the one on show loads. This one is wanted right away.
+    for (const img of document.querySelectorAll("[data-win] img")) if (img.offsetWidth) img.loading = "eager";
+  </script>
 </div>
 
 <style>

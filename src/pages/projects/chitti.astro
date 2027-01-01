@@ -27,6 +27,7 @@ import "../../stories/chitti/chitti.css";
     </div>
     <p>Chitti is my own team of AI bots. They live on my Mac mini and do real work for me, like email, school and errands. I text or call them from my laptop or my phone.</p>
     <Links slug="chitti" />
+    <p class="chitti-note">I built it for myself, but the code is public, so you can run your own. The Android app only works with your own Chitti.</p>
   </header>
   <div class="wide chitti-window">
     <Window />
@@ -122,7 +123,7 @@ import "../../stories/chitti/chitti.css";
   <section class="text st-prose chitti-part">
     <h2>I'm redoing it one more time</h2>
     <p>I'm rebuilding Chitti again with everything I learned from this one, and I might launch it.</p>
-    <p>Until then, this version is on GitHub, 70 releases in. I made it for one person, so there's no setup guide. You'd need a Mac that stays on and your own Claude or ChatGPT plan. The Android app only works with a Chitti you run yourself.</p>
+    <p>Until then, this version is on GitHub, 70 releases in. I made it for one person, so there's no setup guide. You'd need a Mac that stays on and your own Claude or ChatGPT plan.</p>
     <Links slug="chitti" class="chitti-links" />
   </section>
 </StoryLayout>
@@ -140,23 +141,35 @@ import "../../stories/chitti/chitti.css";
     --t-h2: 1.5rem;
     --w-medium: 600;
     --w-bold: 700;
-    --measure: 600px;
+    /* About 74 characters of Figtree. */
+    --measure: 540px;
     font-family: Figtree, Sora, sans-serif;
   }
 
   .story[data-story="chitti"] :is(figcaption, .chitti-caption) {
-    max-width: 34rem;
+    max-width: 28rem;
     margin-top: var(--s-4);
     color: var(--muted);
     font-size: var(--t-sm);
     line-height: 1.5;
-    text-wrap: pretty;
+    text-wrap: balance;
+  }
+
+  .story[data-story="chitti"] .st-links .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+
+  @media (max-width: 620px) {
+    .story[data-story="chitti"] .st-links .link {
+      min-height: 44px;
+    }
   }
 
   .story[data-story="chitti"] .chitti-caption--mid {
     margin: var(--s-6) auto 0;
     text-align: center;
-    text-wrap: balance;
   }
 </style>
 
@@ -180,15 +193,30 @@ import "../../stories/chitti/chitti.css";
     line-height: 1.2;
   }
 
-  .chitti-open > p {
+  .chitti-open > p:not(.chitti-note) {
     max-width: 34rem;
     font-size: var(--t-lg);
     line-height: 1.5;
     text-wrap: pretty;
   }
 
+  .chitti-note {
+    max-width: 28rem;
+    color: var(--muted);
+    font-size: var(--t-sm);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
   .chitti-window {
-    padding-top: var(--s-4);
+    padding-top: var(--s-3);
+  }
+
+  /* The faces sit beside the links, not under them. */
+  @media (min-width: 1080px) {
+    .chitti-window {
+      margin-top: -44px;
+    }
   }
 
   .chitti-phone {
@@ -234,7 +262,7 @@ import "../../stories/chitti/chitti.css";
       padding-top: 72px;
     }
 
-    .chitti-open > p {
+    .chitti-open > p:not(.chitti-note) {
       font-size: 1.125rem;
     }
 
